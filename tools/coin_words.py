@@ -181,6 +181,24 @@ def acceptable(word, pos, taken, verbs):
     return True
 
 
+def adj_base_of_ly(lemma, english_to_word):
+    """-ly 副詞（lemma）の元の形容詞の語を返す。なければ None。
+    happily → happy、easily → easy、terribly → terrible、gently → gentle、basically → basic（辞書にある形だけ採る）"""
+    if not (lemma.endswith("ly") and len(lemma) > 4):
+        return None
+    stem = lemma[:-2]
+    candidates = [stem]
+    if stem.endswith("i"):
+        candidates.append(stem[:-1] + "y")
+    candidates.append(stem + "le")
+    if lemma.endswith("ally"):
+        candidates.append(lemma[:-4])
+    for c in candidates:
+        if (c, "adj") in english_to_word:
+            return english_to_word[(c, "adj")]
+    return None
+
+
 def coin(english, pos, taken, verbs, base_word=None, base_pos=None):
     """base_word: 同じ語幹を共有する語（同じ英語の別品詞、または -ly 副詞の元の形容詞）。"""
     ending = ENDING[pos]
@@ -335,8 +353,7 @@ def main(argv=None):
             else:
                 base_word = None
                 if a["pos"] == "adv" and lemma.endswith("ly"):
-                    base = {"easi": "easy"}.get(lemma[:-2], lemma[:-2])
-                    base_word = english_to_word.get((base, "adj"))
+                    base_word = adj_base_of_ly(lemma, english_to_word)
                 if base_word is None:
                     # 同じ英語の別品詞があれば、その語幹を使う
                     for other in ("adj", "noun", "verb", "adv"):

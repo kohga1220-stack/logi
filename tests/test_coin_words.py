@@ -29,3 +29,13 @@ def test_coin_result_is_unchanged_when_a_close_variant_is_free():
     word = coin_words.coin("tempo", "noun", set(), set())
     assert word == next(c + "a" for c in coin_words.variants(stem)
                         if coin_words.acceptable(c + "a", "noun", set(), set()))
+
+
+def test_adj_base_of_ly_handles_common_spellings():
+    e2w = {("happy", "adj"): "ape", ("easy", "adj"): "ise", ("gentle", "adj"): "kenume", ("basic", "adj"): "pase", ("slow", "adj"): "sule"}
+    assert coin_words.adj_base_of_ly("happily", e2w) == "ape"
+    assert coin_words.adj_base_of_ly("easily", e2w) == "ise"
+    assert coin_words.adj_base_of_ly("gently", e2w) == "kenume"
+    assert coin_words.adj_base_of_ly("basically", e2w) == "pase"
+    assert coin_words.adj_base_of_ly("slowly", e2w) == "sule"
+    assert coin_words.adj_base_of_ly("family", e2w) is None
