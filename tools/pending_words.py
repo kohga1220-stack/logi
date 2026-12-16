@@ -10,8 +10,8 @@
   python tools/pending_words.py --from-sentences sentences.txt   # 文の一覧の、未登録の英語の語（多い順）に仮の形をつける
 
 出力の見方:
-  - 「品詞」は仮。語の意味で決まるので、必ず確かめる（:verb などで指定し直せる）。形容詞・動詞も、既定では noun になる。
-  - 語形変化（複数形・-ing・-ed）は、確実な規則だけ戻して、既存の語を探す。戻せなかった語形変化は、別の新語として出る（原形を手で確かめる）。
+  - 「品詞」は仮（語に :品詞 を付けないとき、または --from-sentences のとき）。語の意味で決まるので、必ず確かめる。品詞を推定したときは、どの品詞でも既存の語を先に探し、あれば「品詞は要確認」と出す。形容詞・動詞も、既定では noun になる。
+  - 語形変化（複数形・-ing・-ed）は、確実な規則だけ戻して、既存の語を探す。-ing は、既存の動詞があれば、動名詞（動詞 + na）の形を示す（docs/grammar.md §3）。戻せなかった語形変化は、別の新語として出る（原形を手で確かめる）。
   - 「検査」は validate.py と同じ検査の結果。OK 以外は、そのまま使えない。
   - 辞書にすでにある語（英語の見出し・別名）は、品詞が合うものだけ、新しい語にせず既存の語を示す。同じ英語の別品詞の語があるときは、その語幹を共有して造語する（coin_words.py と同じ）。
   - 辞書に入れるには、`docs/WORKFLOW.md` §2 の手順（`overlap_check.py` など）を通す。この道具の出力は、その代わりにならない。
@@ -38,7 +38,7 @@ into onto about after before
 zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen
 twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million first second third fourth fifth sixth seventh eighth ninth tenth""".split())
 # 数詞・順序数は docs/grammar.md §5 と translator.js の扱い。機能語は M1ko が決めてから足す決まり（WORKFLOW §2）なので、造語の対象にしない
-ADJ_SUFFIXES = ("ful", "ous", "ive", "able", "ible", "less", "ish")
+ADJ_SUFFIXES = ("ful", "ous", "less")      # -ive・-ish・-able などは名詞が多いので、形容詞と推定しない
 
 
 def default_pos(word):
@@ -105,25 +105,45 @@ def plural_base(word):
     return None
 
 
+def any_pos(word, english_to_word):
+    """品詞を問わず、既存の語を探す。[(品詞, 語)] を返す"""
+    return [(q, english_to_word[(word, q)]) for q in ("noun", "verb", "adj", "adv") if (word, q) in english_to_word]
+
+
 def propose(items, taken, verbs, pos_of, english_to_word):
-    """items: [(語, 品詞, 回数, 例文)]。仮の形の行を返す。
+    """items: [(語, 品詞, 回数, 例文)] または [(語, 品詞, 回数, 例文, 品詞は推定か)]。仮の形の行を返す。
     形は、語・品詞・辞書だけで決まる（他の語の提案には左右されない）。提案どうしで同形になったときは、注意を付ける"""
     out = []
-    for word, pos, count, example in items:
+    for item in items:
+        word, pos, count, example = item[:4]
+        estimated = bool(item[4]) if len(item) > 4 else False
         row = {"word": word, "pos": pos, "form": "-", "status": "", "note": "", "count": count, "example": example}
         out.append(row)
-        if word in STOPWORDS:
-            row.update(status="対象外（機能語・数詞。M1ko が決めてから Claude が入れる。WORKFLOW §2）")
-            continue
         found = english_to_word.get((word, pos))
         if found:
             row.update(form=found, status="既存")
             continue
-        # 語形変化を戻して探す。-ing・-ed は動詞の語形なので、品詞が違っても動詞を探す
-        poses = [pos] + (["verb"] if re.search(r"(ing|ed)$", word) and pos != "verb" else [])
+        # 語形変化を戻して探す。-ing・-ed は動詞の語形なので、品詞が違っても、動詞を先に探す
+        verb_first = bool(re.search(r"(ing|ed)$", word))
+        poses = (["verb"] if verb_first else []) + [pos]
         hit = next(((b, q) for b in base_forms(word) for q in poses if (b, q) in english_to_word), None)
         if hit:
-            row.update(form=english_to_word[hit], status=f"既存（{hit[0]} の語形変化）")
+            base, q = hit
+            vform = english_to_word[hit]
+            if q == "verb" and word.endswith("ing"):
+                row.update(form=vform + "na", status=f"既存（{base} の動名詞 = 動詞 + na）")
+            else:
+                row.update(form=vform, status=f"既存（{base} の語形変化）")
+            continue
+        # 品詞を推定したときは、どの品詞でも、既存の語を先に探す（既存の名詞を、新しい形容詞にしない）
+        if estimated:
+            others = any_pos(word, english_to_word)
+            if others:
+                row.update(form=others[0][1], status="既存（品詞は要確認: " + "、".join(f"{q}={w}" for q, w in others) + "）")
+                continue
+        # 機能語・数詞は造語しない（既存の語の照合のあとに判定する。second のように、既存の語があるものがあるため）
+        if word in STOPWORDS:
+            row.update(status="対象外（機能語・数詞。M1ko が決めてから Claude が入れる。WORKFLOW §2）")
             continue
         lemma = word
         pb = plural_base(word)
@@ -136,11 +156,14 @@ def propose(items, taken, verbs, pos_of, english_to_word):
                 continue
         elif re.search(r"(ing|ed)$", word):
             row["note"] = "語形変化かもしれない（原形を確かめる）"
-        # 同じ英語の別品詞の語があれば、語幹を共有する（coin_words.py と同じ）
+        # -ly 副詞で、元の形容詞が辞書にあれば、派生の副詞（-e → -i）。辞書には登録しない（grammar.md §3）
         base_word = None
-        if pos == "adv" and lemma.endswith("ly"):
-            b = {"easi": "easy"}.get(lemma[:-2], lemma[:-2])
-            base_word = english_to_word.get((b, "adj"))
+        if pos == "adv":
+            base_word = coin_words.adj_base_of_ly(lemma, english_to_word)
+            if base_word and base_word.endswith("e"):
+                row.update(form=base_word[:-1] + "i", status=f"派生の副詞（辞書に登録しない。{base_word} の -e → -i）")
+                continue
+        # 同じ英語の別品詞の語があれば、語幹を共有する（coin_words.py と同じ）
         if base_word is None:
             for other in ("adj", "noun", "verb", "adv"):
                 if other != pos and (lemma, other) in english_to_word:
@@ -160,7 +183,7 @@ def propose(items, taken, verbs, pos_of, english_to_word):
             seen.setdefault(row["form"], []).append(row["word"])
     for row in out:
         same = [w for w in seen.get(row["form"], []) if w != row["word"]]
-        if same and not row["status"].startswith("既存"):
+        if same and not row["status"].startswith(("既存", "派生")):
             row["status"] += f"（同形: {'、'.join(same)}）"
     return out
 
@@ -173,14 +196,14 @@ def items_from_sentences(path):
         w = u.lower()
         if re.fullmatch(r"[a-z]{3,}", w) and w not in STOPWORDS:
             pos = default_pos(w)
-            items.append((w, pos, n, examples[u]))
+            items.append((w, pos, n, examples[u], True))
     return items
 
 
 def render(results):
     lines = ["| 英語 | 品詞（仮） | 仮の Logi の形 | 検査 | 注意 | 回数 | 例文 |", "|---|---|---|---|---|---|---|"]
     for r in results:
-        form = f"`{r['form']}`" + ("（既存の語）" if r["status"].startswith("既存") else "")
+        form = f"`{r['form']}`" + ("（既存の語）" if r["status"].startswith("既存") else "（派生）" if r["status"].startswith("派生") else "")
         lines.append(f"| {r['word']} | {r['pos']} | {form} | {r['status']} | {r['note'] or '-'} | {r['count'] or '-'} | {r['example'] or '-'} |")
     lines += ["", "仮の形です（何も保存していません）。品詞は語の意味で確かめ、辞書に入れるときは WORKFLOW §2 の手順を通してください。"]
     return "\n".join(lines)
@@ -197,7 +220,7 @@ def main(argv=None):
     try:
         for a in args.words:
             w, p = parse_word(a)
-            items.append((w, p, 0, ""))
+            items.append((w, p, 0, "", ":" not in a))
     except ValueError as e:
         print(e, file=sys.stderr)
         return 1

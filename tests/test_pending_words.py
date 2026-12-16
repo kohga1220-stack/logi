@@ -75,8 +75,8 @@ def test_other_part_of_speech_shares_the_stem_when_coining():
 
 def test_inflected_forms_of_existing_words_are_not_coined():
     assert run(("pigeons", "noun"))[0]["status"].startswith("既存")
-    assert run(("running", "noun"))[0]["form"] == "lano"      # 子音を重ねる -ing（run → lano）
-    assert run(("cutting", "noun"))[0]["form"] == "kato"
+    assert run(("running", "noun"))[0]["form"] == "lanona"    # 子音を重ねる -ing（run → lano、動名詞は動詞 + na）
+    assert run(("cutting", "noun"))[0]["form"] == "katona"
 
 
 def test_plural_of_unknown_word_is_coined_from_the_base_form():
@@ -103,3 +103,42 @@ def test_from_sentences_skips_function_words_and_japanese(tmp_path):
     words = [w for w, *_ in items]
     assert "walrus" in words and "and" not in words and "the" not in words
     assert all(w.isascii() for w in words)
+
+
+def run_estimated(*words):
+    taken, verbs, pos_of, e2w = pending_words.load_state()
+    return pending_words.propose([(w, pending_words.default_pos(w), 0, "", True) for w in words], taken, verbs, pos_of, e2w)
+
+
+def test_estimated_pos_looks_up_existing_words_of_any_part_of_speech():
+    # vegetable・detective・radish は、-ive・-ish などで形容詞と推定せず、既存の名詞を示す
+    for row, form in zip(run_estimated("vegetable", "detective", "radish"), ("weja", "keteka", "latika")):
+        assert row["form"] == form and row["status"].startswith("既存")
+
+
+def test_explicit_pos_is_strict_and_shares_the_stem():
+    taken, verbs, pos_of, e2w = pending_words.load_state()
+    row = pending_words.propose([("vegetable", "adj", 0, "", False)], taken, verbs, pos_of, e2w)[0]
+    assert "語幹を共有" in row["note"] and row["form"] != "weja"
+
+
+def test_default_pos_only_uses_clear_suffixes():
+    assert pending_words.default_pos("careful") == "adj"
+    assert pending_words.default_pos("detective") == "noun"
+    assert pending_words.default_pos("radish") == "noun"
+    assert pending_words.default_pos("vegetable") == "noun"
+
+
+def test_gerund_of_existing_verb_is_verb_plus_na():
+    row = run(("cooking", "noun"))[0]
+    assert row["form"] == "kukona" and "動名詞" in row["status"]
+
+
+def test_existing_word_is_looked_up_before_the_stopword_check():
+    row = run(("second", "noun"))[0]
+    assert row["form"] == "sekopa" and row["status"] == "既存"
+
+
+def test_ly_adverb_with_existing_adjective_is_derived_not_registered():
+    rows = {r["word"]: r for r in run(("happily", "adv"))}
+    assert rows["happily"]["form"] == "api" and rows["happily"]["status"].startswith("派生")
