@@ -101,8 +101,7 @@ def test_from_sentences_skips_function_words_and_japanese(tmp_path):
     path.write_text("I see a walrus and the walrus.\n私はセイウチを見た。\n", encoding="utf-8")
     items = pending_words.items_from_sentences(path)
     words = [w for w, *_ in items]
-    assert "walrus" in words and "and" not in words and "the" not in words
-    assert all(w.isascii() for w in words)
+    assert "walrus" in words and all(w.isascii() for w in words)      # 機能語は、ここでは落とさず、propose と出力の側で省く
 
 
 def run_estimated(*words):
@@ -142,3 +141,34 @@ def test_existing_word_is_looked_up_before_the_stopword_check():
 def test_ly_adverb_with_existing_adjective_is_derived_not_registered():
     rows = {r["word"]: r for r in run(("happily", "adv"))}
     assert rows["happily"]["form"] == "api" and rows["happily"]["status"].startswith("派生")
+
+
+def test_function_words_in_the_dictionary_are_never_coined_even_with_explicit_pos():
+    for word, form in (("her", "li"), ("during", "tupite"), ("because", "pikosu"), ("someone", "somena"), ("nothing", "noka")):
+        for pos in ("noun", "verb"):
+            row = run((word, pos))[0]
+            assert row["form"] == form and row["status"].startswith("既存（機能語"), (word, pos, row)
+
+
+def test_wh_and_relative_words_missing_from_the_dictionary_are_not_coined():
+    for word in ("which", "whose"):
+        assert run((word, "noun"))[0]["status"].startswith("対象外")
+
+
+def test_derived_adverb_form_that_collides_with_a_dictionary_word_is_not_called_derived():
+    taken, verbs, pos_of, e2w = pending_words.load_state()
+    row = pending_words.propose([("hardly", "adv", 0, "")], taken, verbs, pos_of, e2w, pending_words.load_meanings())[0]
+    assert row["form"] == "-" and "同形" in row["status"] and "aluki" in row["status"]
+
+
+def test_ly_without_an_adjective_is_estimated_as_a_noun():
+    row = run_estimated("jelly")[0]
+    assert row["pos"] == "noun" and row["status"] in ("OK",) or row["status"].startswith("OK")
+
+
+def test_sentence_output_hides_function_words_and_says_how_many(tmp_path, capsys):
+    path = tmp_path / "s.txt"
+    path.write_text("They enjoy a warm and hearty breakfast.\nShe washes her hands and gargles at the sink.\n", encoding="utf-8")
+    assert pending_words.main(["--from-sentences", str(path)]) == 0
+    out = capsys.readouterr().out
+    assert "| hearty |" in out and "| the |" not in out and "| and |" not in out and "機能語・数詞として省いた語" in out
