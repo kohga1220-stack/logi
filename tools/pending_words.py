@@ -2,7 +2,8 @@
 
 `tools/coin_words.py` と同じ規則（音訳 → 語尾 → 既存語と編集距離2以上）で、仮の形を出す。LLM は使わない。
 辞書（`final.csv`）・`glossary_en.csv`・追加リストは、読むだけで、書き換えない。
-形は、辞書の今の状態で決まる（辞書が変わると、衝突を避けるために、形が変わる）。
+形は、「語・品詞・辞書の今の状態」だけで決まる（一緒に渡した他の語では変わらない。辞書が変わると、衝突を避けるために、形が変わる）。
+提案どうしで同じ形になったときは、形を変えず、「同形」と注意を出す。
 
 使い方:
   python tools/pending_words.py walrus lantern:noun hurry:verb   # 語（:品詞 を省くと、語尾が -ly なら adv、それ以外は noun）
@@ -12,7 +13,7 @@
   - 「品詞」は仮。語の意味で決まるので、必ず確かめる（:verb などで指定し直せる）。形容詞・動詞も、既定では noun になる。
   - 語形変化（複数形・-ing・-ed）は、確実な規則だけ戻して、既存の語を探す。戻せなかった語形変化は、別の新語として出る（原形を手で確かめる）。
   - 「検査」は validate.py と同じ検査の結果。OK 以外は、そのまま使えない。
-  - 辞書にすでにある語（英語の見出し・別名）は、新しい語にせず、既存の語を示す。
+  - 辞書にすでにある語（英語の見出し・別名）は、品詞が合うものだけ、新しい語にせず既存の語を示す。同じ英語の別品詞の語があるときは、その語幹を共有して造語する（coin_words.py と同じ）。
   - 辞書に入れるには、`docs/WORKFLOW.md` §2 の手順（`overlap_check.py` など）を通す。この道具の出力は、その代わりにならない。
 """
 
@@ -33,11 +34,19 @@ POS_NAMES = ("noun", "verb", "adj", "adv")
 # 機能語・冠詞など（造語の対象にしない）
 STOPWORDS = set("""a an the and or but if of to in on at for with from by as is are was were be been am do does did have has had
 i me my we our you your he she it its they them their this that these those there here not no so than then up down out off over
-into onto about after before""".split())
+into onto about after before
+zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen
+twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million first second third fourth fifth sixth seventh eighth ninth tenth""".split())
+# 数詞・順序数は docs/grammar.md §5 と translator.js の扱い。機能語は M1ko が決めてから足す決まり（WORKFLOW §2）なので、造語の対象にしない
+ADJ_SUFFIXES = ("ful", "ous", "ive", "able", "ible", "less", "ish")
 
 
 def default_pos(word):
-    return "adv" if word.endswith("ly") and len(word) > 4 else "noun"
+    if word.endswith("ly") and len(word) > 4:
+        return "adv"
+    if word.endswith(ADJ_SUFFIXES) and len(word) > 5:
+        return "adj"
+    return "noun"
 
 
 def parse_word(arg):
@@ -50,16 +59,19 @@ def parse_word(arg):
 
 
 def load_state():
+    """辞書の今の状態。(taken, verbs, pos_of, english_to_word) を返す。
+    english_to_word は (英語, 品詞) → 語。coin_words.py の main と同じ作り（同じ組の最初の語）"""
     _, rows = coin_words.load_dictionary()
     taken = {r["regenerated"] for r in rows}
     verbs = {r["regenerated"] for r in rows if r["pos"] == "verb"}
-    english = {}
+    pos_of = {r["regenerated"]: r["pos"] for r in rows}
+    english_to_word = {}
     with GLOSSARY.open(newline="", encoding="utf-8") as f:
         for g in csv.reader(f):
             if len(g) >= 2:
                 for e in g[1].split("|"):
-                    english.setdefault(e.strip().lower(), g[0])
-    return taken, verbs, english
+                    english_to_word.setdefault((e.strip().lower(), pos_of.get(g[0])), g[0])
+    return taken, verbs, pos_of, english_to_word
 
 
 def base_forms(word):
@@ -71,36 +83,85 @@ def base_forms(word):
         out.append(word[:-2])
     if word.endswith("s") and not word.endswith("ss") and len(word) > 3:
         out.append(word[:-1])
-    if word.endswith("ing") and len(word) > 5:
-        out += [word[:-3], word[:-3] + "e"]
+    for end in ("ing", "ed"):
+        if word.endswith(end) and len(word) > len(end) + 2:
+            stem = word[: -len(end)]
+            out += [stem, stem + "e"]
+            if len(stem) > 2 and stem[-1] == stem[-2] and stem[-1] not in "aeiou":
+                out.append(stem[:-1])          # running → run、cutting → cut
     if word.endswith("ed") and len(word) > 4:
-        out += [word[:-2], word[:-2] + "e", word[:-1]]
+        out.append(word[:-1])                   # loved → love
     return out
 
 
-def propose(items, taken, verbs, english):
-    """items: [(語, 品詞, 回数, 例文)]。仮の形の行を返す。提案どうしが衝突しないよう、出した形を taken に足す。"""
-    taken = set(taken)
-    verbs = set(verbs)
+def plural_base(word):
+    """複数形（-ies・-es・-s）の原形。辞書にない語を造語するとき、複数形のまま見出しにしないために使う。確実な形だけ"""
+    if word.endswith("ies") and len(word) > 4:
+        return word[:-3] + "y"
+    if re.search(r"(ches|shes|sses|xes|zes)$", word):
+        return word[:-2]
+    if word.endswith("s") and not word.endswith(("ss", "us", "is")) and len(word) > 3:
+        return word[:-1]
+    return None
+
+
+def propose(items, taken, verbs, pos_of, english_to_word):
+    """items: [(語, 品詞, 回数, 例文)]。仮の形の行を返す。
+    形は、語・品詞・辞書だけで決まる（他の語の提案には左右されない）。提案どうしで同形になったときは、注意を付ける"""
     out = []
     for word, pos, count, example in items:
-        if word in english:
-            out.append({"word": word, "pos": pos, "form": english[word], "status": "既存", "count": count, "example": example})
+        row = {"word": word, "pos": pos, "form": "-", "status": "", "note": "", "count": count, "example": example}
+        out.append(row)
+        if word in STOPWORDS:
+            row.update(status="対象外（機能語・数詞。M1ko が決めてから Claude が入れる。WORKFLOW §2）")
             continue
-        base = next((b for b in base_forms(word) if b in english), None)
-        if base:
-            out.append({"word": word, "pos": pos, "form": english[base], "status": f"既存（{base} の語形変化）", "count": count, "example": example})
+        found = english_to_word.get((word, pos))
+        if found:
+            row.update(form=found, status="既存")
             continue
-        form = coin_words.coin(word, pos, taken, verbs)
+        # 語形変化を戻して探す。-ing・-ed は動詞の語形なので、品詞が違っても動詞を探す
+        poses = [pos] + (["verb"] if re.search(r"(ing|ed)$", word) and pos != "verb" else [])
+        hit = next(((b, q) for b in base_forms(word) for q in poses if (b, q) in english_to_word), None)
+        if hit:
+            row.update(form=english_to_word[hit], status=f"既存（{hit[0]} の語形変化）")
+            continue
+        lemma = word
+        pb = plural_base(word)
+        if pb and pos == "noun":
+            lemma = pb
+            row["note"] = f"複数形。原形 {pb} で造語"
+            found = english_to_word.get((pb, pos))
+            if found:
+                row.update(form=found, status=f"既存（{pb} の複数形）", note="")
+                continue
+        elif re.search(r"(ing|ed)$", word):
+            row["note"] = "語形変化かもしれない（原形を確かめる）"
+        # 同じ英語の別品詞の語があれば、語幹を共有する（coin_words.py と同じ）
+        base_word = None
+        if pos == "adv" and lemma.endswith("ly"):
+            b = {"easi": "easy"}.get(lemma[:-2], lemma[:-2])
+            base_word = english_to_word.get((b, "adj"))
+        if base_word is None:
+            for other in ("adj", "noun", "verb", "adv"):
+                if other != pos and (lemma, other) in english_to_word:
+                    base_word = english_to_word[(lemma, other)]
+                    row["note"] = (row["note"] + "；" if row["note"] else "") + f"同じ英語の別品詞の既存語 {base_word}（{other}）の語幹を共有"
+                    break
+        form = coin_words.coin(lemma, pos, taken, verbs, base_word, pos_of.get(base_word))
         if not form:
-            out.append({"word": word, "pos": pos, "form": "-", "status": "造語できない", "count": count, "example": example})
+            row.update(status="造語できない")
             continue
         problems = check_word(form, pos)
-        taken.add(form)
-        if pos == "verb":
-            verbs.add(form)
-        out.append({"word": word, "pos": pos, "form": form, "status": "OK" if not problems else "要確認: " + "、".join(problems),
-                    "count": count, "example": example})
+        row.update(form=form, status="OK" if not problems else "要確認: " + "、".join(problems))
+    # 提案どうしの同形
+    seen = {}
+    for row in out:
+        if row["status"] == "OK" or row["status"].startswith("要確認"):
+            seen.setdefault(row["form"], []).append(row["word"])
+    for row in out:
+        same = [w for w in seen.get(row["form"], []) if w != row["word"]]
+        if same and not row["status"].startswith("既存"):
+            row["status"] += f"（同形: {'、'.join(same)}）"
     return out
 
 
@@ -117,10 +178,10 @@ def items_from_sentences(path):
 
 
 def render(results):
-    lines = ["| 英語 | 品詞（仮） | 仮の Logi の形 | 検査 | 回数 | 例文 |", "|---|---|---|---|---|---|"]
+    lines = ["| 英語 | 品詞（仮） | 仮の Logi の形 | 検査 | 注意 | 回数 | 例文 |", "|---|---|---|---|---|---|---|"]
     for r in results:
         form = f"`{r['form']}`" + ("（既存の語）" if r["status"].startswith("既存") else "")
-        lines.append(f"| {r['word']} | {r['pos']} | {form} | {r['status']} | {r['count'] or '-'} | {r['example'] or '-'} |")
+        lines.append(f"| {r['word']} | {r['pos']} | {form} | {r['status']} | {r['note'] or '-'} | {r['count'] or '-'} | {r['example'] or '-'} |")
     lines += ["", "仮の形です（何も保存していません）。品詞は語の意味で確かめ、辞書に入れるときは WORKFLOW §2 の手順を通してください。"]
     return "\n".join(lines)
 
@@ -142,8 +203,8 @@ def main(argv=None):
         return 1
     if args.from_sentences:
         items += items_from_sentences(args.from_sentences)
-    taken, verbs, english = load_state()
-    print(render(propose(items, taken, verbs, english)))
+    taken, verbs, pos_of, english_to_word = load_state()
+    print(render(propose(items, taken, verbs, pos_of, english_to_word)))
     return 0
 
 
