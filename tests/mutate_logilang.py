@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 D, P, F = "logilang/to_dafny.py", "logilang/parser.py", "logilang/dafny.py"
 C, S, K, E = "logilang/check.py", "logilang/trial/sentence.py", "logilang/contracts.py", "logilang/evaluate.py"
-T = "logilang/trial/speech.py"
+T, G = "logilang/trial/speech.py", "logilang/diagnose.py"
 MUTANTS = [
     ("nijo を ensures にする", D, '{c.kind} ", c.pos', '{"ensures" if c.kind == "requires" else c.kind} ", c.pos'),
     ("kuawo を requires にする", D, '{c.kind} ", c.pos', '{"requires" if c.kind == "ensures" else c.kind} ", c.pos'),
@@ -89,12 +89,18 @@ MUTANTS = [
     ("文章: 読めない文も証明済みにする", T, "status: str = \"unchecked\"", "status: str = \"proven\""),
     ("文章: 使った関数の誤りを見ない", T, "return self.silent(name) and all(self.silent(f) for f in used)", "return self.silent(name)"),
     ("文: epule と alo を取り違える", S, '_range("forall"', '_range("exists"'),
+    ("理由: 間違いを、条件の弱さと言う", G, "            if found:\n", "            if False:\n"),
+    ("理由: 不変条件を守らない状態を示す", G, "            if self.holds(conditions, new):", "            if True:"),
+    ("理由: Dafny が気づく範囲を知らない", G, "or not self.counted(st, names, start, new)", ""),
+    ("理由: 呼んだ手順の本当の結果だけを見る", G, "        if new != env:\n", "        new = env\n        if new != env:\n"),
+    ("理由: プログラムに書かれた数を試さない", G, "sorted(constants(program.items))[:40]", "[]"),
+    ("理由: mowo の中を見ない", E, "self.output.append([self.value(v, env) for v in st.values])", "pass"),
     ("点検: 空の配列しか試さない", K, "range(length + 1)", "range(1)"),
 ]
 
 
 def survives(folder, env, test):
-    return subprocess.run([sys.executable, "-m", "pytest", "-x", f"tests/{test}.py"], cwd=folder, env=env,
+    return subprocess.run([sys.executable, "-m", "pytest", "-x", *[f"tests/{x}.py" for x in test.split()]], cwd=folder, env=env,
                           capture_output=True).returncode == 0
 
 
@@ -111,7 +117,7 @@ def run(mutant):
         target.write_text(text.replace(old, new), encoding="utf-8")
         without = {**os.environ, "PATH": os.pathsep.join(p for p in os.environ["PATH"].split(os.pathsep)
                                                        if not (Path(p) / "dafny").exists())}
-        test = {S: "test_logilang_trial", C: "test_logilang_marks", K: "test_logilang_marks", E: "test_logilang_marks", T: "test_logilang_speech"}.get(path, "test_logilang")
+        test = {S: "test_logilang_trial", C: "test_logilang_marks", K: "test_logilang_marks", E: "test_logilang_marks test_logilang_diagnose", T: "test_logilang_speech", G: "test_logilang_diagnose"}.get(path, "test_logilang")
         if not survives(folder, without, test):
             return label, "Dafny なしで気づく"
         return label, "見逃す" if survives(folder, dict(os.environ), test) else "Dafny ありで気づく"
