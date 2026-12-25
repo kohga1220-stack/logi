@@ -1,0 +1,14 @@
+// おこづかいを毎日使い、足りなくなる前にやめる
+lunaja totala(sa: semuna<numa>): numa {
+  ipu |sa| == 0 { 0 } otepi { totala(sa[..|sa| - 1]) + sa[|sa| - 1] }
+}
+
+mutosa kesu(nokoli_a: numa, sa: semuna<numa>) leta (koto: numa, nokoli: numa)
+{
+  koto := 0;
+  nokoli := nokoli_a;
+  wailu koto < |sa| && nokoli >= sa[koto] {
+    nokoli := nokoli - sa[koto];
+    koto := koto + 1;
+  }
+}

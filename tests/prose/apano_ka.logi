@@ -1,0 +1,14 @@
+// 合格した人を前に、しなかった人を後ろに集める
+mutosa apano_ka(pona: semuna<numa>, totale: numa) leta (nue: semuna<numa>, koto: numa)
+{
+  nue := [];
+  koto := 0;
+  nekulo nete: semuna<numa> := [];
+  nekulo i_ta := 0;
+  wailu i_ta < |pona| {
+    ipu pona[i_ta] >= totale { nue := nue + [pona[i_ta]]; } otepi { nete := nete + [pona[i_ta]]; }
+    i_ta := i_ta + 1;
+  }
+  koto := |nue|;
+  nue := nue + nete;
+}

@@ -1,0 +1,14 @@
+// 2つのグループに、同じ人がいるか（二重のくり返し）
+mutosa sema(sa: semuna<numa>, ka: semuna<numa>) leta (alo_ka: pemija)
+{
+  alo_ka := lone;
+  nekulo pa_i := 0;
+  wailu pa_i < |sa| {
+    nekulo to_i := 0;
+    wailu to_i < |ka| {
+      ipu sa[pa_i] == ka[to_i] { alo_ka := tulue; }
+      to_i := to_i + 1;
+    }
+    pa_i := pa_i + 1;
+  }
+}

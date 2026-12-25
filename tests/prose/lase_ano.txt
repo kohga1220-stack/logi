@@ -1,0 +1,5 @@
+lase_ano:
+|pa_pona| pio moli lase tanute ni asumu.
+|pa_pona| pio seme tote |to_pona| asumu.
+ni no pio moli lase tanute posipa e posipa pio moli sumole tanute |pa_pona| pulonu.
+pote epule i inute 0..|pa_pona|, pa_pona[i] + to_pona[i] no pio moli lase tanute pa_pona[posipa] + to_pona[posipa] pulonu.

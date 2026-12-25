@@ -1,0 +1,14 @@
+mutosa lase_pona(pona: semuna<numa>) leta (lase_leta: numa)
+{
+  lase_leta := pona[0];
+  nekulo koto := 0;
+  wailu koto < |pona| {
+    ipu pona[koto] > lase_leta { lase_leta := pona[koto]; }
+    koto := koto + 1;
+  }
+}
+
+mutosa puwoja() {
+  nekulo leta_numa := lase_pona([62, 40, 75, 59]);
+  mowo leta_numa;
+}

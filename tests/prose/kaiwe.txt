@@ -1,0 +1,3 @@
+kaiwe:
+ipu le pio tulue, pote epule i inute 0..|sa|, sa[i] pio seme tote sa[|sa| - 1 - i] pulonu.
+ipu le pio lone, i ta sa[i] no pio seme tote sa[|sa| - 1 - i] alo inute 0..|sa| pulonu.

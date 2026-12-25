@@ -399,3 +399,8 @@ def test_membership_means_what_it_says(ka, holds, tmp_path):
         source = source.replace("jejo", "jejo ka[2] == 1; jejo", 1)
     dfy.write_text(translate(parse(source)).text, encoding="utf-8")
     assert dafny.verify(dfy).ok == holds
+
+
+def test_a_keyword_used_as_a_name_is_explained():
+    with pytest.raises(LogiError, match="「leta」は、この言語の決まった語"):
+        parse(MAIN.format("nekulo leta := 1;"))

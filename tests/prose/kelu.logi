@@ -1,0 +1,11 @@
+// 席を1つずつ左へずらし、先頭の人を終わりへ
+mutosa kelu(ole: semuna<numa>) leta (nue: semuna<numa>)
+{
+  nue := [];
+  nekulo koto := 1;
+  wailu koto < |ole| {
+    nue := nue + [ole[koto]];
+    koto := koto + 1;
+  }
+  nue := nue + [ole[0]];
+}

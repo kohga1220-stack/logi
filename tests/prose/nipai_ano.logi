@@ -1,0 +1,14 @@
+// 全員の点を2倍にすると、合計も2倍
+lunaja totala(sa: semuna<numa>): numa {
+  ipu |sa| == 0 { 0 } otepi { totala(sa[..|sa| - 1]) + sa[|sa| - 1] }
+}
+
+mutosa nipai_ano(sa: semuna<numa>) leta (nue: semuna<numa>, ano: numa)
+{
+  nue := [];
+  ano := 0;
+  wailu |nue| < |sa| {
+    ano := ano + 2 * sa[|nue|];
+    nue := nue + [2 * sa[|nue|]];
+  }
+}

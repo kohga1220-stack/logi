@@ -1,0 +1,10 @@
+// 2科目の合計が、いちばん高い人の番号
+mutosa lase_ano(pa_pona: semuna<numa>, to_pona: semuna<numa>) leta (posipa: numa)
+{
+  posipa := 0;
+  nekulo koto := 1;
+  wailu koto < |pa_pona| {
+    ipu pa_pona[koto] + to_pona[koto] > pa_pona[posipa] + to_pona[posipa] { posipa := koto; }
+    koto := koto + 1;
+  }
+}

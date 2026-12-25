@@ -1,0 +1,5 @@
+kelu:
+|ole| pio moli lase tanute ni asumu.
+|nue| pio seme tote |ole| pulonu.
+nue[|nue| - 1] pio seme tote ole[0] pulonu.
+pote epule i inute 0..|ole| - 1, nue[i] pio seme tote ole[i + 1] pulonu.
