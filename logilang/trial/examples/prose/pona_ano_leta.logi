@@ -1,0 +1,66 @@
+// 道具が書き出したもの: python -m logilang.trial complete pona_ano.logi pona_ano.txt
+lunaja totala(pona_semuna: semuna<numa>): numa {
+  ipu |pona_semuna| == 0 { 0 } otepi { totala(pona_semuna[..|pona_semuna| - 1]) + pona_semuna[|pona_semuna| - 1] }
+}
+
+// 点の合計
+mutosa ano_pona(pona_semuna: semuna<numa>) leta (ano_leta: numa)
+  kuawo ano_leta == totala(pona_semuna)
+{
+  ano_leta := 0;
+  nekulo koto := 0;
+  wailu koto < |pona_semuna|
+    aloi koto <= |pona_semuna|
+    aloi ano_leta == totala(pona_semuna[..koto])
+  {
+    jejo pona_semuna[..koto + 1][..koto] == pona_semuna[..koto];
+    ano_leta := ano_leta + pona_semuna[koto];
+    koto := koto + 1;
+  }
+  jejo pona_semuna[..koto] == pona_semuna;
+}
+
+// いちばん高い点と、その場所
+mutosa lase_pona(pona_semuna: semuna<numa>) leta (lase_leta: numa, posipa: numa)
+  nijo |pona_semuna| > 0
+  kuawo 0 <= posipa && posipa < |pona_semuna|
+  kuawo pona_semuna[posipa] == lase_leta
+  kuawo epule i: 0..|pona_semuna| { pona_semuna[i] <= lase_leta }
+{
+  lase_leta, posipa := pona_semuna[0], 0;
+  nekulo koto := 1;
+  wailu koto < |pona_semuna|
+    aloi posipa < |pona_semuna|
+    aloi koto - 1 < |pona_semuna|
+    aloi pona_semuna[posipa] == lase_leta
+    aloi epule i: 0..koto { pona_semuna[i] <= lase_leta }
+  {
+    ipu pona_semuna[koto] > lase_leta { lase_leta, posipa := pona_semuna[koto], koto; }
+    koto := koto + 1;
+  }
+}
+
+// 全員が合格点（totale_numa）以上か
+mutosa epule_pona(pona_semuna: semuna<numa>, totale_numa: numa) leta (epule_leta: pemija)
+  kuawo epule_leta ==> epule i: 0..|pona_semuna| { pona_semuna[i] >= totale_numa }
+  kuawo !epule_leta ==> alo i: 0..|pona_semuna| { pona_semuna[i] < totale_numa }
+{
+  epule_leta := tulue;
+  nekulo koto := 0;
+  wailu koto < |pona_semuna|
+    aloi koto <= |pona_semuna|
+    aloi !epule_leta ==> alo i: 0..koto { pona_semuna[i] < totale_numa }
+    aloi epule_leta ==> epule i: 0..koto { pona_semuna[i] >= totale_numa }
+  {
+    ipu pona_semuna[koto] < totale_numa { epule_leta := lone; }
+    koto := koto + 1;
+  }
+}
+
+mutosa puwoja() {
+  nekulo pona_semuna := [62, 40, 75, 59];
+  nekulo ano_leta := ano_pona(pona_semuna);
+  nekulo lase_leta, posipa := lase_pona(pona_semuna);
+  nekulo epule_leta := epule_pona(pona_semuna, 40);
+  mowo ano_leta, lase_leta, posipa, epule_leta;
+}

@@ -3,6 +3,7 @@
   python -m logilang.trial verify ファイル.logi              # python -m logilang と同じ使い方（run、mark なども）
   python -m logilang.trial say ファイル.logi                 # 契約を Logi の文で読み上げ、証明の結果の印を付ける
   python -m logilang.trial tell ファイル.logi 文章.txt       # 文章の印が、証明の結果に合うかを確かめる（--write で直す）
+  python -m logilang.trial complete ファイル.logi 文章.txt   # 文章から、契約と不変条件を足したプログラムを作って出す
 """
 
 import sys
@@ -11,7 +12,7 @@ from pathlib import Path
 from .. import keywords
 from ..__main__ import main, report
 from ..errors import LogiError, ToolMissing
-from . import speech
+from . import complete, speech
 from .parser import parse
 
 
@@ -21,8 +22,10 @@ def talk(command, args):
     source, where = Path(path).read_text(encoding="utf-8"), path
     try:
         program = parse(source, table)
-        if command == "tell":
+        if command != "say":
             source, where = Path(rest[0]).read_text(encoding="utf-8"), rest[0]
+        if command == "complete":
+            return write_program(path, rest[0], table)
         return speech.main([command, *rest], program, table)
     except LogiError as e:
         report(where, source, e.pos, e.message)
@@ -32,9 +35,21 @@ def talk(command, args):
         return 3
 
 
+def write_program(path, prose, table):
+    """できたプログラムを標準出力に、文ごとの結果を標準エラーに出す。終了コード 0 は、全体が検証を通ったとき。"""
+    source, spoken, outcome = complete.complete(Path(path).read_text(encoding="utf-8"), Path(prose).read_text(encoding="utf-8"),
+                                                table, keywords.load_marks())
+    print(source, end="")
+    wrong = [x for x in spoken if x.claim != "assumed" and x.status != "proven" and not x.line]
+    for x in wrong:
+        print(f"{prose}:{x.pos.line}:{x.pos.col}: 足していない: {x.text}\n    {x.why}", file=sys.stderr)
+    print(f"検証: {'合格' if outcome.verdict.ok else '不合格'}（{outcome.verdict.summary}）", file=sys.stderr)
+    return 0 if outcome.verdict.ok and not wrong else 1
+
+
 if __name__ == "__main__":
     command, count = (sys.argv[1:2] or [""])[0], len(sys.argv) - 2
-    if command in ("say", "tell"):
+    if command in ("say", "tell", "complete"):
         if count < (1 if command == "say" else 2):
             sys.exit(__doc__)
         sys.exit(talk(command, sys.argv[2:]))

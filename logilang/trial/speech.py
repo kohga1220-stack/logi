@@ -42,7 +42,9 @@ class Spoken:
     why: str = ""             # 印の理由（日本語）
     status: str = "unchecked"
     notes: list = field(default_factory=list)
-    loops: list = field(default_factory=list)      # 一緒に足す不変条件（手順ごとに同じもの）
+    loops: list = field(default_factory=list)      # 一緒に足す不変条件 [(くり返し, 式)]（手順ごとに同じもの）
+    line: str = ""            # 契約に足せば検証を通る行
+    place: str | None = None  # その行の場所: last / first / None（ほかの行の後ろ）
 
 
 # --- 読み上げる ---
@@ -280,7 +282,7 @@ def advise(program, table, spoken, unknown, known_of, search):
                 changed = replace(program, items=[longer if i is methods[name] else i for i in program.items])
                 found = invariants.suggest(changed, longer, types[name], table)
                 if found is not None:
-                    fine[name] = [f"{loop.pos.line}行目の {table['while']} に: {table['invariant']} {unparse(e, table)}" for loop, e in found]
+                    fine[name] = found
     for x, found, here, goal in asked:
         m = methods[x.method]
         place = place_of(here)
@@ -297,8 +299,10 @@ def advise(program, table, spoken, unknown, known_of, search):
             at = "、".join(f"{p.name} = {contracts.show_value(v, table)}" for p, v in zip(m.params, found.args))
             x.why = f"「{m.name}」そのものが、{found.pos.line}行目で破れる" + (f"（{at} のとき）" if at else "") + "。先にプログラムを直す"
         elif place:
+            x.line, x.place = f"{table['ensures']} {unparse(goal, table)}", place
             x.why = f"契約に書いていないだけ。「{m.name}」の結果の条件の{ {'last': '最後', 'first': '最初'}[place] }に次の1行を足すと、検証を通る: {table['ensures']} {unparse(goal, table)}"
         elif x.method in fine:
+            x.line = f"{table['ensures']} {unparse(goal, table)}"
             more, x.loops = "と、くり返しの不変条件（下に示す）" if fine[x.method] else "", fine[x.method]
             x.why = (f"契約に書いていないだけ。「{m.name}」の結果の条件の最後に、ほかの文の行{more}と一緒に次の1行を足すと、検証を通る: "
                      f"{table['ensures']} {unparse(goal, table)}")
@@ -361,6 +365,10 @@ def show(expr, program):
         return next((c.text for c in program.conditions if c.expr is expr), "?")
 
 
+def show_loop(loop, e, table):
+    return f"{loop.pos.line}行目の {table['while']} に: {table['invariant']} {unparse(e, table)}"
+
+
 def lies(spoken):
     return [x for x in spoken if x.claim == "proven" and x.status != "proven"]
 
@@ -391,7 +399,7 @@ def main(argv, program, table):
         if x.claim or x.expr is not None:
             print(f"{path}:{x.pos.line}:{x.pos.col}: {words[x.status]} {x.text}\n    {x.why}" + "".join(f"。{n}" for n in x.notes))
     for name, loops in {x.method: x.loops for x in spoken if x.loops}.items():
-        print(f"「{name}」のくり返しに、一緒に足す行:\n" + "\n".join(f"    {line}" for line in loops))
+        print(f"「{name}」のくり返しに、一緒に足す行:\n" + "\n".join(f"    {show_loop(loop, e, table)}" for loop, e in loops))
     for x in lies(spoken):
         print(f"{path}:{x.pos.line}:{x.pos.col}: 偽りの印: 「{words['proven']}」とは言えない")
     return 1 if lies(spoken) else 0

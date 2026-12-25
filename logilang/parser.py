@@ -173,8 +173,9 @@ class Parser:
         params = self.params()
         results = self.params() if self.take("returns") else []
         clauses = self.clauses("requires", "ensures", "decreases")
+        start = self.tok.pos
         body, end = self.block()
-        return s.Method(name.text, params, results, clauses, body, name.pos, end)
+        return s.Method(name.text, params, results, clauses, body, name.pos, end, start)
 
     def function(self):
         self.next()
@@ -204,7 +205,8 @@ class Parser:
             self.next()
             cond = self.expr()
             clauses = self.clauses("invariant", "decreases")
-            return s.While(cond, clauses, self.block()[0], t.pos)
+            start = self.tok.pos
+            return s.While(cond, clauses, self.block()[0], t.pos, start)
         node = self.simple()
         self.expect(";", "文の終わり")
         return node

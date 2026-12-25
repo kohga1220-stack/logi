@@ -73,9 +73,10 @@ $ python -m logilang.trial tell logilang/examples/ok/10_satuso.logi 文章.txt
 | 場所が配列の中なら、その点は目当ての数と同じ | `unusu` | 間違い。プログラムを動かして、同じでない例を具体的な値で示す |
 | このプログラムは速い | `unusu` | プログラムの条件として読めない |
 
-使い方は2つです。
+使い方は3つです。
 
 - `python -m logilang.trial say ファイル.logi`: 契約を文にして読み上げ、証明の結果の印を付ける。書くのは式のままでよい。例題13本の契約の条件37個は、すべて文になる。1個（真偽の値が、比較の結果と同じ、という条件）は、「本当なら〜」「間違いなら〜」の2文に分ける。
+- `python -m logilang.trial complete ファイル.logi 文章.txt`: 契約のないプログラムと文章から、契約と証明の行が入ったプログラムを書き出す（下の「文章から、契約に足りない行を見つける」）。
 - `python -m logilang.trial tell ファイル.logi 文章.txt`: 人が書いた文章の印を確かめる。`--write` で、認められる印に直す。
 
 ### 印の決まり
@@ -135,6 +136,21 @@ $ python -m logilang.trial tell logilang/trial/examples/prose/koto_pona.logi log
 - この数は、候補の作り方を直しながら測ったので、高めに出ている。直す前に、初めて見るプログラムで通ったのは、あとから書いた26個のうち17個だった。
 
 たとえば、2倍にした配列を作る手順（`tests/loops/nipai.logi`）は、契約と証明の行をすべて消しても、「`|nue|` は `|sa|` と同じだ」「すべての `i` について、`nue[i]` は `2 * sa[i]` と同じだ」の2文だけで、証明つきになります。
+
+**プログラム全体を書き出す**こともできます。文章の仮定（`asumu`）は `nijo` に、正しい文は `kuawo` に、くり返しに要る条件は `aloi` になります。間違った文は入れず、反例を言います。書き出す前に、全体をもう一度検証します。
+
+```
+$ python -m logilang.trial complete 中身.logi 文章.txt > できた.logi
+文章.txt:6:1: 足していない: posipa pio moli sumole tanute |pona_semuna|
+    間違い。動かすと破れる: pona_semuna = []、talosa_numa = 0、posipa = 0
+検証: 合格（Dafny program verifier finished with 4 verified, 0 errors）
+```
+
+まとまった例が `logilang/trial/examples/prose/` にあります。1クラスの点の合計・いちばん高い点・全員が合格点以上かを求める3つの手順（`pona_ano.logi`、契約なし）と、8つの文（`pona_ano.txt`、1つはわざと間違い）から、16行の契約と不変条件が足されました（`pona_ano_leta.logi`）。1分ほどかかり、動かすと `236 75 2 tulue` と出ます。
+
+同じ36個で、前提条件・結果の条件・不変条件を全部消し、文章だけから作り直すと、できたプログラムの全体が検証を通ったのは32個でした（`python tests/drop_invariants.py complete 0 4`）。
+
+証明の行のうち、まだ人が書いているのは、配列の切り出しについての `jejo` です（例題と `tests/loops/` では、8本にあります）。
 
 できないこと: 文にしなかったことは、足りないとは言いません。何を保証したいかを決めるのは、人です。
 

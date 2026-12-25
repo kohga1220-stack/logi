@@ -172,6 +172,7 @@ class While:
     clauses: list
     body: list
     pos: Pos
+    start: Pos = None     # 本体の「{」の位置
 
 
 @dataclass
@@ -224,6 +225,7 @@ class Method:
     body: list
     pos: Pos
     end: Pos
+    start: Pos = None     # 本体の「{」の位置
 
 
 @dataclass
