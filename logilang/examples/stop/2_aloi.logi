@@ -1,0 +1,17 @@
+// 間違い: ループ不変条件が、本体を1回まわすと崩れる（koto_numa は lase_numa に届くので、< ではなく <= が正しい）。
+mutosa koto(lase_numa: numa) leta (koto_numa: numa)
+  nijo lase_numa > 0
+  kuawo koto_numa == lase_numa
+{
+  koto_numa := 0;
+  wailu koto_numa < lase_numa
+    aloi 0 <= koto_numa < lase_numa
+  {
+    koto_numa := koto_numa + 1;
+  }
+}
+
+mutosa puwoja() {
+  nekulo leta_numa := koto(3);
+  mowo leta_numa;
+}

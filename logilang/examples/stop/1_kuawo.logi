@@ -1,0 +1,15 @@
+// 間違い: 大きいほうを返すはずが、小さいほうを返している。結果の条件が証明できず、止まる。
+mutosa lase(pa_numa: numa, to_numa: numa) leta (lase_numa: numa)
+  kuawo lase_numa >= pa_numa && lase_numa >= to_numa
+{
+  ipu pa_numa >= to_numa {
+    lase_numa := to_numa;
+  } otepi {
+    lase_numa := pa_numa;
+  }
+}
+
+mutosa puwoja() {
+  nekulo leta_numa := lase(3, 8);
+  mowo leta_numa;
+}

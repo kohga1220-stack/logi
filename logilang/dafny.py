@@ -1,0 +1,87 @@
+"""Dafny を呼び出す。検証 → Python への変換 → 実行。検証に通らないプログラムは、変換も実行もしない。"""
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+from .errors import ToolMissing
+
+FINISHED = re.compile(r"finished with (\d+) verified, 0 errors\s*$")
+
+
+@dataclass
+class Diagnostic:
+    line: int | None          # Dafny のソースの行（1始まり）
+    character: int            # 桁（0始まり）
+    message: str
+    related: list             # [(行, 桁, 文)]
+
+
+@dataclass
+class Verdict:
+    ok: bool
+    summary: str
+    diagnostics: list
+
+
+def find_dafny():
+    name = os.environ.get("LOGI_DAFNY") or "dafny"
+    path = shutil.which(name)
+    if not path:
+        raise ToolMissing(f"Dafny が見つかりません（{name}）。入れ方は logilang/README.md を見てください")
+    return path
+
+
+def solver_option():
+    z3 = os.environ.get("LOGI_Z3")
+    return ["--solver-path", z3] if z3 else []
+
+
+def call(args):
+    try:
+        return subprocess.run(args, capture_output=True, text=True, encoding="utf-8")
+    except OSError as e:
+        raise ToolMissing(f"Dafny を起動できません: {e}") from e
+
+
+def verify(dfy):
+    """検証する。合格とするのは、終了コードが 0 で、誤りの報告がなく、Dafny が「0 errors」と言ったときだけ。"""
+    done = call([find_dafny(), "verify", "--json-output", *solver_option(), str(dfy)])
+    diagnostics, summary, other = [], "", []
+    for line in done.stdout.splitlines():
+        try:
+            entry = json.loads(line)
+            value = entry["value"]
+            if entry["type"] == "diagnostic":
+                start = value["location"]["range"]["start"]
+                related = [(r["location"]["range"]["start"]["line"], r["location"]["range"]["start"]["character"],
+                            r["defaultFormatMessage"]) for r in value.get("relatedInformation", [])]
+                diagnostics.append(Diagnostic(start["line"], start["character"], value["defaultFormatMessage"], related))
+            elif entry["type"] == "status":
+                summary = value.strip()
+        except (ValueError, KeyError, TypeError):
+            if line.strip():
+                other.append(line.strip())
+    ok = done.returncode == 0 and not diagnostics and bool(FINISHED.search(summary))
+    if not ok and not diagnostics:
+        detail = "\n".join(x for x in [*other, summary, done.stderr.strip()] if x)
+        diagnostics.append(Diagnostic(None, 0, detail or f"Dafny が終了コード {done.returncode} で終わりました", []))
+    return Verdict(ok, summary, diagnostics)
+
+
+def to_python(dfy):
+    """検証済みの Dafny のソースを Python にする。Dafny は、ここでもう一度検証してから変換する。フォルダのパスを返す。"""
+    done = call([find_dafny(), "translate", "py", "--include-runtime", *solver_option(), str(dfy)])
+    out = Path(dfy).with_name(Path(dfy).stem + "-py")
+    if done.returncode != 0 or not (out / "__main__.py").exists():
+        raise RuntimeError("Python に変換できませんでした:\n" + (done.stdout + done.stderr).strip())
+    return out
+
+
+def run_python(folder):
+    return subprocess.run([sys.executable, "-I", str(folder)]).returncode

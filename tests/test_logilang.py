@@ -1,0 +1,278 @@
+"""logilang（Logi で書く → Dafny で検証 → Python で動かす）の試験。
+
+本物の Dafny を使う試験は、dafny がない環境では飛ばす（入れ方は logilang/README.md）。
+"""
+
+import csv
+import re
+import shutil
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import pytest
+
+import logilang_random
+from logilang import __main__ as cli
+from logilang import dafny, keywords
+from logilang.errors import LogiError
+from logilang.parser import parse
+from logilang.to_dafny import translate
+
+ROOT = Path(__file__).resolve().parent.parent
+OK = ROOT / "logilang" / "examples" / "ok"
+STOP = ROOT / "logilang" / "examples" / "stop"
+MAIN = "mutosa puwoja() {{ {} }}"
+
+
+def to_dafny(source):
+    return translate(parse(source))
+
+
+def flat(source):
+    return " ".join(to_dafny(source).text.split())
+
+
+# --- キーワード表 ---
+
+def test_keyword_table_matches_dictionary():
+    """「辞書」と書いた語は、品詞と意味が辞書と同じ。「仮の語」は、辞書に登録済みのように書かない。"""
+    with (ROOT / "dictionary" / "final.csv").open(newline="", encoding="utf-8") as f:
+        words = {r["regenerated"]: r for r in csv.DictReader(f) if r["status"] == "active"}
+    for row in keywords.load_rows():
+        assert row["origin"] in ("辞書", "仮の語")
+        if row["origin"] == "辞書":
+            entry = words[row["word"]]
+            assert entry["pos"] == row["pos"], row
+            assert set(row["meaning_ja"].split("/")) <= set(entry["meaning_ja"].split("/")), row
+
+
+def test_readme_lists_every_keyword():
+    text = (ROOT / "logilang" / "README.md").read_text(encoding="utf-8")
+    for row in keywords.load_rows():
+        assert re.search(rf"^\| .*`{row['word']}` \| {row['origin']} \|", text, flags=re.M), row["word"]
+
+
+def test_changing_a_word_needs_only_the_table():
+    table = {**keywords.load(), "while": "lepito"}
+    source = MAIN.format("lepito lone { }")
+    assert "while false" in translate(parse(source, table), table).text
+
+
+def test_broken_table_is_rejected(tmp_path):
+    text = keywords.TABLE.read_text(encoding="utf-8")
+    for old, new in [("ipu,", "wailu,"), ("ipu,", "if,"), ("\nif,ipu,", "\nwhen,ipu,")]:
+        bad = tmp_path / "k.csv"
+        bad.write_text(text.replace(old, new, 1), encoding="utf-8")
+        with pytest.raises(ValueError):
+            keywords.load(bad)
+
+
+# --- 変換 ---
+
+def test_precedence_is_made_explicit():
+    assert "print (1 + (2 * 3))" in flat(MAIN.format("mowo 1 + 2 * 3;"))
+    assert "print ((1 - 2) - 3)" in flat(MAIN.format("mowo 1 - 2 - 3;"))
+    out = flat("lunaja a(i: numa, u: pemija): pemija { !u && 0 <= i < 9 ==> u ==> i % 2 == 0 }")
+    assert "((((!u) && (0 <= i < 9))) ==> " not in out      # 余分な括弧を増やさない
+    assert "(((!u) && (0 <= i < 9)) ==> (u ==> ((i % 2) == 0)))" in out
+
+
+def test_booleans_are_printed_as_logi_words():
+    assert '(if (1 < 2) then "tulue" else "lone")' in flat(MAIN.format("mowo 1 < 2;"))
+
+
+def test_decreases_clauses_become_one_tuple():
+    out = flat("mutosa a(i: numa, u: numa) nijo i > 0 tekupo i, u kuawo tulue tekupo 0 { }")
+    assert "requires (i > 0) decreases i, u, 0 ensures true" in out
+
+
+@pytest.mark.parametrize("source, line, col, words", [
+    ("mutosa puwoja() {\n  mowo i;\n}", 2, 8, "宣言がありません"),
+    ("mutosa puwoja() {\n  mowo 1 + tulue;\n}", 2, 12, "pemija"),
+    ("mutosa puwoja() {\n  mowo 1\n}", 3, 1, "「;」が必要"),
+    ("mutosa puwoja() {\n  mowo 1;", 2, 10, "「}」が足りません"),
+    ("mutosa puwoja() { nekulo i := 0; nekulo i := 1; }", 1, 41, "もう使われています"),
+    ("mutosa puwoja() { nekulo i; }", 1, 27, "最初の値"),
+    ("mutosa puwoja() { nekulo i: pemija := 0; }", 1, 26, "pemija"),
+    ("mutosa puwoja() { ipu tulue { nekulo i := 0; } mowo i; }", 1, 53, "宣言がありません"),
+    ("mutosa a(i: numa) { i := 0; }", 1, 21, "引数「i」"),
+    ("mutosa a() leta (i: numa) nijo i > 0 { i := 0; }", 1, 32, "宣言がありません"),
+    ("mutosa a() leta (i: numa) { i := 0; } mutosa e() { mowo a(); }", 1, 57, "式の中では呼べません"),
+    ("mutosa a() leta (i: numa) { i := 0; } mutosa e() { a(); }", 1, 52, "受け取る名前"),
+    ("mutosa puwoja(i: numa) { }", 1, 8, "入口"),
+    ("mutosa puwoja() nijo lone { }", 1, 8, "入口"),
+    ("mutosa sum() { }", 1, 8, "音の規則"),
+    ("mutosa a() { mowo tulue && lone || tulue; }", 1, 33, "括弧"),
+    ("mutosa a() { mowo 1 < 3 > 2; }", 1, 25, "続けて書ける"),
+    ("mutosa a() { mowo \"a\"; }", 1, 19, "使えない文字"),
+    ("mowo 1;", 1, 1, "いちばん外側"),
+])
+def test_mistakes_are_reported_at_the_logi_position(source, line, col, words):
+    with pytest.raises(LogiError) as e:
+        to_dafny(source)
+    assert (e.value.pos.line, e.value.pos.col) == (line, col)
+    assert words in e.value.message
+
+
+@pytest.mark.parametrize("statement", ["assume lone;", "expect lone;", "{:axiom}", "mowo 1; } method X() {"])
+def test_dafny_cannot_be_smuggled_in(statement):
+    """証明を飛ばす Dafny の書き方（assume など）は、Logi のソースからは出せない。"""
+    with pytest.raises(LogiError):
+        to_dafny(MAIN.format(statement))
+
+
+# --- 検証に通らなければ実行しない（偽の Dafny で、合格の条件そのものを確かめる）---
+
+FAKE = """#!{python}
+import pathlib, sys
+if sys.argv[1] == "translate":
+    out = pathlib.Path(sys.argv[-1]).with_name("program-py")
+    out.mkdir()
+    (out / "__main__.py").write_text("import pathlib; pathlib.Path({ran!r}).touch()")
+    sys.exit(0)
+print({stdout!r})
+sys.exit({code})
+"""
+GOOD = '{"type":"status","value":"Dafny program verifier finished with 1 verified, 0 errors"}'
+
+REPORT = ('{"type":"diagnostic","value":{"location":{"range":{"start":{"line":1,"character":0}}},'
+          '"defaultFormatMessage":"assertion might not hold"}}')
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="実行できるスクリプトを偽の Dafny にする")
+@pytest.mark.parametrize("stdout, code, runs", [
+    (GOOD, 0, True),
+    (GOOD, 4, False),                                                    # 終了コードが失敗
+    (GOOD.replace("0 errors", "1 error"), 0, False),
+    (GOOD.replace("0 errors", "0 errors, 1 time out"), 0, False),        # 時間切れは合格ではない
+    (REPORT + "\n" + GOOD, 0, False),                                     # 誤りの報告が1つでもあれば合格ではない
+    ("", 0, False),                                                      # 何も言わないのは合格ではない
+    ("壊れた出力", 0, False),
+])
+def test_python_runs_only_after_a_clean_verdict(tmp_path, monkeypatch, capfd, stdout, code, runs):
+    ran = tmp_path / "ran"
+    fake = tmp_path / "dafny"
+    fake.write_text(FAKE.format(python=sys.executable, ran=str(ran), stdout=stdout, code=code), encoding="utf-8")
+    fake.chmod(0o755)
+    monkeypatch.setenv("LOGI_DAFNY", str(fake))
+    status = cli.main(["run", str(OK / "1_lase.logi")])
+    assert ran.exists() is runs
+    assert (status == 0) is runs
+    assert ("不合格" in capfd.readouterr().err) is not runs
+
+
+def test_missing_dafny_is_not_a_pass(monkeypatch, capsys):
+    monkeypatch.setenv("LOGI_DAFNY", "no-such-dafny")
+    assert cli.main(["run", str(OK / "1_lase.logi")]) == 3
+    assert "合格" not in capsys.readouterr().err
+
+
+# --- 本物の Dafny ---
+
+real = pytest.mark.skipif(shutil.which("dafny") is None, reason="dafny が入っていない")
+EXPECTED = {"1_lase": "8\n", "2_totala": "5050\n", "3_tipito": "3 2\nlone\n"}
+STOPS_AT = {"1_kuawo": (3, "結果の条件"), "2_aloi": (8, "不変条件"), "3_nijo": (10, "前提条件"), "4_tekupo": (4, "減る値")}
+
+
+def run_cli(path, keep):
+    """別のプロセスで動かす（並べて実行できるように）。"""
+    import subprocess
+    return subprocess.run([sys.executable, "-m", "logilang", "run", str(path), "--keep", str(keep)],
+                          cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+
+
+@pytest.fixture(scope="module")
+def results(tmp_path_factory):
+    base = tmp_path_factory.mktemp("logilang")
+    extra = base / "extra.logi"
+    extra.write_text(EXTRA, encoding="utf-8")
+    files = {p.stem: p for p in [*OK.glob("*.logi"), *STOP.glob("*.logi"), extra]}
+    for name, text in {**{f"random{s}": logilang_random.program(s)[0] for s in SEEDS},
+                       "true": conditions_program(True), "false": conditions_program(False)}.items():
+        files[name] = base / f"{name}.logi"
+        files[name].write_text(text, encoding="utf-8")
+    with ThreadPoolExecutor(3) as pool:
+        done = pool.map(lambda kv: run_cli(kv[1], base / kv[0]), files.items())
+        return {name: (d, base / name) for name, d in zip(files, done)}
+
+
+SEEDS = (1, 2)
+
+
+def conditions_program(truth):
+    """値の決まった変数についての条件を、1つずつ別の手順で jejo に渡す。truth=False なら、すべて偽の条件。"""
+    functions, head, conditions = logilang_random.assertions(7)
+    lines = [*functions]
+    for n, (text, value) in enumerate(conditions):
+        condition = text if value == truth else f"!({text})"
+        lines += [f"mutosa {logilang_random.name(n)}() {{", *head, f"  jejo {condition};", "}"]
+    return "\n".join([*lines, "mutosa puwoja() { }"]) + "\n"
+
+
+# 例にない書き方: if の式、真偽値の引数、負の数の割り算、途中の letulo、値の入れ替え、入れ子の if、複数の減る値、Dafny の語と同じ形の名前 to
+EXTRA = """
+lunaja lase(i: numa, u: numa): numa { ipu i >= u { i } otepi ipu i == u { i } otepi { u } }
+mutosa ito(u: pemija) leta (i: numa) kuawo u ==> i == 1 kuawo !u ==> i == 2 {
+  i := 1;
+  ipu u { letulo; }
+  i := 2;
+}
+mutosa koto(i: numa, u: numa) nijo i >= 0 && u >= 0 tekupo i, u {
+  ipu u > 0 { koto(i, u - 1); } otepi ipu i > 0 { koto(i - 1, 3); } otepi { mowo 0; }
+}
+mutosa puwoja() {
+  nekulo to := lase(-4, 7);
+  nekulo i := ito(lone);
+  to, i := i, to;
+  to, i := i, to;
+  jejo i == 2 && -7 / 2 == -4 && -7 % 2 == 1;
+  mowo to, i, -7 / 2, -7 % 2, !tulue, 007;
+  koto(2, 1);
+}
+"""
+
+
+@real
+def test_every_example_is_covered():
+    assert {p.stem for p in OK.glob("*.logi")} == set(EXPECTED)
+    assert {p.stem for p in STOP.glob("*.logi")} == set(STOPS_AT)
+
+
+@real
+@pytest.mark.parametrize("name, output", [*EXPECTED.items(), ("extra", "7 2 -4 1 lone 7\n0\n")])
+def test_proved_programs_run(results, name, output):
+    done, folder = results[name]
+    assert done.returncode == 0, done.stderr
+    assert done.stdout == output
+    assert "検証: 合格" in done.stderr
+    assert (folder / "program-py" / "__main__.py").exists()
+
+
+@real
+@pytest.mark.parametrize("name", STOPS_AT)
+def test_unproved_programs_stop_before_python(results, name):
+    done, folder = results[name]
+    line, words = STOPS_AT[name]
+    assert done.returncode == 1
+    assert done.stdout == ""                                             # 何も実行していない
+    assert [p.name for p in folder.iterdir()] == ["program.dfy"]         # Python も作っていない
+    assert re.search(rf"{name}\.logi:{line}:\d+: .*{words}", done.stderr), done.stderr
+
+
+@real
+@pytest.mark.parametrize("seed", SEEDS)
+def test_random_programs_print_what_python_computes(results, seed):
+    """変換器とは別に計算した値と、証明を通して動かした結果が同じになる。"""
+    done, _ = results[f"random{seed}"]
+    assert done.returncode == 0, done.stderr
+    assert done.stdout == logilang_random.program(seed)[1]
+
+
+@real
+def test_true_conditions_are_proved_and_false_ones_are_not(results):
+    assert results["true"][0].returncode == 0, results["true"][0].stderr
+    source = conditions_program(False).splitlines()
+    wanted = {n for n, line in enumerate(source, 1) if line.startswith("  jejo")}
+    got = {int(n) for n in re.findall(r"false\.logi:(\d+):\d+: 確認する条件", results["false"][0].stderr)}
+    assert len(wanted) == 60 and got == wanted
