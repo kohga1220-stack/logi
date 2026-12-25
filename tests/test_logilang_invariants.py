@@ -227,3 +227,13 @@ def test_a_body_is_made_safe_even_when_no_sentence_holds():
     assert not outcome.verdict.ok
     [(pos, text)] = complete.reasons(made, outcome, TABLE)
     assert "ano := ano + pona[koto]" in made.split("\n")[pos.line - 1] and "長さ 1 の配列の 1 番を使う" in text
+
+
+def test_bound_names_do_not_make_two_candidates():
+    """範囲の変数の名前だけが違う候補は、1つとして数える。中の変数が入れかわったものは、別の条件。"""
+    def key(text):
+        [m] = parse(f"mutosa a(sa: semuna<numa>) leta (ka: semuna<numa>)\n  kuawo {text}\n{{ ka := sa; }}").items
+        return invariants.unnamed(m.clauses[0].expr)
+    same = key("epule i: 0..|sa| { alo u: 0..|ka| { ka[u] == sa[i] } }")
+    assert same == key("epule pusi: 0..|sa| { alo i: 0..|ka| { ka[i] == sa[pusi] } }")
+    assert same != key("epule i: 0..|sa| { alo u: 0..|ka| { ka[i] == sa[u] } }")

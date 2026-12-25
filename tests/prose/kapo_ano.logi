@@ -1,0 +1,14 @@
+// 買い物の合計: 値段と個数をかけて、全部足す
+lunaja kapola(sa: semuna<numa>, ka: semuna<numa>): numa nijo |sa| == |ka| {
+  ipu |sa| == 0 { 0 } otepi { kapola(sa[..|sa| - 1], ka[..|ka| - 1]) + sa[|sa| - 1] * ka[|ka| - 1] }
+}
+
+mutosa kapo_ano(sa: semuna<numa>, ka: semuna<numa>) leta (ano: numa)
+{
+  ano := 0;
+  nekulo koto := 0;
+  wailu koto < |sa| {
+    ano := ano + sa[koto] * ka[koto];
+    koto := koto + 1;
+  }
+}

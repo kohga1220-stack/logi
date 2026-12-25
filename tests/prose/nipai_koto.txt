@@ -1,0 +1,5 @@
+nipai_koto:
+nu pio moli lase tanute ni asumu.
+koto no pio moli sumole tanute ni pulonu.
+nipaila(koto) no pio moli lase tanute nu pulonu.
+nu pio moli sumole tanute nipaila(koto + 1) pulonu.

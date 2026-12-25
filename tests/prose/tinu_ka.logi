@@ -1,0 +1,10 @@
+// 点が、小さい順に並んでいるかを調べる
+mutosa tinu_ka(pona: semuna<numa>) leta (alo_ka: pemija)
+{
+  alo_ka := tulue;
+  nekulo koto := 0;
+  wailu koto + 1 < |pona| {
+    ipu pona[koto] > pona[koto + 1] { alo_ka := lone; }
+    koto := koto + 1;
+  }
+}

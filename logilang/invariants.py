@@ -90,6 +90,18 @@ def compare(a, op, b):
     return s.Compare([a, b], [(op, NOWHERE)], NOWHERE)
 
 
+def unnamed(e, depth=0):
+    """範囲の変数の名前だけが違う条件を、同じ文字列にしたもの。"""
+    def change(x):
+        if not isinstance(x, s.Quantifier):
+            return None
+        new = {r.name: f"'{depth + k}" for k, r in enumerate(x.ranges)}
+        body = swap([[(r.low, r.high) for r in x.ranges], x.body], lambda y: name(new[y.name]) if isinstance(y, s.Name) and y.name in new else None)
+        ranges = [s.Range(new[r.name], low, high, NOWHERE) for r, (low, high) in zip(x.ranges, body[0])]
+        return replace(x, ranges=ranges, body=swap(body[1], lambda y: s.Name(unnamed(y, depth + len(new)), NOWHERE) if isinstance(y, s.Quantifier) else None))
+    return unparse(swap(e, change))
+
+
 # --- 1. 作る ---
 
 def candidates(program, method, loop, scope, types):
@@ -180,8 +192,14 @@ def candidates(program, method, loop, scope, types):
         if types[a] == types[b] and a != b:
             i, size = fresh, s.Length(name(a), NOWHERE)
             same = compare(s.Index(name(a), name(i), NOWHERE), "==", s.Index(name(b), name(i), NOWHERE))
+            between = [(c, d) for c, d in product(steps, steps) if not isinstance(c, s.Length) and {x.name for x in inside(c) if isinstance(x, s.Name)}
+                       .isdisjoint(x.name for x in inside(d) if isinstance(x, s.Name))]       # 両端から進むとき: 間はまだ手つかず
             out += [s.Quantifier("forall", [s.Range(i, low, high, NOWHERE)], same, NOWHERE)
-                    for c in steps for low, high in ((number(0), c), (c, size))]
+                    for low, high in [r for c in steps for r in ((number(0), c), (c, size))] + between]
+    for a, b in combinations(counted, 2):                                                     # 両端から進むとき: 2つの番号の和は変わらない
+        total = s.Binary("+", a, b, NOWHERE)
+        out += [compare(total, "==", y) for x in limits[2:] if unparse(x) not in (a.name, b.name)
+                for y in (x, s.Binary("-", x, number(1), NOWHERE), s.Binary("+", x, number(1), NOWHERE))]
     for g in goals:
         if isinstance(g, s.Compare) and g.ops[0][0] == "==" and isinstance(g.operands[0], s.Name) and g.operands[0].name in moving:
             so_far, whole = g.operands                                                        # いまの値と残りを合わせると、いつも答え
@@ -189,6 +207,9 @@ def candidates(program, method, loop, scope, types):
                 if so_far.name not in (a.name, b.name):
                     out.append(compare(s.Binary("+", so_far, s.Binary("*", a, b, NOWHERE), NOWHERE), "==", whole))
                     out += [compare(s.Binary(op, so_far, a, NOWHERE), "==", whole) for op in "+*"]
+            if isinstance(whole, s.Call):                                                     # いまの値と、残りについての関数の値を合わせると、いつも答え
+                out += [compare(s.Binary(op, so_far, replace(whole, args=[c if x is y else x for x in whole.args]), NOWHERE), "==", whole)
+                        for y in whole.args if isinstance(y, s.Name) and types.get(y.name) == "int" for c in counted if c != so_far for op in "+*"]
         for q in [x for x in inside(g) if isinstance(x, s.Quantifier) and len(x.ranges) == 1]:
             for call, c, v in product([x for x in inside(q.body) if isinstance(x, s.Call)], steps, counted):
                 here = q.ranges[0].name
@@ -565,8 +586,8 @@ def suggest(program, method, types, table):
             continue
         scope = [n for n, v in states[id(st)][0].items() if v is not None]
         moving = sorted(n for n in assigned(st.body) if n in scope)
-        found = {unparse(e): e for e in candidates(program, method, st, scope, types) + lines(states[id(st)], moving, types)}
-        said = {unparse(c.expr) for c in st.clauses}
+        found = {unnamed(e): e for e in candidates(program, method, st, scope, types) + lines(states[id(st)], moving, types)}
+        said = {unnamed(c.expr) for c in st.clauses}
         for e in sift(program, [e for k, e in found.items() if k not in said], states[id(st)], moving, types):
             ideas.append(Idea(st, e, Pos(0, len(ideas) + 1)))
         for where, e in hints(program, method, st, scope, types):

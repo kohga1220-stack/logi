@@ -1,0 +1,4 @@
+lepepa_ano:
+|nue| pio seme tote |ole| pulonu.
+pote epule i inute 0..|ole|, nue[i] pio seme tote ole[|ole| - 1 - i] pulonu.
+kojuja(nue) pio seme tote kojuja(ole) pulonu.
