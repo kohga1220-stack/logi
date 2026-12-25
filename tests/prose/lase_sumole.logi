@@ -1,0 +1,10 @@
+// いちばん高い点と、いちばん低い点を、1回のくり返しで両方求める
+mutosa lase_sumole(pona: semuna<numa>) leta (lase_leta: numa, sumole_leta: numa)
+{
+  lase_leta, sumole_leta := pona[0], pona[0];
+  nekulo koto := |pona|;
+  wailu koto > 1 {
+    koto := koto - 1;
+    ipu pona[koto] > lase_leta { lase_leta := pona[koto]; } otepi ipu pona[koto] < sumole_leta { sumole_leta := pona[koto]; }
+  }
+}

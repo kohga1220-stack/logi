@@ -1,0 +1,5 @@
+kelasu_nu:
+ni no pio moli lase tanute posipa e posipa pio moli sumole tanute |pona| asumu.
+nue pio seme tote lasela(pona, pona[posipa]) + 1 pulonu.
+nue no pio moli sumole tanute 1 pulonu.
+nue no pio moli lase tanute |pona| pulonu.

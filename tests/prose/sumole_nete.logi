@@ -1,0 +1,10 @@
+// いちばん低い点の、いちばん後ろの場所
+mutosa sumole_nete(pona: semuna<numa>) leta (posipa: numa)
+{
+  posipa := 0;
+  nekulo koto := 1;
+  wailu koto < |pona| {
+    ipu pona[koto] <= pona[posipa] { posipa := koto; }
+    koto := koto + 1;
+  }
+}

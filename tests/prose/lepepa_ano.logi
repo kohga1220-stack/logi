@@ -1,0 +1,12 @@
+// 並びを、その場で逆さにする（両端から入れかえる）
+mutosa lepepa_ano(ole: semuna<numa>) leta (nue: semuna<numa>)
+{
+  nue := ole;
+  nekulo le := 0;
+  nekulo li := |ole| - 1;
+  wailu le < li {
+    nue[le], nue[li] := nue[li], nue[le];
+    le := le + 1;
+    li := li - 1;
+  }
+}

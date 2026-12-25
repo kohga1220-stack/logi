@@ -1,0 +1,14 @@
+// 各けたの数の合計（125 なら 8）
+lunaja kele(i: numa): numa nijo i >= 0 {
+  ipu i == 0 { 0 } otepi { kele(i / 10) + i % 10 }
+}
+
+mutosa totala_pulu(nu: numa) leta (ano: numa)
+{
+  ano := 0;
+  nekulo nokoli := nu;
+  wailu nokoli > 0 {
+    ano := ano + nokoli % 10;
+    nokoli := nokoli / 10;
+  }
+}

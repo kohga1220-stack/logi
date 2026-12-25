@@ -1,0 +1,11 @@
+// 点を0から100の間に収め、直した人の数も返す
+mutosa nesulo_to(pona: semuna<numa>) leta (nue: semuna<numa>, nete: numa)
+{
+  nue := [];
+  nete := 0;
+  wailu |nue| < |pona| {
+    nekulo i_ta := pona[|nue|];
+    ipu i_ta < 0 { i_ta := 0; nete := nete + 1; } otepi ipu i_ta > 100 { i_ta := 100; nete := nete + 1; }
+    nue := nue + [i_ta];
+  }
+}

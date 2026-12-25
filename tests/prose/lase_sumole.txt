@@ -1,0 +1,6 @@
+lase_sumole:
+|pona| pio moli lase tanute ni asumu.
+pote epule i inute 0..|pona|, pona[i] no pio moli lase tanute lase_leta e pona[i] no pio moli sumole tanute sumole_leta pulonu.
+i ta pona[i] pio seme tote lase_leta alo inute 0..|pona| pulonu.
+i ta pona[i] pio seme tote sumole_leta alo inute 0..|pona| pulonu.
+sumole_leta no pio moli lase tanute lase_leta pulonu.

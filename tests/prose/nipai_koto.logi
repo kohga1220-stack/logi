@@ -1,0 +1,14 @@
+// 何回半分にすると 1 になるか。2 を何回かけたか、の定義と合わせる
+lunaja nipaila(i: numa): numa nijo i >= 0 {
+  ipu i == 0 { 1 } otepi { 2 * nipaila(i - 1) }
+}
+
+mutosa nipai_koto(nu: numa) leta (koto: numa)
+{
+  koto := 0;
+  nekulo le := 1;
+  wailu le * 2 <= nu {
+    le := le * 2;
+    koto := koto + 1;
+  }
+}

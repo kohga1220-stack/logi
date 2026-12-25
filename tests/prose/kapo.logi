@@ -1,0 +1,14 @@
+// 1 から nu までを全部かける（階乗）。下へ数える
+lunaja kapo_i(i: numa): numa nijo i >= 0 {
+  ipu i == 0 { 1 } otepi { kapo_i(i - 1) * i }
+}
+
+mutosa kapo(nu: numa) leta (ano: numa)
+{
+  ano := 1;
+  nekulo koto := 0;
+  wailu koto < nu {
+    koto := koto + 1;
+    ano := ano * koto;
+  }
+}

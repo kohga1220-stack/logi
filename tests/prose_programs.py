@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT))
 
 from logilang import contracts, invariants, keywords     # noqa: E402
 from logilang import syntax as s                       # noqa: E402
+from logilang.diagnose import constants                # noqa: E402
 from logilang.errors import LogiError                  # noqa: E402
 from logilang.evaluate import Budget, Runner, Undefined, Violation        # noqa: E402
 from logilang.parser import parse                      # noqa: E402
@@ -47,9 +48,10 @@ def broken(source, seed):
 def runs(source, seed):
     """できたプログラムを、条件を確かめながら動かす。(動かした回数, 破れた条件か None)。"""
     program, r, count = parse(source), random.Random(seed), 0
+    special = sorted(constants(program.items))
     for m in [i for i in program.items if isinstance(i, s.Method)]:
         for _ in range(400):
-            args = [invariants.larger(p.type, r) if r.random() < 0.5 else r.choice(list(contracts.small(p.type, (3, 3, 1)))) for p in m.params]
+            args = [contracts.larger(p.type, r, special) if r.random() < 0.5 else r.choice(list(contracts.small(p.type, (3, 3, 1)))) for p in m.params]
             try:
                 Runner(program, 20_000).call(m.name, args)
                 count += 1

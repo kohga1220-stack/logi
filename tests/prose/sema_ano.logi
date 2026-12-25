@@ -1,0 +1,14 @@
+// 平均からのずれの合計。平均 × 人数 = 合計 のとき、ずれを全部足すと 0
+lunaja totala(sa: semuna<numa>): numa {
+  ipu |sa| == 0 { 0 } otepi { totala(sa[..|sa| - 1]) + sa[|sa| - 1] }
+}
+
+mutosa sema_ano(pona: semuna<numa>, ano: numa) leta (nue: numa)
+{
+  nue := 0;
+  nekulo koto := 0;
+  wailu koto < |pona| {
+    nue := nue + (pona[koto] - ano);
+    koto := koto + 1;
+  }
+}

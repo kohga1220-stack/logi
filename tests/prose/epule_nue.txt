@@ -1,0 +1,4 @@
+epule_nue:
+|nue| pio seme tote |sa| pulonu.
+pote epule i inute 0..|sa|, ipu sa[i] pio seme tote ole_nu, nue[i] pio seme tote nue_nu pulonu.
+pote epule i inute 0..|sa|, ipu sa[i] no pio seme tote ole_nu, nue[i] pio seme tote sa[i] pulonu.

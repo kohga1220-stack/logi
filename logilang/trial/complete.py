@@ -7,8 +7,9 @@
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
-from .. import check, contracts, diagnose, invariants, to_dafny
+from .. import check, contracts, diagnose, facts, invariants, to_dafny
 from .. import syntax as s
+from ..errors import Pos
 from ..unparse import unparse
 from . import sentence, speech
 from .parser import parse
@@ -50,17 +51,14 @@ def complete(source, prose, table, words):
         if needs:
             first = min((c.pos for c in m.clauses), key=lambda p: (p.line, p.col), default=m.start)
             lines.append((first, needs, False))
-    source, spoken = insert(source, lines), None
-    calls = {m.name: set(check.called(m.body)) & {i.name for i in program.items if isinstance(i, s.Method)} - {m.name}
-             for m in program.items if isinstance(m, s.Method)}
-    for _ in calls or [None]:
-        judged = speech.judge(parse(source, table), table, prose, words)
-        lines = written(parse(source, table), judged, table)
-        source = insert(source, lines)
-        spoken = [old if old.line else new for old, new in zip(spoken or judged, judged)]
-        # ほかの手順を呼ぶ手順は、呼ばれる側の契約ができてから、もう一度調べる
-        if not lines or not any(calls.get(x.method) for x in spoken if x.claim != "assumed" and x.status != "proven" and not x.line):
-            break
+    source = insert(source, lines)
+    source, spoken = told(source, prose, table, words)
+    if any(stuck(x) for x in spoken):                                # 関数の性質（帰納法が要る）が足りないのかもしれない
+        proven = facts.suggest(parse(source, table), table)
+        if proven:
+            richer, again = told(insert(source, fact_lines(source, proven, table)), prose, table, words, spoken)
+            if sum(map(stuck, again)) < sum(map(stuck, spoken)):
+                source, spoken = without_spare(richer, proven, table), again
     outcome, needed = checked(source, table), []
     if not outcome.verdict.ok:                                       # 文を足さなくても、番号が配列の中に収まることなどの証明に要る不変条件
         program = parse(source, table)
@@ -73,6 +71,55 @@ def complete(source, prose, table, words):
         source = insert(source, needed)
         outcome = checked(source, table)
     return source, spoken, outcome
+
+
+def told(source, prose, table, words, spoken=None):
+    """文から作れる条件を足したソースと、文ごとの結果。spoken: 前に調べた結果（足し終えた文は、そのまま残す）。"""
+    program = parse(source, table)
+    calls = {m.name: set(check.called(m.body)) & {i.name for i in program.items if isinstance(i, s.Method)} - {m.name}
+             for m in program.items if isinstance(m, s.Method)}
+    for _ in calls or [None]:
+        judged = speech.judge(parse(source, table), table, prose, words)
+        lines = written(parse(source, table), judged, table)
+        source = insert(source, lines)
+        spoken = [old if old.line else new for old, new in zip(spoken or judged, judged)]
+        # ほかの手順を呼ぶ手順は、呼ばれる側の契約ができてから、もう一度調べる
+        if not lines or not any(calls.get(x.method) for x in spoken if x.claim != "assumed" and x.status != "proven" and not x.line):
+            break
+    return source, spoken
+
+
+def stuck(x):
+    """間違いとは言えないのに、証明できなかった文か。"""
+    return x.claim != "assumed" and x.expr is not None and x.status != "proven" and not x.line and "間違い" not in x.why
+
+
+def fact_lines(source, proven, table):
+    """関数の性質を足す行。[(位置, 行の一覧, 後ろか)]。本体の「{」の前（もうある条件の後ろ）に足す。"""
+    lines, text = [], source.split("\n")
+    for f in [f for f in parse(source, table).items if proven.get(f.name)]:
+        first = min((x.pos for x in invariants.inside(f.body) if getattr(x, "pos", None)), key=lambda p: (p.line, p.col))
+        n, cut = first.line, first.col - 1                                                  # 本体の最初の語から、前へ「{」を探す
+        while "{" not in text[n - 1][:cut]:
+            n, cut = n - 1, None
+        lines.append((Pos(n, text[n - 1][:cut].rindex("{") + 1), [fact_line(e, table) for e in proven[f.name]], False))
+    return lines
+
+
+def fact_line(e, table):
+    return f"{table['ensures']} {unparse(e, table)}"
+
+
+def without_spare(source, proven, table):
+    """足した性質のうち、なくても全体が検証を通るものを除く。"""
+    if not checked(source, table).verdict.ok:
+        return source
+    for line in [fact_line(e, table) for es in proven.values() for e in reversed(es)]:
+        text = source.split("\n")
+        less = "\n".join(text[:(k := next(n for n, x in enumerate(text) if x.strip() == line))] + text[k + 1:])
+        if checked(less, table).verdict.ok:
+            source = less
+    return source
 
 
 def checked(source, table):

@@ -1,0 +1,5 @@
+sumole_nete:
+|pona| pio moli lase tanute ni asumu.
+ni no pio moli lase tanute posipa e posipa pio moli sumole tanute |pona| pulonu.
+pote epule i inute 0..|pona|, pona[i] no pio moli sumole tanute pona[posipa] pulonu.
+pote epule i inute posipa + 1..|pona|, pona[i] pio moli lase tanute pona[posipa] pulonu.

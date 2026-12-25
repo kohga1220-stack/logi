@@ -1,0 +1,15 @@
+// 合格した人の点だけの合計と人数
+lunaja totala_ta(sa: semuna<numa>, nu: numa): numa {
+  ipu |sa| == 0 { 0 } otepi { totala_ta(sa[..|sa| - 1], nu) + ipu sa[|sa| - 1] >= nu { sa[|sa| - 1] } otepi { 0 } }
+}
+
+mutosa apano_ano(pona: semuna<numa>, totale: numa) leta (ano: numa, nete: numa)
+{
+  ano, nete := 0, 0;
+  nekulo koto := |pona|;
+  nekulo i_ta := 0;
+  wailu i_ta < koto {
+    ipu pona[i_ta] >= totale { ano, nete := ano + pona[i_ta], nete + 1; }
+    i_ta := i_ta + 1;
+  }
+}

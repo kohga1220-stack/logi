@@ -1,0 +1,4 @@
+apano_to:
+pote epule i inute 0..|ole|, ole[i] pio seme tote ni o ole[i] pio seme tote 1 asumu.
+kojuja(nue) pio seme tote kojuja(ole) pulonu.
+pote epule i inute 0..|nue|, pote epule u inute 0..i, nue[u] no pio moli lase tanute nue[i] pulonu.

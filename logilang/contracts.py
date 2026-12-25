@@ -43,6 +43,21 @@ def small(type_, size):
     return [a for n in range(length + 1) for a in product(elements, repeat=n)]
 
 
+def larger(type_, r, special=()):
+    """もう少し大きい、でたらめな値。小さい値だけだと、たまたま成り立つ候補が残る。
+
+    special: プログラムに書かれた大きな数（60 点、80 点など）と、その前後。境目に当たるように、ときどき混ぜる。"""
+    if type_ == "bool":
+        return r.random() < 0.5
+    if special and r.random() < 0.5 and type_ == "int":
+        return r.choice(special)
+    if type_ == "int":
+        return r.randint(-3, 12)
+    inner = type_[4:-1]
+    return tuple(larger(inner, r) if inner == "bool" else r.choice(special) if special and r.random() < 0.6 else r.randint(-3, 3)
+                 for _ in range(r.randint(1 if special else 4, 6)))
+
+
 def show_value(v, table):
     """値を Logi の書き方で。"""
     if isinstance(v, tuple):

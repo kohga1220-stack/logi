@@ -1,0 +1,5 @@
+alo_koto:
+nete pio seme tote kotola(sa, nu) pulonu.
+nete no pio moli lase tanute |sa| pulonu.
+ipu alo_ka pio tulue, i ta sa[i] pio seme tote nu alo inute 0..|sa| pulonu.
+ipu alo_ka pio lone, pote epule i inute 0..|sa|, sa[i] no pio seme tote nu pulonu.

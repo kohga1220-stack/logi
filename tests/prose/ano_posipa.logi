@@ -1,0 +1,5 @@
+// 点の、中央の値（並んだ表から。人数が奇数のとき）と、それより低い人が半分以下であること
+mutosa ano_posipa(pona: semuna<numa>) leta (ano: numa)
+{
+  ano := pona[|pona| / 2];
+}

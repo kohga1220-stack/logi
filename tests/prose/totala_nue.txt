@@ -1,0 +1,3 @@
+totala_nue:
+|nue| pio seme tote |sa| pulonu.
+pote epule i inute 0..|sa|, nue[i] pio seme tote totala(sa[..i + 1]) pulonu.

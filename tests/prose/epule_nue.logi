@@ -1,0 +1,10 @@
+// 表の中の古い値を、全部新しい値に置きかえる
+mutosa epule_nue(sa: semuna<numa>, ole_nu: numa, nue_nu: numa) leta (nue: semuna<numa>)
+{
+  nue := sa;
+  nekulo koto := 0;
+  wailu koto < |nue| {
+    ipu nue[koto] == ole_nu { nue[koto] := nue_nu; }
+    koto := koto + 1;
+  }
+}

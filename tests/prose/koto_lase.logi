@@ -1,0 +1,14 @@
+// いちばん高い点を取った人の数（1回のくり返しで）
+lunaja kotola(sa: semuna<numa>, nu: numa): numa {
+  ipu |sa| == 0 { 0 } otepi { kotola(sa[..|sa| - 1], nu) + ipu sa[|sa| - 1] == nu { 1 } otepi { 0 } }
+}
+
+mutosa koto_lase(pona: semuna<numa>) leta (lase_leta: numa, nete: numa)
+{
+  lase_leta, nete := pona[0], 1;
+  nekulo koto := 1;
+  wailu koto < |pona| {
+    ipu pona[koto] > lase_leta { lase_leta, nete := pona[koto], 1; } otepi ipu pona[koto] == lase_leta { nete := nete + 1; }
+    koto := koto + 1;
+  }
+}

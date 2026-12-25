@@ -79,3 +79,22 @@ def test_the_text_is_told_what_it_leaves_out():
     [(found, said, proven)] = complete.unsaid(made, prose, TABLE, WORDS)
     assert found.kind == "ゆるい" and proven
     assert said == ["ipu nu pio moli sumole tanute ni, le pio seme tote -1"]
+
+
+@real
+def test_a_wrong_edge_inside_a_table_is_shown():
+    """「80 以上」を「80 より上」と書いた間違いは、表の中身に 80 を入れて初めて分かる。"""
+    source = """mutosa kelasu(pona: semuna<numa>) leta (nue: semuna<numa>)
+{
+  nue := [];
+  wailu |nue| < |pona| {
+    ipu pona[|nue|] > 80 { nue := nue + [3]; } otepi { nue := nue + [1]; }
+  }
+}
+"""
+    prose = ("kelasu:\n|nue| pio seme tote |pona| pulonu.\n"
+             "pote epule i inute 0..|pona|, ipu pona[i] no pio moli sumole tanute 80, nue[i] pio seme tote 3 pulonu.\n")
+    _, spoken, _ = complete.complete(source, prose, TABLE, WORDS)
+    assert spoken[1].why.startswith("間違い") and "80" in spoken[1].why
+    _, spoken, outcome = complete.complete(source.replace("> 80", ">= 80"), prose, TABLE, WORDS)
+    assert outcome.verdict.ok and all(x.line for x in spoken)

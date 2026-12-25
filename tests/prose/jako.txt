@@ -1,0 +1,6 @@
+jako:
+pa_nu pio moli lase tanute ni asumu.
+to_nu pio moli lase tanute ni asumu.
+nue pio moli lase tanute ni pulonu.
+pa_nu % nue pio seme tote ni e to_nu % nue pio seme tote ni pulonu.
+pote epule i inute nue + 1..pa_nu + 1, pa_nu % i no pio seme tote ni o to_nu % i no pio seme tote ni pulonu.

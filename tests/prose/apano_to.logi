@@ -1,0 +1,15 @@
+// 0 と 1 だけの表を、0 を前、1 を後ろに並べる（両端から入れかえる）
+mutosa apano_to(ole: semuna<numa>) leta (nue: semuna<numa>)
+{
+  nue := ole;
+  nekulo le := 0;
+  nekulo li := |ole|;
+  wailu le < li {
+    ipu nue[le] == 0 {
+      le := le + 1;
+    } otepi {
+      li := li - 1;
+      nue[le], nue[li] := nue[li], nue[le];
+    }
+  }
+}
