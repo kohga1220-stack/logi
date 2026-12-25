@@ -19,7 +19,7 @@ from dataclasses import dataclass, field, replace
 from itertools import product
 from pathlib import Path
 
-from .. import check, contracts, dafny, diagnose, keywords, to_dafny
+from .. import check, contracts, dafny, diagnose, invariants, keywords, to_dafny
 from .. import syntax as s
 from ..errors import LogiError, Pos
 from ..evaluate import Budget, Evaluator
@@ -42,6 +42,7 @@ class Spoken:
     why: str = ""             # 印の理由（日本語）
     status: str = "unchecked"
     notes: list = field(default_factory=list)
+    loops: list = field(default_factory=list)      # 一緒に足す不変条件（手順ごとに同じもの）
 
 
 # --- 読み上げる ---
@@ -176,8 +177,8 @@ class Questions:
         return self.silent(name) and all(self.silent(f) for f in used)
 
 
-def judge(program, table, source, words):
-    """文章の、文ごとの印を決める。書き手の印は、仮定（asumu）のほかは信じない。"""
+def judge(program, table, source, words, search=True):
+    """文章の、文ごとの印を決める。書き手の印は、仮定（asumu）のほかは信じない。search: 足りない不変条件も探す（遅い）。"""
     spoken, forbidden = split(source, words), pronouns()
     for x in spoken:
         link(x, source, program, table, forbidden)
@@ -226,24 +227,27 @@ def judge(program, table, source, words):
             unknown.append(x) if x not in unknown else None
     unknown = [x for x in unknown if x.status == "unchecked"]
     if unknown:
-        advise(program, table, spoken, unknown, known_of)
+        advise(program, table, spoken, unknown, known_of, search)
     return spoken
 
 
-def advise(program, table, spoken, unknown, known_of):
+def advise(program, table, spoken, unknown, known_of, search):
     """契約から証明できない文について、文が間違っているのか、契約に書いていないだけなのかを言い分ける。"""
     methods = {m.name: m for m in program.items if isinstance(m, s.Method)}
     types, tries, asked = to_dafny.translate(program, table).types, Questions(program, table), []
+    endless = set()
     for x in unknown:
         m, here = methods[x.method], Pos(0, len(asked) + 1)           # 0行目は、プログラムにはない
         goal, needs = plain(x.expr), {unparse(c.expr, table) for c in m.clauses if c.kind == "requires"}
         given = [plain(y.expr) for y in spoken if y.method == x.method and y.claim == "assumed" and y.expr is not None]
         for e in reversed([e for e in given if unparse(e, table) not in needs]):        # 前提条件は、契約にもうある
             goal = s.Binary("==>", e, goal, here)
-        goal = moved(goal, here)
+        goal = invariants.placed(goal, here)
         longer = replace(m, clauses=m.clauses + [s.Clause("ensures", goal, here)])
         found = diagnose.look(replace(program, items=[longer if i is m else i for i in program.items]), longer, types[m.name])
         asked.append((x, found if found.kind == "間違い" else None, here, goal))
+        if found.kind == "止まらない":
+            endless.add(x.method)
         first = [c for c in longer.clauses if c.kind == "requires"] + longer.clauses[-1:] + [c for c in m.clauses if c.kind != "requires"]
         for place, clauses in [("last", longer.clauses), ("first", first)]:        # 添え字の範囲を言う条件は、それを使う条件より前に要る
             name = f"q'{here.col}{place}"
@@ -260,7 +264,17 @@ def advise(program, table, spoken, unknown, known_of):
         together.asked.append(replace(calling(replace(m, clauses=m.clauses + clauses), name, f"q'all'{name}"), name=f"q'all'{name}"))
     if together.asked:
         together.run()
-        fine = {q.name.removeprefix("q'all'") for q in together.asked if together.proved(q.name)}
+        for q in together.asked:
+            name = q.name.removeprefix("q'all'")
+            loops = [x for x in invariants.inside(q.body) if isinstance(x, s.While)]
+            if together.proved(q.name):
+                fine[name] = []
+            elif search and loops and name not in endless:                                      # くり返しの不変条件が足りないだけかもしれない
+                longer = replace(methods[name], clauses=q.clauses)
+                changed = replace(program, items=[longer if i is methods[name] else i for i in program.items])
+                found = invariants.suggest(changed, longer, types[name], table)
+                if found is not None:
+                    fine[name] = [f"{loop.pos.line}行目の {table['while']} に: {table['invariant']} {unparse(e, table)}" for loop, e in found]
     for x, found, here, goal in asked:
         m = methods[x.method]
         place = place_of(here)
@@ -274,23 +288,13 @@ def advise(program, table, spoken, unknown, known_of):
         elif place:
             x.why = f"契約に書いていないだけ。「{m.name}」の結果の条件の{ {'last': '最後', 'first': '最初'}[place] }に次の1行を足すと、検証を通る: {table['ensures']} {unparse(goal, table)}"
         elif x.method in fine:
-            x.why = (f"契約に書いていないだけ。「{m.name}」の結果の条件の最後に、ほかの文の行と一緒に次の1行を足すと、検証を通る: "
+            more, x.loops = "と、くり返しの不変条件（下に示す）" if fine[x.method] else "", fine[x.method]
+            x.why = (f"契約に書いていないだけ。「{m.name}」の結果の条件の最後に、ほかの文の行{more}と一緒に次の1行を足すと、検証を通る: "
                      f"{table['ensures']} {unparse(goal, table)}")
         else:
             example = allowed(program, m, known_of[x.method], x.expr, table)
             x.why += f"。例: {example} のとき、契約は守られているのに、この文は成り立たない" if example else ""
             x.why += "。動かして破れる例は見つからないが、契約に足しても証明は通らない"
-
-
-def moved(e, pos):
-    """位置を全部 pos にした写し。どこで破れても、この文のせいだと分かるように。"""
-    if isinstance(e, Pos):
-        return pos
-    if isinstance(e, (list, tuple)):
-        return type(e)(moved(x, pos) for x in e)
-    if hasattr(e, "__dataclass_fields__"):
-        return replace(e, **{f: moved(getattr(e, f), pos) for f in e.__dataclass_fields__})
-    return e
 
 
 OPPOSITE = {"<": ">=", ">=": "<", ">": "<=", "<=": ">", "==": "!=", "!=": "=="}
@@ -372,6 +376,8 @@ def main(argv, program, table):
     for x in spoken:
         if x.claim or x.expr is not None:
             print(f"{path}:{x.pos.line}:{x.pos.col}: {words[x.status]} {x.text}\n    {x.why}" + "".join(f"。{n}" for n in x.notes))
+    for name, loops in {x.method: x.loops for x in spoken if x.loops}.items():
+        print(f"「{name}」のくり返しに、一緒に足す行:\n" + "\n".join(f"    {line}" for line in loops))
     for x in lies(spoken):
         print(f"{path}:{x.pos.line}:{x.pos.col}: 偽りの印: 「{words['proven']}」とは言えない")
     return 1 if lies(spoken) else 0

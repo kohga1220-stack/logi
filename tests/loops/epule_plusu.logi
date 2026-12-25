@@ -1,0 +1,11 @@
+// 全部が 0 より大きいか
+mutosa ano(sa: semuna<numa>) leta (ka: pemija)
+  kuawo ka == epule i: 0..|sa| { sa[i] > 0 }
+{
+  nekulo koto := 0;
+  ka := tulue;
+  wailu koto < |sa| {
+    ipu sa[koto] <= 0 { ka := lone; }
+    koto := koto + 1;
+  }
+}

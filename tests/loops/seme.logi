@@ -1,0 +1,13 @@
+// 2つの配列が同じか
+mutosa ano(sa: semuna<numa>, ka: semuna<numa>) leta (leta_ka: pemija)
+  nijo |sa| == |ka|
+  kuawo leta_ka ==> epule i: 0..|sa| { sa[i] == ka[i] }
+  kuawo !leta_ka ==> alo i: 0..|sa| { sa[i] != ka[i] }
+{
+  leta_ka := tulue;
+  nekulo koto := 0;
+  wailu koto < |sa| {
+    ipu sa[koto] != ka[koto] { leta_ka := lone; }
+    koto := koto + 1;
+  }
+}

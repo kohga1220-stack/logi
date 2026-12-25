@@ -118,7 +118,7 @@ def one(job):
         text += [f"{m.name}:", *[f"{x} {WORDS['assumed']}." for x in needs], *[f"{x} {WORDS['proven']}." for x in claims if x not in needs]]
     count, lies = Counter(), []
     methods = {m.name: m for m in program.items}
-    for x in speech.judge(program, TABLE, "\n".join(text) + "\n", WORDS):
+    for x in speech.judge(program, TABLE, "\n".join(text) + "\n", WORDS, search=False):
         if x.claim == "assumed":
             continue
         advice = x.why.split("検証を通る: ")

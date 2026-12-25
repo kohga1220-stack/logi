@@ -1,0 +1,70 @@
+"""くり返しの不変条件の案（logilang/invariants.py）の試験。数の多い確かめは tests/drop_invariants.py。"""
+
+import shutil
+from pathlib import Path
+
+import pytest
+
+from logilang import __main__ as cli
+from logilang import invariants, keywords
+from logilang import syntax as s
+from logilang.evaluate import Evaluator
+from logilang.parser import parse
+from logilang.to_dafny import translate
+from logilang.trial import parser, speech
+from logilang.unparse import unparse
+
+LOOPS = Path(__file__).resolve().parent / "loops"
+TABLE, WORDS = keywords.load(), keywords.load_marks()
+real = pytest.mark.skipif(shutil.which("dafny") is None, reason="dafny が入っていない")
+
+
+def pieces(source):
+    program = parse(source)
+    method = next(m for m in program.items if m.name == "ano")
+    return program, method, translate(program).types["ano"], next(x for x in method.body if isinstance(x, s.While))
+
+
+def test_candidates_come_from_the_goal_and_survive_running():
+    """候補には、手で書くはずの不変条件が入っていて、動かすと破れるものは残らない。"""
+    program, method, types, loop = pieces((LOOPS / "sakasi.logi").read_text(encoding="utf-8"))
+    [states] = invariants.watch(program, method, [loop]).values()
+    assert "koto" not in states[0] and set(states[0]) == {"sa", "ka", "posipa"}
+    found = invariants.candidates(program, method, loop, ["sa", "ka", "posipa"], types)
+    kept = invariants.sift(program, found, states, ["posipa"], types)
+    texts = [unparse(e) for e in kept]
+    assert "posipa <= |sa|" in texts and "epule i: 0..posipa { sa[i] != ka }" in texts
+    assert "posipa == 0" in [unparse(e) for e in found] and "posipa == 0" not in texts
+    assert all(Evaluator(program).holds([e], env) for e in kept for env in states)
+
+
+@real
+def test_loops_prints_lines_that_really_verify(capsys, tmp_path):
+    source = (LOOPS / "powa.logi").read_text(encoding="utf-8")
+    path = tmp_path / "a.logi"
+    path.write_text(source, encoding="utf-8")
+    assert cli.main(["loops", str(path)]) == 1
+    lines = [line.split("wailu に: ")[1] for line in capsys.readouterr().out.splitlines() if "wailu に: " in line]
+    assert lines == ["aloi koto <= nu", "aloi leta_numa == powa(la, koto)"]
+    path.write_text(source.replace("wailu koto < nu {", "wailu koto < nu\n" + "\n".join(lines) + "\n{"), encoding="utf-8")
+    assert cli.main(["verify", str(path)]) == 0
+
+
+@real
+def test_a_wrong_function_or_program_gets_no_idea():
+    wrong = "lunaja po(i: numa): numa kuawo po(i) == i + 1 { i }\n"
+    body = " leta (leta_numa: numa) kuawo leta_numa == {} {{ leta_numa := 0; wailu leta_numa < 5 {{ leta_numa := leta_numa + 1; }} }}"
+    for source in [wrong + "mutosa ano()" + body.format("po(3)"), "mutosa ano()" + body.format("6")]:
+        program, method, types, _ = pieces(source)
+        assert invariants.suggest(program, method, types, TABLE) is None
+
+
+@real
+def test_a_body_and_prose_are_enough():
+    """結果の条件も不変条件も書かず、手順の中身と文章だけから、証明まで通す。"""
+    lines = (LOOPS / "nipai.logi").read_text(encoding="utf-8").split("\n")
+    program = parser.parse("\n".join(line for line in lines if "kuawo" not in line), TABLE)
+    said = speech.judge(program, TABLE, "ano:\n|nue| pio seme tote |sa| pulonu.\n"
+                        "pote epule i inute 0..|sa|, nue[i] pio seme tote 2 * sa[i] pulonu.\n", WORDS)
+    assert all("検証を通る: kuawo" in x.why for x in said)
+    assert [line.split(": aloi ")[1] for line in said[1].loops] == ["|nue| <= |sa|", "epule i: 0..|nue| { nue[i] == 2 * sa[i] }"]

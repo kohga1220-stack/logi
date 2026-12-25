@@ -278,6 +278,28 @@ $ python -m logilang mark ファイル.logi      # 印を、検証の結果に�
 
 また、「証明器の見方」が本物の Dafny より厳しすぎないかも見ました。でたらめなプログラム14本で、「証明済み」の105個の条件を約10万回動かして、破れたものは0でした（`python tests/fuzz_marks.py 0 14`）。はじめは11回破れ、調べると、Dafny は「3 までの数え上げ」のような範囲を、不変条件に書かなくても知っていました。それに合わせて直しました。
 
+## くり返しの不変条件を、道具に探させる
+
+不変条件（`aloi`）は、書くのがいちばんむずかしいところです。検証を通らない手順について、足す行の案を出します。
+
+```
+$ python -m logilang loops tests/loops/powa.logi
+tests/loops/powa.logi:3: 「ano」は、次の行をくり返しに足すと、検証を通る
+  9行目の wailu に: aloi koto <= nu
+  9行目の wailu に: aloi leta_numa == powa(la, koto)
+```
+
+案は、足したプログラムが本当に検証を通ったときだけ出します。やり方は、(1) 結果の条件の `|sa|` や `nu` を、数えている変数に置きかえるなどして候補を作り、(2) 小さな値で動かして破れる候補を捨て、(3) 残りを Dafny に証明させて、通らないものを捨てていき、(4) なくてもよいものを減らす、です。Galeotti ら（2014）が Java でした方法と、ほとんど同じです。新しい考えではありません。
+
+確かめたこと（`python tests/drop_invariants.py`）:
+
+| 試したもの | 不変条件を全部見つけた |
+|---|---|
+| 例題の、くり返しのある手順10個から、不変条件を全部消した | 9 |
+| 作り方を決めた**あとに**書いた、不変条件のないプログラム10本（`tests/loops/`）| はじめは9。「数えおろす」形を候補に足して10 |
+
+見つけられないもの: 二重のくり返し（並べ替え）。結果の条件に手がかりのない不変条件。1つの手順に、数秒から40秒ほどかかります。
+
 ## 限界（何が証明され、何が証明されないか）
 
 - **証明されるのは、変換後の Dafny のプログラムです。** Logi から Dafny への変換が正しいことは、Dafny では証明されません。代わりに、次の3つで確かめています（間違いがないことの証明ではありません）。
@@ -291,6 +313,10 @@ $ python -m logilang mark ファイル.logi      # 印を、検証の結果に�
 - 検証には Dafny を2回動かします（1本あたり2〜4秒）。
 
 ## 出典
+
+Furia, C. A., & Meyer, B. (2010). *Inferring Loop Invariants using Postconditions*. arXiv. https://arxiv.org/abs/0909.0884
+
+Galeotti, J. P., Furia, C. A., May, E., Fraser, G., & Zeller, A. (2014). *Inferring Loop Invariants by Mutation, Dynamic Analysis, and Static Checking*. arXiv. https://arxiv.org/abs/1407.5286
 
 Petiot, G., Kosmatov, N., Botella, B., Giorgetti, A., & Julliand, J. (2015). *Your Proof Fails? Testing Helps to Find the Reason*. arXiv. https://arxiv.org/abs/1508.01691
 

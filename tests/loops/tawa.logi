@@ -1,0 +1,9 @@
+// かけ算を足し算のくり返しで。数えおろす
+mutosa ano(la: numa, nu: numa) leta (leta_numa: numa)
+  nijo nu >= 0
+  kuawo leta_numa == la * nu
+{
+  nekulo koto := nu;
+  leta_numa := 0;
+  wailu koto > 0 { leta_numa := leta_numa + la; koto := koto - 1; }
+}

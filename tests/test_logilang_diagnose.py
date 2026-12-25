@@ -2,9 +2,10 @@
 
 from pathlib import Path
 
+import logilang_random
 import pytest
 
-from logilang import diagnose, keywords
+from logilang import contracts, diagnose, keywords
 from logilang import syntax as s
 from logilang.parser import parse
 from logilang.to_dafny import translate
@@ -82,3 +83,14 @@ def test_a_missing_result_is_a_mistake():
     assert found.kind == "間違い" and "値を入れていない結果" in text
     found, text = look("mutosa a(u: pemija) leta (i: pemija) kuawo i ==> u { ipu u { i := tulue; } }", "a")
     assert found.kind == "間違い" and "値を入れていない結果" in text
+
+
+def test_running_here_prints_what_random_programs_should_print():
+    """「動かすと破れる」と言うための動かし方が、別に計算した答え（Dafny で動かした答えと比べてあるもの）と同じか。"""
+    show = lambda v: contracts.show_value(v, TABLE)          # noqa: E731
+    for seed in range(40):
+        source, expected = logilang_random.program(seed)
+        runner = diagnose.Runner(parse(source), 10**7)
+        runner.call("puwoja", [])
+        assert "".join(" ".join(map(show, line)) + "\n" for line in runner.output) \
+            == expected.replace("true", TABLE["true"]).replace("false", TABLE["false"])
