@@ -7,7 +7,7 @@
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
-from .. import check, contracts, invariants, to_dafny
+from .. import check, contracts, diagnose, invariants, to_dafny
 from .. import syntax as s
 from ..unparse import unparse
 from . import sentence, speech
@@ -61,10 +61,30 @@ def complete(source, prose, table, words):
         # ほかの手順を呼ぶ手順は、呼ばれる側の契約ができてから、もう一度調べる
         if not lines or not any(calls.get(x.method) for x in spoken if x.claim != "assumed" and x.status != "proven" and not x.line):
             break
+    outcome, needed = checked(source, table), []
+    if not outcome.verdict.ok:                                       # 文を足さなくても、番号が配列の中に収まることなどの証明に要る不変条件
+        program = parse(source, table)
+        result = to_dafny.translate(program, table)
+        failed = {d.line for d in outcome.verdict.diagnostics}
+        for m in [i for i in program.items if isinstance(i, s.Method) and failed & set(range(*result.spans[i.name]))]:
+            if any(isinstance(x, s.While) for x in invariants.inside(m.body)):
+                needed += loop_lines(invariants.suggest(program, m, result.types[m.name], table) or [], table)
+    if needed:
+        source = insert(source, needed)
+        outcome = checked(source, table)
+    return source, spoken, outcome
+
+
+def checked(source, table):
     program = parse(source, table)
     with tempfile.TemporaryDirectory() as folder:
-        outcome = check.check(program, to_dafny.translate(program, table), table, folder)
-    return source, spoken, outcome
+        return check.check(program, to_dafny.translate(program, table), table, folder)
+
+
+def reasons(source, outcome, table):
+    """できたプログラムが検証を通らない理由。[(位置, 説明)]。位置は、できたプログラムの中。"""
+    program = parse(source, table)
+    return diagnose.explain_all(program, to_dafny.translate(program, table), outcome.verdict, table)
 
 
 def written(program, spoken, table):
@@ -79,16 +99,22 @@ def written(program, spoken, table):
         back = [x.line for x in sorted(mine, key=lambda x: x.place is None) if x.place != "first"]
         if back:
             lines.append((m.start, back, False))
-        loops = next((x.loops for x in mine if x.loops), [])
-        for loop in {id(i.loop): i.loop for i in loops}.values():
-            first = min((c.pos for c in loop.clauses), key=lambda p: (p.line, p.col), default=loop.start)
-            ranges = [invariants.line(i, table) for i in loops if i.loop is loop and invariants.early(i)]
-            if ranges:
-                lines.append((first, ranges, False))
-            for where, pos in (("invariant", loop.start), ("decreases", loop.start), ("inside", loop.start), ("after", loop.end)):
-                found = [invariants.line(i, table) for i in loops if i.loop is loop and i.where == where and not invariants.early(i)]
-                if found:
-                    lines.append((pos, found, where in ("inside", "after")))
+        lines += loop_lines(next((x.loops for x in mine if x.loops), []), table)
+    return lines
+
+
+def loop_lines(loops, table):
+    """くり返しに足す行。[(位置, 行の一覧, 後ろか)]。"""
+    lines = []
+    for loop in {id(i.loop): i.loop for i in loops}.values():
+        first = min((c.pos for c in loop.clauses), key=lambda p: (p.line, p.col), default=loop.start)
+        ranges = [invariants.line(i, table) for i in loops if i.loop is loop and invariants.early(i)]
+        if ranges:
+            lines.append((first, ranges, False))
+        for where, pos in (("invariant", loop.start), ("decreases", loop.start), ("inside", loop.start), ("after", loop.end)):
+            found = [invariants.line(i, table) for i in loops if i.loop is loop and i.where == where and not invariants.early(i)]
+            if found:
+                lines.append((pos, found, where in ("inside", "after")))
     return lines
 
 

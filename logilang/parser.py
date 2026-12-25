@@ -84,7 +84,9 @@ class Parser:
         if self.at(what):
             return self.next()
         label = "名前" if what == "name" else self.table.get(what, what)
-        raise LogiError(f"{where}に「{label}」が必要ですが、「{self.tok.text}」があります", self.tok.pos)
+        why = f"（「{self.tok.text}」は、この言語の決まった語なので、名前には使えません。lase_{self.tok.text} のようにつなげば使えます）" \
+            if what == "name" and self.tok.kind not in ("number", "op", "end") else ""
+        raise LogiError(f"{where}に「{label}」が必要ですが、「{self.tok.text}」があります{why}", self.tok.pos)
 
     def comma(self, item):
         out = [item()]

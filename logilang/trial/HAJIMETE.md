@@ -1,0 +1,93 @@
+# はじめての1本: 文章で頼み、証明つきで動かす
+
+いちばん高い点を返すプログラムを、3つの手で作ります。書くのは、手順の中身と、守ってほしいことの文章だけです。証明のための行は書きません。
+入れ方は [`logilang/README.md`](../README.md) にあります（Mac で動くかは、まだ確かめていません）。ファイルは [`examples/hajimete/`](examples/hajimete/) にあります。
+
+## 1. 手順と文章を書く
+
+`lase.logi`（手順の中身）
+
+```
+mutosa lase_pona(pona: semuna<numa>) leta (lase_leta: numa)
+{
+  lase_leta := 0;
+  nekulo koto := 0;
+  wailu koto < |pona| {
+    ipu pona[koto] > lase_leta { lase_leta := pona[koto]; }
+    koto := koto + 1;
+  }
+}
+
+mutosa puwoja() {
+  nekulo leta_numa := lase_pona([62, 40, 75, 59]);
+  mowo leta_numa;
+}
+```
+
+`lase.txt`（守ってほしいこと。Logi の文）
+
+```
+lase_pona:
+|pona| pio moli lase tanute ni asumu.
+pote epule i inute 0..|pona|, pona[i] no pio moli lase tanute lase_leta pulonu.
+i ta pona[i] pio seme tote lase_leta alo inute 0..|pona| pulonu.
+```
+
+| 文 | 意味 |
+|---|---|
+| 1つ目（`asumu` = 仮定） | 点は1つ以上あるものとする |
+| 2つ目（`pulonu` = 証明してほしい）| どの点も、答えより高くない |
+| 3つ目（`pulonu`）| 答えと同じ点が、表の中にある |
+
+## 2. 作らせる
+
+```
+$ python -m logilang.trial complete lase.logi lase.txt > dekita.logi
+lase.txt:4:1: 足していない: i ta pona[i] pio seme tote lase_leta alo inute 0..|pona|
+    間違い。動かすと破れる: pona = [-1]、lase_leta = 0
+```
+
+手順に間違いが見つかりました。0 から比べ始めているので、点が全部 0 より小さいと、表にない 0 を返します。`lase_leta := 0;` を `lase_leta := pona[0];` に直して（`lase_nue.logi`）、もう一度作らせると、`検証: 合格` と出ます。
+
+`dekita.logi` には、足りなかった行が全部入っています（`nijo` = 前提、`kuawo` = 結果の約束、`aloi` = くり返しの途中でいつも成り立つこと）。
+
+```
+mutosa lase_pona(pona: semuna<numa>) leta (lase_leta: numa)
+  nijo |pona| > 0
+  kuawo epule i: 0..|pona| { pona[i] <= lase_leta }
+  kuawo alo i: 0..|pona| { pona[i] == lase_leta }
+{
+  lase_leta := pona[0];
+  nekulo koto := 0;
+  wailu koto < |pona|
+    aloi koto <= |pona|
+    aloi alo i: 0..|pona| { pona[i] == lase_leta }
+    aloi epule i: 0..koto { pona[i] <= lase_leta }
+  {
+    ...
+```
+
+## 3. 動かす
+
+```
+$ python -m logilang run dekita.logi
+…
+検証: 合格（Dafny program verifier finished with 3 verified, 0 errors）
+75
+```
+
+## 文章が足りないとき
+
+3つ目の文を書き忘れると、証明は通りますが、言い足りないと教えてくれます。
+
+```
+言い足りない（ゆるい）: 「lase_pona」の契約だけでは、結果が1つに決まらない。例: pona = [-1] のとき、lase_leta = -1 も lase_leta = 0 も契約を満たす
+    次の文を足すと、1つに決まりそう（プログラムについて正しいことは証明できた）。いまのプログラムの動きから作った文なので、言いたいことに合うかは、人が決める:
+      i ta pona[i] pio seme tote lase_leta alo inute 0..|pona| pulonu.
+```
+
+## 知っておくこと
+
+- 証明されるのは「文章に書いたとおりに動く」ことです。書いていないことは、約束されません。
+- 1つの手順に10秒から1分ほどかかります。
+- 正しいのに証明できない文もあります。そのときは「間違い」とは言わず、証明できなかったとだけ言います。

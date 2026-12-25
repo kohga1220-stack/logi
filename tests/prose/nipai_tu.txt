@@ -1,0 +1,4 @@
+nipai_tu:
+nu pio moli lase tanute ni asumu.
+le no pio moli sumole tanute nu pulonu.
+le pio moli sumole tanute 2 * nu pulonu.

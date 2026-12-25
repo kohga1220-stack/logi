@@ -1,0 +1,4 @@
+nipai_ano:
+ano pio seme tote 2 * totala(sa) pulonu.
+|nue| pio seme tote |sa| pulonu.
+pote epule i inute 0..|sa|, nue[i] pio seme tote 2 * sa[i] pulonu.

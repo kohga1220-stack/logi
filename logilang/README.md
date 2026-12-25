@@ -3,6 +3,7 @@
 Logi の語で書いたプログラムを [Dafny](https://dafny.org/) に変換し、Dafny の検証器で証明し、**証明が通ったものだけ** Python に変換して動かします。
 英語キーワードの統計用ミニ言語 `ngsl/` とは別のものです。
 条件を Logi の文で書く形と、証明の結果に応じた印を文に付ける形の試作は [`trial/`](trial/README.md) にあります。
+初めての方は、[はじめての1本](trial/HAJIMETE.md)（文章で頼み、証明つきで動かす）からどうぞ。
 
 ```
 .logi ──(logilang)──▶ .dfy ──(Dafny の検証)──▶ 合格 ──(Dafny の変換)──▶ Python ──▶ 実行

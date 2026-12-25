@@ -1,0 +1,5 @@
+apano_ka:
+|nue| pio seme tote |pona| pulonu.
+ni no pio moli lase tanute koto e koto no pio moli lase tanute |nue| pulonu.
+pote epule i inute 0..koto, nue[i] no pio moli sumole tanute totale pulonu.
+pote epule i inute koto..|nue|, nue[i] pio moli sumole tanute totale pulonu.

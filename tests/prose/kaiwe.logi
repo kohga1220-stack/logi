@@ -1,0 +1,10 @@
+// 前から読んでも後ろから読んでも同じか
+mutosa kaiwe(sa: semuna<numa>) leta (le: pemija)
+{
+  le := tulue;
+  nekulo koto := 0;
+  wailu koto < |sa| {
+    ipu sa[koto] != sa[|sa| - 1 - koto] { le := lone; }
+    koto := koto + 1;
+  }
+}

@@ -42,7 +42,9 @@ def write_program(path, prose, table):
     print(source, end="", flush=True)
     wrong = [x for x in spoken if x.claim != "assumed" and x.status != "proven" and not x.line]
     for x in wrong:
-        print(f"{prose}:{x.pos.line}:{x.pos.col}: 足していない: {x.text}\n    {x.why}", file=sys.stderr)
+        print(f"{prose}:{x.pos.line}:{x.pos.col}: 足していない: {x.text}\n    {x.why.replace('そのものが、', 'そのものが、できたプログラムの ')}", file=sys.stderr)
+    for pos, text in [] if outcome.verdict.ok else complete.reasons(source, outcome, table):
+        print(f"できたプログラムの {pos.line}行目: {text}\n    {source.split(chr(10))[pos.line - 1].strip()}", file=sys.stderr)
     print(f"検証: {'合格' if outcome.verdict.ok else '不合格'}（{outcome.verdict.summary}）", file=sys.stderr)
     for found, said, proven in complete.unsaid(source, Path(prose).read_text(encoding="utf-8"), table, keywords.load_marks()) if outcome.verdict.ok else []:
         print(f"言い足りない（{found.kind}）: {found.message.split('。次の条件を足すと')[0]}", file=sys.stderr)

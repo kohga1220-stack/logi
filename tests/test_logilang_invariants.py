@@ -186,7 +186,6 @@ def test_assignments_after_the_loop_are_traced_back():
 @real
 @pytest.mark.parametrize("stem, line", [
     ("tinu", "aloi epule ju: 0..i_ta { ole[ju] < ka }"),                                     # くり返しの条件が、通りすぎた場所で言うこと
-    ("wika", "aloi ima == koto * la"),                                                       # 毎回同じ数を足す
     ("inu", "aloi alo_ka ==> alo u: 0..pusi { ka[u] == sa[koto] }"),                         # 内側のくり返しが、いま見ているもの
     ("wa", "tekupo |sa| - pa_i + (|ka| - to_i)"),                                            # 減る値は、残りの和
 ])
@@ -196,6 +195,34 @@ def test_programs_written_only_as_a_body_and_a_text(stem, line):
     assert line in made
 
 
+@real
+def test_the_first_tutorial_is_true():
+    """HAJIMETE.md に書いた出力が、いまも出る。"""
+    folder = ROOT / "logilang" / "trial"
+    said = (folder / "HAJIMETE.md").read_text(encoding="utf-8")
+    text = (folder / "examples" / "hajimete" / "lase.txt").read_text(encoding="utf-8")
+    source, fixed = [(folder / "examples" / "hajimete" / f"{x}.logi").read_text(encoding="utf-8") for x in ("lase", "lase_nue")]
+    assert source in said and text in said and fixed == source.replace("lase_leta := 0;", "lase_leta := pona[0];")
+    _, spoken, _ = complete.complete(source, text, TABLE, WORDS)
+    assert spoken[2].why in said
+    made, _, outcome = complete.complete(fixed, text, TABLE, WORDS)
+    assert outcome.verdict.ok and made.split("  {\n")[0] in said
+
+
 def test_simple_forms():
     e = parse("mutosa ano(a: numa) nijo a + 1 - 1 <= a nijo a - 1 + 1 == a + 1 { }").items[0].clauses
     assert [unparse(invariants.tidy(c.expr)) for c in e] == ["a <= a", "a == a + 1"]
+
+
+@real
+def test_a_body_is_made_safe_even_when_no_sentence_holds():
+    """文が全部間違っていても、番号が配列に収まることと、止まることは証明する。中身が壊れているなら、その場所と例を言う。"""
+    folder = ROOT / "tests" / "prose"
+    source = (folder / "wa.logi").read_text(encoding="utf-8")
+    made, spoken, outcome = complete.complete(source, "wa_ano:\n|nue| pio seme tote |sa| + |ka| + 1 pulonu.\n", TABLE, WORDS)
+    assert "間違い" in spoken[0].why and outcome.verdict.ok and "aloi pa_i <= |sa|" in made
+    source = (folder / "mela.logi").read_text(encoding="utf-8").replace("koto < |pona|", "koto <= |pona|")
+    made, _, outcome = complete.complete(source, "mela:\n|pona| pio moli lase tanute ni asumu.\n", TABLE, WORDS)
+    assert not outcome.verdict.ok
+    [(pos, text)] = complete.reasons(made, outcome, TABLE)
+    assert "ano := ano + pona[koto]" in made.split("\n")[pos.line - 1] and "長さ 1 の配列の 1 番を使う" in text

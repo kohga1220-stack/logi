@@ -1,0 +1,5 @@
+kesu:
+nokoli_a no pio moli sumole tanute ni asumu.
+ni no pio moli lase tanute koto e koto no pio moli lase tanute |sa| pulonu.
+nokoli no pio moli sumole tanute ni pulonu.
+nokoli + totala(sa[..koto]) pio seme tote nokoli_a pulonu.

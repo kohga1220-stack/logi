@@ -1,0 +1,8 @@
+// nu 以上になるまで2倍していく
+mutosa nipai_tu(nu: numa) leta (le: numa)
+{
+  le := 1;
+  wailu le < nu {
+    le := 2 * le;
+  }
+}
