@@ -1,0 +1,29 @@
+// 合格点以上の点を数える。結果の条件（kuawo）を、まだ1つも書いていない。同じ名前の .txt の文章から作る。
+lunaja koto(pona_semuna: semuna<numa>, totale_numa: numa): numa {
+  ipu |pona_semuna| == 0 { 0 } otepi {
+    koto(pona_semuna[..|pona_semuna| - 1], totale_numa) + ipu pona_semuna[|pona_semuna| - 1] >= totale_numa { 1 } otepi { 0 }
+  }
+}
+
+mutosa koto_pona(pona_semuna: semuna<numa>, totale_numa: numa) leta (leta_numa: numa, pona_pemija: semuna<pemija>)
+{
+  leta_numa, pona_pemija := 0, [];
+  wailu |pona_pemija| < |pona_semuna|
+    aloi |pona_pemija| <= |pona_semuna|
+    aloi leta_numa == koto(pona_semuna[..|pona_pemija|], totale_numa)
+    aloi epule posipa: 0..|pona_pemija| { pona_pemija[posipa] == (pona_semuna[posipa] >= totale_numa) }
+  {
+    nekulo posipa := |pona_pemija|;
+    jejo pona_semuna[..posipa + 1][..posipa] == pona_semuna[..posipa];
+    ipu pona_semuna[posipa] >= totale_numa {
+      leta_numa := leta_numa + 1;
+    }
+    pona_pemija := pona_pemija + [pona_semuna[posipa] >= totale_numa];
+  }
+  jejo pona_semuna[..|pona_semuna|] == pona_semuna;
+}
+
+mutosa puwoja() {
+  nekulo leta_numa, pona_pemija := koto_pona([62, 40, 75, 59], 60);
+  mowo leta_numa, pona_pemija;
+}

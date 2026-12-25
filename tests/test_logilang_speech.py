@@ -4,6 +4,7 @@
 """
 
 import csv
+import re
 import shutil
 from pathlib import Path
 
@@ -13,7 +14,7 @@ import pytest
 
 from logilang import evaluate, keywords
 from logilang.errors import LogiError
-from logilang.trial import parser, speech
+from logilang.trial import parser, sentence, speech
 
 ROOT = Path(__file__).resolve().parent.parent
 OK = ROOT / "logilang" / "examples" / "ok"
@@ -109,7 +110,7 @@ def test_a_sentence_is_proven_only_by_the_contract():
     text = (ROOT / "logilang" / "trial" / "examples" / "speech" / "satuso.txt").read_text(encoding="utf-8")
     found = marks(text)
     assert [st for st, _ in found] == ["unchecked", "assumed", "proven", "proven", "unchecked", "unchecked"]
-    assert "契約は守られているのに" in found[4][1]             # 見つかったとは限らない。具体的な例つき
+    assert "動かすと破れる: pona_semuna = [0]" in found[4][1]             # 見つかったとは限らない。具体的な例つき
     assert "条件として読めない" in found[5][1]
 
 
@@ -126,6 +127,8 @@ def test_a_broken_program_proves_no_sentence():
     broken = SEARCH.replace("enapa := mitula;", "enapa := mitula + 1;")
     assert broken != SEARCH
     assert [st for st, _ in marks(ORDER + FIRST, broken)] == ["assumed", "unchecked"]
+    [_, (status, why)] = marks(ORDER + FIRST, SEARCH.replace("posipa := 0;", "posipa := 1;"))
+    assert status == "unchecked" and "先にプログラムを直す" in why
 
 
 @real
@@ -147,3 +150,32 @@ def test_a_wrong_function_proves_nothing_about_itself():
     source = ("lunaja koto(i: numa): numa kuawo koto(i) == i + 1 { i }\n"
               "mutosa a() leta (leta_numa: numa) kuawo leta_numa == 1 { leta_numa := 1; }")
     assert [st for st, _ in marks(f"a:\nkoto(leta_numa) pio seme tote 2 {P}.\n", source)] == ["unchecked"]
+
+
+@real
+def test_a_missing_condition_is_offered_as_a_line():
+    """正しいのに契約から言えない文には、足せば通る1行を示す。先に要る条件は、最初に足すと言う。"""
+    source = SEARCH.replace("  kuawo 0 <= posipa <= |pona_semuna|\n", "")
+    assert source != SEARCH
+    [_, (status, why)] = marks(ORDER + f"ni no pio moli lase tanute posipa e posipa no pio moli lase tanute |pona_semuna| {P}.\n", source)
+    assert status == "unchecked"
+    assert "結果の条件の最初に次の1行を足すと、検証を通る: kuawo 0 <= posipa && posipa <= |pona_semuna|" in why
+
+
+@real
+def test_true_but_unprovable_is_not_called_wrong_or_easy():
+    source = ("mutosa a(i: numa) leta (leta_numa: numa) nijo i >= 0 {\n  leta_numa := 0;\n"
+              "  wailu leta_numa < i aloi leta_numa >= 0 { leta_numa := leta_numa + 1; }\n}")
+    [_, (status, why)] = marks(f"a:\ni no pio moli sumole tanute ni {A}.\nleta_numa pio seme tote i {P}.\n", source)
+    assert status == "unchecked" and "契約に足しても証明は通らない" in why
+
+
+@real
+def test_a_whole_contract_is_built_from_prose():
+    """契約が空でも、文章の行を合わせると通る。間違った文は、まざらない。"""
+    source = re.sub(r"  kuawo .*\n", "", SEARCH)
+    first, second, *_ = [c.expr for c in parser.parse(SEARCH, TABLE).conditions if c.kind == "ensures"]
+    text = ORDER + f"{sentence.write(second)} {P}.\n{sentence.write(first)} {P}.\nposipa pio moli lase tanute |pona_semuna| {P}.\n"
+    whys = [why for _, why in marks(text, source)][1:]
+    assert ["検証を通る" in w for w in whys] == [True, True, False], whys
+    assert whys[2].startswith("間違い。動かすと破れる")

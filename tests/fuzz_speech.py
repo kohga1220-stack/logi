@@ -19,7 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import break_examples  # noqa: E402
 
-from logilang import check, keywords  # noqa: E402
+from logilang import check, dafny, keywords  # noqa: E402
 from logilang import syntax as s  # noqa: E402
 from logilang.errors import LogiError  # noqa: E402
 from logilang.evaluate import Budget, Runner, Undefined, Violation  # noqa: E402
@@ -87,6 +87,20 @@ def truth(program, method, expr):
     return None
 
 
+def broken_after(source, program, x, advice):
+    """示した1行を足したプログラムが、検証を通らなければ True。"""
+    m = next(m for m in program.items if m.name == x.method)
+    lines, ensures = source.split("\n"), [c for c in m.clauses if c.kind == "ensures"]
+    # 手順の頭（始めの行）の、結果の宣言より後ろに置く。例題は、条件を1行に1つ書いている
+    at = ensures[0].pos.line - 1 if "最初に" in advice[0] and ensures else max(c.pos.line for c in m.clauses) if m.clauses else m.pos.line
+    lines.insert(at, "  " + advice[1])
+    with tempfile.TemporaryDirectory() as folder:
+        dfy = Path(folder) / "a.dfy"
+        result = translate(parse("\n".join(lines), TABLE), TABLE)
+        dfy.write_text(result.text, encoding="utf-8")
+        return any(d.line is None or d.line in range(*result.spans[m.name]) for d in dafny.verify(dfy).diagnostics)
+
+
 def one(job):
     """(名前, プログラム, 文を変えるか) → 数えた結果。"""
     name, source, twist, original = job
@@ -107,10 +121,18 @@ def one(job):
     for x in speech.judge(program, TABLE, "\n".join(text) + "\n", WORDS):
         if x.claim == "assumed":
             continue
+        advice = x.why.split("検証を通る: ")
+        if len(advice) == 2 and "一緒に" not in advice[0]:
+            if broken_after(source, program, x, advice):
+                count["助言の嘘"] += 1
+                lies.append((name, x.text, x.why))
         broken = x.expr is not None and truth(program, methods[x.method], x.expr)
-        kind = "読めない" if x.expr is None else "証明済み" if x.status == "proven" else "反例あり" if "例:" in x.why else "分からない"
+        kind = "読めない" if x.expr is None else "証明済み" if x.status == "proven" else "間違いと言った" if x.why.startswith("間違い") else "プログラムが先に破れる" if "先にプログラムを直す" in x.why else "契約に足す行を示した" if len(advice) == 2 else "分からない"
         count[kind] += 1
         count["動かすと破れる"] += broken not in (None, False)
+        if x.why.startswith("間違い") != (broken not in (None, False)) and "先にプログラムを直す" not in x.why:
+            count["間違いの食い違い"] += 1
+            lies.append((name, x.text, x.why, broken))
         if x.status == "proven" and broken not in (None, False):
             count["印の嘘"] += 1
             lies.append((name, x.text, broken))

@@ -70,7 +70,7 @@ $ python -m logilang.trial tell logilang/examples/ok/10_satuso.logi 文章.txt
 |---|---|---|
 | 点は順に並んでいる | `asumu` | 書き手が仮定した |
 | 場所が0より後ろなら、最初の点は目当ての数より小さい | `pulonu` | 証明できた。**プログラムのどこにも、この文は書かれていない**。契約から導かれた |
-| 場所が配列の中なら、その点は目当ての数と同じ | `unusu` | 契約からは証明できない。同じでない例を、具体的な値で示す |
+| 場所が配列の中なら、その点は目当ての数と同じ | `unusu` | 間違い。プログラムを動かして、同じでない例を具体的な値で示す |
 | このプログラムは速い | `unusu` | プログラムの条件として読めない |
 
 使い方は2つです。
@@ -101,6 +101,35 @@ $ python -m logilang.trial tell logilang/examples/ok/10_satuso.logi 文章.txt
 
 1行目で認めなかった213文のうち、195文には具体的な反例が出ました（`python tests/fuzz_speech.py`）。試した範囲の結果で、嘘が起きないことの証明ではありません。
 
+### 文章から、契約に足りない行を見つける
+
+契約から証明できない文について、`tell` は次のどれかを言います。
+
+| 言うこと | 確かめ方 |
+|---|---|
+| 間違い。動かすと破れる: `pona_semuna = [0]、…` | 小さな値でプログラムを動かして、破れる例を見つけた |
+| 契約に書いていないだけ。次の1行を足すと、検証を通る: `kuawo …` | その行を足したプログラムを、Dafny で実際に検証した |
+| 手順そのものが破れる。先にプログラムを直す | 文より先に、もとの契約か不変条件が破れた |
+| 契約に足しても証明は通らない | どちらでもない。正しいかどうか分からない |
+
+```
+$ python -m logilang.trial tell logilang/trial/examples/prose/koto_pona.logi logilang/trial/examples/prose/koto_pona.txt
+…:4:1: unusu |pona_pemija| pio seme tote |pona_semuna|
+    契約に書いていないだけ。「koto_pona」の結果の条件の最後に次の1行を足すと、検証を通る: kuawo |pona_pemija| == |pona_semuna|
+…:5:1: unusu leta_numa pio moli lase tanute ni
+    間違い。動かすと破れる: pona_semuna = []、totale_numa = 0、leta_numa = 0、pona_pemija = []
+```
+
+これで、**契約を書かずに、文章から始められます**。プログラムと「結果は〜だ」という文を書けば、正しい文は証明つきの契約の行になり、間違った文には反例が出ます。文を式に直すのは、決まった文法で、読み方が1通りの文だけです。推測はしません。
+
+確かめたこと（`python tests/restore_contracts.py 0 1`、`python tests/fuzz_speech.py text`）:
+
+- 例題13本から結果の条件を1つずつ消し、その文だけを言った。文にできない1つを除く28個のうち、2個は残りの契約から証明でき、26個には足す行を示した。その行を足すと、26個とも本当に検証を通った。
+- 結果の条件を**全部**消し、全部を文で言った。28個すべてに、足す行を示した。
+- 文を1語ずつ変えた321個のうち、動かすと破れるのは203個。その203個だけを「間違い」と言った（言いすぎも、見逃しも0）。
+
+できないこと: くり返しの不変条件は書いてある前提です（例題では、不変条件は残しました）。前提条件（`nijo`）の書き忘れは、足す行としては示さず、段落に「前提を言っていない」と出るか、反例が出ます。
+
 ### 得るものはあるか
 
 **あります。ただし、広く話すための印にはなりません。**
@@ -125,6 +154,8 @@ $ python -m logilang.trial tell logilang/examples/ok/10_satuso.logi 文章.txt
 
 残る違いは、「**話すための文法で書いた文に付く証拠の印を、証明の結果で決める**」という組み合わせです。調べた範囲（2026-12-25 の Web 検索と、上の資料の要約・本文の一部）では同じものは見つかりませんでしたが、網羅的に調べたわけではありません。
 
+**文章から契約を作ること**は、いま盛んに研究されています。Lahiri（2026）は、ふつうの言葉で書いた意図を、検査できる仕様に直すことを大きな課題とし、直した仕様が正しいかを確かめる基準が使い手のほかにないこと、ふつうの言葉があいまいなことを、難しさに挙げています。Li と Song（2026）は、文章のままの仕様を言語モデルに確かめさせ、それだけでは健全な検証器にならないと書いています。この試作は、あいまいさを推測で解かず、1通りに読める文だけを受け付けて、確かめるのは証明器と実行に任せる点が違います。そのかわり、言えることは狭くなります。
+
 ## 限界
 
 - [最小版の限界](../README.md#限界何が証明され何が証明されないか)は、すべてここにも当てはまります。
@@ -132,6 +163,10 @@ $ python -m logilang.trial tell logilang/examples/ok/10_satuso.logi 文章.txt
 - 式と文のどちらが読みやすいかは、人で確かめていません。比べたのは、長さ・書ける範囲・判定です。
 
 ## 出典
+
+Lahiri, S. K. (2026). *Intent Formalization: A Grand Challenge for Reliable Coding in the Age of AI Agents*. arXiv. https://arxiv.org/abs/2603.17150
+
+Li, Z., & Song, C. (2026). *Natural Language based Specification and Verification*. arXiv. https://arxiv.org/abs/2605.11315
 
 - Amaral, I., Mendes, A., & Campos, J. (2025). *MutDafny: A Mutation-Based Approach to Assess Dafny Specifications*. arXiv. https://arxiv.org/abs/2511.15403
 - Amster, M., Baker, H., Henniger, S., An, O., Graciolli, F., & Amin, N. (n.d.). *claimcheck: Measuring and Improving Specification Faithfulness*. arXiv. https://arxiv.org/pdf/2610.17358

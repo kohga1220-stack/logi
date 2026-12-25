@@ -11,6 +11,7 @@ from pathlib import Path
 
 from .errors import ToolMissing
 
+CHECKED = re.compile(r"finished with \d+ verified")
 FINISHED = re.compile(r"finished with (\d+) verified, 0 errors\s*$")
 
 
@@ -68,7 +69,7 @@ def verify(dfy, options=()):
             if line.strip():
                 other.append(line.strip())
     ok = done.returncode == 0 and not diagnostics and bool(FINISHED.search(summary))
-    if not ok and not diagnostics:
+    if not ok and (not diagnostics or not CHECKED.search(summary)):       # 型の誤りがあると、1つも証明しないまま、誤りの行だけを言う
         detail = "\n".join(x for x in [*other, summary, done.stderr.strip()] if x)
         diagnostics.append(Diagnostic(None, 0, detail or f"Dafny が終了コード {done.returncode} で終わりました", []))
     return Verdict(ok, summary, diagnostics)

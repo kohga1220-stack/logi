@@ -1,0 +1,5 @@
+// koto_pona.logi についての文章。書き手は、どの文にも「証明済み」と書いてみた。3つ目は間違い。
+koto_pona:
+leta_numa pio seme tote koto(pona_semuna, totale_numa) pulonu.
+|pona_pemija| pio seme tote |pona_semuna| pulonu.
+leta_numa pio moli lase tanute ni pulonu.
