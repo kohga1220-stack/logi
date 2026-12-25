@@ -105,8 +105,8 @@ def unnamed(e, depth=0):
 
 # --- 1. 作る ---
 
-def candidates(program, method, loop, scope, types):
-    """loop の不変条件の候補。scope は、くり返しの前から見える名前。"""
+def candidates(program, method, loop, scope, types, strict=False):
+    """loop の不変条件の候補。scope は、くり返しの前から見える名前。strict: 「番号は長さより小さい」も入れる。"""
     moving = sorted(n for n in assigned(loop.body) if n in scope)
     ints, arrays = ([n for n in scope if types[n].startswith(k)] for k in ("int", "seq"))
     counters = [name(n) for n in moving if n in ints] + [s.Length(name(n), NOWHERE) for n in moving if n in arrays]
@@ -125,7 +125,7 @@ def candidates(program, method, loop, scope, types):
                 out += [s.Binary("||", compare(a, "<=", b), compare(name(n), "==", x), NOWHERE)
                         for n in sorted(names) for x in (starts if isinstance(a, s.Name) else [number(0), *starts])]
     for c, x in product(counters, limits):
-        out += [compare(c, "<=", x), compare(x, "<=", c), compare(c, "==", x)] + ([] if isinstance(x, s.Num) else [compare(c, "<", x)])
+        out += [compare(c, "<=", x), compare(x, "<=", c), compare(c, "==", x)] + ([compare(c, "<", x)] if strict and not isinstance(x, s.Num) else [])
     for a, b in product([n for n in moving if n in arrays], arrays):
         if types[a] == types[b]:
             out += [compare(s.Contents(name(a), NOWHERE), "==", s.Contents(name(b), NOWHERE))]
@@ -575,13 +575,20 @@ def shrinking(program, method, ideas, loops, states, table):
 def suggest(program, method, types, table):
     """[Idea]。書き足すと method が検証を通る。見つからなければ None。"""
     loops = [x for x in inside(method.body) if isinstance(x, s.While)]
-    states, ideas = watch(program, method, loops), []
+    states = watch(program, method, loops)
+    found = search(program, method, types, table, loops, states)
+    # 候補を増やすと、証明器が迷って、通るはずのものが通らなくなることがある（挿入ソート）。前の候補でだめだったときだけ増やす
+    return found if found is not None else search(program, method, types, table, loops, states, strict=True)
+
+
+def search(program, method, types, table, loops, states, strict=False):
+    ideas = []
     for st in loops:
         if id(st) not in states:
             continue
         scope = [n for n, v in states[id(st)][0].items() if v is not None]
         moving = sorted(n for n in assigned(st.body) if n in scope)
-        found = {unnamed(e): e for e in candidates(program, method, st, scope, types) + lines(states[id(st)], moving, types)}
+        found = {unnamed(e): e for e in candidates(program, method, st, scope, types, strict) + lines(states[id(st)], moving, types)}
         said = {unnamed(c.expr) for c in st.clauses}
         for e in sift(program, [e for k, e in found.items() if k not in said], states[id(st)], moving, types):
             ideas.append(Idea(st, e, Pos(0, len(ideas) + 1)))
