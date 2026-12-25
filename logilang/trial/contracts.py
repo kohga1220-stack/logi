@@ -1,28 +1,56 @@
 """契約の点検: 証明は通るが、中身のない契約を探す。
 
-Dafny に、もとのプログラムに加えて、次の小さな問いを証明させる。
+Dafny に、もとのプログラムに加えて、次の小さな問いを証明させる。「ゆるい」は、証明できなかっただけでは言わず、
+小さな値を総当たりして、同じ引数で違う結果が2つとも条件を満たす具体的な例が見つかったときだけ言う。
   矛盾   前提条件だけから「偽」が証明できる → その手順は、決して呼べない（何を書いても証明が通る）
   空     結果の条件が、本体を見なくても証明できる → プログラムが何をしても成り立つ
-  ゆるい 同じ引数で条件を満たす結果が2つあるとき、その2つが同じだと証明できない → 結果が1つに決まらない
-         （わざとゆるくすることもある。証明器の力が足りずに出ることもあるので、誤りではなく注意として出す）
+  ゆるい 同じ引数で、条件を満たす結果が2つある → 結果が1つに決まらない（わざとゆるくすることもあるので、注意として出す）
+  不明   結果が1つに決まることを証明できず、2つある例も見つからない → 何も分かっていない
 """
 
 import copy
 from dataclasses import dataclass
+from itertools import product
 from pathlib import Path
 
 from .. import dafny
 from .. import syntax as s
 from ..errors import Pos
 from . import check
+from .evaluate import Budget, Evaluator
 
 
 @dataclass
 class Finding:
-    kind: str        # 矛盾 / 空 / ゆるい / なし
+    kind: str        # 矛盾 / 空 / ゆるい / 不明 / なし
     item: str
     pos: Pos
     message: str
+
+
+def two_results(program, method):
+    """同じ引数で、契約を満たす違う結果が2つある例。(引数, 結果, 結果) か None。小さな値から順に試す。"""
+    requires = [c.expr for c in method.clauses if c.kind == "requires"]
+    ensures = [c.expr for c in method.clauses if c.kind == "ensures"]
+    evaluator = Evaluator(program)
+
+    def values(params):
+        for width in (1, 3, 8):
+            yield from product(*[(False, True) if p.type == "bool" else range(-width, width + 1) for p in params])
+    try:
+        for args in values(method.params):
+            env = dict(zip([p.name for p in method.params], args))
+            if not evaluator.holds(requires, env):
+                continue
+            first = None
+            for found in values(method.results):
+                if evaluator.holds(ensures, {**env, **dict(zip([p.name for p in method.results], found))}):
+                    if first is not None and found != first:
+                        return args, first, found
+                    first = found
+    except Budget:
+        pass
+    return None
 
 
 def rename(node, names):
@@ -71,10 +99,11 @@ def questions(program, table):
         both = requires + [s.Clause("requires", c.expr, c.pos) for c in ensures] \
             + [s.Clause("requires", rename(c.expr, other), c.pos) for c in ensures]
         twin = [s.Param(other[r.name], r.type, r.pos) for r in item.results]
-        for r in item.results:
-            goal = s.Compare([s.Name(r.name, r.pos), s.Name(other[r.name], r.pos)], [("==", r.pos)], r.pos)
-            ask(item.params + item.results + twin, both, goal, False,
-                Finding("ゆるい", item.name, r.pos, f"「{item.name}」の結果 {r.name} は、契約だけでは1つに決まらない"))
+        same = [s.Compare([s.Name(r.name, r.pos), s.Name(other[r.name], r.pos)], [("==", r.pos)], r.pos) for r in item.results]
+        goal = same[0]
+        for g in same[1:]:
+            goal = s.Binary("&&", goal, g, item.pos)
+        ask(item.params + item.results + twin, both, goal, False, Finding("不明", item.name, item.pos, ""))
     return out
 
 
@@ -100,5 +129,20 @@ def inspect(program, table, folder):
             contradictory.add(finding.item)
         elif finding.item in contradictory:
             continue                    # 矛盾した前提条件からは何でも証明できるので、続きの答えに意味がない
+        if finding.kind == "不明":
+            finding = explain(program, next(i for i in program.items if i.name == finding.item), finding)
         out.append(finding)
     return out
+
+
+def explain(program, method, finding):
+    """結果が1つに決まると証明できなかった手順について、具体的な例を探す。"""
+    example = two_results(program, method)
+    if not example:
+        return Finding("不明", method.name, method.pos, f"「{method.name}」の結果が1つに決まるかは分からない（証明も、反例も見つからない）")
+
+    def show(params, values):
+        return ", ".join(f"{p.name} = {v}" for p, v in zip(params, values))
+    args, one, two = example
+    return Finding("ゆるい", method.name, method.pos, f"「{method.name}」の契約だけでは、結果が1つに決まらない。"
+                   f"例: {show(method.params, args) or '引数なし'} のとき、{show(method.results, one)} も {show(method.results, two)} も契約を満たす")

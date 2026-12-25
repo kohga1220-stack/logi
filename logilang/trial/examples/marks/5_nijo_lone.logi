@@ -1,0 +1,10 @@
+// 前提条件が矛盾しているので、本体が何でも「証明」される。それを「証明済み」とは呼ばない。
+mutosa lase(i: numa) leta (leta_numa: numa)
+  nijo i > 5 && i < 3
+  kuawo leta_numa == i * 1000
+{
+  leta_numa := 0;
+}
+mutosa puwoja() {
+  mowo 1;
+}

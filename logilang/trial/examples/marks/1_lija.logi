@@ -1,0 +1,10 @@
+// 偽りの印: 証明できない条件に、書き手が「証明済み」（pulonu）と書いた。
+mutosa lase(pa_numa: numa, to_numa: numa) leta (lase_numa: numa)
+  kuawo lase_numa >= pa_numa && lase_numa >= to_numa pulonu
+{
+  lase_numa := pa_numa;
+}
+mutosa puwoja() {
+  nekulo leta_numa := lase(3, 8);
+  mowo leta_numa;
+}

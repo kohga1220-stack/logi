@@ -42,7 +42,7 @@ def main(argv=None):
                 found = contracts.inspect(parser.parse(source, table)[0], table, folder)
                 for f in found:
                     report(path, source, f.pos, f"{f.kind}: {f.message}")
-                return 1 if found else 0
+                return 1 if any(f.kind != "不明" for f in found) else 0
             outcome = check.check(source, table, folder)
             if args.command == "mark":
                 text = check.write_marks(source, outcome.conditions, outcome.statuses, marks)
