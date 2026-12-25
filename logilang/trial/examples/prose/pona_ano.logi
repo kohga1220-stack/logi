@@ -1,4 +1,4 @@
-// 1クラスの点の集計。結果の条件（kuawo）も、くり返しの不変条件（aloi）も書いていない。同じ名前の .txt の文章から作る。
+// 1クラスの点の集計。結果の条件（kuawo）も、くり返しの不変条件（aloi）も、証明の手がかり（jejo）も書いていない。同じ名前の .txt の文章から作る。
 lunaja totala(pona_semuna: semuna<numa>): numa {
   ipu |pona_semuna| == 0 { 0 } otepi { totala(pona_semuna[..|pona_semuna| - 1]) + pona_semuna[|pona_semuna| - 1] }
 }
@@ -9,11 +9,9 @@ mutosa ano_pona(pona_semuna: semuna<numa>) leta (ano_leta: numa)
   ano_leta := 0;
   nekulo koto := 0;
   wailu koto < |pona_semuna| {
-    jejo pona_semuna[..koto + 1][..koto] == pona_semuna[..koto];
     ano_leta := ano_leta + pona_semuna[koto];
     koto := koto + 1;
   }
-  jejo pona_semuna[..koto] == pona_semuna;
 }
 
 // いちばん高い点と、その場所

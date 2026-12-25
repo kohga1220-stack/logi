@@ -265,10 +265,10 @@ def lines(states, moving, types):
         start = y0 - slope * x0
         if rest or not 0 < abs(slope) <= 10 or abs(start) > 10:
             continue
-        line = name(x) if slope == 1 else s.Binary("*", number(slope) if slope > 0 else s.Unary("-", number(-slope), NOWHERE), name(x), NOWHERE)
+        right = name(x) if slope == 1 else s.Binary("*", number(slope) if slope > 0 else s.Unary("-", number(-slope), NOWHERE), name(x), NOWHERE)
         if start:
-            line = s.Binary("+" if start > 0 else "-", line, number(abs(start)), NOWHERE)
-        out.append(compare(name(y), "==", line))
+            right = s.Binary("+" if start > 0 else "-", right, number(abs(start)), NOWHERE)
+        out.append(compare(name(y), "==", right))
     return out
 
 
@@ -340,15 +340,32 @@ class Idea:
     loop: object              # くり返し（s.While）
     expr: object
     pos: Pos                  # 目印の位置（0行目。プログラムにはない）
+    where: str = "invariant"  # invariant（不変条件）/ inside（本体の始めの jejo）/ after（くり返しのすぐ後の jejo）
+
+
+def line(idea, table):
+    """足す行。"""
+    text = unparse(idea.expr, table)
+    return f"{table['invariant']} {text}" if idea.where == "invariant" else f"{table['assert']} {text};"
+
+
+def show(idea, table):
+    place = {"invariant": "に", "inside": "の本体の始めに", "after": "のすぐ後に"}[idea.where]
+    return f"{idea.loop.pos.line}行目の {table['while']} {place}: {line(idea, table)}"
 
 
 def added(method, ideas):
     """案を書き足した手順。"""
     def change(node):
         if isinstance(node, s.While):
-            new = [s.Clause("invariant", placed(i.expr, i.pos), i.pos) for i in ideas if i.loop is node]
-            return replace(node, clauses=[*new, *node.clauses], body=swap(node.body, change))
+            new = [s.Clause("invariant", placed(i.expr, i.pos), i.pos) for i in ideas if i.loop is node and i.where == "invariant"]
+            return replace(node, clauses=[*new, *node.clauses], body=[*checks(node, "inside"), *swap(node.body, change)])
+        if isinstance(node, list) and any(isinstance(x, s.While) for x in node):
+            return [y for x in node for y in (swap(x, change), *(checks(x, "after") if isinstance(x, s.While) else []))]
         return None
+
+    def checks(loop, where):
+        return [s.Assert(placed(i.expr, i.pos), i.pos) for i in ideas if i.loop is loop and i.where == where]
     return swap(method, change)
 
 
@@ -400,8 +417,22 @@ def proven_part(program, method, ideas, table):
     return ok, ideas
 
 
+def hints(program, method, loop, scope, types):
+    """配列を切り出して関数に渡すときの手がかり [(場所, 式)]。Dafny は、a[..k + 1] の始めの k 個が a[..k] と同じことを、自分では思いつかない。"""
+    given = {a.name for c in method.clauses if c.kind == "ensures" for x in inside(c.expr) if isinstance(x, s.Call)
+             for y in x.args for a in inside(y) if isinstance(a, s.Name) and types.get(a.name, "").startswith("seq")}
+    moving = [n for n in assigned(loop.body) if n in scope]
+    counters = [name(n) for n in sorted(moving) if types[n] == "int"] + [s.Length(name(n), NOWHERE) for n in sorted(moving) if types[n].startswith("seq")]
+    out = []
+    for a, c in product(sorted(given - set(moving)), counters):
+        first = s.Slice(name(a), None, c, NOWHERE)
+        longer = s.Slice(name(a), None, s.Binary("+", c, number(1), NOWHERE), NOWHERE)
+        out += [("inside", compare(s.Slice(longer, None, c, NOWHERE), "==", first)), ("after", compare(first, "==", name(a)))]
+    return out
+
+
 def suggest(program, method, types, table):
-    """[(くり返し, 式)]。書き足すと method が検証を通る。見つからなければ None。"""
+    """[Idea]。書き足すと method が検証を通る。見つからなければ None。"""
     loops = [x for x in inside(method.body) if isinstance(x, s.While)]
     states, ideas = watch(program, method, loops), []
     for st in loops:
@@ -413,7 +444,9 @@ def suggest(program, method, types, table):
         said = {unparse(c.expr) for c in st.clauses}
         for e in sift(program, [e for k, e in found.items() if k not in said], states[id(st)], moving, types):
             ideas.append(Idea(st, e, Pos(0, len(ideas) + 1)))
-    ideas.sort(key=lambda i: any(isinstance(x, (s.Index, s.Slice)) for x in inside(i.expr)))    # 範囲を言うものを先に
+        for where, e in hints(program, method, st, scope, types):
+            ideas.append(Idea(st, e, Pos(0, len(ideas) + 1), where))
+    ideas.sort(key=lambda i: i.where == "invariant" and any(isinstance(x, (s.Index, s.Slice)) for x in inside(i.expr)))    # 範囲を言うものを先に
     whole = len(ideas)
     for size in dict.fromkeys((whole, whole // 2, whole // 4)):                  # 多すぎて証明器が時間切れになったら、簡単なものだけで
         ok, some = proven_part(program, method, ideas[:size], table)
@@ -423,7 +456,7 @@ def suggest(program, method, types, table):
     else:
         return None
     ideas = fewer(program, method, ideas, table)
-    return [(i.loop, i.expr) for i in ideas] if confirmed(program, method, ideas, table) else None
+    return ideas if confirmed(program, method, ideas, table) else None
 
 
 # --- 4. 減らす ---

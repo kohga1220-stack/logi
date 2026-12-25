@@ -6,7 +6,7 @@
 
 import tempfile
 
-from .. import check, to_dafny
+from .. import check, invariants, to_dafny
 from .. import syntax as s
 from ..unparse import unparse
 from . import speech
@@ -14,11 +14,16 @@ from .parser import parse
 
 
 def insert(source, lines):
-    """lines: [(位置, 行)]。位置の「{」や条件の前に、行を足す。"""
+    """lines: [(位置, 行の一覧, 後ろか)]。位置の「{」や条件の前に、行を足す。後ろなら、位置の括弧のすぐ後に足す。"""
     text = source.split("\n")
-    for pos, new in sorted(lines, key=lambda x: (x[0].line, x[0].col), reverse=True):       # 後ろから足すと、前の位置がずれない
-        before, after = text[pos.line - 1][:pos.col - 1], text[pos.line - 1][pos.col - 1:]
+    for pos, new, behind in sorted(lines, key=lambda x: (x[0].line, x[0].col, x[2]), reverse=True):       # 後ろから足すと、前の位置がずれない
+        cut = pos.col - 1 + behind
+        before, after = text[pos.line - 1][:cut], text[pos.line - 1][cut:]
         margin = before[:len(before) - len(before.lstrip())] or ""
+        if behind:
+            deeper = margin + "  " * before.endswith("{")
+            text[pos.line - 1:pos.line] = [before, *[deeper + x for x in new], *([deeper + after.strip()] if after.strip() else [])]
+            continue
         if before.strip():                                                                  # 行の途中の「{」
             text[pos.line - 1:pos.line] = [before.rstrip(), *[f"{margin}  {x}" for x in new], margin + after]
         else:
@@ -41,7 +46,7 @@ def complete(source, prose, table, words):
                     needs.append(f"{table['requires']} {unparse(speech.plain(x.expr), table)}")
         if needs:
             first = min((c.pos for c in m.clauses), key=lambda p: (p.line, p.col), default=m.start)
-            lines.append((first, needs))
+            lines.append((first, needs, False))
     source = insert(source, lines)
     program = parse(source, table)
     spoken, lines = speech.judge(program, table, prose, words), []
@@ -50,14 +55,16 @@ def complete(source, prose, table, words):
         front = [x.line for x in mine if x.place == "first"]
         ensures = [c.pos for c in m.clauses if c.kind == "ensures"]
         if front:
-            lines.append((min(ensures, key=lambda p: (p.line, p.col), default=m.start), front))
+            lines.append((min(ensures, key=lambda p: (p.line, p.col), default=m.start), front, False))
         back = [x.line for x in sorted(mine, key=lambda x: x.place is None) if x.place != "first"]
         if back:
-            lines.append((m.start, back))
+            lines.append((m.start, back, False))
         loops = next((x.loops for x in mine if x.loops), [])
-        for start in {(loop.start.line, loop.start.col) for loop, _ in loops}:
-            found = [(loop.start, f"{table['invariant']} {unparse(e, table)}") for loop, e in loops if (loop.start.line, loop.start.col) == start]
-            lines.append((found[0][0], [line for _, line in found]))
+        for loop in {id(i.loop): i.loop for i in loops}.values():
+            for where, pos in (("invariant", loop.start), ("inside", loop.start), ("after", loop.end)):
+                found = [invariants.line(i, table) for i in loops if i.loop is loop and i.where == where]
+                if found:
+                    lines.append((pos, found, where != "invariant"))
     source = insert(source, lines)
     program = parse(source, table)
     with tempfile.TemporaryDirectory() as folder:

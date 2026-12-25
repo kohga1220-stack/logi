@@ -3,6 +3,7 @@
   python tests/drop_invariants.py all 0 4     # 例題の不変条件を、手順ごとに全部消す（番号、分ける数）
   python tests/drop_invariants.py new 0 4     # tests/loops: 作り方を決めたあとに書いた、不変条件のないプログラム
   python tests/drop_invariants.py prose 0 4   # 結果の条件も不変条件も全部消し、結果の条件を文章で言う（例題と tests/loops）
+（どれも、配列の切り出しについての手がかり（jejo …[..k]…）も一緒に消す）
   python tests/drop_invariants.py complete 0 4   # 前提条件も消し、文章から作ったプログラムの全体が、検証を通るか
 """
 
@@ -21,7 +22,6 @@ from logilang.errors import LogiError                           # noqa: E402
 from logilang.parser import parse                               # noqa: E402
 from logilang.trial import parser as trial                      # noqa: E402
 from logilang.trial import complete, sentence, speech                     # noqa: E402
-from logilang.unparse import unparse                            # noqa: E402
 
 TABLE, WORDS = keywords.load(), keywords.load_marks()
 
@@ -35,7 +35,8 @@ def looping(program):
 def silent(source, words, method=None):
     """words で始まる行を消したもの（行の数は変えない）。method があれば、その手順の中だけ。"""
     start, end = (method.pos.line, method.end.line) if method else (0, 10**9)
-    return "\n".join("" if start <= n <= end and re.match(rf"\s*({'|'.join(words)})\b", line) else line
+    gone = re.compile(rf"\s*(({'|'.join(words)})\b|{TABLE['assert']}\b.*\[\.\.)")           # 配列の切り出しについての手がかりも消す
+    return "\n".join("" if start <= n <= end and gone.match(line) else line
                      for n, line in enumerate(source.split("\n"), 1))
 
 
@@ -44,7 +45,7 @@ def from_loops(stem, source, method, count):
     m = next(i for i in program.items if i.name == method.name)
     found = invariants.suggest(program, m, to_dafny.translate(program, TABLE).types[m.name], TABLE)
     count["見つからない" if found is None else "見つけた"] += 1
-    return [f"{loop.pos.line}行目: {unparse(e, TABLE)}" for loop, e in found] if found is not None else ["見つからない"]
+    return [invariants.show(i, TABLE) for i in found] if found is not None else ["見つからない"]
 
 
 def from_prose(stem, source, method, count):
@@ -59,7 +60,7 @@ def from_prose(stem, source, method, count):
     said = [x for x in speech.judge(program, TABLE, text, WORDS) if x.claim == "proven"]
     good = all("検証を通る: " in x.why for x in said)
     count["文章だけから通した" if good else "通せない"] += 1
-    return [f"{x.text} → {x.why}" for x in said] + [speech.show_loop(loop, e, TABLE) for loop, e in said[0].loops]
+    return [f"{x.text} → {x.why}" for x in said] + [invariants.show(i, TABLE) for i in said[0].loops]
 
 
 def from_nothing(stem, source, method, count):
@@ -74,7 +75,7 @@ def from_nothing(stem, source, method, count):
         return [f"文にできない: {e}"]
     good = outcome.verdict.ok and all(x.claim == "assumed" or x.line or x.status == "proven" for x in spoken)
     count["全体が検証を通った" if good else "通らない"] += 1
-    return [line for line in made.split("\n") if re.match(rf"\s*({TABLE['invariant']}|{TABLE['ensures']}|{TABLE['requires']})\b", line)]
+    return [line for line in made.split("\n") if re.match(rf"\s*({TABLE['invariant']}|{TABLE['ensures']}|{TABLE['requires']}|{TABLE['assert']})\b", line)]
 
 
 def main():

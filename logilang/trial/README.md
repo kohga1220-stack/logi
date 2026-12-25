@@ -146,11 +146,11 @@ $ python -m logilang.trial complete 中身.logi 文章.txt > できた.logi
 検証: 合格（Dafny program verifier finished with 4 verified, 0 errors）
 ```
 
-まとまった例が `logilang/trial/examples/prose/` にあります。1クラスの点の合計・いちばん高い点・全員が合格点以上かを求める3つの手順（`pona_ano.logi`、契約なし）と、8つの文（`pona_ano.txt`、1つはわざと間違い）から、16行の契約と不変条件が足されました（`pona_ano_leta.logi`）。1分ほどかかり、動かすと `236 75 2 tulue` と出ます。
+まとまった例が `logilang/trial/examples/prose/` にあります。1クラスの点の合計・いちばん高い点・全員が合格点以上かを求める3つの手順（`pona_ano.logi`、契約なし）と、8つの文（`pona_ano.txt`、1つはわざと間違い）から、18行の契約・不変条件・手がかりが足されました（`pona_ano_leta.logi`）。1分ほどかかり、動かすと `236 75 2 tulue` と出ます。
 
 同じ36個で、前提条件・結果の条件・不変条件を全部消し、文章だけから作り直すと、できたプログラムの全体が検証を通ったのは32個でした（`python tests/drop_invariants.py complete 0 4`）。
 
-証明の行のうち、まだ人が書いているのは、配列の切り出しについての `jejo` です（例題と `tests/loops/` では、5本にあります）。
+**証明のための行は、1つも書きません**。配列を切り出して関数に渡すときに要る手がかり（`jejo sa[..koto + 1][..koto] == sa[..koto];` など）も、道具が見つけて足します。例題と `tests/loops/` で手がかりを書いていた5本では、消しても5本とも見つかりました。
 
 できないこと: 文にしなかったことは、足りないとは言いません。何を保証したいかを決めるのは、人です。
 

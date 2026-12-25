@@ -98,6 +98,7 @@ MUTANTS = [
     ("文章: まとめて足す形を試さない", T, "        elif x.method in fine:", "        elif False:"),
     ("不変条件: 使った関数の誤りを見ない", I, "if confirmed(program, method, ideas, table) else None", ""),
     ("不変条件: 動かして破れる候補を残す", I, "if not always(program, e, states):", "if False:"),
+    ("不変条件: 切り出しの手がかりを出さない", I, "in hints(program, method, st, scope, types):", "in []:"),
     ("前提: 破れる引数が残っても出す", N, "if left or len(kept)", "if len(kept)"),
     ("前提: うまくいく引数まで削る条件も出す", N, " or len(kept) < 0.9 * len(good) and not named", ""),
     ("理由: 間違いを、条件の弱さと言う", G, "            if found:\n", "            if False:\n"),

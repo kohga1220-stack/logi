@@ -42,7 +42,7 @@ class Spoken:
     why: str = ""             # 印の理由（日本語）
     status: str = "unchecked"
     notes: list = field(default_factory=list)
-    loops: list = field(default_factory=list)      # 一緒に足す不変条件 [(くり返し, 式)]（手順ごとに同じもの）
+    loops: list = field(default_factory=list)      # 一緒に足す不変条件と手がかり [invariants.Idea]（手順ごとに同じもの）
     line: str = ""            # 契約に足せば検証を通る行
     place: str | None = None  # その行の場所: last / first / None（ほかの行の後ろ）
 
@@ -365,10 +365,6 @@ def show(expr, program):
         return next((c.text for c in program.conditions if c.expr is expr), "?")
 
 
-def show_loop(loop, e, table):
-    return f"{loop.pos.line}行目の {table['while']} に: {table['invariant']} {unparse(e, table)}"
-
-
 def lies(spoken):
     return [x for x in spoken if x.claim == "proven" and x.status != "proven"]
 
@@ -399,7 +395,7 @@ def main(argv, program, table):
         if x.claim or x.expr is not None:
             print(f"{path}:{x.pos.line}:{x.pos.col}: {words[x.status]} {x.text}\n    {x.why}" + "".join(f"。{n}" for n in x.notes))
     for name, loops in {x.method: x.loops for x in spoken if x.loops}.items():
-        print(f"「{name}」のくり返しに、一緒に足す行:\n" + "\n".join(f"    {show_loop(loop, e, table)}" for loop, e in loops))
+        print(f"「{name}」のくり返しに、一緒に足す行:\n" + "\n".join(f"    {invariants.show(i, table)}" for i in loops))
     for x in lies(spoken):
         print(f"{path}:{x.pos.line}:{x.pos.col}: 偽りの印: 「{words['proven']}」とは言えない")
     return 1 if lies(spoken) else 0
