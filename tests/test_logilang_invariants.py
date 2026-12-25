@@ -11,7 +11,7 @@ from logilang import syntax as s
 from logilang.evaluate import Evaluator
 from logilang.parser import parse
 from logilang.to_dafny import translate
-from logilang.trial import parser, speech
+from logilang.trial import complete, parser, speech
 from logilang.unparse import unparse
 
 LOOPS = Path(__file__).resolve().parent / "loops"
@@ -67,4 +67,39 @@ def test_a_body_and_prose_are_enough():
     said = speech.judge(program, TABLE, "ano:\n|nue| pio seme tote |sa| pulonu.\n"
                         "pote epule i inute 0..|sa|, nue[i] pio seme tote 2 * sa[i] pulonu.\n", WORDS)
     assert all("検証を通る: kuawo" in x.why for x in said)
-    assert [line.split(": aloi ")[1] for line in said[1].loops] == ["|nue| <= |sa|", "epule i: 0..|nue| { nue[i] == 2 * sa[i] }"]
+    assert [unparse(e) for _, e in said[1].loops] == ["|nue| <= |sa|", "epule i: 0..|nue| { nue[i] == 2 * sa[i] }"]
+
+
+def test_lines_go_before_the_brace():
+    source = "mutosa a(i: numa) {\n  wailu i < 3 { }\n}\nmutosa u()\n  nijo tulue\n{\n}"
+    program = parse(source)
+    [loop] = [x for x in program.items[0].body]
+    lines = [(program.items[0].start, ["kuawo 1 < 2"]), (loop.start, ["aloi 0 < 1", "aloi 0 < 2"]), (program.items[1].start, ["kuawo 2 < 3"])]
+    made = complete.insert(source, lines)
+    assert made == ("mutosa a(i: numa)\n  kuawo 1 < 2\n{\n  wailu i < 3\n    aloi 0 < 1\n    aloi 0 < 2\n  { }\n}\n"
+                    "mutosa u()\n  nijo tulue\n  kuawo 2 < 3\n{\n}")
+    assert [c.text for c in parse(made).conditions] == ["1 < 2", "0 < 1", "0 < 2", "tulue", "2 < 3"]
+
+
+@real
+def test_a_whole_program_is_made_from_prose():
+    """仮定は nijo に、正しい文は kuawo に、要る不変条件は aloi になる。間違った文は入らない。"""
+    source = (LOOPS / "powa.logi").read_text(encoding="utf-8")
+    bare = "\n".join(line for line in source.split("\n") if not line.startswith(("  nijo", "  kuawo")))
+    prose = "ano:\nnu no pio moli sumole tanute ni asumu.\nleta_numa pio seme tote powa(la, nu) pulonu.\nleta_numa pio moli lase tanute ni pulonu.\n"
+    made, spoken, outcome = complete.complete(bare, prose, TABLE, WORDS)
+    assert outcome.verdict.ok
+    assert [f"{c.text}" for c in parse(made).conditions if c.kind != "requires" or "nu" in c.text][-4:] \
+        == ["nu >= 0", "leta_numa == powa(la, nu)", "koto <= nu", "leta_numa == powa(la, koto)"]
+    assert spoken[2].why.startswith("間違い") and not spoken[2].line
+
+
+@real
+def test_the_made_example_runs(capfd):
+    """道具が書き出したままの例。元のプログラムに行を足しただけで、検証を通って動く。"""
+    folder = Path(complete.__file__).parent / "examples" / "prose"
+    made, bare = [(folder / f"{n}.logi").read_text(encoding="utf-8").split("\n")[1:] for n in ("pona_ano_leta", "pona_ano")]
+    added = [line for line in made if line.strip().startswith(("nijo", "kuawo", "aloi"))]
+    assert len(added) == 16 and "".join("".join(line for line in made if line not in added).split()) == "".join("".join(bare).split())
+    assert cli.main(["run", str(folder / "pona_ano_leta.logi")]) == 0
+    assert capfd.readouterr().out == "236 75 2 tulue\n"

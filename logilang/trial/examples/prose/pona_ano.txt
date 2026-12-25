@@ -1,0 +1,14 @@
+// pona_ano.logi の手順が何をするかを、Logi の文で言ったもの。2つ目の文は、わざと間違えてある（負の点があると、合計は0より小さくなる）。
+ano_pona:
+ano_leta pio seme tote totala(pona_semuna) pulonu.
+ano_leta no pio moli sumole tanute ni pulonu.
+
+lase_pona:
+|pona_semuna| pio moli lase tanute ni asumu.
+ni no pio moli lase tanute posipa e posipa pio moli sumole tanute |pona_semuna| pulonu.
+pona_semuna[posipa] pio seme tote lase_leta pulonu.
+pote epule i inute 0..|pona_semuna|, pona_semuna[i] no pio moli lase tanute lase_leta pulonu.
+
+epule_pona:
+ipu epule_leta pio tulue, pote epule i inute 0..|pona_semuna|, pona_semuna[i] no pio moli sumole tanute totale_numa pulonu.
+ipu epule_leta pio lone, i ta pona_semuna[i] pio moli sumole tanute totale_numa alo inute 0..|pona_semuna| pulonu.

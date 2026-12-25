@@ -1,0 +1,76 @@
+"""手順の中身と文章から、契約と不変条件の入ったプログラムを作る（試作）。
+
+文章の「仮定」（asumu）のうち、引数だけの話は前提条件（nijo）に、証明できた文は結果の条件（kuawo）に、くり返しに要る
+不変条件（aloi）は道具が探して足す。間違っている文は足さない。できたプログラムは、最後に全体を検証してから出す。
+"""
+
+import tempfile
+
+from .. import check, to_dafny
+from .. import syntax as s
+from ..unparse import unparse
+from . import speech
+from .parser import parse
+
+
+def insert(source, lines):
+    """lines: [(位置, 行)]。位置の「{」や条件の前に、行を足す。"""
+    text = source.split("\n")
+    for pos, new in sorted(lines, key=lambda x: (x[0].line, x[0].col), reverse=True):       # 後ろから足すと、前の位置がずれない
+        before, after = text[pos.line - 1][:pos.col - 1], text[pos.line - 1][pos.col - 1:]
+        margin = before[:len(before) - len(before.lstrip())] or ""
+        if before.strip():                                                                  # 行の途中の「{」
+            text[pos.line - 1:pos.line] = [before.rstrip(), *[f"{margin}  {x}" for x in new], margin + after]
+        else:
+            text[pos.line - 1:pos.line] = [*[f"{margin}  {x}" if after.startswith("{") else margin + x for x in new], before + after]
+    return "\n".join(text)
+
+
+def complete(source, prose, table, words):
+    """(できたソース, 文ごとの結果, 検証の結果)。"""
+    program = parse(source, table)
+    forbidden, spoken = speech.pronouns(), speech.split(prose, words)
+    lines = []
+    for m in [i for i in program.items if isinstance(i, s.Method)]:
+        known, params = {unparse(c.expr, table) for c in m.clauses if c.kind == "requires"}, {p.name for p in m.params}
+        needs = []
+        for x in spoken:
+            if x.method == m.name and x.claim == "assumed":
+                speech.link(x, prose, program, table, forbidden)
+                if x.expr is not None and free(x.expr) <= params | {i.name for i in program.items} and unparse(speech.plain(x.expr), table) not in known:
+                    needs.append(f"{table['requires']} {unparse(speech.plain(x.expr), table)}")
+        if needs:
+            first = min((c.pos for c in m.clauses), key=lambda p: (p.line, p.col), default=m.start)
+            lines.append((first, needs))
+    source = insert(source, lines)
+    program = parse(source, table)
+    spoken, lines = speech.judge(program, table, prose, words), []
+    for m in [i for i in program.items if isinstance(i, s.Method)]:
+        mine = [x for x in spoken if x.method == m.name and x.line]
+        front = [x.line for x in mine if x.place == "first"]
+        ensures = [c.pos for c in m.clauses if c.kind == "ensures"]
+        if front:
+            lines.append((min(ensures, key=lambda p: (p.line, p.col), default=m.start), front))
+        back = [x.line for x in sorted(mine, key=lambda x: x.place is None) if x.place != "first"]
+        if back:
+            lines.append((m.start, back))
+        loops = next((x.loops for x in mine if x.loops), [])
+        for start in {(loop.start.line, loop.start.col) for loop, _ in loops}:
+            found = [(loop.start, f"{table['invariant']} {unparse(e, table)}") for loop, e in loops if (loop.start.line, loop.start.col) == start]
+            lines.append((found[0][0], [line for _, line in found]))
+    source = insert(source, lines)
+    program = parse(source, table)
+    with tempfile.TemporaryDirectory() as folder:
+        outcome = check.check(program, to_dafny.translate(program, table), table, folder)
+    return source, spoken, outcome
+
+
+def free(node, bound=frozenset()):
+    """式に出てくる名前（範囲の変数は除く）。"""
+    if isinstance(node, s.Quantifier):
+        bound = bound | {r.name for r in node.ranges}
+        return free([r.low for r in node.ranges], bound) | free([r.high for r in node.ranges], bound) | free(node.body, bound)
+    if isinstance(node, s.Name):
+        return {node.name} - bound
+    parts = node if isinstance(node, (list, tuple)) else [getattr(node, f) for f in getattr(node, "__dataclass_fields__", ())]
+    return set().union(*[free(x, bound) for x in parts])

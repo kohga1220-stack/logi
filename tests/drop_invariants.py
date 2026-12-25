@@ -3,6 +3,7 @@
   python tests/drop_invariants.py all 0 4     # 例題の不変条件を、手順ごとに全部消す（番号、分ける数）
   python tests/drop_invariants.py new 0 4     # tests/loops: 作り方を決めたあとに書いた、不変条件のないプログラム
   python tests/drop_invariants.py prose 0 4   # 結果の条件も不変条件も全部消し、結果の条件を文章で言う（例題と tests/loops）
+  python tests/drop_invariants.py complete 0 4   # 前提条件も消し、文章から作ったプログラムの全体が、検証を通るか
 """
 
 import re
@@ -19,7 +20,7 @@ from logilang import syntax as s                                # noqa: E402
 from logilang.errors import LogiError                           # noqa: E402
 from logilang.parser import parse                               # noqa: E402
 from logilang.trial import parser as trial                      # noqa: E402
-from logilang.trial import sentence, speech                     # noqa: E402
+from logilang.trial import complete, sentence, speech                     # noqa: E402
 from logilang.unparse import unparse                            # noqa: E402
 
 TABLE, WORDS = keywords.load(), keywords.load_marks()
@@ -58,7 +59,22 @@ def from_prose(stem, source, method, count):
     said = [x for x in speech.judge(program, TABLE, text, WORDS) if x.claim == "proven"]
     good = all("検証を通る: " in x.why for x in said)
     count["文章だけから通した" if good else "通せない"] += 1
-    return [f"{x.text} → {x.why}" for x in said] + said[0].loops
+    return [f"{x.text} → {x.why}" for x in said] + [speech.show_loop(loop, e, TABLE) for loop, e in said[0].loops]
+
+
+def from_nothing(stem, source, method, count):
+    text = f"{method.name}:\n"
+    try:
+        for c in method.clauses:
+            text += "".join(f"{x} {WORDS['assumed' if c.kind == 'requires' else 'proven']}.\n" for x in sentence.write_all(c.expr))
+        bare = silent(source, [TABLE[k] for k in ("invariant", "ensures", "requires")], method)
+        made, spoken, outcome = complete.complete(bare, text, TABLE, WORDS)
+    except (sentence.NotSayable, LogiError) as e:
+        count["文にできない"] += 1
+        return [f"文にできない: {e}"]
+    good = outcome.verdict.ok and all(x.claim == "assumed" or x.line or x.status == "proven" for x in spoken)
+    count["全体が検証を通った" if good else "通らない"] += 1
+    return [line for line in made.split("\n") if re.match(rf"\s*({TABLE['invariant']}|{TABLE['ensures']}|{TABLE['requires']})\b", line)]
 
 
 def main():
@@ -71,7 +87,7 @@ def main():
         jobs = [j for j in jobs if j[0] in sys.argv[4:]]
     for stem, source, method in jobs[int(part)::int(whole)]:
         start = time.monotonic()
-        lines = (from_prose if how == "prose" else from_loops)(stem, source, method, count)
+        lines = {"prose": from_prose, "complete": from_nothing}.get(how, from_loops)(stem, source, method, count)
         print(f"{stem} {method.name}（{time.monotonic() - start:.0f}秒）", *lines, sep="\n    ", flush=True)
     print(dict(count))
 
