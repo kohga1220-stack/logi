@@ -1,0 +1,154 @@
+"""条件を書く Logi の文の文法と、すべての読み方を数える構文解析。
+
+文法は表（規則の一覧）で持つ。読み方が1つに決まるかは、規則から作れる木を全部作って数える（思い込みで決めない）。
+DECIDED は、この試作で使う文法。UNDECIDED は、docs/grammar.md に結びつきの順番が書かれていないとおりに書いた文法で、比較用。
+
+語はどれも辞書にある: no（否定）pio（です）moli（もっと）lase（大きい）sumole（小さい）tanute（より）seme … tote（〜と同じ）
+e（と）o（または）ipu（もし）tulue（本当の）lone（間違った）。計算の式は記号のまま、1つの名詞句として文に入れる。
+"""
+
+from functools import lru_cache
+
+from .. import syntax as s
+
+WORDS = {"no", "pio", "moli", "lase", "sumole", "tanute", "seme", "tote", "e", "o"}
+DIGITS = {w: n for n, w in enumerate(["ni", "pa", "to", "te", "ku", "pe", "so", "se", "wa", "ja"])}
+UNITS = {"pulu": 10, "kupulu": 100, "mipulu": 1000}
+RESERVED = WORDS | set(DIGITS) | set(UNITS)      # 文に出てくる名前（変数・引数・関数）には使えない
+
+
+def _compare(op):
+    def build(x, *rest):
+        negated, y = "no" in rest, rest[-1]
+        node = s.Compare([x, y], [(op, x.pos)], x.pos)
+        return s.Unary("!", node, x.pos) if negated else node
+    return build
+
+
+def _truth(value):
+    def build(x, *rest):
+        return s.Unary("!", x, x.pos) if ("no" in rest) == value else x
+    return build
+
+
+def _join(op):
+    return lambda a, _, b: s.Binary(op, a, b, a.pos)
+
+
+CLAUSES = []
+for no in ([], ["no"]):
+    CLAUSES += [
+        ("C", ["TERM", *no, "pio", "moli", "sumole", "tanute", "TERM"], _compare("<")),
+        ("C", ["TERM", *no, "pio", "moli", "lase", "tanute", "TERM"], _compare(">")),
+        ("C", ["TERM", *no, "pio", "seme", "tote", "TERM"], _compare("==")),
+        ("C", ["TERM", *no, "pio", "tulue"], _truth(True)),
+        ("C", ["TERM", *no, "pio", "lone"], _truth(False)),
+    ]
+SAME = lambda x: x      # noqa: E731
+IF = lambda _, a, __, b: s.Binary("==>", a, b, a.pos)      # noqa: E731
+# e は o より強く結ぶ。ipu A, B は、コンマの前と後ろの全体にかかる
+DECIDED = CLAUSES + [
+    ("TEXT", ["ipu", "OR", ",", "OR"], IF), ("TEXT", ["OR"], SAME),
+    ("OR", ["OR", "o", "AND"], _join("||")), ("OR", ["AND"], SAME),
+    ("AND", ["AND", "e", "C"], _join("&&")), ("AND", ["C"], SAME),
+]
+UNDECIDED = CLAUSES + [
+    ("TEXT", ["S"], SAME), ("S", ["C"], SAME), ("S", ["ipu", "S", ",", "S"], IF),
+    ("S", ["S", "e", "S"], _join("&&")), ("S", ["S", "o", "S"], _join("||")),
+]
+
+
+def readings(tokens, grammar, start="TEXT"):
+    """tokens: [(種類, 値)]。start として読める木を、すべて返す。"""
+    kinds = [k for k, _ in tokens]
+    left = {lhs for lhs, _, _ in grammar}
+    n = len(tokens)
+
+    @lru_cache(None)
+    def trees(symbol, i, j):
+        if symbol not in left:
+            return (tokens[i][1],) if j == i + 1 and kinds[i] == symbol else ()
+        return tuple(build(*parts) for lhs, rhs, build in grammar if lhs == symbol for parts in split(tuple(rhs), i, j))
+
+    @lru_cache(None)
+    def split(rhs, i, j):
+        if len(rhs) == 1:
+            return tuple((t,) for t in trees(rhs[0], i, j))
+        # 残りの記号は1つに1語以上いるので、最初の記号が取れるのは j - 残りの数 まで
+        return tuple((t, *rest) for k in range(i + 1, j - len(rhs) + 2)
+                     for t in trees(rhs[0], i, k) for rest in split(rhs[1:], k, j))
+
+    return trees(start, 0, n) if n else ()
+
+
+def numeral(words):
+    """数詞の並び（docs/grammar.md §5）→ 数。並びが数にならなければ None。例: to mipulu ni kupulu to pulu pe = 2025"""
+    total, last, i = 0, 10000, 0
+    while i < len(words):
+        if words[i] not in DIGITS:
+            return None
+        unit = UNITS.get(words[i + 1], 1) if i + 1 < len(words) else 1
+        if unit >= last:
+            return None
+        total, last = total + DIGITS[words[i]] * unit, unit
+        i += 1 if unit == 1 else 2
+    return total
+
+
+class NotSayable(Exception):
+    """この条件は、いまの文の文法では言えない。"""
+
+
+def write_term(e):
+    """計算の式を、記号のまま書く（必要な括弧だけつける）。"""
+    level = {"+": 1, "-": 1, "*": 2, "/": 2, "%": 2}
+
+    def go(e, least):
+        if isinstance(e, s.Num):
+            return e.value
+        if isinstance(e, s.Name):
+            return e.name
+        if isinstance(e, s.Call):
+            return f"{e.name}({', '.join(go(a, 0) for a in e.args)})"
+        if isinstance(e, s.Unary) and e.op == "-":
+            return "-" + go(e.operand, 3)
+        if isinstance(e, s.Binary) and e.op in level:
+            k = level[e.op]
+            text = f"{go(e.left, k)} {e.op} {go(e.right, k + 1)}"
+            return text if k >= least else f"({text})"
+        raise NotSayable("計算の式の中に、条件か、もし（ipu）がある")
+    if isinstance(e, s.Num) and int(e.value) < 10:
+        return next(w for w, n in DIGITS.items() if n == int(e.value))
+    return go(e, 0)
+
+
+def write(e):
+    """条件の式 → Logi の文（終わりの「.」は付けない）。"""
+    phrase = {"<": "pio moli sumole tanute", ">": "pio moli lase tanute", "==": "pio seme tote",
+              ">=": "no pio moli sumole tanute", "<=": "no pio moli lase tanute", "!=": "no pio seme tote"}
+
+    def text(e):
+        """0 = もし、1 = o、2 = e、3 = 1つの節。(強さ, 文)"""
+        if isinstance(e, s.Compare):
+            parts = [f"{write_term(a)} {phrase[op]} {write_term(b)}" for (op, _), a, b in zip(e.ops, e.operands, e.operands[1:])]
+            return 3 if len(parts) == 1 else 2, " e ".join(parts)
+        if isinstance(e, s.Binary) and e.op in ("&&", "||", "==>"):
+            level = {"==>": 0, "||": 1, "&&": 2}[e.op]
+            (la, a), (lb, b) = text(e.left), text(e.right)
+            if e.op == "==>" and min(la, lb) > 0:
+                return 0, f"ipu {a}, {b}"
+            if e.op == "==>" or la < level or lb < level:
+                raise NotSayable("文には括弧がないので、この順番では結べない")
+            return level, f"{a} {'o' if e.op == '||' else 'e'} {b}"
+        if isinstance(e, s.Unary) and e.op == "!":
+            if isinstance(e.operand, (s.Name, s.Call)):
+                return 3, f"{write_term(e.operand)} pio lone"
+            if isinstance(e.operand, s.Compare) and len(e.operand.ops) == 1:
+                flip = {"<": ">=", ">": "<=", "==": "!=", ">=": "<", "<=": ">", "!=": "=="}
+                (op, pos), = e.operand.ops
+                return text(s.Compare(e.operand.operands, [(flip[op], pos)], e.pos))
+            raise NotSayable("節のまとまりを否定する言い方がない")
+        if isinstance(e, (s.Name, s.Call)):
+            return 3, f"{write_term(e)} pio tulue"
+        raise NotSayable("真偽の値そのものは、文にならない")
+    return text(e)[1]

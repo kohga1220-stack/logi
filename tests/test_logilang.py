@@ -107,6 +107,7 @@ def test_decreases_clauses_become_one_tuple():
     ("mutosa a() { mowo 1 < 3 > 2; }", 1, 25, "続けて書ける"),
     ("mutosa a() { mowo \"a\"; }", 1, 19, "使えない文字"),
     ("mowo 1;", 1, 1, "いちばん外側"),
+    ("mutosa a() { letulo; jejo lone; }", 1, 22, "決して動きません"),      # Dafny は、ここの偽を「証明」してしまう
 ])
 def test_mistakes_are_reported_at_the_logi_position(source, line, col, words):
     with pytest.raises(LogiError) as e:
@@ -171,8 +172,10 @@ def test_missing_dafny_is_not_a_pass(monkeypatch, capsys):
 # --- 本物の Dafny ---
 
 real = pytest.mark.skipif(shutil.which("dafny") is None, reason="dafny が入っていない")
-EXPECTED = {"1_lase": "8\n", "2_totala": "5050\n", "3_tipito": "3 2\nlone\n"}
-STOPS_AT = {"1_kuawo": (3, "結果の条件"), "2_aloi": (8, "不変条件"), "3_nijo": (10, "前提条件"), "4_tekupo": (4, "減る値")}
+EXPECTED = {"1_lase": "8\n", "2_totala": "5050\n", "3_tipito": "3 2\nlone\n", "4_ila": "lone tulue tulue\n", "5_lana": "0 10 7\n",
+            "6_sukua": "9 10\n", "7_seme_tipito": "12\n", "8_ano_semuna": "832040\n"}
+STOPS_AT = {"1_kuawo": (3, "結果の条件"), "2_aloi": (8, "不変条件"), "3_nijo": (10, "前提条件"), "4_tekupo": (4, "減る値"),
+            "5_ekate_ila": (3, "結果の条件"), "6_sumole_sukua": (5, "結果の条件"), "7_ano_semuna": (17, "不変条件")}
 
 
 def run_cli(path, keep):

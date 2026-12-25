@@ -1,0 +1,20 @@
+// 間違い: くり返しを1回早くやめている（< と <= の取り違え）。100 の平方根が 9 になってしまう。
+mutosa sukua(tota_numa: numa) leta (leta_numa: numa)
+  nijo tota_numa >= 0
+  kuawo leta_numa * leta_numa <= tota_numa
+  kuawo tota_numa < (leta_numa + 1) * (leta_numa + 1)
+{
+  leta_numa := 0;
+  wailu (leta_numa + 1) * (leta_numa + 1) < tota_numa
+    aloi leta_numa >= 0
+    aloi leta_numa * leta_numa <= tota_numa
+    tekupo tota_numa - leta_numa * leta_numa
+  {
+    leta_numa := leta_numa + 1;
+  }
+}
+
+mutosa puwoja() {
+  nekulo leta_numa := sukua(100);
+  mowo leta_numa;
+}

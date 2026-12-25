@@ -1,0 +1,33 @@
+// 最大公約数を、大きいほうから小さいほうを引くことをくり返して求める。
+lunaja seme_tipito(pa_numa: numa, to_numa: numa): numa
+  nijo pa_numa > 0 && to_numa > 0
+  tekupo pa_numa + to_numa
+{
+  ipu pa_numa == to_numa { pa_numa }
+  otepi ipu pa_numa > to_numa { seme_tipito(pa_numa - to_numa, to_numa) }
+  otepi { seme_tipito(pa_numa, to_numa - pa_numa) }
+}
+
+mutosa seme_tipito_leta(pa_numa: numa, to_numa: numa) leta (leta_numa: numa)
+  nijo pa_numa > 0 && to_numa > 0
+  kuawo leta_numa == seme_tipito(pa_numa, to_numa)
+{
+  nekulo lemeno_numa := to_numa;
+  leta_numa := pa_numa;
+  wailu leta_numa != lemeno_numa
+    aloi leta_numa > 0 && lemeno_numa > 0
+    aloi seme_tipito(leta_numa, lemeno_numa) == seme_tipito(pa_numa, to_numa)
+    tekupo leta_numa + lemeno_numa
+  {
+    ipu leta_numa > lemeno_numa {
+      leta_numa := leta_numa - lemeno_numa;
+    } otepi {
+      lemeno_numa := lemeno_numa - leta_numa;
+    }
+  }
+}
+
+mutosa puwoja() {
+  nekulo leta_numa := seme_tipito_leta(48, 36);
+  mowo leta_numa;
+}

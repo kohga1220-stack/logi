@@ -1,0 +1,20 @@
+// 呼んだ先の条件が証明できていない。呼んだ側には報告が出ないが、「証明済み」ではない。
+mutosa lase(i: numa) leta (leta_numa: numa)
+  kuawo leta_numa > i
+{
+  leta_numa := i;
+}
+mutosa tote_lase(i: numa) leta (leta_numa: numa)
+  kuawo leta_numa > i
+{
+  leta_numa := lase(i);
+}
+mutosa ose(i: numa) leta (leta_numa: numa)
+  kuawo leta_numa == i + 1
+{
+  leta_numa := i + 1;
+}
+mutosa puwoja() {
+  nekulo leta_numa := tote_lase(3);
+  jejo leta_numa > 3;
+}

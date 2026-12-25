@@ -1,0 +1,30 @@
+// 1 から lase_numa までの合計。くり返しで足した結果が、合計の定義（関数 totala）と、公式の両方に合うことを証明する。
+lunaja totala(sumole_numa: numa): numa
+  nijo: sumole_numa no pio moli sumole tanute ni.
+{
+  ipu sumole_numa == 0 { 0 } otepi { totala(sumole_numa - 1) + sumole_numa }
+}
+
+mutosa ano_numa(lase_numa: numa) leta (ano_leta: numa)
+  nijo: lase_numa no pio moli sumole tanute ni.
+  kuawo: ano_leta pio seme tote totala(lase_numa).
+  kuawo: 2 * ano_leta pio seme tote lase_numa * (lase_numa + 1).
+{
+  ano_leta := 0;
+  nekulo koto_numa := 0;
+  wailu koto_numa < lase_numa
+    aloi: koto_numa no pio moli sumole tanute ni e koto_numa no pio moli lase tanute lase_numa.
+    aloi: ano_leta pio seme tote totala(koto_numa).
+    aloi: 2 * ano_leta pio seme tote koto_numa * (koto_numa + 1).
+    tekupo lase_numa - koto_numa
+  {
+    koto_numa := koto_numa + 1;
+    ano_leta := ano_leta + koto_numa;
+  }
+}
+
+mutosa puwoja() {
+  nekulo leta_numa := ano_numa(100);
+  jejo: leta_numa pio seme tote pe mipulu ni kupulu pe pulu.
+  mowo leta_numa;
+}
