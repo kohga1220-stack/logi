@@ -19,23 +19,26 @@ UP, DOWN = {"<", "<=", "=="}, {">", ">=", "=="}
 
 @dataclass(frozen=True)
 class Token:
-    kind: str     # number / name / op / end か、キーワードの役割
+    kind: str     # number / name / op / mark / end か、キーワードの役割
     text: str
     pos: Pos
 
 
-def tokenize(source, table):
+def tokenize(source, table, pattern=TOKEN):
+    marks = set(keywords.load_marks().values())
     role_of = {word: role for role, word in table.items() if role != "main"}   # 入口の名前は、ただの名前として読む
     tokens, i, line, start = [], 0, 1, 0
     while i < len(source):
         pos = Pos(line, i - start + 1)
-        m = TOKEN.match(source, i)
+        m = pattern.match(source, i)
         if not m:
             raise LogiError(f"使えない文字です: {source[i]}", pos)
         text, kind = m.group(), m.lastgroup
         if kind == "word":
             if text in role_of:
                 tokens.append(Token(role_of[text], text, pos))
+            elif text in marks:
+                tokens.append(Token("mark", text, pos))
             elif keywords.NAME.fullmatch(text):
                 tokens.append(Token("name", text, pos))
             else:
@@ -51,10 +54,13 @@ def tokenize(source, table):
 
 
 class Parser:
-    def __init__(self, source, table=None):
+    def __init__(self, source, table=None, pattern=TOKEN):
         self.table = table or keywords.load()
-        self.tokens = tokenize(source, self.table)
+        self.tokens = tokenize(source, self.table, pattern)
         self.i = 0
+        self.marks = keywords.load_marks()
+        self.conditions = []
+        self.item = None          # いま読んでいる手順・関数の名前
 
     # --- 道具 ---
     @property
@@ -97,7 +103,7 @@ class Parser:
             else:
                 raise LogiError(f"いちばん外側には {self.table['method']} か {self.table['function']} を書きます。"
                                 f"「{self.tok.text}」は書けません", self.tok.pos)
-        return s.Program(items)
+        return s.Program(items, self.conditions)
 
     def type(self):
         if self.at("int", "bool"):
@@ -122,12 +128,36 @@ class Parser:
             if t.kind == "decreases":
                 out += [s.Clause(t.kind, e, t.pos) for e in self.comma(self.expr)]
             else:
-                out.append(s.Clause(t.kind, self.expr(), t.pos))
+                out.append(s.Clause(t.kind, self.condition(t.kind, t.pos), t.pos))
         return out
+
+    def condition(self, kind, pos):
+        """契約の条件と、そのあとの印（省ける）。"""
+        first = self.i
+        expr = self.expr()
+        return self.marked(kind, pos, expr, first)
+
+    def marked(self, kind, pos, expr, first):
+        """読み終えた条件（first 番目の字句から）のあとの印を読み、一覧に足す。"""
+        last, text = self.tokens[self.i - 1], " ".join(t.text for t in self.tokens[first:self.i])
+        mark, claim = self.take("mark"), None
+        if mark:
+            claim = next(k for k, w in self.marks.items() if w == mark.text)
+            if claim == "assumed" and kind in ("ensures", "invariant"):
+                raise LogiError(f"「{self.table[kind]}」の条件は、仮定にはできません。証明しないで使う条件は、"
+                                f"{self.table['assert']} に「{mark.text}」をつけて書きます", mark.pos)
+        end = Pos(last.pos.line, last.pos.col + len(last.text))
+        self.conditions.append(s.Condition(kind, expr, pos, self.item, claim, mark and mark.pos, end, text))
+        return expr
+
+    def assertion(self, expr, pos):
+        """読み終えた jejo の文。「仮定」の印があれば、証明せずに使う。"""
+        return (s.Assume if self.conditions[-1].claim == "assumed" else s.Assert)(expr, pos)
 
     def method(self):
         self.next()
         name = self.expect("name", "手順")
+        self.item = name.text
         params = self.params()
         results = self.params() if self.take("returns") else []
         clauses = self.clauses("requires", "ensures", "decreases")
@@ -137,6 +167,7 @@ class Parser:
     def function(self):
         self.next()
         name = self.expect("name", "関数")
+        self.item = name.text
         params = self.params()
         self.expect(":", "関数の引数のあと")
         result = self.type()
@@ -184,7 +215,7 @@ class Parser:
             self.expect(":=", "宣言した名前のあと（最初の値がいります）")
             return s.Var(params, self.comma(self.expr), t.pos)
         if t.kind == "assert":
-            return s.Assert(self.expr(), t.pos)
+            return self.assertion(self.condition(t.kind, t.pos), t.pos)
         if t.kind == "print":
             return s.Print(self.comma(self.expr), t.pos)
         if t.kind == "return":

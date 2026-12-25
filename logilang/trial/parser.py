@@ -1,0 +1,101 @@
+"""最小版の構文解析器に、文で書く条件（`: 文.`）を足したもの。
+
+条件は、これまでどおり式で書いても、コロンのあとに文で書いて「.」で終えてもよい。どちらも、終わりに印を置ける。
+"""
+
+import re
+
+from .. import keywords, parser
+from .. import syntax as s
+from ..errors import LogiError
+from . import sentence
+
+TOKEN = re.compile(parser.TOKEN.pattern.replace("[-+*/%", "[-.+*/%"), re.VERBOSE)
+
+
+class TrialParser(parser.Parser):
+    def __init__(self, source, table=None):
+        self.in_sentence = False
+        super().__init__(source, table, TOKEN)
+
+    # --- 条件 ---
+    def condition(self, kind, pos):
+        if not self.take(":"):
+            return super().condition(kind, pos)
+        first = self.i
+        expr = self.marked(kind, pos, self.sentence(), first)
+        self.expect(".", "文の終わり")
+        return expr
+
+    def statement(self):
+        if self.at("assert") and self.tokens[self.i + 1].text == ":":
+            t = self.next()
+            return self.assertion(self.condition("assert", t.pos), t.pos)
+        return super().statement()
+
+    # --- 文 ---
+    def sentence(self):
+        first, tokens = self.tok, []
+        while self.tok.text != "." and self.tok.kind != "mark":
+            t = self.tok
+            if t.kind not in ("name", "number", "op", "if", "true", "false") or t.text in ("{", "}", ";", ":"):
+                raise LogiError("文の終わりの「.」がありません", t.pos)
+            if t.text in sentence.WORDS or t.text == ",":
+                tokens.append((self.next().text, t.text))
+            elif t.kind == "if":
+                tokens.append(("ipu", self.next().text))
+            elif t.kind in ("true", "false"):
+                tokens.append(({"true": "tulue", "false": "lone"}[t.kind], self.next().text))
+            else:
+                self.in_sentence = True
+                try:
+                    tokens.append(("TERM", self.sum()))
+                finally:
+                    self.in_sentence = False
+        self.last_sentence = tokens
+        found = sentence.readings(tokens, sentence.DECIDED)
+        if len(found) != 1:
+            raise LogiError("この文は、条件の文として読めません" if not found else f"この文は、{len(found)}通りに読めます", first.pos)
+        return found[0]
+
+    def atom(self):
+        """文の中では、数詞（ni、pa kupulu など）も数として読む。"""
+        t = self.tok
+        if self.in_sentence and t.text in sentence.DIGITS:
+            words = []
+            while self.tok.text in sentence.DIGITS or self.tok.text in sentence.UNITS:
+                words.append(self.next().text)
+            value = sentence.numeral(words)
+            if value is None:
+                raise LogiError(f"数詞の並び「{' '.join(words)}」は、数として読めません", t.pos)
+            return s.Num(str(value), t.pos)
+        return super().atom()
+
+
+def names(program):
+    """変数・引数・結果・関数の名前と位置。"""
+    def inside(body):
+        for st in body:
+            if isinstance(st, s.Var):
+                yield from ((n, pos) for n, _, pos in st.params)
+            for part in ("then", "other", "body"):
+                yield from inside(getattr(st, part, None) or [])
+    for item in program.items:
+        yield from ((p.name, p.pos) for p in item.params)
+        if isinstance(item, s.Function):
+            yield item.name, item.pos
+        else:
+            yield from ((p.name, p.pos) for p in item.results)
+            yield from inside(item.body)
+
+
+def parse(source, table=None):
+    p = TrialParser(source, table or keywords.load())
+    try:
+        program = p.program()
+    except RecursionError:
+        raise LogiError("入れ子が深すぎます", p.tok.pos) from None
+    for name, pos in names(program):
+        if name in sentence.RESERVED:
+            raise LogiError(f"「{name}」は、条件の文で使う語なので、名前にできません", pos)
+    return program

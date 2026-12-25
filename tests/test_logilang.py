@@ -107,6 +107,7 @@ def test_decreases_clauses_become_one_tuple():
     ("mutosa a() { mowo 1 < 3 > 2; }", 1, 25, "続けて書ける"),
     ("mutosa a() { mowo \"a\"; }", 1, 19, "使えない文字"),
     ("mowo 1;", 1, 1, "いちばん外側"),
+    ("mutosa a() { letulo; jejo lone; }", 1, 22, "決して動きません"),      # Dafny は、ここの偽を「証明」してしまう
 ])
 def test_mistakes_are_reported_at_the_logi_position(source, line, col, words):
     with pytest.raises(LogiError) as e:
@@ -131,6 +132,11 @@ if sys.argv[1] == "translate":
     out.mkdir()
     (out / "__main__.py").write_text("import pathlib; pathlib.Path({ran!r}).touch()")
     sys.exit(0)
+if sys.argv[-1].endswith("probes.dfy"):     # 「ここには来ない」は、どこも証明できない
+    for n, line in enumerate(pathlib.Path(sys.argv[-1]).read_text(encoding="utf-8").splitlines(), 1):
+        if "assert false" in line:
+            print({report!r}.replace('"line":1', f'"line":{{n}}'))
+    sys.exit(4)
 print({stdout!r})
 sys.exit({code})
 """
@@ -150,13 +156,17 @@ REPORT = ('{"type":"diagnostic","value":{"location":{"range":{"start":{"line":1,
     ("", 0, False),                                                      # 何も言わないのは合格ではない
     ("壊れた出力", 0, False),
 ])
-def test_python_runs_only_after_a_clean_verdict(tmp_path, monkeypatch, capfd, stdout, code, runs):
+@pytest.mark.parametrize("conditions", [True, False])                      # 条件が1つもなければ、印は止める役に立たない
+def test_python_runs_only_after_a_clean_verdict(tmp_path, monkeypatch, capfd, stdout, code, runs, conditions):
     ran = tmp_path / "ran"
     fake = tmp_path / "dafny"
-    fake.write_text(FAKE.format(python=sys.executable, ran=str(ran), stdout=stdout, code=code), encoding="utf-8")
+    fake.write_text(FAKE.format(python=sys.executable, ran=str(ran), stdout=stdout, code=code, report=REPORT), encoding="utf-8")
     fake.chmod(0o755)
     monkeypatch.setenv("LOGI_DAFNY", str(fake))
-    status = cli.main(["run", str(OK / "1_lase.logi")])
+    lines = (OK / "1_lase.logi").read_text(encoding="utf-8").splitlines(keepends=True)
+    source = tmp_path / "program.logi"
+    source.write_text("".join(x for x in lines if conditions or not x.lstrip().startswith(("kuawo", "jejo"))), encoding="utf-8")
+    status = cli.main(["run", str(source)])
     assert ran.exists() is runs
     assert (status == 0) is runs
     assert ("不合格" in capfd.readouterr().err) is not runs
@@ -171,8 +181,10 @@ def test_missing_dafny_is_not_a_pass(monkeypatch, capsys):
 # --- 本物の Dafny ---
 
 real = pytest.mark.skipif(shutil.which("dafny") is None, reason="dafny が入っていない")
-EXPECTED = {"1_lase": "8\n", "2_totala": "5050\n", "3_tipito": "3 2\nlone\n"}
-STOPS_AT = {"1_kuawo": (3, "結果の条件"), "2_aloi": (8, "不変条件"), "3_nijo": (10, "前提条件"), "4_tekupo": (4, "減る値")}
+EXPECTED = {"1_lase": "8\n", "2_totala": "5050\n", "3_tipito": "3 2\nlone\n", "4_ila": "lone tulue tulue\n", "5_lana": "0 10 7\n",
+            "6_sukua": "9 10\n", "7_seme_tipito": "12\n", "8_ano_semuna": "832040\n"}
+STOPS_AT = {"1_kuawo": (3, "結果の条件"), "2_aloi": (8, "不変条件"), "3_nijo": (10, "前提条件"), "4_tekupo": (4, "減る値"),
+            "5_ekate_ila": (3, "結果の条件"), "6_sumole_sukua": (5, "結果の条件"), "7_ano_semuna": (17, "不変条件")}
 
 
 def run_cli(path, keep):

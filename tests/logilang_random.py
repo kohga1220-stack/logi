@@ -23,7 +23,8 @@ def euclid(a, b):
 
 
 class Program:
-    def __init__(self, seed):
+    def __init__(self, seed, claims=False):
+        self.claims = claims          # 真とは限らない条件（jejo）と、途中の letulo も混ぜる
         self.r = random.Random(seed)
         self.names = ("i_" + a + b for a in SYL for b in SYL)
         self.lines, self.output, self.functions = [], [], []
@@ -135,6 +136,9 @@ class Program:
                 (a, run_a), (b, run_b) = self.statements(env, depth - 1, indent + 1), self.statements(env, depth - 1, indent + 1)
                 lines += [f"{pad}ipu {c[0]} {{", *a, f"{pad}}} otepi {{", *b, f"{pad}}}"]
                 runs.append(lambda s, c=c, a=run_a, b=run_b: a(s) if c[2](s) else b(s))
+            elif kind == 5 and self.claims:
+                lines.append(f"{pad}jejo {self.boolean(env, 2)[0]};" if r.random() < 0.8 or indent == 1
+                             else f"{pad}ipu {self.boolean(env, 1)[0]} {{ letulo; }}")
             elif kind == 4 and depth:
                 k, i = r.randint(0, 3), next(self.names)
                 inner, run = self.statements({**env, i: 0}, depth - 1, indent + 1)
@@ -181,3 +185,15 @@ def assertions(seed, number=60):
         head.append(f"  nekulo {n} := {p.show(v)};")
     conditions = [(e[0], e[2](env)) for e in (p.boolean(env, 3) for _ in range(number))]
     return p.lines, head, conditions
+
+
+def claims(seed, methods=40):
+    """真とは限らない条件を散りばめたプログラム。「証明済み」の条件が、動かして破れないかを見るのに使う。"""
+    p = Program(seed, claims=True)
+    for _ in range(3):
+        p.function()
+    for _ in range(methods):
+        lines, _ = p.statements({"u_la": 0, "u_le": 0, "u_ka": False, "u_ke": False}, 2, 1)
+        p.lines += [f"mutosa {next(p.names)}(la: numa, le: numa, ka: pemija, ke: pemija) {{",
+                    "  nekulo u_la, u_le, u_ka, u_ke := la, le, ka, ke;", *lines, "}"]
+    return "\n".join(p.lines) + "\n"

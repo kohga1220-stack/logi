@@ -8,6 +8,8 @@ import re
 from pathlib import Path
 
 TABLE = Path(__file__).resolve().parent / "keywords.csv"
+MARKS = Path(__file__).resolve().parent / "marks.csv"
+STATUSES = {"proven", "assumed", "unchecked"}
 ROLES = {
     "method", "function", "returns", "requires", "ensures", "invariant", "decreases", "if", "else", "while",
     "var", "return", "assert", "print", "int", "bool", "true", "false", "main",
@@ -34,3 +36,12 @@ def load(path=TABLE):
     if bad:
         raise ValueError(f"音韻の規則（(C)V）に反する語があります: {', '.join(bad)}")
     return table
+
+
+def load_marks(path=MARKS):
+    """確かさの印: 状態 → 語。"""
+    with Path(path).open(newline="", encoding="utf-8") as f:
+        marks = {r["status"]: r["word"] for r in csv.DictReader(f)}
+    if set(marks) != STATUSES or len(set(marks.values())) != len(marks) or set(marks.values()) & set(load().values()):
+        raise ValueError("印の表の状態が合わないか、語が重なっています")
+    return marks

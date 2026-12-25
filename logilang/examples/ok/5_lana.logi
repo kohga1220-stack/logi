@@ -1,0 +1,19 @@
+// 値を、下の端と上の端の間に収める。
+mutosa lana(iliu_numa: numa, sumole_eta: numa, lase_eta: numa) leta (leta_numa: numa)
+  nijo sumole_eta <= lase_eta
+  kuawo sumole_eta <= leta_numa <= lase_eta
+  kuawo iliu_numa < sumole_eta ==> leta_numa == sumole_eta
+  kuawo iliu_numa > lase_eta ==> leta_numa == lase_eta
+  kuawo sumole_eta <= iliu_numa && iliu_numa <= lase_eta ==> leta_numa == iliu_numa
+{
+  leta_numa := iliu_numa;
+  ipu iliu_numa < sumole_eta { leta_numa := sumole_eta; }
+  ipu iliu_numa > lase_eta { leta_numa := lase_eta; }
+}
+
+mutosa puwoja() {
+  nekulo pa_leta := lana(-5, 0, 10);
+  nekulo to_leta := lana(50, 0, 10);
+  nekulo te_leta := lana(7, 0, 10);
+  mowo pa_leta, to_leta, te_leta;
+}

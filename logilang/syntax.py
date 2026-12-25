@@ -117,6 +117,30 @@ class Assert:
     pos: Pos
 
 
+class Assume(Assert):
+    """確認する条件のうち、書き手が「仮定」の印をつけたもの。証明せずに使う。"""
+
+
+@dataclass
+class Probe:
+    """「ここには来ない」を検証器に尋ねる場所（check.py が入れる）。targets は、ここに来ることを確かめたい条件の位置。"""
+    targets: list
+    pos: Pos
+
+
+@dataclass
+class Condition:
+    """印の付く条件。claim は書き手が書いた印（なければ None）。"""
+    kind: str                 # requires / ensures / invariant / assert
+    expr: object
+    pos: Pos                  # キーワードの位置
+    item: str                 # どの手順・関数にあるか
+    claim: str | None         # proven / assumed / unchecked
+    claim_pos: Pos | None
+    end: Pos                  # 印を差し込む場所（条件の最後の文字のすぐあと）
+    text: str                 # 書かれた条件（印を除く）
+
+
 @dataclass
 class Print:
     values: list
@@ -152,3 +176,4 @@ class Function:
 @dataclass
 class Program:
     items: list = field(default_factory=list)
+    conditions: list = field(default_factory=list)      # 書かれた順

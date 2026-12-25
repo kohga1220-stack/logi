@@ -31,3 +31,25 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
           HEAD_REF: ${{ github.head_ref }}
         run: python tools/check_scope.py "origin/$BASE_REF" "$HEAD_REF"
+
+  # Logi のプログラムを本物の Dafny で証明する試験（上の pytest では、dafny がないので飛ばされる）
+  logilang:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Install Dafny and Z3
+        run: |
+          dotnet tool install --global dafny --version 4.11.0
+          pip install pytest z3-solver==4.12.1.0
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+          echo "LOGI_Z3=$(command -v z3)" >> "$GITHUB_ENV"
+      - name: Show versions
+        run: dafny --version && "$LOGI_Z3" --version
+      - name: Run tests with Dafny
+        run: python -m pytest -rs tests/test_logilang*.py
