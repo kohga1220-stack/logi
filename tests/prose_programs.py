@@ -84,7 +84,12 @@ def check_broken(paths, table, words):
             said = [x for x in spoken if x.claim != "assumed"]
             count["文"] += len(said)
             count["足した文"] += sum(bool(x.line) for x in said)
-            count["間違いと言った文"] += sum("間違い" in x.why and not x.line for x in said)
+            for x in said:
+                if not x.line and x.status != "proven":
+                    kind = "間違いと言った文" if "間違い" in x.why else "先に中身が破れると言った文" if "そのものが" in x.why else "分からないと言った文"
+                    count[kind] += 1
+                    if kind == "分からないと言った文":
+                        print(f"{path.stem}: {what}: 分からない: {x.text}", flush=True)
             count["全体が検証を通った" if outcome.verdict.ok else "全体は通らない"] += 1
             if outcome.verdict.ok:
                 times, lie = runs(made, seed)

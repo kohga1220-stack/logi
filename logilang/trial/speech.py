@@ -242,7 +242,7 @@ def advise(program, table, spoken, unknown, known_of, search):
     """契約から証明できない文について、文が間違っているのか、契約に書いていないだけなのかを言い分ける。"""
     methods = {m.name: m for m in program.items if isinstance(m, s.Method)}
     types, tries, asked = to_dafny.translate(program, table).types, Questions(program, table), []
-    endless, missing, loose = set(), {}, {}
+    endless, missing, loose = {}, {}, {}
     for x in unknown:
         m, here = methods[x.method], Pos(0, len(asked) + 1)           # 0行目は、プログラムにはない
         goal, needs = plain(x.expr), {unparse(c.expr, table) for c in m.clauses if c.kind == "requires"}
@@ -256,7 +256,7 @@ def advise(program, table, spoken, unknown, known_of, search):
         if found.kind == "条件が弱い" and found.trace:
             loose[id(x)] = found
         if found.kind == "止まらない":
-            endless.add(x.method)
+            endless[x.method] = found.args
         if found.kind == "間違い" and found.pos == here:            # 一部の引数でだけ間違うなら、前提条件の書き忘れかもしれない
             needs = preconditions.suggest(replace(program, items=[longer if i is m else i for i in program.items]), longer)
             if needs:
@@ -320,6 +320,9 @@ def advise(program, table, spoken, unknown, known_of, search):
             more, x.loops = "と、くり返しの不変条件（下に示す）" if fine[x.method] else "", fine[x.method]
             x.why = (f"契約に書いていないだけ。「{m.name}」の結果の条件の最後に、ほかの文の行{more}と一緒に次の1行を足すと、検証を通る: "
                      f"{table['ensures']} {unparse(goal, table)}")
+        elif x.method in endless:                         # 結果が出ないので、文が正しいかは調べられない
+            at = "、".join(f"{p.name} = {contracts.show_value(v, table)}" for p, v in zip(m.params, endless[x.method]))
+            x.why = f"「{m.name}」そのものが、長く動かしても終わらない" + (f"（{at} のとき）" if at else "") + "。止まらないのかもしれない。先にプログラムを見直す"
         else:
             example = allowed(program, m, known_of[x.method], x.expr, table)
             x.why += f"。例: {example} のとき、契約は守られているのに、この文は成り立たない" if example else ""

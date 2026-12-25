@@ -1,0 +1,4 @@
+alo_nete:
+ipu alo_ka pio tulue, 2 no pio moli lase tanute posipa e posipa pio moli sumole tanute |pona| pulonu.
+ipu alo_ka pio tulue, pona[posipa] no pio moli sumole tanute totale e pona[posipa - 1] no pio moli sumole tanute totale e pona[posipa - 2] no pio moli sumole tanute totale pulonu.
+ipu alo_ka pio lone, pote epule i inute 2..|pona|, pona[i - 2] pio moli sumole tanute totale o pona[i - 1] pio moli sumole tanute totale o pona[i] pio moli sumole tanute totale pulonu.

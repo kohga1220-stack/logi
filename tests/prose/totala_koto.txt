@@ -1,0 +1,8 @@
+koto_nu:
+nue pio seme tote kotola(sa, nu) pulonu.
+ni no pio moli lase tanute nue e nue no pio moli lase tanute |sa| pulonu.
+
+totala_koto:
+|sa| pio moli lase tanute ni asumu.
+nue pio seme tote 100 * kotola(sa, nu) / |sa| pulonu.
+ni no pio moli lase tanute nue e nue no pio moli lase tanute 100 pulonu.

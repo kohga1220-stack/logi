@@ -6,6 +6,7 @@
   python -m logilang.trial complete ファイル.logi 文章.txt   # 文章から、契約と不変条件を足したプログラムを作って出す
 """
 
+import re
 import sys
 from pathlib import Path
 
@@ -14,6 +15,8 @@ from ..__main__ import main, report
 from ..errors import LogiError, ToolMissing
 from . import complete, speech
 from .parser import parse
+
+WHERE = re.compile(r"そのものが、(?=\d+行目)")
 
 
 def talk(command, args):
@@ -45,7 +48,7 @@ def write_program(path, prose, table):
     for x in unread:
         print(f"{prose}:{x.pos.line}:{x.pos.col}: 使っていない仮定: {x.text}\n    {x.why}", file=sys.stderr)
     for x in wrong:
-        print(f"{prose}:{x.pos.line}:{x.pos.col}: 足していない: {x.text}\n    {x.why.replace('そのものが、', 'そのものが、できたプログラムの ')}", file=sys.stderr)
+        print(f"{prose}:{x.pos.line}:{x.pos.col}: 足していない: {x.text}\n    {WHERE.sub('そのものが、できたプログラムの ', x.why)}", file=sys.stderr)
     for pos, text in [] if outcome.verdict.ok else complete.reasons(source, outcome, table):
         print(f"できたプログラムの {pos.line}行目: {text}\n    {source.split(chr(10))[pos.line - 1].strip()}", file=sys.stderr)
     print(f"検証: {'合格' if outcome.verdict.ok else '不合格'}（{outcome.verdict.summary}）", file=sys.stderr)

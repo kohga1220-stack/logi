@@ -1,0 +1,16 @@
+// 選択ソート: 残りの中のいちばん低い点を、前へ入れかえる
+mutosa lase_teta(ole: semuna<numa>) leta (nue: semuna<numa>)
+{
+  nue := ole;
+  nekulo i_ta := 0;
+  wailu i_ta < |nue| {
+    nekulo posipa := i_ta;
+    nekulo koto := i_ta + 1;
+    wailu koto < |nue| {
+      ipu nue[koto] < nue[posipa] { posipa := koto; }
+      koto := koto + 1;
+    }
+    nue[i_ta], nue[posipa] := nue[posipa], nue[i_ta];
+    i_ta := i_ta + 1;
+  }
+}

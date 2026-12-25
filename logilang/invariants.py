@@ -125,7 +125,7 @@ def candidates(program, method, loop, scope, types):
                 out += [s.Binary("||", compare(a, "<=", b), compare(name(n), "==", x), NOWHERE)
                         for n in sorted(names) for x in (starts if isinstance(a, s.Name) else [number(0), *starts])]
     for c, x in product(counters, limits):
-        out += [compare(c, "<=", x), compare(x, "<=", c), compare(c, "==", x)]
+        out += [compare(c, "<=", x), compare(x, "<=", c), compare(c, "==", x)] + ([] if isinstance(x, s.Num) else [compare(c, "<", x)])
     for a, b in product([n for n in moving if n in arrays], arrays):
         if types[a] == types[b]:
             out += [compare(s.Contents(name(a), NOWHERE), "==", s.Contents(name(b), NOWHERE))]
@@ -142,6 +142,8 @@ def candidates(program, method, loop, scope, types):
                 goals += [now] + [e for b in booleans for e in (s.Binary("==>", b, now, NOWHERE), s.Binary("==>", now, b, NOWHERE))]
     for g in [x for x in goals if isinstance(x, s.Quantifier) and x.kind == "forall" and len(x.ranges) == 2]:
         first, second = g.ranges                                                              # 表の、いちばん新しい値を、別の変数でも持っているとき
+        if any(isinstance(x, s.Name) and x.name == first.name for x in inside(second)):          # 済んだ側と残りの側を、またいで比べる
+            out += [replace(g, ranges=[replace(first, low=c), replace(second, high=c)]) for c in counters]
         for c, v in product(counters, [name(n) for n in moving if types[n] == "int"]):
             now = swap(replace(g, ranges=[second]), lambda x: v if isinstance(x, s.Index) and isinstance(x.array, s.Name) and x.array.name in moving
                        and isinstance(x.index, s.Name) and x.index.name == first.name else None)
@@ -174,7 +176,7 @@ def candidates(program, method, loop, scope, types):
                 each = swap(g, lambda x: name(fresh) if isinstance(x, s.Name) and x.name == at.index.name else None)
                 no = replace(each, ops=[(OPPOSITE[each.ops[0][0]], NOWHERE)])
                 out += [s.Quantifier("forall", [s.Range(fresh, low, high, NOWHERE)], e, NOWHERE) for e in (each, no)
-                        for low, high in ((number(0), c), (c, s.Length(at.array, NOWHERE)))]
+                        for low, high in ((number(0), c), (c, s.Length(at.array, NOWHERE)), *[(name(n), c) for n in outer])]     # 内側では、外側の番号から先だけ
     for q in [g for g in goals if isinstance(g, s.Quantifier) and g.kind == "forall" and len(g.ranges) == 1]:      # 「すべての」を、いちばん初めの1つだけに
         out += [swap(p, lambda x: q.ranges[0].low if isinstance(x, s.Name) and x.name == q.ranges[0].name else None) for p in parts(q.body)]
     fixed = [name(n) for n in ints if n not in moving]

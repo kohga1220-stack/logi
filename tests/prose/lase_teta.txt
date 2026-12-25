@@ -1,0 +1,3 @@
+lase_teta:
+kojuja(nue) pio seme tote kojuja(ole) pulonu.
+pote epule i inute 0..|nue|, pote epule u inute 0..i, nue[u] no pio moli lase tanute nue[i] pulonu.
