@@ -1,0 +1,8 @@
+mutosa ano(sa: semuna<numa>) leta (posipa: numa)
+  nijo |sa| > 0
+  kuawo 0 <= posipa && posipa < |sa|
+  kuawo epule i: 0..|sa| { sa[i] <= sa[posipa] }
+  kuawo epule i: posipa + 1..|sa| { sa[i] < sa[posipa] }
+{
+  posipa := 0; nekulo koto := 1; wailu koto < |sa| { ipu sa[koto] >= sa[posipa] { posipa := koto; } koto := koto + 1; }
+}

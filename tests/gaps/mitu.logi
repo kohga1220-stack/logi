@@ -1,0 +1,9 @@
+mutosa ano(nu: numa, sunu: numa, laka: numa) leta (le: numa)
+  nijo sunu <= laka
+  kuawo sunu <= le && le <= laka
+  kuawo sunu <= nu && nu <= laka ==> le == nu
+  kuawo nu < sunu ==> le == sunu
+  kuawo nu > laka ==> le == laka
+{
+  le := nu; ipu nu < sunu { le := sunu; } ipu nu > laka { le := laka; }
+}

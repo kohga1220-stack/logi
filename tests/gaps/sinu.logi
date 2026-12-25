@@ -1,0 +1,7 @@
+mutosa ano(nu: numa) leta (le: numa)
+  kuawo nu > 0 ==> le == 1
+  kuawo nu == 0 ==> le == 0
+  kuawo nu < 0 ==> le == -1
+{
+  le := 0; ipu nu > 0 { le := 1; } ipu nu < 0 { le := -1; }
+}

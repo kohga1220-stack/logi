@@ -14,15 +14,16 @@ from logilang.to_dafny import translate
 from logilang.trial import complete, parser, speech
 from logilang.unparse import unparse
 
+EXAMPLES = Path(__file__).resolve().parent.parent / "logilang" / "examples" / "ok"
 LOOPS = Path(__file__).resolve().parent / "loops"
 TABLE, WORDS = keywords.load(), keywords.load_marks()
 real = pytest.mark.skipif(shutil.which("dafny") is None, reason="dafny が入っていない")
 
 
-def pieces(source):
+def pieces(source, name="ano"):
     program = parse(source)
-    method = next(m for m in program.items if m.name == "ano")
-    return program, method, translate(program).types["ano"], next(x for x in method.body if isinstance(x, s.While))
+    method = next(m for m in program.items if m.name == name)
+    return program, method, translate(program).types[name], next(x for x in method.body if isinstance(x, s.While))
 
 
 def test_candidates_come_from_the_goal_and_survive_running():
@@ -112,3 +113,11 @@ def test_hints_about_slices_are_found():
     program, method, types, _ = pieces("\n".join(line for line in lines if "jejo" not in line))
     assert [invariants.line(i, TABLE) for i in invariants.suggest(program, method, types, TABLE)] == [
         "aloi koto <= |sa|", "jejo sa[..koto + 1][..koto] == sa[..koto];", "jejo sa[..koto] == sa;", "aloi leta_numa == totala(sa[..koto])"]
+
+
+@real
+def test_a_decreasing_value_is_found():
+    lines = (EXAMPLES / "7_seme_tipito.logi").read_text(encoding="utf-8").split("\n")
+    program, method, types, _ = pieces("\n".join("" if n > 9 and "tekupo" in line or "aloi" in line else line for n, line in enumerate(lines)), "seme_tipito_leta")
+    found = [invariants.line(i, TABLE) for i in invariants.suggest(program, method, types, TABLE)]
+    assert found[-1] == "tekupo lemeno_numa + leta_numa" and sum("tekupo" in x for x in found) == 1

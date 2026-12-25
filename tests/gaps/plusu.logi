@@ -1,0 +1,6 @@
+mutosa ano(sa: semuna<numa>) leta (le: numa, alo_ka: pemija)
+  kuawo alo_ka ==> |sa| > 0 && le == sa[0]
+  kuawo !alo_ka ==> |sa| == 0 && le == 0
+{
+  alo_ka := |sa| > 0; le := 0; ipu alo_ka { le := sa[0]; }
+}

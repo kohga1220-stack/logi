@@ -5,11 +5,12 @@
 """
 
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 
-from .. import check, invariants, to_dafny
+from .. import check, contracts, invariants, to_dafny
 from .. import syntax as s
 from ..unparse import unparse
-from . import speech
+from . import sentence, speech
 from .parser import parse
 
 
@@ -61,15 +62,37 @@ def complete(source, prose, table, words):
             lines.append((m.start, back, False))
         loops = next((x.loops for x in mine if x.loops), [])
         for loop in {id(i.loop): i.loop for i in loops}.values():
-            for where, pos in (("invariant", loop.start), ("inside", loop.start), ("after", loop.end)):
+            for where, pos in (("invariant", loop.start), ("decreases", loop.start), ("inside", loop.start), ("after", loop.end)):
                 found = [invariants.line(i, table) for i in loops if i.loop is loop and i.where == where]
                 if found:
-                    lines.append((pos, found, where != "invariant"))
+                    lines.append((pos, found, where in ("inside", "after")))
     source = insert(source, lines)
     program = parse(source, table)
     with tempfile.TemporaryDirectory() as folder:
         outcome = check.check(program, to_dafny.translate(program, table), table, folder)
     return source, spoken, outcome
+
+
+def unsaid(source, prose, table, words):
+    """できたプログラムの契約の点検。[(報告, 足すとよい文の一覧, その文が証明できたか)]。"""
+    program, spoken = parse(source, table), speech.split(prose, words)
+    with tempfile.TemporaryDirectory() as folder:
+        found = [f for f in contracts.inspect(program, table, folder) if f.kind in ("空", "ゆるい", "なし")]
+
+    def ask(f):
+        try:
+            already = {x.text for x in spoken if x.method == f.item}
+            said = [x for e in f.fix for x in sentence.write_all(e) if x not in already]
+        except sentence.NotSayable:
+            said = []
+        proven = False
+        if said:
+            assumed = [x.text for x in spoken if x.method == f.item and x.claim == "assumed"]
+            text = "\n".join([f"{f.item}:", *[f"{x} {words['assumed']}." for x in assumed], *[f"{x} {words['proven']}." for x in said]])
+            proven = all(x.status == "proven" or x.line for x in speech.judge(program, table, text, words) if x.claim == "proven")
+        return f, said, proven
+    with ThreadPoolExecutor() as pool:
+        return list(pool.map(ask, found))
 
 
 def free(node, bound=frozenset()):

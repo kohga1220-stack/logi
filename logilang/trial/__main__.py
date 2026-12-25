@@ -39,11 +39,17 @@ def write_program(path, prose, table):
     """できたプログラムを標準出力に、文ごとの結果を標準エラーに出す。終了コード 0 は、全体が検証を通ったとき。"""
     source, spoken, outcome = complete.complete(Path(path).read_text(encoding="utf-8"), Path(prose).read_text(encoding="utf-8"),
                                                 table, keywords.load_marks())
-    print(source, end="")
+    print(source, end="", flush=True)
     wrong = [x for x in spoken if x.claim != "assumed" and x.status != "proven" and not x.line]
     for x in wrong:
         print(f"{prose}:{x.pos.line}:{x.pos.col}: 足していない: {x.text}\n    {x.why}", file=sys.stderr)
     print(f"検証: {'合格' if outcome.verdict.ok else '不合格'}（{outcome.verdict.summary}）", file=sys.stderr)
+    for found, said, proven in complete.unsaid(source, Path(prose).read_text(encoding="utf-8"), table, keywords.load_marks()) if outcome.verdict.ok else []:
+        print(f"言い足りない（{found.kind}）: {found.message.split('。次の条件を足すと')[0]}", file=sys.stderr)
+        if said:
+            print("    次の文を足すと、1つに決まりそう" + ("（プログラムについて正しいことは証明できた）" if proven else "") +
+                  "。いまのプログラムの動きから作った文なので、言いたいことに合うかは、人が決める:", file=sys.stderr)
+            print("\n".join(f"      {x} {keywords.load_marks()['proven']}." for x in said), file=sys.stderr)
     return 0 if outcome.verdict.ok and not wrong else 1
 
 

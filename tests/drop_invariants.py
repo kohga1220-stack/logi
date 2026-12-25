@@ -3,7 +3,7 @@
   python tests/drop_invariants.py all 0 4     # 例題の不変条件を、手順ごとに全部消す（番号、分ける数）
   python tests/drop_invariants.py new 0 4     # tests/loops: 作り方を決めたあとに書いた、不変条件のないプログラム
   python tests/drop_invariants.py prose 0 4   # 結果の条件も不変条件も全部消し、結果の条件を文章で言う（例題と tests/loops）
-（どれも、配列の切り出しについての手がかり（jejo …[..k]…）も一緒に消す）
+（どれも、減る値（tekupo）と、配列の切り出しについての手がかり（jejo …[..k]…）も一緒に消す）
   python tests/drop_invariants.py complete 0 4   # 前提条件も消し、文章から作ったプログラムの全体が、検証を通るか
 """
 
@@ -35,7 +35,8 @@ def looping(program):
 def silent(source, words, method=None):
     """words で始まる行を消したもの（行の数は変えない）。method があれば、その手順の中だけ。"""
     start, end = (method.pos.line, method.end.line) if method else (0, 10**9)
-    gone = re.compile(rf"\s*(({'|'.join(words)})\b|{TABLE['assert']}\b.*\[\.\.)")           # 配列の切り出しについての手がかりも消す
+    words = [*words, TABLE["decreases"]]
+    gone = re.compile(rf"\s*(({'|'.join(words)})\b|{TABLE['assert']}\b.*\[\.\.)")           # 減る値と、配列の切り出しの手がかりも消す
     return "\n".join("" if start <= n <= end and gone.match(line) else line
                      for n, line in enumerate(source.split("\n"), 1))
 
@@ -75,7 +76,7 @@ def from_nothing(stem, source, method, count):
         return [f"文にできない: {e}"]
     good = outcome.verdict.ok and all(x.claim == "assumed" or x.line or x.status == "proven" for x in spoken)
     count["全体が検証を通った" if good else "通らない"] += 1
-    return [line for line in made.split("\n") if re.match(rf"\s*({TABLE['invariant']}|{TABLE['ensures']}|{TABLE['requires']}|{TABLE['assert']})\b", line)]
+    return [line for line in made.split("\n") if re.match(rf"\s*({TABLE['invariant']}|{TABLE['ensures']}|{TABLE['requires']}|{TABLE['assert']}|{TABLE['decreases']})\b", line)]
 
 
 def main():

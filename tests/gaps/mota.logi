@@ -1,0 +1,6 @@
+mutosa ano(pa_nu: numa, to_nu: numa) leta (le: numa)
+  kuawo le >= 0
+  kuawo le == pa_nu - to_nu || le == to_nu - pa_nu
+{
+  le := pa_nu - to_nu; ipu le < 0 { le := -le; }
+}

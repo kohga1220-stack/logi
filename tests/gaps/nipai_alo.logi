@@ -1,0 +1,6 @@
+mutosa ano(sa: semuna<numa>) leta (le: pemija)
+  kuawo le ==> alo i: 0..|sa| { sa[i] < 0 }
+  kuawo (alo i: 0..|sa| { sa[i] < 0 }) ==> le
+{
+  le := lone; nekulo koto := 0; wailu koto < |sa| { ipu sa[koto] < 0 { le := tulue; } koto := koto + 1; }
+}

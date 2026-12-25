@@ -13,7 +13,7 @@ import random
 import re
 import tempfile
 from dataclasses import dataclass, replace
-from itertools import product
+from itertools import combinations, product
 from pathlib import Path
 
 from . import check, contracts, dafny, to_dafny
@@ -340,17 +340,17 @@ class Idea:
     loop: object              # くり返し（s.While）
     expr: object
     pos: Pos                  # 目印の位置（0行目。プログラムにはない）
-    where: str = "invariant"  # invariant（不変条件）/ inside（本体の始めの jejo）/ after（くり返しのすぐ後の jejo）
+    where: str = "invariant"  # invariant（不変条件）/ inside（本体の始めの jejo）/ after（くり返しのすぐ後の jejo）/ decreases（減る値）
 
 
 def line(idea, table):
     """足す行。"""
     text = unparse(idea.expr, table)
-    return f"{table['invariant']} {text}" if idea.where == "invariant" else f"{table['assert']} {text};"
+    return f"{table[idea.where]} {text}" if idea.where in ("invariant", "decreases") else f"{table['assert']} {text};"
 
 
 def show(idea, table):
-    place = {"invariant": "に", "inside": "の本体の始めに", "after": "のすぐ後に"}[idea.where]
+    place = {"invariant": "に", "decreases": "に", "inside": "の本体の始めに", "after": "のすぐ後に"}[idea.where]
     return f"{idea.loop.pos.line}行目の {table['while']} {place}: {line(idea, table)}"
 
 
@@ -358,7 +358,7 @@ def added(method, ideas):
     """案を書き足した手順。"""
     def change(node):
         if isinstance(node, s.While):
-            new = [s.Clause("invariant", placed(i.expr, i.pos), i.pos) for i in ideas if i.loop is node and i.where == "invariant"]
+            new = [s.Clause(i.where, placed(i.expr, i.pos), i.pos) for i in ideas if i.loop is node and i.where in ("invariant", "decreases")]
             return replace(node, clauses=[*new, *node.clauses], body=[*checks(node, "inside"), *swap(node.body, change)])
         if isinstance(node, list) and any(isinstance(x, s.While) for x in node):
             return [y for x in node for y in (swap(x, change), *(checks(x, "after") if isinstance(x, s.While) else []))]
@@ -431,6 +431,21 @@ def hints(program, method, loop, scope, types):
     return out
 
 
+def shrinking(program, method, ideas, loops, states, table):
+    """くり返しが止まることを、減る値を足して証明できるか。できた案の一覧か None。Dafny が自分で思いつくのは、くり返しの条件の両側の差だけ。"""
+    tries = []
+    for st in loops:
+        seen = states.get(id(st))
+        if not seen or any(c.kind == "decreases" for c in st.clauses):
+            continue
+        ints = [name(n) for n in sorted(assigned(st.body)) if isinstance(seen[0].get(n), int) and not isinstance(seen[0][n], bool)]
+        for e in ints + [s.Binary("+", a, b, NOWHERE) for a, b in combinations(ints, 2)]:
+            tries.append([*ideas, Idea(st, e, Pos(0, 10_000 + len(tries)), "decreases")])
+    if not tries:
+        return None
+    return next((t for t, (ok, _) in zip(tries, attempt(program, method, tries[:12], table)) if ok), None)
+
+
 def suggest(program, method, types, table):
     """[Idea]。書き足すと method が検証を通る。見つからなければ None。"""
     loops = [x for x in inside(method.body) if isinstance(x, s.While)]
@@ -450,7 +465,9 @@ def suggest(program, method, types, table):
     whole = len(ideas)
     for size in dict.fromkeys((whole, whole // 2, whole // 4)):                  # 多すぎて証明器が時間切れになったら、簡単なものだけで
         ok, some = proven_part(program, method, ideas[:size], table)
-        if ok:
+        if not ok:
+            some = shrinking(program, method, some, loops, states, table)
+        if some is not None:
             ideas = some
             break
     else:
@@ -462,21 +479,24 @@ def suggest(program, method, types, table):
 # --- 4. 減らす ---
 
 def fewer(program, method, ideas, table):
-    """なくても通る案を捨てる。"""
-    size = max(len(ideas) // 2, 1)
-    while ideas:
-        cuts = [ideas[i:i + size] for i in range(0, len(ideas), size)][::-1]
-        tries = [[i for i in ideas if i not in cut] for cut in cuts]
-        spare = [cut for cut, (ok, _) in zip(cuts, attempt(program, method, tries, table)) if ok]
-        if spare:
-            # どれも1つずつなら要らない。まとめて捨てられるだけ捨てる（1つ目だけなら、必ず捨てられる）
-            groups = [sum(spare[:k], []) for k in sorted({len(spare), (len(spare) + 1) // 2, (len(spare) + 3) // 4}, reverse=True)]
-            tries = [[i for i in ideas if i not in g] for g in groups] if len(spare) > 1 else []
-            ideas = next((t for t, (ok, _) in zip(tries, attempt(program, method, tries, table) if tries else []) if ok),
-                         [i for i in ideas if i not in spare[0]])
-            size = min(size, max(len(ideas) // 2, 1))
-        elif size == 1:
-            break
-        else:
-            size = (size + 1) // 2
-    return ideas
+    """なくても通る案を捨てる。後ろ（込み入ったもの）から順に、続けて何個まで捨てられるかを1回で調べる。捨てられなかった1つは、要るもの。"""
+    def kept(some):
+        chosen = {i.pos for i in some}
+        return [i for i in ideas if i.pos in chosen]
+    needed, rest = [], ideas[::-1]
+    while rest:
+        most = len(rest)
+        sizes = sorted({most, *(range(1, most + 1) if most <= 24 else (most * k // 24 for k in range(1, 25)))})
+        tries = [needed + rest[k:] for k in sizes]
+        fine = [k for k, (ok, _) in zip(sizes, attempt(program, method, [kept(t) for t in tries], table)) if ok]
+        cut = max(fine, default=0)
+        rest = rest[cut:]
+        if rest and cut + 1 in sizes:
+            needed.append(rest.pop(0))
+        elif rest and not cut:                                   # 大きくまとめては捨てられない。小さく分けて、もう一度
+            short = rest[:sizes[0]]
+            fine = attempt(program, method, [kept(needed + rest[k:]) for k in range(1, len(short) + 1)], table)
+            cut = max([k for k, (ok, _) in enumerate(fine, 1) if ok], default=0)
+            rest = rest[cut:]
+            needed.append(rest.pop(0)) if rest else None
+    return kept(needed)

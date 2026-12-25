@@ -15,6 +15,7 @@ import copy
 import csv
 import re
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
 from itertools import product
 from pathlib import Path
@@ -272,6 +273,7 @@ def advise(program, table, spoken, unknown, known_of, search):
         together.asked.append(replace(calling(replace(m, clauses=m.clauses + clauses), name, f"q'all'{name}"), name=f"q'all'{name}"))
     if together.asked:
         together.run()
+        hard = []
         for q in together.asked:
             name = q.name.removeprefix("q'all'")
             loops = [x for x in invariants.inside(q.body) if isinstance(x, s.While)]
@@ -280,9 +282,10 @@ def advise(program, table, spoken, unknown, known_of, search):
             elif search and loops and name not in endless:                                      # くり返しの不変条件が足りないだけかもしれない
                 longer = replace(methods[name], clauses=q.clauses)
                 changed = replace(program, items=[longer if i is methods[name] else i for i in program.items])
-                found = invariants.suggest(changed, longer, types[name], table)
-                if found is not None:
-                    fine[name] = found
+                hard.append((name, changed, longer))
+        with ThreadPoolExecutor() as pool:                      # ほとんどの時間は Dafny を待っているので、手順ごとに並べて探す
+            found_all = pool.map(lambda job: invariants.suggest(job[1], job[2], types[job[0]], table), hard)
+            fine.update({job[0]: found for job, found in zip(hard, found_all) if found is not None})
     for x, found, here, goal in asked:
         m = methods[x.method]
         place = place_of(here)
