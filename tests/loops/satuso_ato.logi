@@ -1,0 +1,9 @@
+// 後ろから順に探す。なければ -1
+mutosa ano(sa: semuna<numa>, ka: numa) leta (posipa: numa)
+  kuawo -1 <= posipa < |sa|
+  kuawo epule i: posipa + 1..|sa| { sa[i] != ka }
+  kuawo posipa >= 0 ==> sa[posipa] == ka
+{
+  posipa := |sa| - 1;
+  wailu posipa >= 0 && sa[posipa] != ka { posipa := posipa - 1; }
+}

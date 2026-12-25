@@ -176,9 +176,8 @@ def write(e):
             if isinstance(e.operand, (s.Name, s.Call, s.Index)):
                 return 3, f"{write_term(e.operand)} pio lone"
             if isinstance(e.operand, s.Compare) and len(e.operand.ops) == 1:
-                flip = {"<": ">=", ">": "<=", "==": "!=", ">=": "<", "<=": ">", "!=": "=="}
                 (op, pos), = e.operand.ops
-                return text(s.Compare(e.operand.operands, [(flip[op], pos)], e.pos))
+                return text(s.Compare(e.operand.operands, [(FLIP[op], pos)], e.pos))
             raise NotSayable("節のまとまりを否定する言い方がない")
         if isinstance(e, (s.Name, s.Call, s.Index)):
             return 3, f"{write_term(e)} pio tulue"
@@ -192,3 +191,49 @@ def write(e):
             return 0 if e.kind == "forall" else 3, said
         raise NotSayable("真偽の値そのものは、文にならない")
     return text(e)[1]
+
+
+FLIP = {"<": ">=", ">": "<=", "==": "!=", ">=": "<", "<=": ">", "!=": "=="}
+
+
+def negated(e):
+    """e の否定。否定を、いちばん内側の比較や真偽の値まで押しこむ。"""
+    if isinstance(e, s.Unary) and e.op == "!":
+        return e.operand
+    if isinstance(e, s.Compare):
+        found = [s.Compare([a, b], [(FLIP[op], pos)], e.pos) for (op, pos), a, b in zip(e.ops, e.operands, e.operands[1:])]
+        out = found[0]
+        for x in found[1:]:
+            out = s.Binary("||", out, x, e.pos)
+        return out
+    if isinstance(e, s.Quantifier):
+        return s.Quantifier("exists" if e.kind == "forall" else "forall", e.ranges, negated(e.body), e.pos)
+    if isinstance(e, s.Binary) and e.op == "==>":
+        return s.Binary("&&", e.left, negated(e.right), e.pos)
+    if isinstance(e, s.Binary) and e.op in ("&&", "||"):
+        return s.Binary("||" if e.op == "&&" else "&&", negated(e.left), negated(e.right), e.pos)
+    if isinstance(e, s.Bool):
+        return s.Bool(not e.value, e.pos)
+    return s.Unary("!", e, e.pos)
+
+
+def write_all(e):
+    """条件の式 → 文の一覧。1文で言えない「真偽の値が、条件の結果と同じ」は、「本当なら〜」「間違いなら〜でない」の2文にする。
+    「と」（&&）でつないだ条件も、1文で言えなければ、分けて言う。"""
+    def pieces(e):
+        if isinstance(e, s.Quantifier) and e.kind == "forall":
+            return [s.Quantifier("forall", e.ranges, x, e.pos) for x in pieces(e.body)]
+        if isinstance(e, s.Binary) and e.op == "&&":
+            return pieces(e.left) + pieces(e.right)
+        if isinstance(e, s.Compare) and len(e.ops) == 1 and e.ops[0][0] == "==":
+            a, b = e.operands
+            if isinstance(a, (s.Compare, s.Quantifier)) or isinstance(a, (s.Unary, s.Binary)) and a.op in ("!", "&&", "||", "==>"):
+                a, b = b, a
+            if isinstance(a, (s.Name, s.Call, s.Index)) and (isinstance(b, (s.Compare, s.Quantifier))
+                                                              or isinstance(b, (s.Unary, s.Binary)) and b.op in ("!", "&&", "||", "==>")):
+                return [s.Binary("==>", a, b, e.pos), s.Binary("==>", s.Unary("!", a, e.pos), negated(b), e.pos)]
+        return [e]
+    try:
+        return [write(e)]
+    except NotSayable:
+        return [write(x) for x in pieces(e)]

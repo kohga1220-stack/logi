@@ -1,0 +1,12 @@
+// 合格点以上の点があるか。あれば、その場所
+mutosa ano(sa: semuna<numa>, tenu: numa) leta (alo_ka: pemija, posipa: numa)
+  kuawo alo_ka ==> 0 <= posipa < |sa| && sa[posipa] >= tenu
+  kuawo !alo_ka ==> epule i: 0..|sa| { sa[i] < tenu }
+{
+  alo_ka, posipa := lone, 0;
+  nekulo pusi := 0;
+  wailu pusi < |sa| {
+    ipu sa[pusi] >= tenu { alo_ka, posipa := tulue, pusi; }
+    pusi := pusi + 1;
+  }
+}

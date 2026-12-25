@@ -50,7 +50,7 @@ def from_prose(stem, source, method, count):
     text = f"{method.name}:\n"
     try:
         for c in method.clauses:
-            text += f"{sentence.write(c.expr)} {WORDS['assumed' if c.kind == 'requires' else 'proven']}.\n"
+            text += "".join(f"{x} {WORDS['assumed' if c.kind == 'requires' else 'proven']}.\n" for x in sentence.write_all(c.expr))
         program = trial.parse(silent(source, [TABLE["invariant"], TABLE["ensures"]], method), TABLE)
     except (sentence.NotSayable, LogiError) as e:
         count["文にできない"] += 1
@@ -67,6 +67,8 @@ def main():
     paths += sorted((ROOT / "tests" / "loops").glob("*.logi")) if how != "all" else []
     jobs = [(p.stem, p.read_text(encoding="utf-8"), m) for p in paths for m in looping(parse(p.read_text(encoding="utf-8")))]
     count = Counter()
+    if sys.argv[4:]:
+        jobs = [j for j in jobs if j[0] in sys.argv[4:]]
     for stem, source, method in jobs[int(part)::int(whole)]:
         start = time.monotonic()
         lines = (from_prose if how == "prose" else from_loops)(stem, source, method, count)

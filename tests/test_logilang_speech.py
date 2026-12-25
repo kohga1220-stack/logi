@@ -71,7 +71,7 @@ def test_marks_are_rewritten_and_plain_sentences_are_left_alone():
 
 
 def test_spoken_contracts_mean_the_same():
-    """読み上げた文を読み直すと、もとの条件と同じ意味になる。文にできないのは、例題では1つだけ。"""
+    """読み上げた文を読み直すと、もとの条件と同じ意味になる。文にできない条件は、例題にはない。"""
     said = missing = 0
     for path in sorted(OK.glob("*.logi")):
         program = parser.parse(path.read_text(encoding="utf-8"), TABLE)
@@ -82,14 +82,13 @@ def test_spoken_contracts_mean_the_same():
         for m in program.items:
             mine = [conditions[c.pos].expr for c in m.clauses if c.kind in ("requires", "ensures")] if hasattr(m, "results") else []
             again = [x.expr for x in linked(text, program) if x.method == m.name]
-            if len(again) != len(mine):
-                continue                                  # 文にできない条件のある手順
-            for a, b in zip(mine, again):
+            pairs = [([a], [b]) for a, b in zip(mine, again)] if len(again) == len(mine) else [(mine, again)]     # 1つの条件を2文に分けたとき
+            for a, b in pairs:
                 said += 1
                 for values in fuzz_speech.product(*[break_examples.SMALL[p.type][:6] for p in m.params + m.results]):
                     env = dict(zip([p.name for p in m.params + m.results], values))
-                    assert e.holds([a], env) == e.holds([b], env), (path, env)
-    assert said >= 25 and missing == 1
+                    assert e.holds(a, env) == e.holds(b, env), (path, env)
+    assert said >= 25 and missing == 0
 
 
 # --- 本物の Dafny ---

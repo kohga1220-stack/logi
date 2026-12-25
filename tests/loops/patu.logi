@@ -1,0 +1,13 @@
+// 目当ての値を、別の値に置きかえる
+mutosa ano(sa: semuna<numa>, ka: numa, ke: numa) leta (nue: semuna<numa>)
+  kuawo |nue| == |sa|
+  kuawo epule i: 0..|sa| { sa[i] == ka ==> nue[i] == ke }
+  kuawo epule i: 0..|sa| { sa[i] != ka ==> nue[i] == sa[i] }
+{
+  nue := sa;
+  nekulo koto := |sa|;
+  wailu koto > 0 {
+    koto := koto - 1;
+    ipu nue[koto] == ka { nue[koto] := ke; }
+  }
+}

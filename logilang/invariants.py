@@ -10,6 +10,7 @@
 """
 
 import random
+import re
 import tempfile
 from dataclasses import dataclass, replace
 from itertools import product
@@ -20,10 +21,12 @@ from . import syntax as s
 from .diagnose import Modular, assigned
 from .diagnose import steps as climbs
 from .errors import LogiError, Pos
-from .evaluate import Budget, Evaluator, Runner, Undefined, Violation
+from .evaluate import Budget, Evaluator, Runner, TooDeep, Undefined, Violation
 from .unparse import unparse
 
 NOWHERE = Pos(0, 0)
+SILLY = re.compile(r"\b(\w+)( \+ 1)? - \(?\1\b| - \([^()]* - ")        # x - x、x - (y - z)
+TWICE = re.compile(r"[+-] 1\)? [+-] 1\b")
 ALIKE = 4                  # 同じことを言っていそうな候補を、いくつまで残すか（試した値では同じでも、本当は違うことがある）
 MOST = 90                  # 1つのくり返しについて、証明器に渡す候補の数の上限
 
@@ -99,6 +102,7 @@ def candidates(program, method, loop, scope, types):
         if isinstance(g, s.Compare):
             a, b = g.operands
             out += [compare(a, op, b) for op in {"<": ["<="], ">": [">="], "!=": ["<=", ">="]}.get(g.ops[0][0], [])]
+            out += [compare(a, op, s.Binary(sign, b, number(1), NOWHERE)) for op, sign in (("<=", "+"), (">=", "-")) if g.ops[0][0] == op]
     for c, x in product(counters, limits):
         out += [compare(c, "<=", x), compare(x, "<=", c), compare(c, "==", x)]
     for a, b in product([n for n in moving if n in arrays], arrays):
@@ -106,10 +110,35 @@ def candidates(program, method, loop, scope, types):
             out += [compare(s.Contents(name(a), NOWHERE), "==", s.Contents(name(b), NOWHERE))]
     goals = [p for c in method.clauses if c.kind == "ensures" for p in parts(c.expr)]
     goals += [p.right for p in goals if isinstance(p, s.Binary) and p.op == "==>"]
-    steps = [x for c in counters for x in (c, s.Binary("+", c, number(1), NOWHERE))]
+    steps = [x for c in counters for x in (c, s.Binary("+", c, number(1), NOWHERE), s.Binary("-", c, number(1), NOWHERE))]
+    outer = [n for n in ints if n not in moving and n in assigned_anywhere(method)]            # 外側のくり返しで数えている変数
+    steps += [x for n in outer for x in (name(n), s.Binary("+", name(n), number(1), NOWHERE))]
+    if outer:                                                                                 # 「いま動かしているものを除いて」
+        goals += [replace(g, body=s.Binary("==>", compare(name(r.name), "!=", name(c)), g.body, NOWHERE))
+                  for g in goals if isinstance(g, s.Quantifier) for r in g.ranges for c in moving if types[c] == "int"]
     for n in [n for n in moving if types[n] == "int" and all(k < 0 for k in climbs(loop.body, n) or [0])]:       # 数えおろすとき: 済んだ数
         steps += [s.Binary("-", x, name(n), NOWHERE) for x in limits[2:] if x != name(n)]
+    fresh = next(n for n in ("i", "ju", "pusi", "nete", "i_pusi", "i_nete") if n not in types and n not in {f.name for f in program.items})
+    counted = [name(n) for n in moving if types[n] == "int"]
+    for a, b in product([n for n in moving if n in arrays], arrays):                          # まだ手を付けていないところは、もとのまま
+        if types[a] == types[b] and a != b:
+            i, size = fresh, s.Length(name(a), NOWHERE)
+            same = compare(s.Index(name(a), name(i), NOWHERE), "==", s.Index(name(b), name(i), NOWHERE))
+            out += [s.Quantifier("forall", [s.Range(i, low, high, NOWHERE)], same, NOWHERE)
+                    for c in steps for low, high in ((number(0), c), (c, size))]
     for g in goals:
+        if isinstance(g, s.Compare) and g.ops[0][0] == "==" and isinstance(g.operands[0], s.Name) and g.operands[0].name in moving:
+            so_far, whole = g.operands                                                        # いまの値と残りを合わせると、いつも答え
+            for a, b in product(counted, counted):
+                if so_far.name not in (a.name, b.name):
+                    out.append(compare(s.Binary("+", so_far, s.Binary("*", a, b, NOWHERE), NOWHERE), "==", whole))
+                    out += [compare(s.Binary(op, so_far, a, NOWHERE), "==", whole) for op in "+*"]
+        for q in [x for x in inside(g) if isinstance(x, s.Quantifier) and len(x.ranges) == 1]:
+            for call, c, v in product([x for x in inside(q.body) if isinstance(x, s.Call)], steps, counted):
+                here = q.ranges[0].name
+                out.append(compare(v, "==", swap(call, lambda x: c if isinstance(x, s.Name) and x.name == here else None)))
+                out.append(compare(v, "==", swap(call, lambda x: c if isinstance(x, s.Binary) and x.op in "+-" and isinstance(x.left, s.Name)
+                                                                 and x.left.name == here and isinstance(x.right, s.Num) else None)))
         out += [g, *rewritten(g, method, moving, types, steps)]
         for call in [x for x in inside(g) if isinstance(x, s.Call)]:             # f(いまの値) == f(始めの値)
             f = next(i for i in program.items if i.name == call.name)
@@ -120,11 +149,15 @@ def candidates(program, method, loop, scope, types):
 
 
 def tidy(e):
-    """a + 1 <= b + 1 を a <= b に。"""
-    if isinstance(e, s.Compare) and all(isinstance(x, s.Binary) and x.op == "+" and isinstance(x.right, s.Num) and x.right.value == "1"
-                                        for x in e.operands):
+    """a + 1 <= b + 1 を a <= b に、a - x == b - x を a == b に。"""
+    if isinstance(e, s.Compare) and all(isinstance(x, s.Binary) and x.op in "+-" for x in e.operands) \
+            and len({(x.op, unparse(x.right)) for x in e.operands}) == 1:
         return replace(e, operands=[x.left for x in e.operands])
     return e
+
+
+def assigned_anywhere(method):
+    return {n for x in inside(method.body) if isinstance(x, s.While) for n in assigned(x.body)}
 
 
 def rewritten(goal, method, moving, types, steps):
@@ -132,7 +165,8 @@ def rewritten(goal, method, moving, types, steps):
     def once(e):
         names = {x.name for x in inside(e) if isinstance(x, s.Name)}
         lengths = {x.array.name for x in inside(e) if isinstance(x, s.Length) and isinstance(x.array, s.Name)}
-        numbers = [n for n in names if types.get(n) == "int"]
+        bound = {x.name for x in inside(e) if isinstance(x, s.Range)}
+        numbers = [n for n in names if types.get(n) == "int" and n not in bound]
         old = [(lambda x, a=a: isinstance(x, s.Length) and isinstance(x.array, s.Name) and x.array.name == a) for a in lengths]
         old += [(lambda x, n=n: isinstance(x, s.Name) and x.name == n) for n in numbers]
         for match, new in product(old, steps):
@@ -140,6 +174,8 @@ def rewritten(goal, method, moving, types, steps):
             for side in ("low", "high"):                                         # 範囲の片方だけ
                 yield swap(e, lambda x: replace(x, **{side: swap(getattr(x, side), lambda y: new if match(y) else None)})
                            if isinstance(x, s.Range) else None)
+        for c in steps:                                                          # 数えおろすとき: 始まりを、いま動いている値に
+            yield swap(e, lambda x: replace(x, low=c) if isinstance(x, s.Range) and isinstance(x.low, s.Num) else None)
         for a in [n for n in names if types.get(n, "").startswith("seq")]:
             for c in steps:                                                      # 配列の、もう見たところだけ
                 cut = s.Slice(name(a), None, c, NOWHERE)
@@ -153,7 +189,7 @@ def rewritten(goal, method, moving, types, steps):
         for e in layer:
             for x in map(tidy, once(e)):
                 key = unparse(x)
-                if key not in seen and "+ 1 + 1" not in key and len(seen) < 3000:
+                if key not in seen and not TWICE.search(key) and not SILLY.search(key) and len(seen) < 3000:
                     seen[key] = x
                     new.append(x)
         layer = new
@@ -183,15 +219,27 @@ class Watcher(Runner):
                 return True
 
 
+def larger(type_, r):
+    """もう少し大きい、でたらめな値。小さい値だけだと、たまたま成り立つ候補が残る。"""
+    if type_ == "bool":
+        return r.random() < 0.5
+    if type_ == "int":
+        return r.randint(-3, 12)
+    return tuple(larger(type_[4:-1], r) if type_ == "seq<bool>" else r.randint(-3, 3) for _ in range(r.randint(4, 6)))
+
+
 def watch(program, method, loops):
     """小さな引数で動かして集めた、くり返しごとの途中の値。"""
-    r, states = random.Random(0), {}
+    r, states, runs = random.Random(0), {}, []
     for size in contracts.SIZES[:2]:
         domains = [list(contracts.small(p.type, size)) for p in method.params]
         total = 1
         for d in domains:
             total *= len(d)
         choices = list(product(*domains)) if total <= 250 else [tuple(r.choice(d) for d in domains) for _ in range(250)]
+        runs.append(choices)
+    runs.append([tuple(larger(p.type, r) for p in method.params) for _ in range(150)])
+    for choices in runs:
         for args in choices:
             try:
                 Watcher(program, {id(st) for st in loops}, states).call(method.name, args)
@@ -204,16 +252,64 @@ def watch(program, method, loops):
     return out
 
 
+def lines(states, moving, types):
+    """動く整数どうしの、y == 2 * x + 1 のような関係。途中の値の2つから決め、残りの値で確かめるのは sift に任せる。"""
+    out, ints = [], [n for n in moving if types[n] == "int"]
+    for x, y in product(ints, ints):
+        points = sorted({(env[x], env[y]) for env in states})
+        pair = next(((p, q) for p, q in zip(points, points[1:]) if p[0] != q[0]), None)
+        if x == y or not pair:
+            continue
+        (x0, y0), (x1, y1) = pair
+        slope, rest = divmod(y1 - y0, x1 - x0)
+        start = y0 - slope * x0
+        if rest or not 0 < abs(slope) <= 10 or abs(start) > 10:
+            continue
+        line = name(x) if slope == 1 else s.Binary("*", number(slope) if slope > 0 else s.Unary("-", number(-slope), NOWHERE), name(x), NOWHERE)
+        if start:
+            line = s.Binary("+" if start > 0 else "-", line, number(abs(start)), NOWHERE)
+        out.append(compare(name(y), "==", line))
+    return out
+
+
+def always(program, e, states):
+    """どの途中の値でも成り立つか。計算が重すぎる値は、分からないので飛ばす。"""
+    seen = 0
+    for env in states:
+        try:
+            if Evaluator(program, 3_000).value(e, env) is not True:
+                return False
+            seen += 1
+        except (Budget, TooDeep):
+            continue
+        except (Undefined, TypeError, KeyError):                                 # KeyError: 範囲の変数を、範囲の外に出してしまった候補
+            return False
+    return seen > 0
+
+
+def used(program, e, states):
+    """「すべての」の範囲が、どの途中の値でも空なら False。空の範囲については、何を言っても成り立ってしまう。"""
+    case = e.body.left if isinstance(e.body, s.Binary) and e.body.op == "==>" else s.Bool(True, NOWHERE)
+    some = replace(e, kind="exists", body=case)
+    for env in states:
+        try:
+            if Evaluator(program, 3_000).holds([some], env):
+                return True
+        except Budget:
+            return True
+    return False
+
+
 def sift(program, found, states, moving, types):
     """途中でいつも成り立つ候補だけ。動く値をでたらめにしても成り立つもの（何も言っていない）と、同じことを言う候補の多すぎる分は捨てる。"""
     shaker = Modular(program, 0, types)
     shaken = []
     for env in states[:150]:
-        for _ in range(2):
+        for _ in range(3):
             new = dict(env)
+            other = shaker.random.choice(states)                                 # ほかの回の値も混ぜる。近い値だけだと、違いが出ない
             for n in moving:
-                if new[n] is not None:
-                    new[n] = shaker.near(env[n], new, types[n])
+                new[n] = other[n] if shaker.random.random() < 0.4 else shaker.near(env[n], new, types[n])
             shaken.append(new)
 
     def says(e):
@@ -226,10 +322,9 @@ def sift(program, found, states, moving, types):
         return tuple(out)
     kept = {}
     for e in sorted(found, key=lambda e: (len(unparse(e)), unparse(e))):
-        try:
-            if not all(Evaluator(program, 3_000).holds([e], env) for env in states):
-                continue
-        except (Budget, TypeError, KeyError):                                    # KeyError: 範囲の変数を、範囲の外に出してしまった候補
+        if not always(program, e, states):
+            continue
+        if isinstance(e, s.Quantifier) and e.kind == "forall" and not used(program, e, states):
             continue
         meaning = says(e)
         same = kept.setdefault(meaning, [])
@@ -295,6 +390,16 @@ def attempt(program, method, tries, table):
     return out
 
 
+def proven_part(program, method, ideas, table):
+    """証明できない案を捨てることを、減らなくなるまでくり返す。戻り値は (手順の検証を通ったか, 残った案)。"""
+    for _ in range(15):
+        [(ok, bad)] = attempt(program, method, [ideas], table)
+        if ok or not bad:
+            break
+        ideas = [i for i in ideas if i.pos not in bad]
+    return ok, ideas
+
+
 def suggest(program, method, types, table):
     """[(くり返し, 式)]。書き足すと method が検証を通る。見つからなければ None。"""
     loops = [x for x in inside(method.body) if isinstance(x, s.While)]
@@ -304,17 +409,18 @@ def suggest(program, method, types, table):
             continue
         scope = [n for n, v in states[id(st)][0].items() if v is not None]
         moving = sorted(n for n in assigned(st.body) if n in scope)
-        found = {unparse(e): e for e in candidates(program, method, st, scope, types)}
+        found = {unparse(e): e for e in candidates(program, method, st, scope, types) + lines(states[id(st)], moving, types)}
         said = {unparse(c.expr) for c in st.clauses}
         for e in sift(program, [e for k, e in found.items() if k not in said], states[id(st)], moving, types):
             ideas.append(Idea(st, e, Pos(0, len(ideas) + 1)))
     ideas.sort(key=lambda i: any(isinstance(x, (s.Index, s.Slice)) for x in inside(i.expr)))    # 範囲を言うものを先に
-    for _ in range(15):
-        [(ok, bad)] = attempt(program, method, [ideas], table)
-        if ok or not bad:
+    whole = len(ideas)
+    for size in dict.fromkeys((whole, whole // 2, whole // 4)):                  # 多すぎて証明器が時間切れになったら、簡単なものだけで
+        ok, some = proven_part(program, method, ideas[:size], table)
+        if ok:
+            ideas = some
             break
-        ideas = [i for i in ideas if i.pos not in bad]
-    if not ok:
+    else:
         return None
     ideas = fewer(program, method, ideas, table)
     return [(i.loop, i.expr) for i in ideas] if confirmed(program, method, ideas, table) else None
@@ -328,9 +434,13 @@ def fewer(program, method, ideas, table):
     while ideas:
         cuts = [ideas[i:i + size] for i in range(0, len(ideas), size)][::-1]
         tries = [[i for i in ideas if i not in cut] for cut in cuts]
-        done = next((t for t, (ok, _) in zip(tries, attempt(program, method, tries, table)) if ok), None)
-        if done is not None:
-            ideas = done
+        spare = [cut for cut, (ok, _) in zip(cuts, attempt(program, method, tries, table)) if ok]
+        if spare:
+            # どれも1つずつなら要らない。まとめて捨てられるだけ捨てる（1つ目だけなら、必ず捨てられる）
+            groups = [sum(spare[:k], []) for k in sorted({len(spare), (len(spare) + 1) // 2, (len(spare) + 3) // 4}, reverse=True)]
+            tries = [[i for i in ideas if i not in g] for g in groups] if len(spare) > 1 else []
+            ideas = next((t for t, (ok, _) in zip(tries, attempt(program, method, tries, table) if tries else []) if ok),
+                         [i for i in ideas if i not in spare[0]])
             size = min(size, max(len(ideas) // 2, 1))
         elif size == 1:
             break

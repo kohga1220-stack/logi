@@ -1,0 +1,9 @@
+// n より大きい、いちばん小さい 2 のべき（の2倍以下）
+mutosa ano(nu: numa) leta (leta_numa: numa)
+  nijo nu >= 1
+  kuawo leta_numa > nu
+  kuawo leta_numa <= 2 * nu
+{
+  leta_numa := 1;
+  wailu leta_numa <= nu { leta_numa := leta_numa * 2; }
+}

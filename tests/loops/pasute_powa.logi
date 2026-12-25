@@ -1,0 +1,12 @@
+// 2 で割りながらかける（速いかけ算）
+mutosa ano(la: numa, nu: numa) leta (leta_numa: numa)
+  nijo nu >= 0
+  kuawo leta_numa == la * nu
+{
+  nekulo ka, ke := la, nu;
+  leta_numa := 0;
+  wailu ke > 0 {
+    ipu ke % 2 == 1 { leta_numa := leta_numa + ka; }
+    ka, ke := ka * 2, ke / 2;
+  }
+}

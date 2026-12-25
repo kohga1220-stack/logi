@@ -1,0 +1,17 @@
+// いちばん小さいものを前に出すことをくり返して並べる（選択ソート）
+mutosa ano(ole: semuna<numa>) leta (nue: semuna<numa>)
+  kuawo epule i: 0..|nue|, ju: i..|nue| { nue[i] <= nue[ju] }
+  kuawo kojuja(nue) == kojuja(ole)
+{
+  nue := ole;
+  nekulo koto := 0;
+  wailu koto < |ole| {
+    nekulo sunu, posipa := koto, koto + 1;
+    wailu posipa < |ole| {
+      ipu nue[posipa] < nue[sunu] { sunu := posipa; }
+      posipa := posipa + 1;
+    }
+    nue[koto], nue[sunu] := nue[sunu], nue[koto];
+    koto := koto + 1;
+  }
+}

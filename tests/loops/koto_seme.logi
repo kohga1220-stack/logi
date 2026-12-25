@@ -1,0 +1,14 @@
+// 同じ値がいくつあるか
+lunaja koto(sa: semuna<numa>, ka: numa): numa { ipu |sa| == 0 { 0 } otepi { koto(sa[..|sa| - 1], ka) + ipu sa[|sa| - 1] == ka { 1 } otepi { 0 } } }
+mutosa ano(sa: semuna<numa>, ka: numa) leta (leta_numa: numa)
+  kuawo leta_numa == koto(sa, ka)
+{
+  nekulo pusi := 0;
+  leta_numa := 0;
+  wailu pusi < |sa| {
+    jejo sa[..pusi + 1][..pusi] == sa[..pusi];
+    ipu sa[pusi] == ka { leta_numa := leta_numa + 1; }
+    pusi := pusi + 1;
+  }
+  jejo sa[..pusi] == sa;
+}
