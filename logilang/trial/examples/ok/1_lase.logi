@@ -1,0 +1,17 @@
+// 2つの数の、大きいほうを返す。
+mutosa lase(pa_numa: numa, to_numa: numa) leta (lase_numa: numa)
+  kuawo: lase_numa no pio moli sumole tanute pa_numa e lase_numa no pio moli sumole tanute to_numa.
+  kuawo: lase_numa pio seme tote pa_numa o lase_numa pio seme tote to_numa.
+{
+  ipu pa_numa >= to_numa {
+    lase_numa := pa_numa;
+  } otepi {
+    lase_numa := to_numa;
+  }
+}
+
+mutosa puwoja() {
+  nekulo leta_numa := lase(3, 8);
+  jejo: leta_numa pio seme tote 8.
+  mowo leta_numa;
+}

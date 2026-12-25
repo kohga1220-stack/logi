@@ -24,12 +24,12 @@ class Token:
     pos: Pos
 
 
-def tokenize(source, table):
+def tokenize(source, table, pattern=TOKEN):
     role_of = {word: role for role, word in table.items() if role != "main"}   # 入口の名前は、ただの名前として読む
     tokens, i, line, start = [], 0, 1, 0
     while i < len(source):
         pos = Pos(line, i - start + 1)
-        m = TOKEN.match(source, i)
+        m = pattern.match(source, i)
         if not m:
             raise LogiError(f"使えない文字です: {source[i]}", pos)
         text, kind = m.group(), m.lastgroup
@@ -51,9 +51,9 @@ def tokenize(source, table):
 
 
 class Parser:
-    def __init__(self, source, table=None):
+    def __init__(self, source, table=None, pattern=TOKEN):
         self.table = table or keywords.load()
-        self.tokens = tokenize(source, self.table)
+        self.tokens = tokenize(source, self.table, pattern)
         self.i = 0
 
     # --- 道具 ---
@@ -122,8 +122,12 @@ class Parser:
             if t.kind == "decreases":
                 out += [s.Clause(t.kind, e, t.pos) for e in self.comma(self.expr)]
             else:
-                out.append(s.Clause(t.kind, self.expr(), t.pos))
+                out.append(s.Clause(t.kind, self.condition(t.kind, t.pos), t.pos))
         return out
+
+    def condition(self, kind, pos):
+        """契約の条件。書き方を足すときは、ここを差し替える（試作 logilang/trial）。"""
+        return self.expr()
 
     def method(self):
         self.next()
@@ -184,7 +188,7 @@ class Parser:
             self.expect(":=", "宣言した名前のあと（最初の値がいります）")
             return s.Var(params, self.comma(self.expr), t.pos)
         if t.kind == "assert":
-            return s.Assert(self.expr(), t.pos)
+            return s.Assert(self.condition(t.kind, t.pos), t.pos)
         if t.kind == "print":
             return s.Print(self.comma(self.expr), t.pos)
         if t.kind == "return":

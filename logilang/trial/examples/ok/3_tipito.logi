@@ -1,0 +1,22 @@
+// 引き算をくり返して、割り算の答えと残りを求める。
+mutosa tipito(tota_numa: numa, patala_numa: numa) leta (tipito_leta: numa, lemeno_numa: numa)
+  nijo: tota_numa no pio moli sumole tanute ni e patala_numa pio moli lase tanute ni.
+  kuawo: tota_numa pio seme tote tipito_leta * patala_numa + lemeno_numa.
+  kuawo: lemeno_numa no pio moli sumole tanute ni e lemeno_numa pio moli sumole tanute patala_numa.
+{
+  tipito_leta, lemeno_numa := 0, tota_numa;
+  wailu lemeno_numa >= patala_numa
+    aloi: tota_numa pio seme tote tipito_leta * patala_numa + lemeno_numa.
+    aloi: lemeno_numa no pio moli sumole tanute ni.
+    tekupo lemeno_numa
+  {
+    tipito_leta, lemeno_numa := tipito_leta + 1, lemeno_numa - patala_numa;
+  }
+}
+
+mutosa puwoja() {
+  nekulo tipito_leta, lemeno_numa := tipito(17, 5);
+  mowo tipito_leta, lemeno_numa;
+  nekulo tota_tipito: pemija := lemeno_numa == 0;   // 割り切れたか
+  mowo tota_tipito;
+}
