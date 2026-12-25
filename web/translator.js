@@ -6,6 +6,10 @@
  * [語?] として残し、notes に理由を書く。
  *
  * ブラウザでは <script> で読み込むと window.LogiTranslator ができる。Node では require できる。
+ *
+ * createTranslator(lexicon, { pending: coiner }) とすると、英語の入力で辞書にない語に、
+ * web/pending.js の仮の語をその場でつける（coiner = LogiPending.createPendingCoiner(lexicon)）。
+ * 仮の語は、訳の文字列では「形（仮）」、items では pending: true になる。正式な語ではない。
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -42,9 +46,12 @@
     return o;
   }
   function unknown(text) { return { w: '[' + text + '?]', unknown: text }; }
+  // 訳の文字列で、仮の語のあとにつける印（docs/proposals/026 の段階2: `[walrus?]` の代わりに `wakesa（仮）`）
+  var PENDING_MARK = '（仮）';
   function words(list) { return list.map(function (w) { return item(w); }); }
 
-  function createTranslator(lexicon) {
+  function createTranslator(lexicon, options) {
+    options = options || {};
     var byW = {};
     lexicon.forEach(function (e) { byW[e.w] = e; });
 
@@ -1618,8 +1625,11 @@
       pulu: '十 / ten', kupulu: '百 / hundred', mipulu: '千 / thousand'
     };
 
+    var POS_JA = { noun: '名詞', verb: '動詞', adj: '形容詞', adv: '副詞' };
     function glossOf(it) {
       if (it.unknown) return '未登録語 / unknown';
+      var pe = byW[it.w];
+      if (pe && pe.pending) return '仮の語 / provisional: ' + pe.token + '（' + (POS_JA[pe.pos] || pe.pos) + '・品詞は推定。辞書の語ではない）';
       if (it.gerund) {
         var g = byW[it.gerund];
         return (g ? g.jaNote + ' / ' + (g.en[0] || '') : '') + ' +na（動名詞 / gerund）';
@@ -1667,7 +1677,10 @@
         var key = it.w;
         if (seen[key]) return;
         seen[key] = true;
-        uniqueItems.push({ w: it.w, gloss: glossOf(it), unknown: !!it.unknown });
+        var u = { w: it.w, gloss: glossOf(it), unknown: !!it.unknown };
+        if (byW[it.w] && byW[it.w].pending) u.pending = true;
+        if (it.gerund && byW[it.gerund] && byW[it.gerund].pending) u.pending = true;
+        uniqueItems.push(u);
       });
       var uniqueUnknown = unknownList.filter(function (x, i) { return unknownList.indexOf(x) === i; });
       if (uniqueUnknown.length) notes.push('辞書にない語は [語?] のまま残しています: ' + uniqueUnknown.join('、'));
@@ -2893,15 +2906,144 @@
       return 'ja';
     }
 
+    // ---------------------------------------------------------------- 仮の語（web/pending.js）
+    function own(obj, k) { return Object.prototype.hasOwnProperty.call(obj, k); }
+    // 翻訳機がすでに扱える英語の語（辞書の語・語形変化・機能語）。これらには仮の語をつけない
+    var EN_HANDLED = {};
+    ('will would could shall let lets please than very too much many some most more less never ever just already not ' +
+      'because although though while until unless whereas whether since ago also only even still yet again each every all both ' +
+      'either neither any anyone anything nothing nobody none other another such own same order percent half enough rather ' +
+      'quite really almost perhaps maybe instead yes okay thanks thank sorry excuse hello goodbye bye morning night').split(' ').forEach(function (w) { EN_HANDLED[w] = 1; });
+    function knownToTranslator(t) {
+      if (own(enIndex, t) || own(EN_HANDLED, t)) return true;
+      var tables = [PRONOUNS, PREPS, DETERMINERS, POSSESSIVES, MODALS, BE, WH, NUMWORDS, ORDINALS, DEMONSTRATIVES, EN_INTERJ,
+        AUX_START, IRREGULAR_VERBS, IRREGULAR_ADJ, IRREGULAR_NOUN];
+      for (var i = 0; i < tables.length; i++) if (own(tables[i], t)) return true;
+      return !!(findVerb(t) || findNoun(t) || findAdj(t) || findAdv(t));
+    }
+
+    // 入力の中の、仮の語をつける候補（小文字）。文の途中で大文字で始まる語は、人名・地名とみなして候補にしない
+    function pendingCandidates(text) {
+      var src = expandContractions(text);
+      var re = /[A-Za-z]+/g;
+      var m;
+      var order = [];
+      var plain = {};
+      var named = {};
+      var prev = '';
+      var verbHint = {};
+      while ((m = re.exec(src))) {
+        var tok = m[0];
+        var low = tok.toLowerCase();
+        var hinted = own(VERB_BEFORE, prev) || /(ed|ing)$/.test(low);
+        prev = low;
+        if (low.length < 3) continue;
+        if (hinted) verbHint[low] = 1;
+        var before = src.slice(0, m.index).replace(/[\s"'(\[]+$/, '');
+        var initial = !before || /[.!?:;]$/.test(before);
+        if (!own(plain, low) && !own(named, low)) order.push(low);
+        if (/^[A-Z]/.test(tok) && !initial) named[low] = 1;
+        else plain[low] = 1;
+      }
+      var list = order.filter(function (w) { return own(plain, w) && !knownToTranslator(w); });
+      list.verbHint = verbHint;
+      return list;
+    }
+    // この語のあとの未登録語は、まず動詞として試す（to snorkel・can snorkel・they snorkel）
+    var VERB_BEFORE = {};
+    'to can will must should may might would could shall do does did not never i you we they he she'.split(' ').forEach(function (w) { VERB_BEFORE[w] = 1; });
+
+    // 仮の語をつける。cands の語ごとに仮の語を作り（pending.js。品詞を決めないときは pending_words.py と同じ推定）、
+    // 辞書に一時的に足して訳す。訳し終えたら、足した語は取り除く
+    function pendingItem(token, pos) {
+      if (!pos) return [token, options.pending.defaultPos(token), 0, '', true];
+      var lemma = token;
+      if (pos === 'verb') {
+        if (/ed$/.test(token) && token.length > 4) lemma = token.slice(0, -2);
+        else if (/ing$/.test(token) && token.length > 5) lemma = token.slice(0, -3);
+        else if (/[^s]s$/.test(token) && token.length > 3) lemma = token.slice(0, -1);
+      }
+      return [lemma, pos, 0, '', false];
+    }
+
+    function translateWithEntries(text, cands, posOf) {
+      var items = cands.map(function (w) { return pendingItem(w, posOf[w]); });
+      var rows = options.pending.proposeAll(items);
+      var injected = [];
+      rows.forEach(function (row, i) {
+        if (!row.coined || own(byW, row.form)) return;
+        var entry = { w: row.form, pos: row.pos, ja: [], jaNote: '仮の語（' + cands[i] + '）', en: [row.lemma], pending: row, token: cands[i] };
+        byW[row.form] = entry;
+        if (!own(enIndex, row.lemma)) enIndex[row.lemma] = [];
+        enIndex[row.lemma].push(entry);
+        injected.push(entry);
+      });
+      var r;
+      try {
+        r = translateEn(text);
+      } finally {
+        injected.forEach(function (entry) {
+          delete byW[entry.w];
+          var list = enIndex[entry.pending.lemma];
+          list.splice(list.indexOf(entry), 1);
+          if (!list.length) delete enIndex[entry.pending.lemma];
+        });
+      }
+      return { r: r, injected: injected };
+    }
+
+    function translateEnWithPending(text) {
+      var cands = pendingCandidates(text);
+      if (!cands.length) return translateEn(text);
+      // 1回目: -ed・-ing の語と、to・助動詞・主語の代名詞のあとの語を動詞に。2回目: すべて推定どおり（名詞など）。
+      // 3回目から: 1語ずつ動詞・形容詞に変えて試す。最初に訳せたものを使う
+      var hinted = {};
+      cands.forEach(function (w) { if (own(cands.verbHint, w)) hinted[w] = 'verb'; });
+      var tries = Object.keys(hinted).length ? [hinted, {}] : [{}];
+      cands.forEach(function (w) {
+        ['verb', 'adj'].forEach(function (pos) {
+          if (hinted[w] === pos) return;
+          var t = {};
+          t[w] = pos;
+          tries.push(t);
+        });
+      });
+      var res = null;
+      for (var ti = 0; ti < tries.length; ti++) {
+        res = translateWithEntries(text, cands, tries[ti]);
+        if (res.r.logi) break;
+      }
+      var r = res.r;
+      var used = res.injected.filter(function (entry) {
+        return r.items.some(function (it) { return it.pending && (it.w === entry.w || it.w === entry.w + 'na'); });
+      });
+      if (!used.length) return r;
+      used.forEach(function (entry) {
+        r.logi = r.logi.replace(new RegExp('(^|[^a-z])(' + entry.w + '(?:na)?)(?![a-z])', 'g'), '$1$2' + PENDING_MARK);
+      });
+      r.pending = used.map(function (entry) {
+        var p = entry.pending;
+        return { word: entry.token, lemma: p.lemma, pos: p.pos, form: p.form, status: p.status, note: p.note };
+      });
+      r.notes.push('辞書にない英語に、仮の語をつけました（正式な語ではありません。品詞は推定）: ' +
+        r.pending.map(function (p) { return p.word + ' → ' + p.form + '（' + (POS_JA[p.pos] || p.pos) + '）'; }).join('、'));
+      r.pending.forEach(function (p) {
+        var same = /（同形: ([^）]*)）/.exec(p.status);
+        if (same) r.notes.push('仮の語 ' + p.form + ' は、' + p.lemma + ' と ' + same[1] + ' で同じ形です。');
+      });
+      return r;
+    }
+
     function translate(text, lang) {
       text = String(text || '').trim();
       if (!text) return { lang: lang || 'ja', logi: '', items: [], notes: [], unknown: [] };
       var l = (!lang || lang === 'auto') ? detectLanguage(text) : lang;
-      return l === 'en' ? translateEn(text) : translateJa(text);
+      if (l === 'en') return options.pending ? translateEnWithPending(text) : translateEn(text);
+      return translateJa(text);
     }
 
     return { translate: translate, detectLanguage: detectLanguage, numberToLogi: numberToLogi };
   }
 
-  return { createTranslator: createTranslator, numberToLogi: numberToLogi };
+  return { createTranslator: createTranslator, numberToLogi: numberToLogi, PENDING_MARK: PENDING_MARK };
 });

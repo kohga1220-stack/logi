@@ -6,6 +6,7 @@
 web/
 ├── index.html      画面（入力欄と、下に Logi の訳）
 ├── translator.js   翻訳ロジック（ブラウザと Node の両方で動く）
+├── pending.js      辞書にない英語に仮の語をつける（coin_words.py の規則を写したもの）
 ├── lexicon.js      辞書データ（自動生成。編集しない）
 └── test/           Node のテスト
 ```
@@ -53,9 +54,35 @@ web/
 - **平叙文の許可・禁止・不要**: 日本語の 〜てもいい・〜てはいけない（ならない）・〜なくてもいい と、英語の You may・You may not・You do not have to・You need not を、`kani`・`masi no`・`kani no` にします。主語のない日本語は `tu` を補います。可能性の may（He may come.）は `mei` のままです。
 - **目的・様態・対比**: 日本語の 〜ために・〜ように・〜一方（で）と、英語の in order to・to + 動詞（目的語や移動の動詞のあと）・as・whereas・on the other hand を、`pote` + 動名詞・`kasolu`・`patu` にします。want to・need to のような補語の to は、目的にしません。
 
+### 仮の語（辞書にない英語）
+
+英語の入力で辞書にない語があると、その場で**仮の語**を作って訳に入れ、`wakesa（仮）` のように印をつけます（画面では下線つきの色で、語の表にも「仮」と出ます）。コピーした文にも `（仮）` が残ります。入力欄の下のチェックを外すと、これまでどおり `[walrus?]` のまま残します。
+
+- **仮の語は、正式な Logi の語ではありません。** 辞書（`final.csv`）にも `lexicon.js` にも入りません。辞書に入れるときは、これまでどおり、Antigravity の重複の確認（`docs/WORKFLOW.md` §2）と M1ko の決定を通します。
+- 形は `tools/coin_words.py` と同じ規則（音訳 → 品詞語尾 → 辞書の語・廃止した語と編集距離2以上）で作ります。先に辞書を引き（語形変化・`-ly` の派生の副詞・同じ英語の別品詞を含む）、あればその語を使うのは `tools/pending_words.py` と同じです。同じ辞書の状態なら、Python 版と同じ形になります（`tests/test_web_pending.py`）。**辞書が変わると、同じ英語でも形が変わることがあります。**
+- 品詞は推定です。まず `-ed`・`-ing` の語と、to・助動詞・主語の代名詞のあとの語を動詞として訳し、訳せなければ推定どおり（`-ly` は副詞、`-ful`・`-ous`・`-less` は形容詞、ほかは名詞）、それでも訳せなければ1語ずつ動詞・形容詞として試します。
+- 別の英語が同じ仮の形になったときは、形を変えずに、注意書きを出します。
+- 文の途中で大文字で始まる語（人名・地名とみなす）、2文字以下の語、機能語・数詞には、仮の語をつけません。日本語の入力も対象外です（和英辞書を同梱していないため）。
+- 通信はしません。外部の API も使いません。
+
+ほかのページやツールから使うときは、`pending.js` だけを読み込みます。
+
+```html
+<script src="lexicon.js"></script>
+<script src="pending.js"></script>
+<script>
+  var coiner = LogiPending.createPendingCoiner(LOGI_LEXICON);
+  coiner.propose('walrus');          // { word, pos, form, status, note, lemma, coined, ... }
+  coiner.propose('hurry', 'verb');   // 品詞を指定する
+  // 翻訳機に組み込む: LogiTranslator.createTranslator(LOGI_LEXICON, { pending: coiner })
+</script>
+```
+
+Node では `require('./web/pending.js').createPendingCoiner(require('./web/lexicon.js'))`。`status` が `OK` で `coined` が `true` のときが、新しく作った仮の語です（`既存…` は辞書の語、`対象外…` は機能語など）。
+
 ### できないこと
 
-- 辞書にない語は `[語?]` のまま残し、注意書きを出します。
+- 辞書にない語は `[語?]` のまま残し、注意書きを出します（英語は、上の仮の語をつけたとき以外）。
 - 使役・目的語を対比する「は」・「あげる／くれる」などは訳せません。例文集の次の4文が該当します: #19, #22, #26, #35。
 - 日本語の「〜でなければ」（unless）は、否定の条件と区別できないため訳しません。英語の unless は訳せます。
 - 同音異義や文脈での使い分けは判断できません。複数の訳語を持つ語は、辞書の先頭の語を選びます。
@@ -75,7 +102,7 @@ web/
 ```
 python tools/build_web.py     # web/lexicon.js を作り直す
 python -m pytest              # lexicon.js が最新か、翻訳が例文集と合うかを確かめる
-node --test web/test/translator.test.js   # 翻訳機のテストだけ実行
+node --test web/test/translator.test.js web/test/pending.test.js   # 翻訳機のテストだけ実行
 ```
 
 `tests/test_web.py` は `lexicon.js` が古いと失敗します。
@@ -87,3 +114,5 @@ node --test web/test/translator.test.js   # 翻訳機のテストだけ実行
 - 例文集（`corpus/examples.csv`）の日本語が、対応する54文について例文集の Logi と一致すること。
 - 英語の49文の訳と、接続語の例（日本語と英語）。
 - 数字の変換、辞書にない語の扱い、言語の自動判定。
+
+`web/test/pending.test.js` は、仮の語（形が規則を満たし辞書の語と重ならない、既存の語は造語しない、印のつけ方、未登録語のない英語の文の訳が変わらない）を確かめます。Python 版と同じ形になることは `tests/test_web_pending.py` が確かめます。
