@@ -22,8 +22,6 @@ from .. import dafny, to_dafny
 from .. import syntax as s
 from . import parser
 
-OPTIONS = ["--warn-contradictory-assumptions"]      # 矛盾した前提条件で「証明」されたものを報告させる
-
 
 @dataclass
 class Probe:
@@ -62,7 +60,9 @@ class Translator(to_dafny.Translator):
 
 
 def with_probes(program):
-    """探りを入れた写し。確認する条件の前、ループの前、手順を終える場所すべてに入れる。"""
+    """探りを入れた写し。確認する条件の前、ループの前、手順を終える場所すべてに入れる。
+
+    関数には場所がないので、同じ前提条件の手順を作って、呼べることがあるかを尋ねる。"""
     program = copy.deepcopy(program)
 
     def walk(body, ending):
@@ -80,8 +80,12 @@ def with_probes(program):
                 out.append(Probe(ending, st.pos))
             out.append(st)
         return out
-    for m in program.items:
-        if isinstance(m, s.Method):
+    for m in list(program.items):
+        if isinstance(m, s.Function):
+            ending = [c.pos for c in m.clauses if c.kind == "ensures"]
+            needs = [c for c in m.clauses if c.kind == "requires"]
+            program.items.append(s.Method(f"q'{m.name}", m.params, [], needs, [Probe(ending, m.pos)], m.pos, m.pos))
+        else:
             ending = [c.pos for c in m.clauses if c.kind == "ensures"]
             m.body = walk(m.body, ending)
             if not (m.body and isinstance(m.body[-1], s.Return)):
@@ -175,13 +179,11 @@ def check(source, table, folder):
     dfy = Path(folder) / "program.dfy"
     dfy.write_text(result.text, encoding="utf-8")
     with ThreadPoolExecutor(2) as pool:
-        verdict = pool.submit(dafny.verify, dfy, OPTIONS)
+        verdict = pool.submit(dafny.verify, dfy)
         arrived = pool.submit(reached, program, table, folder)
         verdict, arrived = verdict.result(), arrived.result()
     statuses = judge(program, conditions, translator.spans, verdict)
-    functions = {f.name for f in program.items if isinstance(f, s.Function)}      # 関数に「場所」はない。矛盾は OPTIONS が見つける
-    unreached = [c for c, st in zip(conditions, statuses)
-                 if st == "proven" and c.item not in functions and c.pos not in arrived]
+    unreached = [c for c, st in zip(conditions, statuses) if st == "proven" and c.pos not in arrived]
     statuses = ["unchecked" if c in unreached else st for c, st in zip(conditions, statuses)]
     return Outcome(program, conditions, statuses, result, verdict, unreached)
 

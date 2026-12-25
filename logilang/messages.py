@@ -18,7 +18,6 @@ RULES = [(re.compile(p), ja) for p, ja in [
     (r"decreases (?:expression|clause) might not decrease", "減る値（{decreases}）が、減ると証明できない"),
     (r"decreases expression.*bounded below by 0", "減る値（{decreases}）が、0 以上にとどまると証明できない"),
     (r"out-parameter '.*might be uninitialized", "結果に値が入らないまま終わる可能性がある"),
-    (r"proved using contradictory assumptions", "前提が矛盾しているために通っただけで、証明とは言えない"),
     (r"timed out|out of resource", "時間切れ。正しいとも間違いとも判定できていない"),
 ]]
 

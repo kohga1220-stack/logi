@@ -52,7 +52,7 @@ MUTANTS = [
     ("印: 場所の分からない失敗を無視する", C, "elif everywhere or", "elif"),
     ("印: 書き手の「証明済み」を信じる", C, 'if c.kind == "requires" or', 'if c.claim == "proven":\n            out.append("proven")\n        elif c.kind == "requires" or'),
     ("印: 前提条件を証明済みにする", C, 'if c.kind == "requires" or', "if"),
-    ("印: 矛盾した前提の報告を頼まない", C, '["--warn-contradictory-assumptions"]', "[]"),
+    ("印: 関数の前提の矛盾を見ない", C, "needs = [c for c in m.clauses if c.kind == \"requires\"]", "needs = []"),
     ("印: 決して来ない場所を見ない", C, "c.pos not in arrived]", "False]"),
     ("印: 探りを置く場所を1つ忘れる（ループの前）", C, "Probe([c.pos for c in st.clauses if c.kind == \"invariant\"], st.pos)", "Probe([], st.pos)"),
     ("印: 仮定があっても動かす", C, 'all(st == "proven" or c.kind == "requires"', "all(True"),
