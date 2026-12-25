@@ -1,0 +1,10 @@
+// べき乗
+lunaja powa(la: numa, nu: numa): numa nijo nu >= 0 { ipu nu == 0 { 1 } otepi { la * powa(la, nu - 1) } }
+mutosa ano(la: numa, nu: numa) leta (leta_numa: numa)
+  nijo nu >= 0
+  kuawo leta_numa == powa(la, nu)
+{
+  nekulo koto := 0;
+  leta_numa := 1;
+  wailu koto < nu { leta_numa := la * leta_numa; koto := koto + 1; }
+}

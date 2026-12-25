@@ -107,7 +107,7 @@ class Program:
         for n in names:
             low = (names[0], ATOM, lambda e: e[names[0]]) if ranges and r.random() < 0.5 else self.integer({}, 0)
             array = self.array(env, 0)
-            high = r.choice([(str(k := r.randint(0, 5)), ATOM, lambda e: k), (f"|{array[0]}|", ATOM, lambda e: len(array[2](e)))])
+            high = r.choice([(str(k := r.randint(0, 5)), ATOM, lambda e, k=k: k), (f"|{array[0]}|", ATOM, lambda e, a=array: len(a[2](e)))])
             ranges.append((n, low, high))
             inner[n] = 0
         body = self.boolean(inner, depth - 1)

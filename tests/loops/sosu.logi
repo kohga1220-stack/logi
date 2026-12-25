@@ -1,0 +1,12 @@
+// 1 と自分のほかに割り切れる数がないか
+mutosa ano(nu: numa) leta (ka: pemija)
+  nijo nu >= 2
+  kuawo ka == epule i: 2..nu { nu % i != 0 }
+{
+  ka := tulue;
+  nekulo koto := 2;
+  wailu koto < nu {
+    ipu nu % koto == 0 { ka := lone; }
+    koto := koto + 1;
+  }
+}

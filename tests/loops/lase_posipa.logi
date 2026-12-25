@@ -1,0 +1,13 @@
+// いちばん小さい点の場所
+mutosa ano(sa: semuna<numa>) leta (posipa: numa)
+  nijo |sa| > 0
+  kuawo 0 <= posipa < |sa|
+  kuawo epule i: 0..|sa| { sa[posipa] <= sa[i] }
+{
+  posipa := 0;
+  nekulo koto := 1;
+  wailu koto < |sa| {
+    ipu sa[koto] < sa[posipa] { posipa := koto; }
+    koto := koto + 1;
+  }
+}

@@ -1,0 +1,9 @@
+// その場で2倍に書きかえる
+mutosa ano(sa: semuna<numa>) leta (nue: semuna<numa>)
+  kuawo |nue| == |sa|
+  kuawo epule i: 0..|sa| { nue[i] == 2 * sa[i] }
+{
+  nue := sa;
+  nekulo koto := 0;
+  wailu koto < |sa| { nue[koto] := 2 * sa[koto]; koto := koto + 1; }
+}

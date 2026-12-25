@@ -6,6 +6,7 @@
   python -m logilang run ファイル.logi --keep フォルダ  # 途中の Dafny と Python を残す
   python -m logilang mark ファイル.logi               # 確かさの印を検証の結果に書き直したソースを出す（--write で書き換える）
   python -m logilang contracts ファイル.logi          # 証明は通るのに中身のない契約を探す
+  python -m logilang loops ファイル.logi              # 検証を通らないくり返しに、足すと通る不変条件の案を出す（数十秒かかる）
   python -m logilang dafny ファイル.logi              # 変換した Dafny のソースを見る（検証しない）
   python -m logilang words ファイル.logi              # 使っている名前が辞書にあるかを見る
 
@@ -19,10 +20,11 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import check, contracts, dafny, diagnose, keywords, messages
+from . import check, contracts, dafny, diagnose, invariants, keywords, messages, syntax
 from .errors import LogiError, ToolMissing
 from .parser import parse, tokenize
 from .to_dafny import translate
+from .unparse import unparse
 
 DICTIONARY = Path(__file__).resolve().parent.parent / "dictionary" / "final.csv"
 
@@ -91,6 +93,28 @@ def show_contracts(path, source, program, table):
     return 1 if any(f.kind != "不明" for f in found) else 0
 
 
+def show_loops(path, program, result, table):
+    """検証を通らない手順について、くり返しに足す不変条件の案を出す。"""
+    with tempfile.TemporaryDirectory() as folder:
+        lines = [d.line for d in check.check(program, result, table, folder).verdict.diagnostics]
+    if None in lines:
+        print("検証できませんでした。先に verify で確かめてください", file=sys.stderr)
+        return 1
+    failed = [m for m in program.items if any(line in range(*result.spans[m.name]) for line in lines)]
+    if not failed:
+        print("足りない不変条件はない（検証を通っている）")
+    for m in failed:
+        loops = isinstance(m, syntax.Method) and any(isinstance(x, syntax.While) for x in invariants.inside(m.body))
+        found = invariants.suggest(program, m, result.types[m.name], table) if loops else None
+        if found is None:
+            print(f"{path}:{m.pos.line}: 「{m.name}」を通す案は見つからなかった")
+            continue
+        print(f"{path}:{m.pos.line}: 「{m.name}」は、次の行をくり返しに足すと、検証を通る")
+        for loop, e in found:
+            print(f"  {loop.pos.line}行目の {table['while']} に: {table['invariant']} {unparse(e, table)}")
+    return 1 if failed else 0
+
+
 def show_words(source, table):
     with DICTIONARY.open(newline="", encoding="utf-8") as f:
         meaning = {r["regenerated"]: r["meaning_ja"] for r in csv.DictReader(f) if r["status"] == "active"}
@@ -103,7 +127,7 @@ def show_words(source, table):
 def main(argv=None, parse=parse, prog="python -m logilang"):
     """parse は、書き方の違う版（logilang.trial）が差し替える。"""
     ap = argparse.ArgumentParser(prog=prog, description=__doc__.split("\n")[0])
-    ap.add_argument("command", choices=["verify", "run", "mark", "contracts", "dafny", "words"])
+    ap.add_argument("command", choices=["verify", "run", "mark", "contracts", "loops", "dafny", "words"])
     ap.add_argument("file")
     ap.add_argument("--keep", metavar="フォルダ", help="途中のファイル（Dafny と Python）を残す場所。空か、まだないフォルダ")
     ap.add_argument("--write", action="store_true", help="mark のとき、ファイルを書き換える")
@@ -125,6 +149,8 @@ def main(argv=None, parse=parse, prog="python -m logilang"):
             return 0
         if args.command == "mark":
             return mark(args.file, program, result, source, table, args.write)
+        if args.command == "loops":
+            return show_loops(args.file, program, result, table)
         if args.command == "contracts":
             return show_contracts(args.file, source, program, table)
         if args.command == "run" and not result.has_main:

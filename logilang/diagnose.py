@@ -282,7 +282,8 @@ def explain(found, program, table):
         return found.pos, f"動かすと破れる: {given}{what}"
     states = "。".join(f"{pos.line}行目の{text}: {show(values)}" for pos, text, values in found.trace)
     return found.pos, (f"ふつうに動かすと破れない（小さな値 {found.tried} 通り）。ただし、証明器はくり返しの不変条件（{table['invariant']}）と、"
-                       f"呼んだ手順の契約だけを見るので、次の場合を除けない: {given}{states} → {what}。どちらかの条件を強くすると、通ることがある")
+                       f"呼んだ手順の契約だけを見るので、次の場合を除けない: {given}{states} → {what}。どちらかの条件を強くすると、通ることがある"
+                       + ("（python -m logilang loops ファイル で、案を探せる）" if any("くり返し" in text for _, text, _ in found.trace) else ""))
 
 
 def explain_all(program, result, verdict, table, most=3):

@@ -1,0 +1,8 @@
+// 全部を2倍にした配列
+mutosa ano(sa: semuna<numa>) leta (nue: semuna<numa>)
+  kuawo |nue| == |sa|
+  kuawo epule i: 0..|sa| { nue[i] == 2 * sa[i] }
+{
+  nue := [];
+  wailu |nue| < |sa| { nue := nue + [2 * sa[|nue|]]; }
+}

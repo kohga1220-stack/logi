@@ -164,9 +164,9 @@ def test_a_missing_condition_is_offered_as_a_line():
 
 @real
 def test_true_but_unprovable_is_not_called_wrong_or_easy():
-    source = ("mutosa a(i: numa) leta (leta_numa: numa) nijo i >= 0 {\n  leta_numa := 0;\n"
-              "  wailu leta_numa < i aloi leta_numa >= 0 { leta_numa := leta_numa + 1; }\n}")
-    [_, (status, why)] = marks(f"a:\ni no pio moli sumole tanute ni {A}.\nleta_numa pio seme tote i {P}.\n", source)
+    source = ("lunaja totala(i: numa): numa nijo i >= 0 { ipu i == 0 { 0 } otepi { totala(i - 1) + i } }\n"
+              "mutosa a(i: numa) leta (leta_numa: numa) nijo i >= 0 { leta_numa := 2 * totala(i); }")
+    [_, (status, why)] = marks(f"a:\ni no pio moli sumole tanute ni {A}.\nleta_numa pio seme tote i * (i + 1) {P}.\n", source)
     assert status == "unchecked" and "契約に足しても証明は通らない" in why
 
 
