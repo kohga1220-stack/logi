@@ -38,10 +38,12 @@ class TrialParser(parser.Parser):
         first, tokens = self.tok, []
         while self.tok.text != "." and self.tok.kind != "mark":
             t = self.tok
-            if t.kind not in ("name", "number", "op", "if", "true", "false") or t.text in ("{", "}", ";", ":"):
+            if t.kind not in ("name", "number", "op", "if", "true", "false", "forall", "exists", "contents") or t.text in ("{", "}", ";", ":"):
                 raise LogiError("文の終わりの「.」がありません", t.pos)
             if t.text in sentence.WORDS or t.text == ",":
                 tokens.append((self.next().text, t.text))
+            elif t.kind in ("forall", "exists"):
+                tokens.append(({"forall": "epule", "exists": "alo"}[t.kind], self.next().text))
             elif t.kind == "if":
                 tokens.append(("ipu", self.next().text))
             elif t.kind in ("true", "false"):
@@ -49,7 +51,11 @@ class TrialParser(parser.Parser):
             else:
                 self.in_sentence = True
                 try:
-                    tokens.append(("TERM", self.sum()))
+                    term = self.sum()
+                    if self.take(".."):
+                        tokens.append(("RANGE", (term, self.sum())))
+                    else:
+                        tokens.append(("TERM", term))
                 finally:
                     self.in_sentence = False
         self.last_sentence = tokens

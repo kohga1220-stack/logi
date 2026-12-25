@@ -1,0 +1,144 @@
+"""文章の「証明済み」が嘘にならないかを、文とプログラムを壊して確かめる（logilang/trial/speech.py）。pytest では動かない。
+
+  python tests/fuzz_speech.py text        # 文を壊す（2分ほど）
+  python tests/fuzz_speech.py program     # プログラムを壊す（1分ほど）
+
+例題の契約を読み上げた文を、1語ずつ変えて（大きい ↔ 小さい、no を足す・消す、名前の入れかえなど）、全部に
+「証明済み」と書いた文章を作る。印を直させたあと、「証明済み」が残った文を、手順を小さな引数で実際に動かして
+確かめる。プログラムのほうを壊したもの（tests/break_examples.py）でも、同じことをする。
+"""
+
+import re
+import sys
+import tempfile
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from itertools import product
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import break_examples  # noqa: E402
+
+from logilang import check, keywords  # noqa: E402
+from logilang import syntax as s  # noqa: E402
+from logilang.errors import LogiError  # noqa: E402
+from logilang.evaluate import Budget, Runner, Undefined, Violation  # noqa: E402
+from logilang.to_dafny import translate  # noqa: E402
+from logilang.trial import speech  # noqa: E402
+from logilang.trial.parser import parse  # noqa: E402
+
+TABLE, WORDS = keywords.load(), keywords.load_marks()
+SWAPS = {"sumole": ["lase"], "lase": ["sumole"], "tulue": ["lone"], "lone": ["tulue"], "e": ["o"], "o": ["e"], "ni": ["pa"], "0": ["1"],
+         "1": ["0"], "+": ["-"], "-": ["+"], "2": ["3"]}
+
+
+def twisted(sentence, names):
+    """1か所だけ変えた文。names: 型 → 名前。"""
+    words = re.findall(r"\w+|\.\.|[^\w\s]|\s+", sentence)
+    peers = {n: [x for x in group if x != n] for group in names.values() for n in group}
+    for i, w in enumerate(words):
+        for new in SWAPS.get(w, []) + peers.get(w, []):
+            yield "".join([*words[:i], new, *words[i + 1:]])
+        if w == "no":
+            yield "".join([*words[:i], *words[i + 2:]])
+        elif w == "pio" and words[i - 2:i - 1] != ["no"]:
+            yield "".join([*words[:i], "no ", *words[i:]])
+    for part in re.split(r" e | o ", sentence):
+        if part != sentence:
+            yield part
+
+
+def outline(program):
+    """手順ごとの (手順, 前提条件の文, 結果の条件の文)。"""
+    text = speech.say(program, _Everything(program), WORDS)
+    for block in text.split("\n\n"):
+        head, *lines = block.strip().split("\n")
+        said = [re.sub(r" (\w+)\.$", "", x.strip()) for x in lines if not x.strip().startswith("//")]
+        marks = [re.search(r"(\w+)\.$", x).group(1) for x in lines if not x.strip().startswith("//")]
+        if said:
+            m = next(i for i in program.items if i.name == head[:-1])
+            yield (m, [x for x, k in zip(said, marks) if k == WORDS["assumed"]], [x for x, k in zip(said, marks) if k != WORDS["assumed"]])
+
+
+class _Everything:
+    """印を付ける前の、仮の結果（前提条件は仮定、ほかは未確認）。"""
+
+    def __init__(self, program):
+        self.conditions = program.conditions
+        self.statuses = ["assumed" if c.kind == "requires" else "unchecked" for c in program.conditions]
+
+
+def truth(program, method, expr):
+    """手順を小さな引数で動かして、文が破れる例があれば、その引数。"""
+    needs = [c.expr for c in method.clauses if c.kind == "requires"]
+    for args in product(*[break_examples.SMALL[p.type] for p in method.params]):
+        runner = Runner(program, 20_000)
+        env = dict(zip([p.name for p in method.params], args))
+        if not runner.holds(needs, env):
+            continue
+        try:
+            env.update(zip([r.name for r in method.results], runner.call(method.name, args)))
+        except Violation:
+            return args
+        except (Undefined, Budget, TypeError):
+            continue
+        if not runner.holds([expr], env):
+            return args
+    return None
+
+
+def one(job):
+    """(名前, プログラム, 文を変えるか) → 数えた結果。"""
+    name, source, twist, original = job
+    try:
+        program = parse(source, TABLE)
+        translate(program, TABLE)
+    except LogiError:
+        return Counter(), []
+    text = []
+    for m, needs, said in outline(parse(original, TABLE)):
+        names = {}
+        for p in m.params + m.results:
+            names.setdefault(p.type, []).append(p.name)
+        claims = dict.fromkeys(x for line in needs * twist + said for x in ([*twisted(line, names), line] if twist else [line]))
+        text += [f"{m.name}:", *[f"{x} {WORDS['assumed']}." for x in needs], *[f"{x} {WORDS['proven']}." for x in claims if x not in needs]]
+    count, lies = Counter(), []
+    methods = {m.name: m for m in program.items}
+    for x in speech.judge(program, TABLE, "\n".join(text) + "\n", WORDS):
+        if x.claim == "assumed":
+            continue
+        broken = x.expr is not None and truth(program, methods[x.method], x.expr)
+        kind = "読めない" if x.expr is None else "証明済み" if x.status == "proven" else "反例あり" if "例:" in x.why else "分からない"
+        count[kind] += 1
+        count["動かすと破れる"] += broken not in (None, False)
+        if x.status == "proven" and broken not in (None, False):
+            count["印の嘘"] += 1
+            lies.append((name, x.text, broken))
+    return count, lies
+
+
+def main():
+    jobs = []
+    for path in sorted((break_examples.EXAMPLES / "ok").glob("*.logi")):
+        source = path.read_text(encoding="utf-8")
+        if sys.argv[1:] != ["program"]:
+            jobs.append((path.stem, source, True, source))
+        if sys.argv[1:] != ["text"]:
+            jobs += [(f"{path.stem} {change}", text, False, source) for change, text in list(break_examples.broken(source))[::4]]
+    for twist in (True, False):
+        total, lies = Counter(), []
+        with ThreadPoolExecutor(4) as pool:
+            for count, found in pool.map(one, [j for j in jobs if j[2] == twist]):
+                total.update(count)
+                lies += found
+        if total:
+            print("文を変えた" if twist else "プログラムを壊した", dict(total), "印の嘘:", len(lies))
+        for x in lies:
+            print("  ", x)
+        if lies:
+            return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

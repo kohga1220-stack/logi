@@ -1,0 +1,280 @@
+"""証明の結果に応じた印を、Logi の文に付ける（試作）。
+
+  say   プログラムの契約を、Logi の文で読み上げる。文末に、証明の結果の印を付ける
+  tell  人が書いた Logi の文章を読み、文ごとの印が、証明の結果に合っているかを確かめる
+
+文章は、`手順の名前:` の行で始まる段落に分ける。段落の中の印の意味は、次のとおり。
+  … pulonu.  段落の中で仮定（asumu）と言ったことがすべて成り立つときに手順を呼べば、必ず成り立つ、と証明できた
+  … asumu.   書き手が仮定する（確かめていない）
+  … unusu.   確かめていない
+話す言葉の印は、ふつう話し手の申告でしかない。ここでは、「証明済み」だけは申告を信じず、そのつど検証器に尋ねる。
+プログラムと結びつかない文（mi pasu ito apa. など）は、証明しようがないので、「証明済み」を名のれない。
+"""
+
+import csv
+import re
+import tempfile
+from dataclasses import dataclass, field
+from itertools import product
+from pathlib import Path
+
+from .. import check, contracts, dafny, keywords, to_dafny
+from .. import syntax as s
+from ..errors import LogiError, Pos
+from ..evaluate import Budget, Evaluator
+from . import parser, sentence
+
+DICTIONARY = Path(__file__).resolve().parents[2] / "dictionary" / "final.csv"
+HEADING = re.compile(r"[ \t]*([a-z_]+):[ \t]*")
+END = re.compile(r"(?<!\.)\.(?!\.)|[!?]")
+
+
+@dataclass
+class Spoken:
+    text: str                 # 印と終わりの記号を除いた文
+    pos: Pos
+    method: str | None        # どの手順の段落か
+    claim: str | None         # 書かれている印: proven / assumed / unchecked
+    mark_at: tuple            # 印を書く場所 (始まり, 終わり)。文章の中の番号
+    expr: object = None       # 条件として読めたとき、その式
+    why: str = ""             # 印の理由（日本語）
+    status: str = "unchecked"
+    notes: list = field(default_factory=list)
+
+
+# --- 読み上げる ---
+
+def say(program, outcome, words):
+    """契約を文にした文章。文にできない条件は、注釈にして理由を書く。"""
+    lines, status = [], {id(c.expr): st for c, st in zip(outcome.conditions, outcome.statuses)}
+    for m in program.items:
+        clauses = [c for c in m.clauses if c.kind in ("requires", "ensures")]
+        if isinstance(m, s.Function) or not clauses:
+            continue
+        lines.append(f"{m.name}:")
+        for c in clauses:
+            try:
+                lines.append(f"  {sentence.write(c.expr)} {words[status[id(c.expr)]]}.")
+            except sentence.NotSayable as e:
+                text = next(x.text for x in program.conditions if x.expr is c.expr)
+                lines.append(f"  // 文にできない（{e}）: {text}")
+        lines.append("")
+    return "\n".join(lines)
+
+
+# --- 文章を読む ---
+
+def pronouns():
+    with DICTIONARY.open(newline="", encoding="utf-8") as f:
+        return {r["regenerated"] for r in csv.DictReader(f) if r["pos"] == "pronoun"}
+
+
+def split(source, words):
+    """文章 → [Spoken]。"""
+    source = re.sub(r"//[^\n]*", lambda m: " " * len(m.group()), source)
+    status_of = {w: st for st, w in words.items()}
+    out, method, start = [], None, 0
+
+    def place(i):
+        return Pos(source.count("\n", 0, i) + 1, i - source.rfind("\n", 0, i))
+    while start < len(source):
+        while start < len(source) and source[start].isspace():
+            start += 1
+        if start == len(source):
+            break
+        end_of_line = source.find("\n", start) % (len(source) + 1)
+        heading = HEADING.fullmatch(source, start, end_of_line)
+        if heading:
+            method, start = heading.group(1), end_of_line
+            continue
+        stop = END.search(source, start)
+        if not stop:
+            raise LogiError("文の終わりの記号（. ! ?）がありません", place(start))
+        body = source[start:stop.start()].rstrip()
+        found = [m for m in re.finditer(r"\w+", body) if m.group() in status_of]
+        if len(found) > 1 or (found and found[0].end() != len(body)):
+            raise LogiError("確かさの印は、文の終わりに1つだけ書きます", place(start + found[0].start()))
+        claim, text = None, body
+        if found:
+            claim, text = status_of[found[0].group()], body[:found[0].start()].rstrip()
+            if stop.group() != ".":
+                raise LogiError("確かさの印を付けられるのは、「.」で終わる文だけです", place(start + found[0].start()))
+        at = (start + len(text), start + len(body))
+        out.append(Spoken(text, place(start), method, claim, at))
+        start = stop.end()
+    return out
+
+
+def link(spoken, source, program, table, forbidden):
+    """文を、段落の手順についての条件として読む。読めなければ、理由を残す。"""
+    methods = {m.name: m for m in program.items if isinstance(m, s.Method)}
+    if spoken.method not in methods:
+        spoken.why = f"「{spoken.method}」という手順がない" if spoken.method else "どの手順の話か分からない（「名前:」の行がない）"
+        return
+    method = methods[spoken.method]
+    first = sum(len(x) + 1 for x in source.split("\n")[:spoken.pos.line - 1]) + spoken.pos.col - 1
+    blank = re.sub(r"[^\n]", " ", source[:first])            # 位置をそのままにして、この文だけを読む
+    try:
+        p = parser.TrialParser(blank + spoken.text + " .", table)
+        expr = p.sentence()
+        p.expect(".", "文の終わり")
+        t = to_dafny.Translator(program, table)
+        t.items = {i.name: i for i in program.items}
+        t.vars = {p.name: (p.type, False) for p in method.params + method.results}
+        t.want(expr, "bool", "文")
+        used = names(expr) & forbidden
+        if used:
+            raise LogiError(f"「{min(used)}」は代名詞なので、プログラムの値の名前としては読まない", spoken.pos)
+        spoken.expr = expr
+    except LogiError as e:
+        spoken.why = f"プログラムの条件として読めない（{e.message}）"
+
+
+def names(node):
+    if isinstance(node, s.Name):
+        return {node.name}
+    parts = node if isinstance(node, (list, tuple)) else [getattr(node, f) for f in getattr(node, "__dataclass_fields__", ())]
+    return set().union(*map(names, parts))
+
+
+# --- 検証器に尋ねる ---
+
+class Questions:
+    """小さな問い（「これらが成り立つとき、goal が成り立つか」）をためて、まとめて Dafny に尋ねる。"""
+
+    def __init__(self, program, table):
+        self.program, self.table, self.asked, self.lines, self.spans = program, table, [], None, None
+
+    def ask(self, method, given, goal):
+        """given: 式の一覧。戻り値は、あとで proved に渡す番号。"""
+        name = f"q'{len(self.asked)}"
+        clauses = [s.Clause("requires", e, method.pos) for e in given]
+        self.asked.append(s.Method(name, method.params + method.results, [], clauses, [s.Assert(goal, method.pos)], method.pos, method.pos))
+        return name
+
+    def run(self):
+        result = to_dafny.translate(s.Program(self.program.items + self.asked), self.table)
+        with tempfile.TemporaryDirectory() as folder:
+            dfy = Path(folder) / "speech.dfy"
+            dfy.write_text(result.text, encoding="utf-8")
+            verdict = dafny.verify(dfy)
+        self.spans, self.lines = result.spans, [d.line for d in verdict.diagnostics]
+        if None in self.lines:
+            raise RuntimeError("検証器に尋ねられませんでした:\n" + verdict.diagnostics[self.lines.index(None)].message)
+        self.reach = check.reachable(self.program)
+
+    def silent(self, name):
+        a, b = self.spans[name]
+        return not any(a <= line < b for line in self.lines)
+
+    def proved(self, name):
+        """証明できたか。使った関数のほうに誤りがあれば、証明できたことにしない。"""
+        question = next(q for q in self.asked if q.name == name)
+        used = set().union(*[self.reach.get(f, {f}) for f in check.called(question)])
+        return self.silent(name) and all(self.silent(f) for f in used)
+
+
+def judge(program, table, source, words):
+    """文章の、文ごとの印を決める。書き手の印は、仮定（asumu）のほかは信じない。"""
+    spoken, forbidden = split(source, words), pronouns()
+    for x in spoken:
+        link(x, source, program, table, forbidden)
+    with tempfile.TemporaryDirectory() as folder:
+        outcome = check.check(program, to_dafny.translate(program, table), table, folder)
+    status = {id(c.expr): st for c, st in zip(outcome.conditions, outcome.statuses)}
+    methods = {m.name: m for m in program.items if isinstance(m, s.Method)}
+    questions, plans, known_of = Questions(program, table), [], {}
+    for name in dict.fromkeys(x.method for x in spoken if x.expr is not None):
+        m, mine = methods[name], [x for x in spoken if x.method == name and x.expr is not None]
+        given = [x.expr for x in mine if x.claim == "assumed"]
+        needs = [c.expr for c in m.clauses if c.kind == "requires"]
+        kept = {st: [c.expr for c in m.clauses if c.kind == "ensures" and status[id(c.expr)] == st] for st in ("proven", "assumed")}
+        said = [questions.ask(m, given, e) for e in needs]                  # 前提条件は、文章の中で言ってあるか
+        # 事実の強さの順に尋ねる: 証明済みの結果だけ → 仮定に頼った結果も
+        for st, facts in [("proven", kept["proven"]), ("assumed", kept["proven"] + kept["assumed"])]:
+            if st == "assumed" and not kept["assumed"]:
+                continue
+            known = known_of[name] = given + needs + facts
+            empty = questions.ask(m, known, s.Bool(False, m.pos))           # 矛盾からは何でも証明できてしまう
+            for x in mine:
+                if x.claim != "assumed":
+                    alone = questions.ask(m, given + needs, x.expr)
+                    plans.append((x, st, said, needs, empty, questions.ask(m, known, x.expr), alone))
+    for x in spoken:
+        if x.claim == "assumed":
+            x.status, x.why = "assumed", x.why or "書き手が仮定した"
+    if plans:
+        questions.run()
+    done = set()
+    for x, st, said, needs, empty, goal, alone in plans:
+        if id(x) in done:
+            continue
+        missing = [e for q, e in zip(said, needs) if not questions.proved(q)]
+        if missing:
+            x.why = "前提を言っていない: " + "、".join(show(e, program) for e in missing)
+        elif questions.silent(empty):
+            x.why = "段落の仮定か契約が矛盾しているので、何でも証明できてしまう"
+        elif questions.proved(goal):
+            x.status, x.why = st, "証明できた" if st == "proven" else "プログラムの中の仮定に頼っている"
+            done.add(id(x))
+            if questions.proved(alone):
+                x.notes.append("手順が何をしても成り立つ（プログラムについては何も言っていない）")
+        else:
+            example = allowed(program, methods[x.method], known_of[x.method], x.expr, table)
+            x.why = "契約からは証明できない" + (f"。例: {example} のとき、契約は守られているのに、この文は成り立たない" if example else "")
+    return spoken
+
+
+def allowed(program, method, known, goal, table):
+    """known がすべて成り立ち、goal が成り立たない値の例。小さな値を総当たりする。なければ None。"""
+    params, evaluator = method.params + method.results, Evaluator(program, 100_000)
+    try:
+        for size in contracts.SIZES[:2]:
+            for values in product(*[contracts.small(p.type, size) for p in params]):
+                env = dict(zip([p.name for p in params], values))
+                if evaluator.holds(known, env) and not evaluator.holds([goal], env):
+                    return "、".join(f"{p.name} = {contracts.show_value(v, table)}" for p, v in zip(params, values))
+    except Budget:
+        pass
+    return None
+
+
+def show(expr, program):
+    try:
+        return sentence.write(expr)
+    except sentence.NotSayable:
+        return next((c.text for c in program.conditions if c.expr is expr), "?")
+
+
+def lies(spoken):
+    return [x for x in spoken if x.claim == "proven" and x.status != "proven"]
+
+
+def write_marks(source, spoken, words):
+    """印を直した文章。プログラムと結びつかず、印もない文は、そのままにする。"""
+    for x in reversed(spoken):
+        if x.claim or x.expr is not None:
+            a, b = x.mark_at
+            source = source[:a] + f" {words[x.status]}" + source[b:]
+    return source
+
+
+def main(argv, program, table):
+    """argv: ["say"] か ["tell", 文章のファイル, --write があれば書き直す]"""
+    words = keywords.load_marks()
+    if argv[0] == "say":
+        with tempfile.TemporaryDirectory() as folder:
+            outcome = check.check(program, to_dafny.translate(program, table), table, folder)
+        print(say(program, outcome, words), end="")
+        return 0
+    path = Path(argv[1])
+    source = path.read_text(encoding="utf-8")
+    spoken = judge(program, table, source, words)
+    if "--write" in argv:
+        path.write_text(write_marks(source, spoken, words), encoding="utf-8")
+    for x in spoken:
+        if x.claim or x.expr is not None:
+            print(f"{path}:{x.pos.line}:{x.pos.col}: {words[x.status]} {x.text}\n    {x.why}" + "".join(f"。{n}" for n in x.notes))
+    for x in lies(spoken):
+        print(f"{path}:{x.pos.line}:{x.pos.col}: 偽りの印: 「{words['proven']}」とは言えない")
+    return 1 if lies(spoken) else 0
