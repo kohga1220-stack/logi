@@ -49,9 +49,9 @@ def call(args):
         raise ToolMissing(f"Dafny を起動できません: {e}") from e
 
 
-def verify(dfy):
+def verify(dfy, options=()):
     """検証する。合格とするのは、終了コードが 0 で、誤りの報告がなく、Dafny が「0 errors」と言ったときだけ。"""
-    done = call([find_dafny(), "verify", "--json-output", *solver_option(), str(dfy)])
+    done = call([find_dafny(), "verify", "--json-output", *options, *solver_option(), str(dfy)])
     diagnostics, summary, other = [], "", []
     for line in done.stdout.splitlines():
         try:

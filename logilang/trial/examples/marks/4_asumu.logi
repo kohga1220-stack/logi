@@ -1,0 +1,12 @@
+// 仮定（asumu）を書いた手順と、それに依る条件は「仮定」になる。動かさない。
+mutosa lase(i: numa) leta (leta_numa: numa)
+  kuawo leta_numa > 10
+{
+  leta_numa := i;
+  jejo leta_numa > 10 asumu;
+}
+mutosa puwoja() {
+  nekulo leta_numa := lase(3);
+  jejo leta_numa > 5;
+  mowo leta_numa;
+}

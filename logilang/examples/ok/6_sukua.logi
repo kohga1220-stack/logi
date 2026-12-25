@@ -1,0 +1,22 @@
+// 2乗しても tota_numa を超えない、いちばん大きい数（整数の平方根）。
+mutosa sukua(tota_numa: numa) leta (leta_numa: numa)
+  nijo tota_numa >= 0
+  kuawo leta_numa >= 0
+  kuawo leta_numa * leta_numa <= tota_numa
+  kuawo tota_numa < (leta_numa + 1) * (leta_numa + 1)
+{
+  leta_numa := 0;
+  wailu (leta_numa + 1) * (leta_numa + 1) <= tota_numa
+    aloi leta_numa >= 0
+    aloi leta_numa * leta_numa <= tota_numa
+    tekupo tota_numa - leta_numa * leta_numa
+  {
+    leta_numa := leta_numa + 1;
+  }
+}
+
+mutosa puwoja() {
+  nekulo pa_leta := sukua(99);
+  nekulo to_leta := sukua(100);
+  mowo pa_leta, to_leta;
+}

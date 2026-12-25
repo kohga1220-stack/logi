@@ -1,0 +1,27 @@
+// フィボナッチ数。2つの変数を同時に進めるくり返しが、定義どおりの関数と同じ値になる。
+lunaja ano_semuna(iliu_numa: numa): numa
+  nijo iliu_numa >= 0
+{
+  ipu iliu_numa < 2 { iliu_numa } otepi { ano_semuna(iliu_numa - 1) + ano_semuna(iliu_numa - 2) }
+}
+
+mutosa ano_semuna_leta(iliu_numa: numa) leta (leta_numa: numa)
+  nijo iliu_numa >= 0
+  kuawo leta_numa == ano_semuna(iliu_numa)
+{
+  nekulo koto_numa, nete_numa := 0, 1;
+  leta_numa := 0;
+  wailu koto_numa < iliu_numa
+    aloi 0 <= koto_numa <= iliu_numa
+    aloi leta_numa == ano_semuna(koto_numa)
+    aloi nete_numa == ano_semuna(koto_numa + 1)
+  {
+    leta_numa, nete_numa := nete_numa, leta_numa + nete_numa;
+    koto_numa := koto_numa + 1;
+  }
+}
+
+mutosa puwoja() {
+  nekulo leta_numa := ano_semuna_leta(30);
+  mowo leta_numa;
+}

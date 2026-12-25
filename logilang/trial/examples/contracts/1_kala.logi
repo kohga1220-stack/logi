@@ -1,0 +1,22 @@
+// 中身のない契約の見本。どれも、証明は通る。
+mutosa lase(pa_numa: numa, to_numa: numa) leta (lase_numa: numa)
+  kuawo lase_numa >= pa_numa && lase_numa >= to_numa
+{
+  lase_numa := pa_numa * pa_numa + to_numa * to_numa;
+}
+mutosa ose(i: numa) leta (leta_numa: numa)
+  kuawo leta_numa >= i || leta_numa < i
+{
+  leta_numa := 0;
+}
+mutosa koto(i: numa) leta (leta_numa: numa)
+{
+  leta_numa := i;
+}
+mutosa nijo_lone(i: numa) leta (leta_numa: numa)
+  nijo i > 5 && i < 3
+  kuawo leta_numa == 7
+{
+  leta_numa := 0;
+}
+mutosa puwoja() { }

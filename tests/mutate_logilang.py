@@ -15,11 +15,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 D, P, F = "logilang/to_dafny.py", "logilang/parser.py", "logilang/dafny.py"
+C, S, K = "logilang/trial/check.py", "logilang/trial/sentence.py", "logilang/trial/contracts.py"
 MUTANTS = [
     ("nijo を ensures にする", D, '{c.kind} ", c.pos', '{"ensures" if c.kind == "requires" else c.kind} ", c.pos'),
     ("kuawo を requires にする", D, '{c.kind} ", c.pos', '{"requires" if c.kind == "ensures" else c.kind} ", c.pos'),
     ("kuawo を捨てる", D, "        for c in clauses:\n            self.vars", '        for c in [c for c in clauses if c.kind != "ensures"]:\n            self.vars'),
-    ("kuawo を最初の1つだけにする", P, "out.append(s.Clause(t.kind, self.expr(), t.pos))", 'e = self.expr(); out += [s.Clause(t.kind, e, t.pos)] * (t.kind != "ensures" or not any(c.kind == "ensures" for c in out))'),
+    ("kuawo を最初の1つだけにする", P, "out.append(s.Clause(t.kind, self.condition(t.kind, t.pos), t.pos))", 'e = self.expr(); out += [s.Clause(t.kind, e, t.pos)] * (t.kind != "ensures" or not any(c.kind == "ensures" for c in out))'),
     ("nijo を捨てる", D, "        for c in clauses:\n            self.vars", '        for c in [c for c in clauses if c.kind != "requires"]:\n            self.vars'),
     ("aloi を捨てる", D, "        for c in clauses:\n            self.vars", '        for c in [c for c in clauses if c.kind != "invariant"]:\n            self.vars'),
     ("jejo を assume にする", D, '"assert "', '"assume {:axiom} "'),
@@ -46,19 +47,34 @@ MUTANTS = [
     ("時間切れを合格にする", F, r"0 errors\s*$", "0 errors"),
     ("検証を飛ばして動かす", "logilang/__main__.py", "    if verdict.ok:", "    if True:"),
     ("名前の衝突を許す", D, "if name in self.vars or name in self.items:", "if False:"),
+    ("印: 失敗を呼んだ側に広げない", C, "reach[c.item] & broken", "c.item in broken"),
+    ("印: 仮定を呼んだ側に広げない", C, "reach[c.item] & assuming", "c.item in assuming"),
+    ("印: 場所の分からない失敗を無視する", C, "elif everywhere or", "elif"),
+    ("印: 書き手の「証明済み」を信じる", C, 'if c.kind == "requires" or', 'if c.claim == "proven":\n            out.append("proven")\n        elif c.kind == "requires" or'),
+    ("印: 前提条件を証明済みにする", C, 'if c.kind == "requires" or', "if"),
+    ("印: 関数の前提の矛盾を見ない", C, "needs = [c for c in m.clauses if c.kind == \"requires\"]", "needs = []"),
+    ("印: 決して来ない場所を見ない", C, "c.pos not in arrived]", "False]"),
+    ("印: 探りを置く場所を1つ忘れる（ループの前）", C, "Probe([c.pos for c in st.clauses if c.kind == \"invariant\"], st.pos)", "Probe([], st.pos)"),
+    ("印: 仮定があっても動かす", C, 'all(st == "proven" or c.kind == "requires"', "all(True"),
+    ("文: e と o の強さを逆にする", S, '_join("||")), ("OR", ["AND"]', '_join("&&")), ("OR", ["AND"]'),
+    ("文: no を落とす", S, 'return s.Unary("!", node, x.pos) if negated else node', "return node"),
+    ("文: ipu の前後を入れ替える", S, 's.Binary("==>", a, b, a.pos)', 's.Binary("==>", b, a, a.pos)'),
+    ("文: 大きいと小さいを取り違える", S, '"moli", "sumole", "tanute", "TERM"], _compare("<")', '"moli", "sumole", "tanute", "TERM"], _compare(">")'),
+    ("点検: 見つけた反例を報告しない", K, "    if not example:", "    if True:"),
+    ("点検: 空の契約を見逃す", K, 'Finding("空"', 'Finding("不明"'),
     ("引数への代入を許す", D, "if not self.vars[target.name][1]:", "if False:"),
 ]
 
 
-def survives(folder, env):
-    return subprocess.run([sys.executable, "-m", "pytest", "-x", "tests/test_logilang.py"], cwd=folder, env=env,
+def survives(folder, env, test):
+    return subprocess.run([sys.executable, "-m", "pytest", "-x", f"tests/{test}.py"], cwd=folder, env=env,
                           capture_output=True).returncode == 0
 
 
 def run(mutant):
     label, path, old, new = mutant
     with tempfile.TemporaryDirectory() as folder:
-        for part in ("logilang", "tests", "dictionary", "pyproject.toml"):
+        for part in ("logilang", "tests", "dictionary", "corpus", "pyproject.toml"):
             source = ROOT / part
             (shutil.copytree if source.is_dir() else shutil.copy)(source, Path(folder) / part)
         target = Path(folder) / path
@@ -68,9 +84,10 @@ def run(mutant):
         target.write_text(text.replace(old, new), encoding="utf-8")
         without = {**os.environ, "PATH": os.pathsep.join(p for p in os.environ["PATH"].split(os.pathsep)
                                                        if not (Path(p) / "dafny").exists())}
-        if not survives(folder, without):
+        test = "test_logilang_trial" if "/trial/" in path else "test_logilang"
+        if not survives(folder, without, test):
             return label, "Dafny なしで気づく"
-        return label, "見逃す" if survives(folder, dict(os.environ)) else "Dafny ありで気づく"
+        return label, "見逃す" if survives(folder, dict(os.environ), test) else "Dafny ありで気づく"
 
 
 def main():

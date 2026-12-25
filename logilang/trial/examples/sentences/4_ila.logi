@@ -1,0 +1,21 @@
+// 閏年（うるうどし）かどうか。4で割れて100で割れない年と、400で割れる年。
+mutosa ekate_ila(ila: numa) leta (leta_ekate_ila: pemija)
+  kuawo: ipu leta_ekate_ila pio tulue, ila % 4 pio seme tote ni e ila % 100 no pio seme tote ni o ila % 400 pio seme tote ni.
+  kuawo: ipu ila % 4 pio seme tote ni e ila % 100 no pio seme tote ni o ila % 400 pio seme tote ni, leta_ekate_ila pio tulue.
+{
+  ipu ila % 400 == 0 {
+    leta_ekate_ila := tulue;
+  } otepi ipu ila % 100 == 0 {
+    leta_ekate_ila := lone;
+  } otepi {
+    leta_ekate_ila := ila % 4 == 0;
+  }
+}
+
+mutosa puwoja() {
+  nekulo pa_ila := ekate_ila(1900);
+  nekulo to_ila := ekate_ila(2000);
+  nekulo te_ila := ekate_ila(2024);
+  jejo: pa_ila pio lone e to_ila pio tulue e te_ila pio tulue.
+  mowo pa_ila, to_ila, te_ila;
+}

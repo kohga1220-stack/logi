@@ -216,7 +216,9 @@ class Translator:
     # --- 文 ---
     def block(self, body, indent):
         outer = dict(self.vars)
-        for stmt in body:
+        for before, stmt in zip([None, *body], body):
+            if isinstance(before, s.Return):
+                raise LogiError(f"{self.table['return']} のあとの文は、決して動きません", stmt.pos)
             self.put(indent, stmt.pos)
             self.statement(stmt, indent)
         self.vars = outer
