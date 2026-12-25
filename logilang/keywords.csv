@@ -1,0 +1,20 @@
+role,word,pos,origin,meaning_ja,english,reason
+method,mutosa,noun,辞書,手順,procedure,上から順に実行する手順なので、そのまま使える
+function,lunaja,noun,仮の語,（関数）,function,辞書に「関数」がない。証明の条件の中でも使える式だけの計算。手順とは別の語にする必要がある
+returns,leta,noun,辞書,結果,result,手順の「結果」に名前をつける場所に置く
+requires,nijo,verb,辞書,必要とする,need,呼ぶ前に成り立つ必要がある条件（前提条件）
+ensures,kuawo,verb,辞書,保証する,guarantee,終わったときに保証する条件（結果の条件）
+invariant,aloi,adv,辞書,いつも,always,ループの条件を確かめる時点で、いつも成り立つ条件（ループ不変条件）。ループの本体の途中では、一時的に崩れてもよい
+decreases,tekupo,verb,辞書,減る,decrease,くり返すたびに減る値。止まることの証明に使う
+if,ipu,conj,辞書,もし,if,文法書 §7 の条件文と同じ語
+else,otepi,adv,辞書,さもなければ/さもないと,otherwise,条件が成り立たない側
+while,wailu,conj,辞書,間,while,条件が成り立つ間、くり返す
+var,nekulo,verb,辞書,宣言する,declare,変数の宣言。「変数」という名詞は辞書にない
+return,letulo,verb,辞書,戻る,return,手順を終えて、呼んだところへ戻る。値は渡さない（値は結果の名前に入れる）
+assert,jejo,verb,辞書,確認する,check,その場所で成り立つことを、検証器に確認させる。実行時には何もしない
+print,mowo,verb,辞書,見せる,show,値を画面に見せる
+int,numa,noun,辞書,数,number,辞書の意味は「数」。この版では整数だけを扱う。小数を足すときは見直しがいる
+bool,pemija,noun,仮の語,（真偽値）,boolean,辞書に「真偽値」がない。真実（tuluta）は「真」だけを指すので使わない
+true,tulue,adj,辞書,本当の,true,真
+false,lone,adj,辞書,間違った,wrong,偽。辞書に「偽」がない。嘘（lija）は話し手の意図を含むので使わない
+main,puwoja,noun,辞書,プログラム,program,この名前の手順から実行を始める
