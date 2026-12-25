@@ -108,7 +108,7 @@ def candidates(program, method, loop, scope, types):
     for a, b in product([n for n in moving if n in arrays], arrays):
         if types[a] == types[b]:
             out += [compare(s.Contents(name(a), NOWHERE), "==", s.Contents(name(b), NOWHERE))]
-    goals = [p for c in method.clauses if c.kind == "ensures" for p in parts(c.expr)]
+    goals = [p for c in method.clauses if c.kind == "ensures" for e in before_tail(program, method, loop, c.expr) for p in parts(e)]
     goals += [p.right for p in goals if isinstance(p, s.Binary) and p.op == "==>"]
     steps = [x for c in counters for x in (c, s.Binary("+", c, number(1), NOWHERE), s.Binary("-", c, number(1), NOWHERE))]
     outer = [n for n in ints if n not in moving and n in assigned_anywhere(method)]            # 外側のくり返しで数えている変数
@@ -146,6 +146,32 @@ def candidates(program, method, loop, scope, types):
             if len(moving) and len(list(product(*choices))) <= 100:
                 out += [compare(s.Call(call.name, list(args), NOWHERE), "==", call) for args in product(*choices) if list(args) != call.args]
     return out
+
+
+def before_tail(program, method, loop, goal):
+    """goal と、goal をくり返しの直後の言い方に直したもの（そのあとの代入を、逆向きにたどって入れる）。直せなければ goal だけ。"""
+    methods = {i.name for i in program.items if isinstance(i, s.Method)}
+
+    def back(body, goals):
+        for st in reversed(body):
+            if isinstance(st, (s.Assert, s.Print)):
+                continue
+            if isinstance(st, s.If):
+                no = s.Unary("!", st.cond, NOWHERE)
+                sides = [(c, back(b or [], goals)) for c, b in ((st.cond, st.then), (no, st.other))]
+                if any(g is None for _, g in sides):
+                    return None
+                goals = [s.Binary("==>", c, g, NOWHERE) for c, side in sides for g in side]
+                continue
+            names = [n for n, _, _ in st.params] if isinstance(st, s.Var) else [getattr(t, "name", None) for t in st.targets] if isinstance(st, s.Assign) else []
+            if not names or None in names or len(st.values) != len(names) or any(isinstance(x, s.Call) and x.name in methods for x in inside(st.values)):
+                return None
+            new = dict(zip(names, st.values))
+            goals = [swap(g, lambda x: new.get(x.name) if isinstance(x, s.Name) else None) for g in goals]
+        return goals
+    place = next((i for i, st in enumerate(method.body) if st is loop), None)
+    found = back(method.body[place + 1:], [goal]) if place is not None else None
+    return list({unparse(g): g for g in [goal, *(found or [])]}.values())
 
 
 def tidy(e):
@@ -349,6 +375,11 @@ def line(idea, table):
     return f"{table[idea.where]} {text}" if idea.where in ("invariant", "decreases") else f"{table['assert']} {text};"
 
 
+def early(idea):
+    """もう書いてある条件より前に置くか。番号の範囲を言う条件は、それを使う条件より前に要る。配列の中身を言う条件は、その逆。"""
+    return idea.where == "invariant" and not any(isinstance(x, (s.Index, s.Slice)) for x in inside(idea.expr))
+
+
 def show(idea, table):
     place = {"invariant": "に", "decreases": "に", "inside": "の本体の始めに", "after": "のすぐ後に"}[idea.where]
     return f"{idea.loop.pos.line}行目の {table['while']} {place}: {line(idea, table)}"
@@ -358,8 +389,9 @@ def added(method, ideas):
     """案を書き足した手順。"""
     def change(node):
         if isinstance(node, s.While):
-            new = [s.Clause(i.where, placed(i.expr, i.pos), i.pos) for i in ideas if i.loop is node and i.where in ("invariant", "decreases")]
-            return replace(node, clauses=[*new, *node.clauses], body=[*checks(node, "inside"), *swap(node.body, change)])
+            new = {when: [s.Clause(i.where, placed(i.expr, i.pos), i.pos) for i in ideas if i.loop is node and early(i) == when
+                          and i.where in ("invariant", "decreases")] for when in (True, False)}
+            return replace(node, clauses=[*new[True], *node.clauses, *new[False]], body=[*checks(node, "inside"), *swap(node.body, change)])
         if isinstance(node, list) and any(isinstance(x, s.While) for x in node):
             return [y for x in node for y in (swap(x, change), *(checks(x, "after") if isinstance(x, s.While) else []))]
         return None
@@ -461,7 +493,7 @@ def suggest(program, method, types, table):
             ideas.append(Idea(st, e, Pos(0, len(ideas) + 1)))
         for where, e in hints(program, method, st, scope, types):
             ideas.append(Idea(st, e, Pos(0, len(ideas) + 1), where))
-    ideas.sort(key=lambda i: i.where == "invariant" and any(isinstance(x, (s.Index, s.Slice)) for x in inside(i.expr)))    # 範囲を言うものを先に
+    ideas.sort(key=lambda i: i.where == "invariant" and not early(i))    # 範囲を言うものを先に
     whole = len(ideas)
     for size in dict.fromkeys((whole, whole // 2, whole // 4)):                  # 多すぎて証明器が時間切れになったら、簡単なものだけで
         ok, some = proven_part(program, method, ideas[:size], table)

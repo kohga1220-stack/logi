@@ -1,9 +1,10 @@
 """不変条件を消したプログラムで、logilang/invariants.py が不変条件を見つけられるかを数える（手で回す道具）。
 
   python tests/drop_invariants.py all 0 4     # 例題の不変条件を、手順ごとに全部消す（番号、分ける数）
+  python tests/drop_invariants.py one 0 4     # 例題の不変条件を、1つだけ消す（ほかの証明の行は残す）
   python tests/drop_invariants.py new 0 4     # tests/loops: 作り方を決めたあとに書いた、不変条件のないプログラム
   python tests/drop_invariants.py prose 0 4   # 結果の条件も不変条件も全部消し、結果の条件を文章で言う（例題と tests/loops）
-（どれも、減る値（tekupo）と、配列の切り出しについての手がかり（jejo …[..k]…）も一緒に消す）
+（one のほかは、減る値（tekupo）と、配列の切り出しについての手がかり（jejo …[..k]…）も一緒に消す）
   python tests/drop_invariants.py complete 0 4   # 前提条件も消し、文章から作ったプログラムの全体が、検証を通るか
 """
 
@@ -49,6 +50,18 @@ def from_loops(stem, source, method, count):
     return [invariants.show(i, TABLE) for i in found] if found is not None else ["見つからない"]
 
 
+def one_by_one(stem, source, method, count):
+    """不変条件を1つだけ消す。残りが途中まで書いてあるところから、足りない1つを探す。"""
+    out, lines = [], source.split("\n")
+    for n in [n for n in range(method.pos.line, method.end.line) if re.match(rf"\s*{TABLE['invariant']}\b", lines[n])]:
+        program = parse("\n".join("" if k == n else line for k, line in enumerate(lines)))
+        m = next(i for i in program.items if i.name == method.name)
+        found = invariants.suggest(program, m, to_dafny.translate(program, TABLE).types[m.name], TABLE)
+        count["見つからない" if found is None else "見つけた" if found else "なくても通る"] += 1
+        out.append(f"{lines[n].strip()} → " + ("見つからない" if found is None else "、".join(invariants.line(i, TABLE) for i in found) or "（なくても通る）"))
+    return out
+
+
 def from_prose(stem, source, method, count):
     text = f"{method.name}:\n"
     try:
@@ -82,14 +95,14 @@ def from_nothing(stem, source, method, count):
 def main():
     how, part, whole = sys.argv[1:4]
     paths = sorted((ROOT / "logilang" / "examples" / "ok").glob("*.logi")) if how != "new" else []
-    paths += sorted((ROOT / "tests" / "loops").glob("*.logi")) if how != "all" else []
+    paths += sorted((ROOT / "tests" / "loops").glob("*.logi")) if how not in ("all", "one") else []
     jobs = [(p.stem, p.read_text(encoding="utf-8"), m) for p in paths for m in looping(parse(p.read_text(encoding="utf-8")))]
     count = Counter()
     if sys.argv[4:]:
         jobs = [j for j in jobs if j[0] in sys.argv[4:]]
     for stem, source, method in jobs[int(part)::int(whole)]:
         start = time.monotonic()
-        lines = {"prose": from_prose, "complete": from_nothing}.get(how, from_loops)(stem, source, method, count)
+        lines = {"prose": from_prose, "complete": from_nothing, "one": one_by_one}.get(how, from_loops)(stem, source, method, count)
         print(f"{stem} {method.name}（{time.monotonic() - start:.0f}秒）", *lines, sep="\n    ", flush=True)
     print(dict(count))
 

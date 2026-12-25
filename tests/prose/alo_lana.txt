@@ -1,0 +1,9 @@
+lase_alo:
+lase_leta no pio moli sumole tanute ni pulonu.
+lase_leta no pio moli lase tanute |alo_ka| pulonu.
+
+lana:
+sumole_eta no pio moli lase tanute lase_eta asumu.
+|nue_pona| pio seme tote |pona| pulonu.
+pote epule i inute 0..|nue_pona|, sumole_eta no pio moli lase tanute nue_pona[i] e nue_pona[i] no pio moli lase tanute lase_eta pulonu.
+pote epule i inute 0..|nue_pona|, ipu sumole_eta no pio moli lase tanute pona[i] e pona[i] no pio moli lase tanute lase_eta, nue_pona[i] pio seme tote pona[i] pulonu.

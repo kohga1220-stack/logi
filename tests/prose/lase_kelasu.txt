@@ -1,0 +1,15 @@
+lase_tu:
+lase_leta no pio moli sumole tanute pa_nu pulonu.
+lase_leta no pio moli sumole tanute to_nu pulonu.
+lase_leta pio seme tote pa_nu o lase_leta pio seme tote to_nu pulonu.
+
+lase_pona:
+|pona| pio moli lase tanute ni asumu.
+pote epule i inute 0..|pona|, pona[i] no pio moli lase tanute pona_leta pulonu.
+i ta pona[i] pio seme tote pona_leta alo inute 0..|pona| pulonu.
+
+lase_kelasu:
+|pa_pona| pio moli lase tanute ni asumu.
+|to_pona| pio moli lase tanute ni asumu.
+pote epule i inute 0..|pa_pona|, pa_pona[i] no pio moli lase tanute kelasu_leta pulonu.
+pote epule i inute 0..|to_pona|, to_pona[i] no pio moli lase tanute kelasu_leta pulonu.
