@@ -5,6 +5,12 @@ mutosa lase(i: numa) leta (leta_numa: numa)
 {
   leta_numa := 0;
 }
+lunaja ano_lone(iliu_numa: numa): numa
+  nijo iliu_numa > 5 && iliu_numa < 3
+  kuawo ano_lone(iliu_numa) == 9
+{
+  0
+}
 mutosa puwoja() {
   mowo 1;
 }

@@ -191,7 +191,7 @@ def test_marks_of_the_traps(outcomes):
     assert outcomes["marks/2_aputi"].statuses == [u, u]
     assert outcomes["marks/3_kolo"].statuses == [u, u, p, u]
     assert outcomes["marks/4_asumu"].statuses == [a, a, a]
-    assert outcomes["marks/5_nijo_lone"].statuses == [a, u]
+    assert outcomes["marks/5_nijo_lone"].statuses == [a, u, a, u]
     assert outcomes["marks/6_letulo"].statuses == [u, u, p, u, u]
     assert not any(outcomes[f"marks/{f.stem}"].runnable for f in (HERE / "marks").glob("*.logi"))
 

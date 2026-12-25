@@ -20,7 +20,7 @@ MUTANTS = [
     ("nijo を ensures にする", D, '{c.kind} ", c.pos', '{"ensures" if c.kind == "requires" else c.kind} ", c.pos'),
     ("kuawo を requires にする", D, '{c.kind} ", c.pos', '{"requires" if c.kind == "ensures" else c.kind} ", c.pos'),
     ("kuawo を捨てる", D, "        for c in clauses:\n            self.vars", '        for c in [c for c in clauses if c.kind != "ensures"]:\n            self.vars'),
-    ("kuawo を最初の1つだけにする", P, "out.append(s.Clause(t.kind, self.expr(), t.pos))", 'e = self.expr(); out += [s.Clause(t.kind, e, t.pos)] * (t.kind != "ensures" or not any(c.kind == "ensures" for c in out))'),
+    ("kuawo を最初の1つだけにする", P, "out.append(s.Clause(t.kind, self.condition(t.kind, t.pos), t.pos))", 'e = self.expr(); out += [s.Clause(t.kind, e, t.pos)] * (t.kind != "ensures" or not any(c.kind == "ensures" for c in out))'),
     ("nijo を捨てる", D, "        for c in clauses:\n            self.vars", '        for c in [c for c in clauses if c.kind != "requires"]:\n            self.vars'),
     ("aloi を捨てる", D, "        for c in clauses:\n            self.vars", '        for c in [c for c in clauses if c.kind != "invariant"]:\n            self.vars'),
     ("jejo を assume にする", D, '"assert "', '"assume {:axiom} "'),
