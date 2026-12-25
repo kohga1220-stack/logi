@@ -1,0 +1,12 @@
+// その場で逆順にする（両はしから入れかえる）
+mutosa ano(ole: semuna<numa>) leta (nue: semuna<numa>)
+  kuawo |nue| == |ole|
+  kuawo epule i: 0..|ole| { nue[i] == ole[|ole| - 1 - i] }
+{
+  nue := ole;
+  nekulo koto := 0;
+  wailu koto < |ole| / 2 {
+    nue[koto], nue[|ole| - 1 - koto] := nue[|ole| - 1 - koto], nue[koto];
+    koto := koto + 1;
+  }
+}

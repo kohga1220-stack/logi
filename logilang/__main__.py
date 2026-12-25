@@ -20,7 +20,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import check, contracts, dafny, diagnose, invariants, keywords, messages, syntax
+from . import check, contracts, dafny, diagnose, invariants, keywords, messages, preconditions, syntax
 from .errors import LogiError, ToolMissing
 from .parser import parse, tokenize
 from .to_dafny import translate
@@ -56,6 +56,13 @@ def verified(path, source, program, result, table, folder):
     show_diagnostics(path, source, result, outcome.verdict, table)
     for pos, text in diagnose.explain_all(program, result, outcome.verdict, table):
         report(path, source, pos, text)
+    failed = {d.line for d in outcome.verdict.diagnostics}
+    for m in program.items:
+        if isinstance(m, syntax.Method) and failed & set(range(*result.spans[m.name])):
+            needs = preconditions.suggest(program, m)
+            if needs:
+                line = " && ".join(unparse(e, table) for e in needs)
+                report(path, source, m.pos, f"前提条件に「{table['requires']} {line}」を足すと、小さな値で動かして破れる例はなくなる（証明はしていない。プログラムのほうが間違っているなら、直すのはプログラム）")
     for c in outcome.unreached:
         report(path, source, c.pos, "ここには決して来ないので、何を書いても通る。証明とは言えない")
     for c, status in outcome.lies:

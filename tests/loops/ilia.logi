@@ -1,0 +1,10 @@
+// 全部を同じ値にする
+mutosa ano(nu: numa, ka: numa) leta (nue: semuna<numa>)
+  nijo nu >= 0
+  kuawo |nue| == nu
+  kuawo epule i: 0..nu { nue[i] == ka }
+{
+  nue := [];
+  nekulo pusi := 0;
+  wailu pusi != nu { nue := nue + [ka]; pusi := pusi + 1; }
+}

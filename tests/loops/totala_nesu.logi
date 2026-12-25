@@ -1,0 +1,14 @@
+// 途中までの合計を並べる
+lunaja totala(sa: semuna<numa>): numa { ipu |sa| == 0 { 0 } otepi { totala(sa[..|sa| - 1]) + sa[|sa| - 1] } }
+mutosa ano(sa: semuna<numa>) leta (nue: semuna<numa>)
+  kuawo |nue| == |sa|
+  kuawo epule i: 0..|sa| { nue[i] == totala(sa[..i + 1]) }
+{
+  nue := [];
+  nekulo koto := 0;
+  wailu |nue| < |sa| {
+    jejo sa[..|nue| + 1][..|nue|] == sa[..|nue|];
+    koto := koto + sa[|nue|];
+    nue := nue + [koto];
+  }
+}

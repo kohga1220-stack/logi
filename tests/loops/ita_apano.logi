@@ -1,0 +1,12 @@
+// 順に並んでいるか
+mutosa ano(sa: semuna<numa>) leta (ka: pemija)
+  kuawo ka ==> epule i: 1..|sa| { sa[i - 1] <= sa[i] }
+  kuawo !ka ==> alo i: 1..|sa| { sa[i - 1] > sa[i] }
+{
+  ka := tulue;
+  nekulo koto := 1;
+  wailu koto < |sa| {
+    ipu sa[koto - 1] > sa[koto] { ka := lone; }
+    koto := koto + 1;
+  }
+}

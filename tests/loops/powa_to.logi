@@ -1,0 +1,9 @@
+// 平方。奇数を足していく
+mutosa ano(nu: numa) leta (leta_numa: numa)
+  nijo nu >= 0
+  kuawo leta_numa == nu * nu
+{
+  nekulo pusi, kisu := 0, 1;
+  leta_numa := 0;
+  wailu pusi < nu { leta_numa := leta_numa + kisu; kisu := kisu + 2; pusi := pusi + 1; }
+}

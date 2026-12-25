@@ -19,7 +19,7 @@ from dataclasses import dataclass, field, replace
 from itertools import product
 from pathlib import Path
 
-from .. import check, contracts, dafny, diagnose, invariants, keywords, to_dafny
+from .. import check, contracts, dafny, diagnose, invariants, keywords, preconditions, to_dafny
 from .. import syntax as s
 from ..errors import LogiError, Pos
 from ..evaluate import Budget, Evaluator
@@ -57,7 +57,7 @@ def say(program, outcome, words):
         lines.append(f"{m.name}:")
         for c in clauses:
             try:
-                lines.append(f"  {sentence.write(c.expr)} {words[status[id(c.expr)]]}.")
+                lines += [f"  {x} {words[status[id(c.expr)]]}." for x in sentence.write_all(c.expr)]
             except sentence.NotSayable as e:
                 text = next(x.text for x in program.conditions if x.expr is c.expr)
                 lines.append(f"  // 文にできない（{e}）: {text}")
@@ -235,7 +235,7 @@ def advise(program, table, spoken, unknown, known_of, search):
     """契約から証明できない文について、文が間違っているのか、契約に書いていないだけなのかを言い分ける。"""
     methods = {m.name: m for m in program.items if isinstance(m, s.Method)}
     types, tries, asked = to_dafny.translate(program, table).types, Questions(program, table), []
-    endless = set()
+    endless, missing = set(), {}
     for x in unknown:
         m, here = methods[x.method], Pos(0, len(asked) + 1)           # 0行目は、プログラムにはない
         goal, needs = plain(x.expr), {unparse(c.expr, table) for c in m.clauses if c.kind == "requires"}
@@ -248,6 +248,12 @@ def advise(program, table, spoken, unknown, known_of, search):
         asked.append((x, found if found.kind == "間違い" else None, here, goal))
         if found.kind == "止まらない":
             endless.add(x.method)
+        if found.kind == "間違い" and found.pos == here:            # 一部の引数でだけ間違うなら、前提条件の書き忘れかもしれない
+            needs = preconditions.suggest(replace(program, items=[longer if i is m else i for i in program.items]), longer)
+            if needs:
+                careful = replace(longer, clauses=[s.Clause("requires", invariants.placed(e, here), here) for e in needs] + longer.clauses)
+                missing[id(x)] = needs, f"q'{here.col}needs"
+                tries.asked.append(replace(calling(careful, m.name, missing[id(x)][1]), name=missing[id(x)][1]))
         first = [c for c in longer.clauses if c.kind == "requires"] + longer.clauses[-1:] + [c for c in m.clauses if c.kind != "requires"]
         for place, clauses in [("last", longer.clauses), ("first", first)]:        # 添え字の範囲を言う条件は、それを使う条件より前に要る
             name = f"q'{here.col}{place}"
@@ -282,6 +288,11 @@ def advise(program, table, spoken, unknown, known_of, search):
             values = {**dict(zip([p.name for p in m.params], found.args)), **found.env}
             example = "、".join(f"{p.name} = {contracts.show_value(values[p.name], table)}" for p in m.params + m.results if p.name in values)
             x.why = f"間違い。動かすと破れる: {example}" + ("" if found.what == "ensures" else f"（{found.what}）")
+            if id(x) in missing:
+                needs, name = missing[id(x)]
+                line = f"{table['requires']} {' && '.join(unparse(e, table) for e in needs)}"
+                x.why += (f"。前提条件に「{line}」を足せば正しい（証明できた）" if tries.proved(name) else
+                          f"。前提条件に「{line}」を足すと、破れる例はなくなる（証明はしていない）")
         elif found:                                       # プログラムのほうの条件が、先に破れる
             at = "、".join(f"{p.name} = {contracts.show_value(v, table)}" for p, v in zip(m.params, found.args))
             x.why = f"「{m.name}」そのものが、{found.pos.line}行目で破れる" + (f"（{at} のとき）" if at else "") + "。先にプログラムを直す"
@@ -301,7 +312,7 @@ OPPOSITE = {"<": ">=", ">=": "<", ">": "<=", "<=": ">", "==": "!=", "!=": "=="}
 
 
 def plain(e):
-    """「大きくない」のような文から来た !(a > b) を、a <= b にした写し。"""
+    """「大きくない」のような文から来た !(a > b) を a <= b に、重なった「すべての」を1つにした写し。"""
     e = copy.deepcopy(e)
     if isinstance(e, s.Unary) and e.op == "!" and isinstance(e.operand, s.Compare) and len(e.operand.ops) == 1:
         [(op, pos)] = e.operand.ops
@@ -309,7 +320,10 @@ def plain(e):
     if isinstance(e, s.Binary) and e.op in ("&&", "||", "==>"):
         return replace(e, left=plain(e.left), right=plain(e.right))
     if isinstance(e, s.Quantifier):
-        return replace(e, body=plain(e.body))
+        body = plain(e.body)
+        if e.kind == "forall" and isinstance(body, s.Quantifier) and body.kind == "forall":      # 「すべての」が続くときは、1つにまとめる
+            return replace(e, ranges=e.ranges + body.ranges, body=body.body)
+        return replace(e, body=body)
     return e
 
 

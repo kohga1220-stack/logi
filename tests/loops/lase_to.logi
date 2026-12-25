@@ -1,0 +1,15 @@
+// いちばん大きい値と、いちばん小さい値を一度に
+mutosa ano(sa: semuna<numa>) leta (laka: numa, sunu: numa)
+  nijo |sa| > 0
+  kuawo epule i: 0..|sa| { sunu <= sa[i] && sa[i] <= laka }
+  kuawo alo i: 0..|sa| { sa[i] == laka }
+  kuawo alo i: 0..|sa| { sa[i] == sunu }
+{
+  laka, sunu := sa[0], sa[0];
+  nekulo koto := 1;
+  wailu koto < |sa| {
+    ipu sa[koto] > laka { laka := sa[koto]; }
+    ipu sa[koto] < sunu { sunu := sa[koto]; }
+    koto := koto + 1;
+  }
+}

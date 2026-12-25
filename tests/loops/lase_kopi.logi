@@ -1,0 +1,13 @@
+// 2つの配列の、同じ場所どうしの大きいほう
+mutosa ano(la: semuna<numa>, le: semuna<numa>) leta (nue: semuna<numa>)
+  nijo |la| == |le|
+  kuawo |nue| == |la|
+  kuawo epule i: 0..|la| { nue[i] >= la[i] && nue[i] >= le[i] && (nue[i] == la[i] || nue[i] == le[i]) }
+{
+  nue := [];
+  nekulo pusi := 0;
+  wailu pusi < |la| {
+    ipu la[pusi] > le[pusi] { nue := nue + [la[pusi]]; } otepi { nue := nue + [le[pusi]]; }
+    pusi := pusi + 1;
+  }
+}

@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 D, P, F = "logilang/to_dafny.py", "logilang/parser.py", "logilang/dafny.py"
 C, S, K, E = "logilang/check.py", "logilang/trial/sentence.py", "logilang/contracts.py", "logilang/evaluate.py"
 T, G, I = "logilang/trial/speech.py", "logilang/diagnose.py", "logilang/invariants.py"
+N = "logilang/preconditions.py"
 MUTANTS = [
     ("nijo を ensures にする", D, '{c.kind} ", c.pos', '{"ensures" if c.kind == "requires" else c.kind} ", c.pos'),
     ("kuawo を requires にする", D, '{c.kind} ", c.pos', '{"requires" if c.kind == "ensures" else c.kind} ", c.pos'),
@@ -96,7 +97,9 @@ MUTANTS = [
     ("文章: まとめて足すとき、書いた順のまま", T, "sorted(mine, key=lambda g: not place_of(g[0]))", "mine"),
     ("文章: まとめて足す形を試さない", T, "        elif x.method in fine:", "        elif False:"),
     ("不変条件: 使った関数の誤りを見ない", I, "if confirmed(program, method, ideas, table) else None", ""),
-    ("不変条件: 動かして破れる候補を残す", I, "if not all(Evaluator(program, 3_000).holds([e], env) for env in states):", "if False:"),
+    ("不変条件: 動かして破れる候補を残す", I, "if not always(program, e, states):", "if False:"),
+    ("前提: 破れる引数が残っても出す", N, "if left or len(kept)", "if len(kept)"),
+    ("前提: うまくいく引数まで削る条件も出す", N, " or len(kept) < 0.9 * len(good) and not named", ""),
     ("理由: 間違いを、条件の弱さと言う", G, "            if found:\n", "            if False:\n"),
     ("理由: 不変条件を守らない状態を示す", G, "            if self.holds(conditions, new):", "            if True:"),
     ("理由: Dafny が気づく範囲を知らない", G, "or not self.counted(st, names, start, new)", ""),
@@ -125,7 +128,7 @@ def run(mutant):
         target.write_text(text.replace(old, new), encoding="utf-8")
         without = {**os.environ, "PATH": os.pathsep.join(p for p in os.environ["PATH"].split(os.pathsep)
                                                        if not (Path(p) / "dafny").exists())}
-        test = {S: "test_logilang_trial", C: "test_logilang_marks", K: "test_logilang_marks", E: "test_logilang_marks test_logilang_diagnose", T: "test_logilang_speech", G: "test_logilang_diagnose", I: "test_logilang_invariants", F: "test_logilang test_logilang_marks"}.get(path, "test_logilang")
+        test = {S: "test_logilang_trial", C: "test_logilang_marks", K: "test_logilang_marks", E: "test_logilang_marks test_logilang_diagnose", T: "test_logilang_speech", G: "test_logilang_diagnose", I: "test_logilang_invariants", N: "test_logilang_preconditions", F: "test_logilang test_logilang_marks"}.get(path, "test_logilang")
         if not survives(folder, without, test):
             return label, "Dafny なしで気づく"
         return label, "見逃す" if survives(folder, dict(os.environ), test) else "Dafny ありで気づく"

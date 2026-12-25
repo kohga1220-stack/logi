@@ -1,0 +1,10 @@
+// 階乗
+lunaja palu(nu: numa): numa nijo nu >= 0 { ipu nu == 0 { 1 } otepi { nu * palu(nu - 1) } }
+mutosa ano(nu: numa) leta (leta_numa: numa)
+  nijo nu >= 0
+  kuawo leta_numa == palu(nu)
+{
+  nekulo pusi := 1;
+  leta_numa := 1;
+  wailu pusi <= nu { leta_numa := leta_numa * pusi; pusi := pusi + 1; }
+}

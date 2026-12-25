@@ -4,6 +4,7 @@ import csv
 import re
 import shutil
 from concurrent.futures import ThreadPoolExecutor
+from itertools import product
 from pathlib import Path
 
 import logilang_random
@@ -13,6 +14,7 @@ from logilang import check, evaluate, keywords
 from logilang import syntax as s
 from logilang.__main__ import main
 from logilang.errors import LogiError
+from logilang.parser import parse
 from logilang.to_dafny import translate
 from logilang.trial import ambiguity, compare, parser, sentence
 
@@ -142,3 +144,15 @@ def test_sentence_form_gives_the_same_verdicts(tmp_path):
 def test_a_program_with_sentences_runs(capfd):
     assert main(["run", str(HERE / "sentences" / "2_totala.logi")], parse=parser.parse) == 0
     assert capfd.readouterr().out == "5050\n"
+
+
+def test_a_truth_value_equal_to_a_condition_is_said_in_two_sentences():
+    """「真偽の値が、条件の結果と同じ」は、2文に分ける。2文を合わせた意味が、もとの条件と同じ。"""
+    for text in ["ka == epule i: 0..|sa| { sa[i] > lo }", "(sa[0] < lo && lo < 3) == ka", "ka == (lo == 1 || lo > 2)", "ka == !(lo <= 1)",
+                 "epule i: 0..|sa| { ko[i] == (sa[i] >= lo) }"]:
+        whole = parse(f"mutosa a() {{ jejo {text}; }}").conditions[0].expr
+        said = [read(f": {x}.") for x in sentence.write_all(whole)]
+        assert len(said) == 2
+        for ka, lo, sa, ko in product([True, False], range(4), [(1, 3), (2, 0)], product([True, False], repeat=2)):
+            env = {"ka": ka, "lo": lo, "sa": sa, "ko": ko}
+            assert evaluate.Evaluator(s.Program()).holds([whole], env) == evaluate.Evaluator(s.Program()).holds(said, env), (text, env)
