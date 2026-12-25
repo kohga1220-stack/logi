@@ -60,7 +60,7 @@ def test_random_conditions_survive_the_round_trip():
         env = {}
         for line in head:
             name, value = re.fullmatch(r"  nekulo (\w+) := (.*);", line).groups()
-            env[name] = {"tulue": True, "lone": False}.get(value) if value in ("tulue", "lone") else int(value)
+            env[name] = evaluate.Evaluator(s.Program()).value(read(f" {value};"), {})
         for text, truth in conditions:
             source = "\n".join([*lines, "mutosa a() {", *head, f"  jejo {text};", "}"])
             program = parser.parse(source)

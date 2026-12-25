@@ -1,6 +1,7 @@
 """式の値を Python で計算する（Dafny を使わない）。契約の点検で、具体的な例を探すのに使う。"""
 
 import operator
+from collections import Counter
 
 from . import syntax as s
 
@@ -39,6 +40,25 @@ class Evaluator:
         if isinstance(e, s.Compare):
             v = [self.value(x, env, depth) for x in e.operands]
             return all(OPS[op](a, b) for (op, _), a, b in zip(e.ops, v, v[1:]))
+        if isinstance(e, s.Array):
+            return tuple(self.value(x, env, depth) for x in e.items)
+        if isinstance(e, s.Length):
+            return len(self.value(e.array, env, depth))
+        if isinstance(e, s.Contents):
+            return Counter(self.value(e.array, env, depth))
+        if isinstance(e, s.Index):
+            return self.element(self.value(e.array, env, depth), self.value(e.index, env, depth))
+        if isinstance(e, s.Update):
+            return self.replaced(*(self.value(x, env, depth) for x in (e.array, e.index, e.value)))
+        if isinstance(e, s.Slice):
+            a = self.value(e.array, env, depth)
+            low = self.value(e.low, env, depth) if e.low else 0
+            high = self.value(e.high, env, depth) if e.high else len(a)
+            if not 0 <= low <= high <= len(a):
+                raise Undefined
+            return a[low:high]
+        if isinstance(e, s.Quantifier):
+            return self.quantifier(e, e.ranges, env, depth)
         if isinstance(e, s.Call):
             f = self.functions[e.name]
             inner = {p.name: self.value(a, env, depth) for p, a in zip(f.params, e.args)}
@@ -57,6 +77,26 @@ class Evaluator:
             rest = a % abs(b)
             return rest if e.op == "%" else (a - rest) // b
         return OPS[e.op](a, b)
+
+    @staticmethod
+    def element(array, i):
+        if not 0 <= i < len(array):
+            raise Undefined
+        return array[i]
+
+    @classmethod
+    def replaced(cls, array, i, value):
+        cls.element(array, i)
+        return (*array[:i], value, *array[i + 1:])
+
+    def quantifier(self, e, ranges, env, depth):
+        """範囲の中を、すべて計算する。"""
+        if not ranges:
+            return self.value(e.body, env, depth)
+        first, *rest = ranges
+        found = (self.quantifier(e, rest, {**env, first.name: i}, depth)
+                 for i in range(self.value(first.low, env, depth), self.value(first.high, env, depth)))
+        return all(found) if e.kind == "forall" else any(found)
 
     def holds(self, conditions, env):
         """条件がすべて成り立つか。値が決まらないときは False。"""
@@ -107,7 +147,11 @@ class Runner(Evaluator):
             if isinstance(st, s.Var):
                 env.update(zip([n for n, _, _ in st.params], self.right(st.values, env)))
             elif isinstance(st, s.Assign):
-                env.update(zip([t.name for t in st.targets], self.right(st.values, env)))
+                values = self.right(st.values, env)
+                places = [self.value(t.index, env) if isinstance(t, s.Index) else None for t in st.targets]
+                for t, i, v in zip(st.targets, places, values):         # 右側と番号は、入れる前の値で計算してある
+                    name = t.name if i is None else t.array.name
+                    env[name] = v if i is None else self.replaced(env[name], i, v)
             elif isinstance(st, s.CallStmt):
                 self.right([st.call], env)
             elif isinstance(st, s.If):

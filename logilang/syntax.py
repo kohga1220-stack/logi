@@ -62,9 +62,72 @@ class IfExpr:
 
 
 @dataclass
+class Array:
+    """配列をその場で書いたもの。[3, 1, 2]"""
+    items: list
+    pos: Pos
+
+
+@dataclass
+class Index:
+    """a[i]。代入の左側にも置ける。"""
+    array: object
+    index: object
+    pos: Pos
+
+
+@dataclass
+class Slice:
+    """a[lo..hi]。lo から hi の1つ前まで。省いたほうは None。"""
+    array: object
+    low: object
+    high: object
+    pos: Pos
+
+
+@dataclass
+class Update:
+    """a[i := v]。i 番目だけを v にした配列（a は変わらない）。"""
+    array: object
+    index: object
+    value: object
+    pos: Pos
+
+
+@dataclass
+class Length:
+    array: object
+    pos: Pos
+
+
+@dataclass
+class Contents:
+    """配列の内容（順番を見ないで、何がいくつあるか）。比べることだけができる。"""
+    array: object
+    pos: Pos
+
+
+@dataclass
+class Range:
+    """範囲の決まった変数。low <= name < high。"""
+    name: str
+    low: object
+    high: object
+    pos: Pos
+
+
+@dataclass
+class Quantifier:
+    kind: str         # forall / exists
+    ranges: list      # [Range]。あとの範囲では、前の変数を使える
+    body: object
+    pos: Pos
+
+
+@dataclass
 class Param:
     name: str
-    type: str         # "int" か "bool"
+    type: str         # int / bool / seq<int> / seq<bool>
     pos: Pos
 
 
@@ -84,7 +147,7 @@ class Var:
 
 @dataclass
 class Assign:
-    targets: list     # [Name]
+    targets: list     # [Name か Index]
     values: list
     pos: Pos
 

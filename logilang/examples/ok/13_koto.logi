@@ -1,0 +1,32 @@
+// 合格点（totale_numa）以上の点が、いくつあるか。数え方の定義（関数 koto）と、くり返しで数えた結果が同じになる。
+lunaja koto(pona_semuna: semuna<numa>, totale_numa: numa): numa {
+  ipu |pona_semuna| == 0 { 0 } otepi {
+    koto(pona_semuna[..|pona_semuna| - 1], totale_numa) + ipu pona_semuna[|pona_semuna| - 1] >= totale_numa { 1 } otepi { 0 }
+  }
+}
+
+mutosa koto_pona(pona_semuna: semuna<numa>, totale_numa: numa) leta (leta_numa: numa, pona_pemija: semuna<pemija>)
+  kuawo leta_numa == koto(pona_semuna, totale_numa)
+  kuawo |pona_pemija| == |pona_semuna|
+  kuawo epule posipa: 0..|pona_semuna| { pona_pemija[posipa] == (pona_semuna[posipa] >= totale_numa) }
+{
+  leta_numa, pona_pemija := 0, [];
+  wailu |pona_pemija| < |pona_semuna|
+    aloi |pona_pemija| <= |pona_semuna|
+    aloi leta_numa == koto(pona_semuna[..|pona_pemija|], totale_numa)
+    aloi epule posipa: 0..|pona_pemija| { pona_pemija[posipa] == (pona_semuna[posipa] >= totale_numa) }
+  {
+    nekulo posipa := |pona_pemija|;
+    jejo pona_semuna[..posipa + 1][..posipa] == pona_semuna[..posipa];
+    ipu pona_semuna[posipa] >= totale_numa {
+      leta_numa := leta_numa + 1;
+    }
+    pona_pemija := pona_pemija + [pona_semuna[posipa] >= totale_numa];
+  }
+  jejo pona_semuna[..|pona_semuna|] == pona_semuna;
+}
+
+mutosa puwoja() {
+  nekulo leta_numa, pona_pemija := koto_pona([62, 40, 75, 59], 60);
+  mowo leta_numa, pona_pemija;
+}

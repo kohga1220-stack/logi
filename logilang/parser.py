@@ -12,7 +12,7 @@ from .errors import LogiError, Pos
 
 TOKEN = re.compile(r"""
     (?P<space>[ \t\r\n]+) | (?P<comment>//[^\n]*) | (?P<number>[0-9]+) | (?P<word>[^\W\d]\w*)
-  | (?P<op>==>|:=|==|!=|<=|>=|&&|\|\||[-+*/%<>!(){},:;])
+  | (?P<op>==>|:=|==|!=|<=|>=|&&|\|\||\.\.|[-+*/%<>!(){},:;|\[\]])
 """, re.VERBOSE)
 UP, DOWN = {"<", "<=", "=="}, {">", ">=", "=="}
 
@@ -106,9 +106,18 @@ class Parser:
         return s.Program(items, self.conditions)
 
     def type(self):
+        if self.take("seq"):
+            self.expect("<", "配列の型")
+            element = self.simple_type()
+            self.expect(">", "配列の型の終わり")
+            return f"seq<{element}>"
+        return self.simple_type(f"、{self.table['seq']}<{self.table['int']}>、{self.table['seq']}<{self.table['bool']}>")
+
+    def simple_type(self, others=""):
         if self.at("int", "bool"):
             return self.next().kind
-        raise LogiError(f"型は {self.table['int']} か {self.table['bool']} です。「{self.tok.text}」は使えません", self.tok.pos)
+        raise LogiError(f"{'型' if others else '配列の要素の型'}は {self.table['int']} か {self.table['bool']}{others} です。"
+                        f"「{self.tok.text}」は使えません", self.tok.pos)
 
     def param(self):
         name = self.expect("name", "引数")
@@ -139,7 +148,10 @@ class Parser:
 
     def marked(self, kind, pos, expr, first):
         """読み終えた条件（first 番目の字句から）のあとの印を読み、一覧に足す。"""
-        last, text = self.tokens[self.i - 1], " ".join(t.text for t in self.tokens[first:self.i])
+        words = self.tokens[first:self.i]
+        last, text = words[-1], words[0].text
+        for a, b in zip(words, words[1:]):              # 書かれたとおりに。空白と改行は、1つの空白にする
+            text += " " * (b.pos != Pos(a.pos.line, a.pos.col + len(a.text))) + b.text
         mark, claim = self.take("mark"), None
         if mark:
             claim = next(k for k, w in self.marks.items() if w == mark.text)
@@ -223,13 +235,20 @@ class Parser:
         if t.kind == "name":
             if self.at("("):
                 return s.CallStmt(self.call(t), t.pos)
-            targets = [s.Name(t.text, t.pos)]
+            targets = [self.target(t)]
             while self.take(","):
-                n = self.expect("name", "代入の左側")
-                targets.append(s.Name(n.text, n.pos))
+                targets.append(self.target(self.expect("name", "代入の左側")))
             op = self.expect(":=", "代入する名前のあと")
             return s.Assign(targets, self.comma(self.expr), op.pos)
         raise LogiError(f"ここに「{t.text}」は書けません", t.pos)
+
+    def target(self, name):
+        """代入の左側: 名前か、配列の1つの要素。"""
+        node = s.Name(name.text, name.pos)
+        if self.take("["):
+            node = s.Index(node, self.expr(), name.pos)
+            self.expect("]", "要素の番号のあと")
+        return node
 
     # --- 式（結びつきの弱い順）---
     def expr(self):
@@ -277,7 +296,29 @@ class Parser:
         if self.at("-", "!"):
             op = self.next()
             return s.Unary(op.text, self.unary(), op.pos)
-        return self.atom()
+        return self.postfix()
+
+    def postfix(self):
+        """a[i]、a[lo..hi]、a[i := v]。続けて書ける。"""
+        node = self.atom()
+        while self.at("["):
+            pos = self.next().pos
+            low = None if self.at("..") else self.expr()
+            if self.take(".."):
+                node = s.Slice(node, low, None if self.at("]") else self.expr(), pos)
+            elif self.take(":="):
+                node = s.Update(node, low, self.expr(), pos)
+            else:
+                node = s.Index(node, low, pos)
+            self.expect("]", "角括弧の終わり")
+        return node
+
+    def range(self):
+        name = self.expect("name", "範囲")
+        self.expect(":", "範囲の名前のあと")
+        low = self.sum()
+        self.expect("..", "範囲の始めと終わりの間")
+        return s.Range(name.text, low, self.sum(), name.pos)
 
     def call(self, name):
         self.next()
@@ -308,6 +349,21 @@ class Parser:
             self.expect("else", "式の中の条件")
             other = self.atom() if self.at("if") else self.braced()
             return s.IfExpr(cond, then, other, t.pos)
+        if t.kind == "op" and t.text == "[":
+            items = [] if self.at("]") else self.comma(self.expr)
+            self.expect("]", "配列の終わり")
+            return s.Array(items, t.pos)
+        if t.kind == "op" and t.text == "|":
+            e = self.expr()
+            self.expect("|", "配列の長さの終わり")
+            return s.Length(e, t.pos)
+        if t.kind == "contents":
+            self.expect("(", f"「{t.text}」のあと")
+            e = self.expr()
+            self.expect(")", "括弧の終わり")
+            return s.Contents(e, t.pos)
+        if t.kind in ("forall", "exists"):
+            return s.Quantifier(t.kind, self.comma(self.range), self.braced(), t.pos)
         raise LogiError(f"式が必要ですが、「{t.text}」があります", t.pos)
 
 

@@ -11,10 +11,12 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import break_examples
+import logilang_random
 import pytest
+from test_logilang import ARRAYS
 
 from logilang import __main__ as cli
-from logilang import check, contracts, dafny, keywords
+from logilang import check, contracts, dafny, evaluate, keywords
 from logilang.errors import LogiError
 from logilang.parser import parse
 from logilang.to_dafny import translate
@@ -81,6 +83,36 @@ def test_marks_are_written_back_in_place():
     text = check.write_marks(source, parse(source).conditions, ["assumed", "unchecked", "proven", "proven"], keywords.load_marks())
     assert text == (f"mutosa a(i: numa) leta (la: numa)\n  nijo i > 0 {A}\n  kuawo la == i {U}\n"
                     f"{{ la := i; jejo la == i {P}; jejo la > 0 {P}; }}\n")
+
+
+# --- 値の計算（点検で例を探すのと、印を確かめるのに使う）---
+
+def value(text, env):
+    program = parse(f"mutosa a() {{ jejo {text}; }}")
+    try:
+        return evaluate.Evaluator(program).value(program.conditions[0].expr, env)
+    except evaluate.Undefined:
+        return False
+
+
+def test_conditions_about_arrays_are_computed():
+    for truth, conditions in ARRAYS.items():
+        for text in conditions:
+            assert value(text, {"u_sa": (3, -1, 4, 4), "u_la": 2}) is truth, text
+
+
+def test_random_conditions_are_computed():
+    env = {"u_la": 2, "u_le": -3, "u_ka": True, "u_ke": False, "u_sa": (3, -1, 4)}
+    p = logilang_random.Program(5)
+    pairs = [(e[0], e[2](env)) for e in (p.boolean(env, 4) for _ in range(400))]
+    assert sum("epule" in text or "alo" in text for text, _ in pairs) > 40
+    for text, truth in pairs:
+        assert value(text, env) is truth, text
+
+
+def test_small_values_include_arrays():
+    assert contracts.small("seq<int>", (1, 2, 1))[:5] == [(), (-1,), (0,), (1,), (-1, -1)]
+    assert len(contracts.small("seq<bool>", (1, 2, 1))) == 1 + 2 + 4
 
 
 # --- 本物の Dafny ---
@@ -155,3 +187,13 @@ def test_contract_inspection(tmp_path):
     assert kinds(EXAMPLES / "contracts" / "1_kala.logi") == [
         ("ゆるい", "lase"), ("空", "ose"), ("ゆるい", "ose"), ("なし", "koto"), ("矛盾", "nijo_lone")]
     assert kinds(EXAMPLES / "ok" / "1_lase.logi") == []
+
+
+@real
+def test_contract_inspection_of_arrays(tmp_path):
+    source = (EXAMPLES / "ok" / "9_apano.logi").read_text(encoding="utf-8")
+    lines = source.splitlines(keepends=True)
+    [found] = contracts.inspect(parse(source), TABLE, tmp_path)
+    assert found.kind == "不明" and "すべて試した範囲では、1つに決まった" in found.message
+    [found] = contracts.inspect(parse("".join(x for x in lines if "kuawo epule" not in x)), TABLE, tmp_path)       # 順に並ぶことを言わない
+    assert found.kind == "ゆるい" and "nue_semuna = [0, -1]" in found.message

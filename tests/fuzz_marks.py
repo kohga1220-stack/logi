@@ -23,12 +23,13 @@ from logilang.evaluate import Budget, Runner, Undefined, Violation  # noqa: E402
 from logilang.parser import parse  # noqa: E402
 from logilang.to_dafny import translate  # noqa: E402
 
-ARGS = list(product((-7, -1, 0, 1, 2, 6), (-3, 0, 1, 5), (False, True), (False, True)))
+ARGS = list(product((-7, -1, 0, 1, 2, 6), (-3, 0, 1, 5), (False, True), (False, True),
+                    ((), (0,), (2, -1), (1, 1, 5, 0))))
 
 
 def violated(program, args):
-    """動かして破れた条件の位置。"""
-    bad = set()
+    """動かして破れた条件の位置と、値が決まらなくなった（配列の外に出た、など）手順の名前。"""
+    bad, undefined = set(), set()
     for m in program.items:
         if isinstance(m, s.Method):
             for a in args:
@@ -36,23 +37,30 @@ def violated(program, args):
                     Runner(program, 50_000).call(m.name, a)
                 except Violation as v:
                     bad.add(v.pos)
-                except (Undefined, Budget):
+                except Undefined:
+                    undefined.add(m.name)
+                except Budget:
                     pass
-    return bad
+    return bad, undefined
 
 
 def one(seed):
     source = logilang_random.claims(seed)
     for _ in range(6):
-        lines = {p.line for p in violated(parse(source), random.Random(seed).sample(ARGS, 24))}
+        lines = {p.line for p in violated(parse(source), random.Random(seed).sample(ARGS, 24))[0]}
         source = "\n".join("" if n in lines else line for n, line in enumerate(source.split("\n"), 1))
     table, program = keywords.load(), parse(source)
     with tempfile.TemporaryDirectory() as folder:
         outcome = check.check(program, translate(program, table), table, folder)
-    bad = violated(program, ARGS)
-    lies = [c.pos for c, st in zip(outcome.conditions, outcome.statuses) if st == "proven" and c.pos in bad]
-    return Counter(証明済み=outcome.statuses.count("proven"), 未確認=outcome.statuses.count("unchecked"),
-                   決して来ない=len(outcome.unreached), 動かすと破れる=len(bad), 印の嘘=len(lies)), seed, lies
+    bad, undefined = violated(program, random.Random(seed).sample(ARGS, 120))
+    proven = [c for c, st in zip(outcome.conditions, outcome.statuses) if st == "proven"]
+    lies = [c.pos for c in proven if c.pos in bad]
+    lines = {d.line for d in outcome.verdict.diagnostics}
+    reach, spans = check.reachable(program), outcome.result.spans            # 呼んだ関数の中で外に出たなら、報告はそちらにある
+    silent = [name for name in undefined if not any(lines & set(range(*spans[used])) for used in reach[name] & set(spans))]
+    arrays = sum(any(w in c.text for w in ("u_sa", "[", "|u", "|[")) for c in proven)
+    return Counter(証明済み=len(proven), うち配列=arrays, 外に出る手順=len(undefined), 報告なしに外に出る=len(silent), 未確認=outcome.statuses.count("unchecked"),
+                   決して来ない=len(outcome.unreached), 動かすと破れる=len(bad), 印の嘘=len(lies)), seed, lies + silent
 
 
 if __name__ == "__main__":
@@ -63,4 +71,4 @@ if __name__ == "__main__":
             if lies:
                 print(f"種 {seed}: 印の嘘 {lies}")
     print(dict(total))
-    sys.exit(1 if total["印の嘘"] else 0)
+    sys.exit(1 if total["印の嘘"] or total["報告なしに外に出る"] else 0)

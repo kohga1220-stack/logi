@@ -1,0 +1,29 @@
+// 間違い: 内側のくり返しが、配列の始まりより前まで進んでしまう（posipa > 0 のはずが posipa >= 0）。
+mutosa apano(ole_semuna: semuna<numa>) leta (nue_semuna: semuna<numa>)
+  kuawo epule pusi: 0..|nue_semuna|, nete: pusi..|nue_semuna| { nue_semuna[pusi] <= nue_semuna[nete] }
+  kuawo kojuja(nue_semuna) == kojuja(ole_semuna)
+{
+  nue_semuna := ole_semuna;
+  nekulo koto := 0;
+  wailu koto < |ole_semuna|
+    aloi 0 <= koto <= |ole_semuna| && |nue_semuna| == |ole_semuna|
+    aloi epule pusi: 0..koto, nete: pusi..koto { nue_semuna[pusi] <= nue_semuna[nete] }
+    aloi kojuja(nue_semuna) == kojuja(ole_semuna)
+  {
+    nekulo posipa := koto;
+    wailu posipa >= 0 && nue_semuna[posipa - 1] > nue_semuna[posipa]
+      aloi 0 <= posipa <= koto && |nue_semuna| == |ole_semuna|
+      aloi epule pusi: 0..koto + 1, nete: pusi..koto + 1 { nete != posipa ==> nue_semuna[pusi] <= nue_semuna[nete] }
+      aloi kojuja(nue_semuna) == kojuja(ole_semuna)
+    {
+      nue_semuna[posipa - 1], nue_semuna[posipa] := nue_semuna[posipa], nue_semuna[posipa - 1];
+      posipa := posipa - 1;
+    }
+    koto := koto + 1;
+  }
+}
+
+mutosa puwoja() {
+  nekulo leta_semuna := apano([5, 3, -2, 9, 3]);
+  mowo leta_semuna;
+}

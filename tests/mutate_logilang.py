@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 D, P, F = "logilang/to_dafny.py", "logilang/parser.py", "logilang/dafny.py"
-C, S, K = "logilang/check.py", "logilang/trial/sentence.py", "logilang/contracts.py"
+C, S, K, E = "logilang/check.py", "logilang/trial/sentence.py", "logilang/contracts.py", "logilang/evaluate.py"
 MUTANTS = [
     ("nijo を ensures にする", D, '{c.kind} ", c.pos', '{"ensures" if c.kind == "requires" else c.kind} ", c.pos'),
     ("kuawo を requires にする", D, '{c.kind} ", c.pos', '{"requires" if c.kind == "ensures" else c.kind} ", c.pos'),
@@ -29,7 +29,7 @@ MUTANTS = [
     ("式の if の両側を入れ替える", P, "s.IfExpr(cond, then, other", "s.IfExpr(cond, other, then"),
     ("文の if の両側を入れ替える", P, "s.If(cond, then, other", "s.If(cond, other or [], then"),
     ("otepi を捨てる", D, "if st.other is not None", "if False"),
-    ("代入を1つずつにする", D, '            self.commas(st.targets)\n            self.put(" := ", st.pos)\n            self.commas(st.values)', '            pairs = list(zip(st.targets, st.values)) if len(st.targets) == len(st.values) else []\n            for a, b in pairs[:-1]:\n                self.expr(a); self.put(" := "); self.expr(b); self.put(";\\n")\n            self.commas([pairs[-1][0]] if pairs else st.targets)\n            self.put(" := ", st.pos)\n            self.commas([pairs[-1][1]] if pairs else st.values)'),
+    ("代入を1つずつにする", D, '            self.put(", ".join(assigned) + " := ", st.pos)', '            for name, value in [] if calls else list(assigned.items())[:-1]:\n                self.put(name + " := ")\n                if isinstance(value, list):\n                    self.put(name)\n                    self.replaced(value, st.pos)\n                else:\n                    self.expr(value)\n                self.put(";\\n")\n                del assigned[name]\n            self.put(", ".join(assigned) + " := ", st.pos)'),
     ("引き算を右から結ぶ", P, "left = s.Binary(op.text, left, sub(), op.pos)", "left = s.Binary(op.text, left, self._left(sub, *ops), op.pos)"),
     ("==> を左から結ぶ", P, "        if self.at(\"==>\"):\n            op = self.next()\n            return s.Binary(op.text, left, self.expr(), op.pos)", "        while self.at(\"==>\"):\n            op = self.next()\n            left = s.Binary(op.text, left, self.logic(), op.pos)"),
     ("== を * より強く結ぶ", P, 'self._left(self.unary, "*", "/", "%")', 'self._left(self.sum0, "*", "/", "%")\n\n    def sum0(self):\n        return self._left(self.unary, "+", "-")'),
@@ -62,7 +62,24 @@ MUTANTS = [
     ("文: 大きいと小さいを取り違える", S, '"moli", "sumole", "tanute", "TERM"], _compare("<")', '"moli", "sumole", "tanute", "TERM"], _compare(">")'),
     ("点検: 見つけた反例を報告しない", K, "    if not example:", "    if True:"),
     ("点検: 空の契約を見逃す", K, 'Finding("空"', 'Finding("不明"'),
-    ("引数への代入を許す", D, "if not self.vars[target.name][1]:", "if False:"),
+    ("引数への代入を許す", D, "if not self.vars[name][1]:", "if False:"),
+    ("配列: epule と alo を取り違える", D, 'self.put(f"({e.kind} "', 'self.put(f"({dict(forall=\'exists\', exists=\'forall\')[e.kind]} "'),
+    ("配列: epule の範囲を、条件でなく事実として言う", D, '") ==> " if e.kind == "forall" else ") && "', '") && "'),
+    ("配列: alo の範囲を ==> でつなぐ", D, '") ==> " if e.kind == "forall" else ") && "', '") ==> "'),
+    ("配列: 範囲の終わりを含める", D, 'f" <= {r.name} < "', 'f" <= {r.name} <= "'),
+    ("配列: 範囲の始めを含めない", D, 'f" <= {r.name} < "', 'f" < {r.name} < "'),
+    ("配列: 後の範囲の始めを捨てる", D, "                self.expr(r.low)\n", "                self.expr(e.ranges[0].low)\n"),
+    ("配列: 内容の代わりに、順番も比べる", D, '"multiset("', '"("'),
+    ("配列: 2つの書きかえの順を逆にする", D, "for index, value in pairs:", "for index, value in pairs[::-1]:"),
+    ("配列: 2つ目の書きかえを捨てる", D, "for index, value in pairs:", "for index, value in pairs[:1]:"),
+    ("配列: 切り出しの始めを捨てる", D, "            if e.low:\n", "            if False:\n"),
+    ("配列: 切り出しの終わりを捨てる", D, "            if e.high:\n", "            if False:\n"),
+    ("配列: 外に出るという報告を無視する", C, "located = [d for d in verdict.diagnostics if d.line is not None]", 'verdict.diagnostics = [d for d in verdict.diagnostics if "range" not in d.message]; verdict.ok = not verdict.diagnostics\n    located = [d for d in verdict.diagnostics if d.line is not None]'),
+    ("値の計算: 負の番号を許す", E, "if not 0 <= i < len(array):", "if not i < len(array):"),
+    ("値の計算: 切り出しの外れを許す", E, "if not 0 <= low <= high <= len(a):", "if False:"),
+    ("値の計算: 範囲の終わりを1つ手前で止める", E, "self.value(first.high, env, depth)))", "self.value(first.high, env, depth) - 1))"),
+    ("値の計算: 番号を、書きかえたあとの値で計算する", E, "                places = [", "                env.update({t.name: v for t, v in zip(st.targets, values) if isinstance(t, s.Name)})\n                places = ["),
+    ("点検: 空の配列しか試さない", K, "range(length + 1)", "range(1)"),
 ]
 
 
@@ -84,7 +101,7 @@ def run(mutant):
         target.write_text(text.replace(old, new), encoding="utf-8")
         without = {**os.environ, "PATH": os.pathsep.join(p for p in os.environ["PATH"].split(os.pathsep)
                                                        if not (Path(p) / "dafny").exists())}
-        test = {S: "test_logilang_trial", C: "test_logilang_marks", K: "test_logilang_marks"}.get(path, "test_logilang")
+        test = {S: "test_logilang_trial", C: "test_logilang_marks", K: "test_logilang_marks", E: "test_logilang_marks"}.get(path, "test_logilang")
         if not survives(folder, without, test):
             return label, "Dafny なしで気づく"
         return label, "見逃す" if survives(folder, dict(os.environ), test) else "Dafny ありで気づく"

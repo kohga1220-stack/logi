@@ -27,29 +27,45 @@ class Finding:
     message: str
 
 
+SIZES = [(1, 2, 1), (3, 3, 1), (8, 3, 2)]      # 試す値: (整数の幅, 配列の長さ, 配列の要素の幅)。-幅〜幅 を全部
+
+
+def small(type_, size):
+    """型の小さな値を、すべて。"""
+    width, length, inner = size
+    if type_ == "bool":
+        return [False, True]
+    if type_ == "int":
+        return range(-width, width + 1)
+    elements = small(type_[4:-1], (inner, 0, 0))
+    return [a for n in range(length + 1) for a in product(elements, repeat=n)]
+
+
 def two_results(program, method):
-    """同じ引数で、契約を満たす違う結果が2つある例。(引数, 結果, 結果) か None。小さな値から順に試す。"""
+    """同じ引数で、契約を満たす違う結果が2つある例を、小さな値から順に探す。
+
+    戻り値は (例か None, 調べ終えた段階の数)。例は (引数, 結果, 結果)。"""
     requires = [c.expr for c in method.clauses if c.kind == "requires"]
     ensures = [c.expr for c in method.clauses if c.kind == "ensures"]
     evaluator = Evaluator(program)
 
-    def values(params):
-        for width in (1, 3, 8):
-            yield from product(*[(False, True) if p.type == "bool" else range(-width, width + 1) for p in params])
-    try:
-        for args in values(method.params):
-            env = dict(zip([p.name for p in method.params], args))
-            if not evaluator.holds(requires, env):
-                continue
-            first = None
-            for found in values(method.results):
-                if evaluator.holds(ensures, {**env, **dict(zip([p.name for p in method.results], found))}):
-                    if first is not None and found != first:
-                        return args, first, found
-                    first = found
-    except Budget:
-        pass
-    return None
+    def values(params, size):
+        return product(*[small(p.type, size) for p in params])
+    for done, size in enumerate(SIZES):
+        try:
+            for args in values(method.params, size):
+                env = dict(zip([p.name for p in method.params], args))
+                if not evaluator.holds(requires, env):
+                    continue
+                first = None
+                for found in values(method.results, size):
+                    if evaluator.holds(ensures, {**env, **dict(zip([p.name for p in method.results], found))}):
+                        if first is not None and found != first:
+                            return (args, first, found), done
+                        first = found
+        except Budget:
+            return None, done
+    return None, len(SIZES)
 
 
 def rename(node, names):
@@ -136,12 +152,25 @@ def inspect(program, table, folder):
 
 def explain(program, method, finding, table):
     """結果が1つに決まると証明できなかった手順について、具体的な例を探す。"""
-    example = two_results(program, method)
+    example, done = two_results(program, method)
     if not example:
-        return Finding("不明", method.name, method.pos, f"「{method.name}」の結果が1つに決まるかは分からない（証明も、反例も見つからない）")
+        reason = "証明も、反例も見つからない"
+        if done:
+            width, length, inner = SIZES[done - 1]
+            types = {p.type for p in method.params + method.results}
+            tried = [f"整数 {-width}〜{width}"] * ("int" in types)
+            if any(t[:4] == "seq<" for t in types):
+                tried.append(f"長さ {length} までの配列" + f"（要素 {-inner}〜{inner}）" * ("seq<int>" in types))
+            reason += "。" + ("、".join(tried) or "真偽値") + "をすべて試した範囲では、1つに決まった"
+        return Finding("不明", method.name, method.pos, f"「{method.name}」の結果が1つに決まるかは分からない（{reason}）")
+
+    def one_value(v):
+        if isinstance(v, tuple):
+            return "[" + ", ".join(map(one_value, v)) + "]"
+        return table[str(v).lower()] if isinstance(v, bool) else str(v)
 
     def show(params, values):
-        return ", ".join(f"{p.name} = {table[str(v).lower()] if isinstance(v, bool) else v}" for p, v in zip(params, values))
+        return ", ".join(f"{p.name} = {one_value(v)}" for p, v in zip(params, values))
     args, one, two = example
     return Finding("ゆるい", method.name, method.pos, f"「{method.name}」の契約だけでは、結果が1つに決まらない。"
                    f"例: {show(method.params, args) or '引数なし'} のとき、{show(method.results, one)} も {show(method.results, two)} も契約を満たす")
