@@ -1,0 +1,10 @@
+// 後ろから数えて、逆の順に写す
+mutosa lepepa(ole: semuna<numa>) leta (nue: semuna<numa>)
+{
+  nue := [];
+  nekulo koto := |ole|;
+  wailu koto > 0 {
+    koto := koto - 1;
+    nue := nue + [ole[koto]];
+  }
+}

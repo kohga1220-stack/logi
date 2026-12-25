@@ -1,0 +1,3 @@
+epule_seme:
+ipu ka pio tulue, pote epule i inute 0..|pona|, pona[i] pio seme tote pona[0] pulonu.
+ipu ka pio lone, i ta pona[i] no pio seme tote pona[0] alo inute 0..|pona| pulonu.

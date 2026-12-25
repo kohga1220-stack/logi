@@ -1,0 +1,16 @@
+// 2つの点の表で、上がった人の数
+lunaja lase_koto(ole: semuna<numa>, nue: semuna<numa>): numa
+  nijo |ole| == |nue|
+{
+  ipu |ole| == 0 { 0 } otepi { lase_koto(ole[..|ole| - 1], nue[..|nue| - 1]) + (ipu nue[|nue| - 1] > ole[|ole| - 1] { 1 } otepi { 0 }) }
+}
+
+mutosa lase_nu(ole: semuna<numa>, nue: semuna<numa>) leta (koto_leta: numa)
+{
+  koto_leta := 0;
+  nekulo i_ta := 0;
+  wailu i_ta < |ole| {
+    ipu nue[i_ta] > ole[i_ta] { koto_leta := koto_leta + 1; }
+    i_ta := i_ta + 1;
+  }
+}

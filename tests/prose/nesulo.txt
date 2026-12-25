@@ -1,0 +1,5 @@
+ni_pona:
+|nue| pio seme tote |ole| pulonu.
+pote epule i inute 0..|nue|, nue[i] no pio moli sumole tanute ni pulonu.
+pote epule i inute 0..|nue|, ipu ole[i] no pio moli sumole tanute ni, nue[i] pio seme tote ole[i] pulonu.
+ni no pio moli lase tanute koto_leta e koto_leta no pio moli lase tanute |ole| pulonu.

@@ -1,0 +1,11 @@
+// 前の日より上がった日が、1日でもあるか
+mutosa lana_ka(pona: semuna<numa>) leta (alo_ka: pemija, posipa: numa)
+{
+  alo_ka := lone;
+  posipa := 0;
+  nekulo koto := 1;
+  wailu koto < |pona| && !alo_ka {
+    ipu pona[koto] > pona[koto - 1] { alo_ka := tulue; posipa := koto; }
+    koto := koto + 1;
+  }
+}

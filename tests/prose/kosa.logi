@@ -1,0 +1,10 @@
+// 掛け算を、足し算だけで（二重のくり返しなし）
+mutosa kosa(pa_nu: numa, to_nu: numa) leta (le: numa)
+{
+  le := 0;
+  nekulo nokoli := to_nu;
+  wailu nokoli > 0 {
+    le := le + pa_nu;
+    nokoli := nokoli - 1;
+  }
+}

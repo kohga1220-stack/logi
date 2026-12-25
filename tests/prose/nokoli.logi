@@ -1,0 +1,8 @@
+// 7ずつ引いて、曜日の番号を出す
+mutosa ita(nu: numa) leta (nokoli: numa)
+{
+  nokoli := nu;
+  wailu nokoli >= 7 {
+    nokoli := nokoli - 7;
+  }
+}

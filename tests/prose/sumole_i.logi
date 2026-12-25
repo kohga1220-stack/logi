@@ -1,0 +1,8 @@
+// 目標より大きい、いちばん小さい2乗の数を探す
+mutosa sukua_tu(nu: numa) leta (le: numa)
+{
+  le := 0;
+  wailu le * le <= nu {
+    le := le + 1;
+  }
+}

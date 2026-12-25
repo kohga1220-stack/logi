@@ -1,0 +1,8 @@
+// 初めの日から続けて合格した日数
+mutosa pusi_koto(pona: semuna<numa>, totale: numa) leta (koto_leta: numa)
+{
+  koto_leta := 0;
+  wailu koto_leta < |pona| && pona[koto_leta] >= totale {
+    koto_leta := koto_leta + 1;
+  }
+}

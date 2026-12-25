@@ -1,0 +1,11 @@
+// 0より小さい点を 0 に直し、直した数を返す
+mutosa ni_pona(ole: semuna<numa>) leta (nue: semuna<numa>, koto_leta: numa)
+{
+  nue := ole;
+  koto_leta := 0;
+  nekulo i_ta := 0;
+  wailu i_ta < |nue| {
+    ipu nue[i_ta] < 0 { nue[i_ta] := 0; koto_leta := koto_leta + 1; }
+    i_ta := i_ta + 1;
+  }
+}

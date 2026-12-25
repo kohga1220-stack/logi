@@ -1,0 +1,3 @@
+wa_ano:
+|nue| pio seme tote |sa| + |ka| pulonu.
+kojuja(nue) pio seme tote kojuja(sa + ka) pulonu.

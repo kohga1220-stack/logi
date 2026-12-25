@@ -1,0 +1,4 @@
+tinu:
+pote epule i inute 0..|ole|, pote epule u inute 0..|ole|, ipu i pio moli sumole tanute u, ole[i] no pio moli lase tanute ole[u] asumu.
+|nue| pio seme tote |ole| + 1 pulonu.
+pote epule i inute 0..|nue|, pote epule u inute 0..|nue|, ipu i pio moli sumole tanute u, nue[i] no pio moli lase tanute nue[u] pulonu.

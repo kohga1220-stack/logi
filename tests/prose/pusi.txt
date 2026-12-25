@@ -1,0 +1,4 @@
+pusi_koto:
+ni no pio moli lase tanute koto_leta e koto_leta no pio moli lase tanute |pona| pulonu.
+pote epule i inute 0..koto_leta, pona[i] no pio moli sumole tanute totale pulonu.
+ipu koto_leta pio moli sumole tanute |pona|, pona[koto_leta] pio moli sumole tanute totale pulonu.

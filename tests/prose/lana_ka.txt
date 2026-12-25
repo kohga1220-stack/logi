@@ -1,0 +1,4 @@
+lana_ka:
+ipu alo_ka pio tulue, 1 no pio moli lase tanute posipa e posipa pio moli sumole tanute |pona| pulonu.
+ipu alo_ka pio tulue, pona[posipa] pio moli lase tanute pona[posipa - 1] pulonu.
+ipu alo_ka pio lone, pote epule i inute 1..|pona|, pona[i] no pio moli lase tanute pona[i - 1] pulonu.

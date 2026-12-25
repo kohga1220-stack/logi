@@ -365,3 +365,37 @@ def test_conditions_about_arrays(results):
     for truth, conditions in ARRAYS.items():
         for c in conditions:
             assert f" {marks['proven' if truth else 'unchecked']} jejo {c}\n" in text, c
+
+
+def nested(inner, sa="[1, 2]", ka="[2, 3, 1]"):
+    return MAIN.format(f"nekulo sa := {sa}; nekulo ka := {ka}; jejo epule i: 0..|sa| {{ {inner} }};")
+
+
+@pytest.mark.parametrize("inner, short", [
+    ("alo u: 0..|ka| { ka[u] == sa[i] }", True),
+    ("alo u: 0..|ka| { sa[i] == ka[u] }", True),
+    ("alo u: 1..|ka| { ka[u] == sa[i] }", False),              # 始まりが違う
+    ("alo u: 0..|sa| { ka[u] == sa[i] }", False),              # 別の配列の長さ
+    ("alo u: 0..|ka| { ka[u] == u }", False),                  # 比べる値が u で変わる
+    ("alo u: 0..|ka| { ka[u] != sa[i] }", False),
+    ("alo u: 0..|ka| { ka[u] == sa[i] && u > 0 }", False),
+])
+def test_membership_is_translated_only_when_it_means_the_same(inner, short):
+    text = translate(parse(nested(inner))).text
+    assert (" in ka)" in text) == short and ("exists" in text) != short
+
+
+def test_membership_outside_a_quantifier_stays_as_written():
+    source = MAIN.format("nekulo ka := [2, 3, 1]; jejo alo u: 0..|ka| { ka[u] == 3 };")
+    assert " in ka" not in translate(parse(source)).text
+
+
+@real
+@pytest.mark.parametrize("ka, holds", [("[2, 3, 1]", True), ("[2, 3]", False)])
+def test_membership_means_what_it_says(ka, holds, tmp_path):
+    dfy = tmp_path / "a.dfy"
+    source = nested("alo u: 0..|ka| { ka[u] == sa[i] }", ka=ka).replace("jejo", "jejo ka[0] == 2 && ka[|ka| - 1] == ka[|ka| - 1]; jejo sa[0] == 1 && sa[1] == 2; jejo")
+    if holds:
+        source = source.replace("jejo", "jejo ka[2] == 1; jejo", 1)
+    dfy.write_text(translate(parse(source)).text, encoding="utf-8")
+    assert dafny.verify(dfy).ok == holds

@@ -1,0 +1,9 @@
+// 並んだ列に、1つ入れても並んだまま
+mutosa tinu(ole: semuna<numa>, ka: numa) leta (nue: semuna<numa>)
+{
+  nekulo i_ta := 0;
+  wailu i_ta < |ole| && ole[i_ta] < ka {
+    i_ta := i_ta + 1;
+  }
+  nue := ole[..i_ta] + [ka] + ole[i_ta..];
+}

@@ -1,0 +1,3 @@
+seme_to:
+ipu alo_ka pio tulue, i ta sa[i - 1] pio seme tote sa[i] alo inute 1..|sa| pulonu.
+ipu alo_ka pio lone, pote epule i inute 1..|sa|, sa[i - 1] no pio seme tote sa[i] pulonu.

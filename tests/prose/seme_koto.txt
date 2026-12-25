@@ -1,0 +1,4 @@
+lase_nu:
+|ole| pio seme tote |nue| asumu.
+koto_leta pio seme tote lase_koto(ole, nue) pulonu.
+ni no pio moli lase tanute koto_leta e koto_leta no pio moli lase tanute |ole| pulonu.

@@ -1,0 +1,16 @@
+// 並んだ2つの表を、1つにまとめる
+mutosa wa_ano(sa: semuna<numa>, ka: semuna<numa>) leta (nue: semuna<numa>)
+{
+  nue := [];
+  nekulo pa_i := 0;
+  nekulo to_i := 0;
+  wailu pa_i < |sa| || to_i < |ka| {
+    ipu to_i == |ka| || (pa_i < |sa| && sa[pa_i] <= ka[to_i]) {
+      nue := nue + [sa[pa_i]];
+      pa_i := pa_i + 1;
+    } otepi {
+      nue := nue + [ka[to_i]];
+      to_i := to_i + 1;
+    }
+  }
+}

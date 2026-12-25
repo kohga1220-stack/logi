@@ -1,0 +1,10 @@
+// 最後に合格した人の場所。いなければ -1
+mutosa nete_pona(pona: semuna<numa>, totale: numa) leta (posipa: numa)
+{
+  posipa := -1;
+  nekulo koto := 0;
+  wailu koto < |pona| {
+    ipu pona[koto] >= totale { posipa := koto; }
+    koto := koto + 1;
+  }
+}
