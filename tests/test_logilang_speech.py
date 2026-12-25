@@ -187,3 +187,14 @@ def test_an_unread_assumption_is_never_dropped_in_silence():
     [(_, unread), (_, why)] = marks(f"a:\ni pio seme tote ni eo i pio seme tote 1 {A}.\nleta_numa no pio moli sumole tanute ni {P}.\n", source)
     assert "「eo」の前後が、つながりません" in unread
     assert why.startswith("2行目の仮定が読めないので、その仮定なしで調べた。間違い。動かすと破れる")
+
+
+@real
+def test_a_program_that_never_stops_is_named():
+    """番号を進め忘れたくり返し。「破れる例は見つからない」ではなく、止まらない引数を言う。"""
+    source = """mutosa koto(sa: semuna<numa>) leta (nue: numa) {
+  nue := 0;
+  wailu nue < |sa| { nue := nue + 0; }
+}"""
+    [(status, why)] = marks(f"koto:\nnue pio seme tote |sa| {P}.\n", source)
+    assert status == "unchecked" and why == "「koto」そのものが、長く動かしても終わらない（sa = [0] のとき）。止まらないのかもしれない。先にプログラムを見直す"

@@ -1,0 +1,20 @@
+// 名簿の数え上げ: 男女のような2つの印で分けて数えると、合わせて全員になる。割合（百分率）も出す
+lunaja kotola(sa: semuna<numa>, nu: numa): numa {
+  ipu |sa| == 0 { 0 } otepi { kotola(sa[..|sa| - 1], nu) + ipu sa[|sa| - 1] == nu { 1 } otepi { 0 } }
+}
+
+mutosa koto_nu(sa: semuna<numa>, nu: numa) leta (nue: numa)
+{
+  nue := 0;
+  nekulo koto := 0;
+  wailu koto < |sa| {
+    ipu sa[koto] == nu { nue := nue + 1; }
+    koto := koto + 1;
+  }
+}
+
+mutosa totala_koto(sa: semuna<numa>, nu: numa) leta (nue: numa)
+{
+  nekulo i_ta := koto_nu(sa, nu);
+  nue := 100 * i_ta / |sa|;
+}

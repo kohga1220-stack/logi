@@ -1,0 +1,12 @@
+// 3回続けて合格した所があるか。あれば、その最後の場所
+mutosa alo_nete(pona: semuna<numa>, totale: numa) leta (alo_ka: pemija, posipa: numa)
+{
+  alo_ka, posipa := lone, 0;
+  nekulo koto := 2;
+  wailu koto < |pona| {
+    ipu pona[koto - 2] >= totale && pona[koto - 1] >= totale && pona[koto] >= totale {
+      alo_ka, posipa := tulue, koto;
+    }
+    koto := koto + 1;
+  }
+}

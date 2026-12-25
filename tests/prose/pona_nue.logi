@@ -1,0 +1,10 @@
+// 全員に同じ点を足しても、順番（だれがだれより高いか）は変わらない
+mutosa pona_nue(pona: semuna<numa>, nu: numa) leta (nue: semuna<numa>)
+{
+  nue := pona;
+  nekulo koto := |pona|;
+  wailu koto > 0 {
+    koto := koto - 1;
+    nue[koto] := nue[koto] + nu;
+  }
+}

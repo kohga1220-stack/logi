@@ -1,0 +1,10 @@
+// 並んだ列をつなぐ: 名簿から番号の範囲を抜き出す
+mutosa teta_nue(sa: semuna<numa>, pa_i: numa, to_i: numa) leta (nue: semuna<numa>)
+{
+  nue := [];
+  nekulo koto := pa_i;
+  wailu koto < to_i {
+    nue := nue + [sa[koto]];
+    koto := koto + 1;
+  }
+}

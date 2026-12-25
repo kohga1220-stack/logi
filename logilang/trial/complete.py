@@ -90,8 +90,8 @@ def told(source, prose, table, words, spoken=None):
 
 
 def stuck(x):
-    """間違いとは言えないのに、証明できなかった文か。"""
-    return x.claim != "assumed" and x.expr is not None and x.status != "proven" and not x.line and "間違い" not in x.why
+    """間違いとも、中身が先に壊れているとも言えないのに、証明できなかった文か。"""
+    return x.claim != "assumed" and x.expr is not None and x.status != "proven" and not x.line and "間違い" not in x.why and "そのものが" not in x.why
 
 
 def fact_lines(source, proven, table):

@@ -188,6 +188,7 @@ def test_assignments_after_the_loop_are_traced_back():
     ("tinu", "aloi epule ju: 0..i_ta { ole[ju] < ka }"),                                     # くり返しの条件が、通りすぎた場所で言うこと
     ("inu", "aloi alo_ka ==> alo u: 0..pusi { ka[u] == sa[koto] }"),                         # 内側のくり返しが、いま見ているもの
     ("lase_sumole", "aloi pona[0] >= sumole_leta"),                                          # 「すべての」を、初めの1つだけに
+    ("lase_teta", "aloi epule i: i_ta..koto { nue[i] >= nue[posipa] }"),                     # 選択ソート。内側は、外側の番号から先だけ
     ("wa", "tekupo |sa| - pa_i + (|ka| - to_i)"),                                            # 減る値は、残りの和
 ])
 def test_programs_written_only_as_a_body_and_a_text(stem, line):

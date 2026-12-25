@@ -1,0 +1,17 @@
+// 点の幅: いちばん高い点と低い点を1つの手順で求め、別の手順で差を出し、合格の幅に収まるかを答える
+mutosa lase_to(pona: semuna<numa>) leta (lase_nu: numa, sumole_nu: numa)
+{
+  lase_nu, sumole_nu := pona[0], pona[0];
+  nekulo koto := 1;
+  wailu koto < |pona| {
+    ipu pona[koto] > lase_nu { lase_nu := pona[koto]; }
+    ipu pona[koto] < sumole_nu { sumole_nu := pona[koto]; }
+    koto := koto + 1;
+  }
+}
+
+mutosa sema_lase(pona: semuna<numa>, totale: numa) leta (alo_ka: pemija)
+{
+  nekulo lase_nu, sumole_nu := lase_to(pona);
+  alo_ka := lase_nu - sumole_nu <= totale;
+}
