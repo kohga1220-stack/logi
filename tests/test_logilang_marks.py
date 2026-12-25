@@ -110,6 +110,15 @@ def test_random_conditions_are_computed():
         assert value(text, env) is truth, text
 
 
+def test_elements_are_stored_at_the_old_index():
+    """右側も番号も、入れかえる前の値で計算する（Dafny への変換と同じ）。"""
+    source = """mutosa a(sa: semuna<numa>) leta (u_sa: semuna<numa>, i: numa) {
+      u_sa, i := sa, 0;
+      i, u_sa[i], u_sa[i + 1] := 1, u_sa[1], u_sa[0];
+    }"""
+    assert evaluate.Runner(parse(source)).call("a", [(5, 6, 7)]) == [(6, 5, 7), 1]
+
+
 def test_small_values_include_arrays():
     assert contracts.small("seq<int>", (1, 2, 1))[:5] == [(), (-1,), (0,), (1,), (-1, -1)]
     assert len(contracts.small("seq<bool>", (1, 2, 1))) == 1 + 2 + 4
