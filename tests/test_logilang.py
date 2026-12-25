@@ -132,6 +132,11 @@ if sys.argv[1] == "translate":
     out.mkdir()
     (out / "__main__.py").write_text("import pathlib; pathlib.Path({ran!r}).touch()")
     sys.exit(0)
+if sys.argv[-1].endswith("probes.dfy"):     # 「ここには来ない」は、どこも証明できない
+    for n, line in enumerate(pathlib.Path(sys.argv[-1]).read_text(encoding="utf-8").splitlines(), 1):
+        if "assert false" in line:
+            print({report!r}.replace('"line":1', f'"line":{{n}}'))
+    sys.exit(4)
 print({stdout!r})
 sys.exit({code})
 """
@@ -151,13 +156,17 @@ REPORT = ('{"type":"diagnostic","value":{"location":{"range":{"start":{"line":1,
     ("", 0, False),                                                      # 何も言わないのは合格ではない
     ("壊れた出力", 0, False),
 ])
-def test_python_runs_only_after_a_clean_verdict(tmp_path, monkeypatch, capfd, stdout, code, runs):
+@pytest.mark.parametrize("conditions", [True, False])                      # 条件が1つもなければ、印は止める役に立たない
+def test_python_runs_only_after_a_clean_verdict(tmp_path, monkeypatch, capfd, stdout, code, runs, conditions):
     ran = tmp_path / "ran"
     fake = tmp_path / "dafny"
-    fake.write_text(FAKE.format(python=sys.executable, ran=str(ran), stdout=stdout, code=code), encoding="utf-8")
+    fake.write_text(FAKE.format(python=sys.executable, ran=str(ran), stdout=stdout, code=code, report=REPORT), encoding="utf-8")
     fake.chmod(0o755)
     monkeypatch.setenv("LOGI_DAFNY", str(fake))
-    status = cli.main(["run", str(OK / "1_lase.logi")])
+    lines = (OK / "1_lase.logi").read_text(encoding="utf-8").splitlines(keepends=True)
+    source = tmp_path / "program.logi"
+    source.write_text("".join(x for x in lines if conditions or not x.lstrip().startswith(("kuawo", "jejo"))), encoding="utf-8")
+    status = cli.main(["run", str(source)])
     assert ran.exists() is runs
     assert (status == 0) is runs
     assert ("不合格" in capfd.readouterr().err) is not runs

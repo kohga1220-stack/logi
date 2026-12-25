@@ -17,10 +17,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import logilang_random  # noqa: E402
 
-from logilang import keywords  # noqa: E402
+from logilang import check, keywords  # noqa: E402
 from logilang import syntax as s  # noqa: E402
-from logilang.trial import check, parser  # noqa: E402
-from logilang.trial.evaluate import Budget, Runner, Undefined, Violation  # noqa: E402
+from logilang.evaluate import Budget, Runner, Undefined, Violation  # noqa: E402
+from logilang.parser import parse  # noqa: E402
+from logilang.to_dafny import translate  # noqa: E402
 
 ARGS = list(product((-7, -1, 0, 1, 2, 6), (-3, 0, 1, 5), (False, True), (False, True)))
 
@@ -43,11 +44,12 @@ def violated(program, args):
 def one(seed):
     source = logilang_random.claims(seed)
     for _ in range(6):
-        lines = {p.line for p in violated(parser.parse(source)[0], random.Random(seed).sample(ARGS, 24))}
+        lines = {p.line for p in violated(parse(source), random.Random(seed).sample(ARGS, 24))}
         source = "\n".join("" if n in lines else line for n, line in enumerate(source.split("\n"), 1))
+    table, program = keywords.load(), parse(source)
     with tempfile.TemporaryDirectory() as folder:
-        outcome = check.check(source, keywords.load(), folder)
-    bad = violated(outcome.program, ARGS)
+        outcome = check.check(program, translate(program, table), table, folder)
+    bad = violated(program, ARGS)
     lies = [c.pos for c, st in zip(outcome.conditions, outcome.statuses) if st == "proven" and c.pos in bad]
     return Counter(証明済み=outcome.statuses.count("proven"), 未確認=outcome.statuses.count("unchecked"),
                    決して来ない=len(outcome.unreached), 動かすと破れる=len(bad), 印の嘘=len(lies)), seed, lies

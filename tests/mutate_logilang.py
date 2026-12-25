@@ -1,4 +1,4 @@
-"""変換器をわざと壊して、試験が気づくかを見る（変異テスト）。pytest では動かない。手で動かす。
+"""変換器と印の決め方をわざと壊して、試験が気づくかを見る（変異テスト）。pytest では動かない。手で動かす。
 
   python tests/mutate_logilang.py [壊し方の名前の一部 …]   # 壊し方ごとに「Dafny なしで気づく / Dafny ありで気づく / 見逃す」を出す
 
@@ -15,16 +15,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 D, P, F = "logilang/to_dafny.py", "logilang/parser.py", "logilang/dafny.py"
-C, S, K = "logilang/trial/check.py", "logilang/trial/sentence.py", "logilang/trial/contracts.py"
+C, S, K = "logilang/check.py", "logilang/trial/sentence.py", "logilang/contracts.py"
 MUTANTS = [
     ("nijo を ensures にする", D, '{c.kind} ", c.pos', '{"ensures" if c.kind == "requires" else c.kind} ", c.pos'),
     ("kuawo を requires にする", D, '{c.kind} ", c.pos', '{"requires" if c.kind == "ensures" else c.kind} ", c.pos'),
     ("kuawo を捨てる", D, "        for c in clauses:\n            self.vars", '        for c in [c for c in clauses if c.kind != "ensures"]:\n            self.vars'),
-    ("kuawo を最初の1つだけにする", P, "out.append(s.Clause(t.kind, self.condition(t.kind, t.pos), t.pos))", 'e = self.expr(); out += [s.Clause(t.kind, e, t.pos)] * (t.kind != "ensures" or not any(c.kind == "ensures" for c in out))'),
+    ("kuawo を最初の1つだけにする", P, "out.append(s.Clause(t.kind, self.condition(t.kind, t.pos), t.pos))", 'e = self.condition(t.kind, t.pos); out += [s.Clause(t.kind, e, t.pos)] * (t.kind != "ensures" or not any(c.kind == "ensures" for c in out))'),
     ("nijo を捨てる", D, "        for c in clauses:\n            self.vars", '        for c in [c for c in clauses if c.kind != "requires"]:\n            self.vars'),
     ("aloi を捨てる", D, "        for c in clauses:\n            self.vars", '        for c in [c for c in clauses if c.kind != "invariant"]:\n            self.vars'),
-    ("jejo を assume にする", D, '"assert "', '"assume {:axiom} "'),
-    ("jejo を捨てる", D, '"assert "', '"assert true || "'),
+    ("jejo を assume にする", D, 'else "assert "', 'else "assume {:axiom} "'),
+    ("jejo を捨てる", D, 'else "assert "', 'else "assert true || "'),
     ("mowo の真偽を逆にする", D, """then "{self.table["true"]}" else "{self.table["false"]}")'""", """then "{self.table["false"]}" else "{self.table["true"]}")'"""),
     ("式の if の両側を入れ替える", P, "s.IfExpr(cond, then, other", "s.IfExpr(cond, other, then"),
     ("文の if の両側を入れ替える", P, "s.If(cond, then, other", "s.If(cond, other or [], then"),
@@ -45,7 +45,7 @@ MUTANTS = [
     ("終了コードを見ない", F, "done.returncode == 0 and not diagnostics", "not diagnostics"),
     ("報告の一覧を見ない", F, "done.returncode == 0 and not diagnostics", "done.returncode == 0"),
     ("時間切れを合格にする", F, r"0 errors\s*$", "0 errors"),
-    ("検証を飛ばして動かす", "logilang/__main__.py", "    if verdict.ok:", "    if True:"),
+    ("検証を飛ばして動かす", "logilang/__main__.py", "if not outcome.clean:", "if False:"),
     ("名前の衝突を許す", D, "if name in self.vars or name in self.items:", "if False:"),
     ("印: 失敗を呼んだ側に広げない", C, "reach[c.item] & broken", "c.item in broken"),
     ("印: 仮定を呼んだ側に広げない", C, "reach[c.item] & assuming", "c.item in assuming"),
@@ -54,7 +54,7 @@ MUTANTS = [
     ("印: 前提条件を証明済みにする", C, 'if c.kind == "requires" or', "if"),
     ("印: 関数の前提の矛盾を見ない", C, "needs = [c for c in m.clauses if c.kind == \"requires\"]", "needs = []"),
     ("印: 決して来ない場所を見ない", C, "c.pos not in arrived]", "False]"),
-    ("印: 探りを置く場所を1つ忘れる（ループの前）", C, "Probe([c.pos for c in st.clauses if c.kind == \"invariant\"], st.pos)", "Probe([], st.pos)"),
+    ("印: 探りを置く場所を1つ忘れる（ループの前）", C, "s.Probe([c.pos for c in st.clauses if c.kind == \"invariant\"], st.pos)", "s.Probe([], st.pos)"),
     ("印: 仮定があっても動かす", C, 'all(st == "proven" or c.kind == "requires"', "all(True"),
     ("文: e と o の強さを逆にする", S, '_join("||")), ("OR", ["AND"]', '_join("&&")), ("OR", ["AND"]'),
     ("文: no を落とす", S, 'return s.Unary("!", node, x.pos) if negated else node', "return node"),
@@ -84,7 +84,7 @@ def run(mutant):
         target.write_text(text.replace(old, new), encoding="utf-8")
         without = {**os.environ, "PATH": os.pathsep.join(p for p in os.environ["PATH"].split(os.pathsep)
                                                        if not (Path(p) / "dafny").exists())}
-        test = "test_logilang_trial" if "/trial/" in path else "test_logilang"
+        test = {S: "test_logilang_trial", C: "test_logilang_marks", K: "test_logilang_marks"}.get(path, "test_logilang")
         if not survives(folder, without, test):
             return label, "Dafny なしで気づく"
         return label, "見逃す" if survives(folder, dict(os.environ), test) else "Dafny ありで気づく"
@@ -93,10 +93,11 @@ def run(mutant):
 def main():
     if not shutil.which("dafny"):
         sys.exit("dafny が要ります")
+    results = []
     with ThreadPoolExecutor(3) as pool:
-        results = list(pool.map(run, [m for m in MUTANTS if not sys.argv[1:] or any(w in m[0] for w in sys.argv[1:])]))
-    for label, verdict in results:
-        print(f"{verdict}\t{label}")
+        for label, verdict in pool.map(run, [m for m in MUTANTS if not sys.argv[1:] or any(w in m[0] for w in sys.argv[1:])]):
+            results.append((label, verdict))
+            print(f"{verdict}\t{label}", flush=True)
     return 1 if any(v.startswith(("見逃す", "壊せない")) for _, v in results) else 0
 
 

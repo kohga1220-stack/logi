@@ -67,7 +67,7 @@ def contract_counts():
             text = " ".join(t.text for t in self.tokens[start:self.i])
             seen.setdefault(text, self.last_sentence)
             return node
-    for path in sorted(compare.EXAMPLES.glob("*/*.logi")):
+    for path in compare.samples():
         Recorder(compare.to_sentences(path.read_text(encoding="utf-8"))[0]).program()
     for text, tokens in seen.items():
         yield text, len(sentence.readings(tokens, sentence.UNDECIDED)), len(sentence.readings(tokens, sentence.DECIDED))

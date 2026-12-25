@@ -14,49 +14,13 @@
 """
 
 import copy
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
-from .. import dafny, to_dafny
-from .. import syntax as s
-from . import parser
-
-
-@dataclass
-class Probe:
-    """「ここには来ない」を尋ねる場所。targets は、ここに来ることを確かめたい条件の位置。"""
-    targets: list
-    pos: object
-
-
-class Translator(to_dafny.Translator):
-    def translate(self):
-        self.probes = []            # [(行, targets)]
-        self.spans = {}
-        return super().translate()
-
-    def method(self, m):
-        start = self.line
-        super().method(m)
-        self.spans[m.name] = (start, self.line)
-
-    def function(self, f):
-        start = self.line
-        super().function(f)
-        self.spans[f.name] = (start, self.line)
-
-    def statement(self, st, indent):
-        if isinstance(st, Probe):
-            self.probes.append((self.line, st.targets))
-            self.put("if * { assert false; }\n", st.pos)        # 分かれ道の片方だけで尋ねるので、先の証明に影響しない
-        elif isinstance(st, parser.Assume):
-            self.want(st.expr, "bool", "仮定する条件")
-            self.put("assume {:axiom} ", st.pos)
-            self.expr(st.expr)
-            self.put(";\n", st.pos)
-        else:
-            super().statement(st, indent)
+from . import dafny, to_dafny
+from . import syntax as s
 
 
 def with_probes(program):
@@ -69,38 +33,39 @@ def with_probes(program):
         out = []
         for st in body:
             if isinstance(st, s.Assert):
-                out.append(Probe([st.pos], st.pos))
+                out.append(s.Probe([st.pos], st.pos))
             elif isinstance(st, s.While):
-                out.append(Probe([c.pos for c in st.clauses if c.kind == "invariant"], st.pos))
+                out.append(s.Probe([c.pos for c in st.clauses if c.kind == "invariant"], st.pos))
                 st.body = walk(st.body, ending)
             elif isinstance(st, s.If):
                 st.then = walk(st.then, ending)
                 st.other = st.other and walk(st.other, ending)
             elif isinstance(st, s.Return):
-                out.append(Probe(ending, st.pos))
+                out.append(s.Probe(ending, st.pos))
             out.append(st)
         return out
     for m in list(program.items):
         if isinstance(m, s.Function):
             ending = [c.pos for c in m.clauses if c.kind == "ensures"]
             needs = [c for c in m.clauses if c.kind == "requires"]
-            program.items.append(s.Method(f"q'{m.name}", m.params, [], needs, [Probe(ending, m.pos)], m.pos, m.pos))
+            program.items.append(s.Method(f"q'{m.name}", m.params, [], needs, [s.Probe(ending, m.pos)], m.pos, m.pos))
         else:
             ending = [c.pos for c in m.clauses if c.kind == "ensures"]
             m.body = walk(m.body, ending)
             if not (m.body and isinstance(m.body[-1], s.Return)):
-                m.body.append(Probe(ending, m.end))
+                m.body.append(s.Probe(ending, m.end))
     return program
 
 
-def reached(program, table, folder):
+def reached(program, table):
     """そこに来ることがある、と確かめられた条件の位置。"""
-    t = Translator(with_probes(program), table)
-    dfy = Path(folder) / "probes.dfy"
-    dfy.write_text(t.translate().text, encoding="utf-8")
-    verdict = dafny.verify(dfy, ["--error-limit", "0"])
+    result = to_dafny.translate(with_probes(program), table)
+    with tempfile.TemporaryDirectory() as folder:
+        dfy = Path(folder) / "probes.dfy"
+        dfy.write_text(result.text, encoding="utf-8")
+        verdict = dafny.verify(dfy, ["--error-limit", "0"])
     lines = {d.line for d in verdict.diagnostics if "assertion might not hold" in d.message}
-    return {pos for line, targets in t.probes if line in lines for pos in targets}
+    return {pos for line, targets in result.probes if line in lines for pos in targets}
 
 
 def called(node):
@@ -132,12 +97,12 @@ def reachable(program):
 
 @dataclass
 class Outcome:
-    program: object
     conditions: list
     statuses: list            # conditions と同じ順の印
     result: object            # 変換した Dafny
     verdict: object
     unreached: list           # 報告はなかったが、決して来ない場所にあった条件
+    dfy: Path
 
     @property
     def lies(self):
@@ -145,22 +110,27 @@ class Outcome:
         return [(c, st) for c, st in zip(self.conditions, self.statuses) if c.claim == "proven" and st != "proven"]
 
     @property
-    def runnable(self):
-        """動かしてよいのは、検証に通り、仮定した条件が1つもなく、印の偽りもないとき。"""
-        return (self.verdict.ok and not self.lies and self.result.has_main
+    def assumed(self):
+        """証明の代わりに仮定した条件（前提条件は除く）。"""
+        return [c for c, st in zip(self.conditions, self.statuses) if st == "assumed" and c.kind != "requires"]
+
+    @property
+    def clean(self):
+        """動かしてよいか。検証に通り、すべて証明済みで（前提条件は除く）、印の偽りもないとき。"""
+        return (self.verdict.ok and not self.lies
                 and all(st == "proven" or c.kind == "requires" for c, st in zip(self.conditions, self.statuses)))
 
 
-def judge(program, conditions, spans, verdict):
+def judge(program, spans, verdict):
     """条件ごとの印。verdict は dafny.verify の結果。"""
     reach = reachable(program)
     located = [d for d in verdict.diagnostics if d.line is not None]
     broken = {name for name, (a, b) in spans.items() if any(a <= d.line < b for d in located)}
     everywhere = not verdict.ok and (len(located) < len(verdict.diagnostics) or not broken
                                      or any(not any(a <= d.line < b for a, b in spans.values()) for d in located))
-    assuming = {c.item for c in conditions if c.kind == "assert" and c.claim == "assumed"}
+    assuming = {c.item for c in program.conditions if c.kind == "assert" and c.claim == "assumed"}
     out = []
-    for c in conditions:
+    for c in program.conditions:
         if c.kind == "requires" or (c.kind == "assert" and c.claim == "assumed"):
             out.append("assumed")
         elif everywhere or reach[c.item] & broken:
@@ -172,20 +142,18 @@ def judge(program, conditions, spans, verdict):
     return out
 
 
-def check(source, table, folder):
-    program, conditions = parser.parse(source, table)
-    translator = Translator(program, table)
-    result = translator.translate()
+def check(program, result, table, folder):
+    """result（program を変換した Dafny）を folder に書いて検証し、条件ごとの印を決める。"""
     dfy = Path(folder) / "program.dfy"
     dfy.write_text(result.text, encoding="utf-8")
     with ThreadPoolExecutor(2) as pool:
         verdict = pool.submit(dafny.verify, dfy)
-        arrived = pool.submit(reached, program, table, folder)
-        verdict, arrived = verdict.result(), arrived.result()
-    statuses = judge(program, conditions, translator.spans, verdict)
-    unreached = [c for c, st in zip(conditions, statuses) if st == "proven" and c.pos not in arrived]
-    statuses = ["unchecked" if c in unreached else st for c, st in zip(conditions, statuses)]
-    return Outcome(program, conditions, statuses, result, verdict, unreached)
+        arrived = pool.submit(reached, program, table) if program.conditions else None
+        verdict, arrived = verdict.result(), arrived.result() if arrived else set()
+    statuses = judge(program, result.spans, verdict)
+    unreached = [c for c, st in zip(program.conditions, statuses) if st == "proven" and c.pos not in arrived]
+    statuses = ["unchecked" if c in unreached else st for c, st in zip(program.conditions, statuses)]
+    return Outcome(program.conditions, statuses, result, verdict, unreached, dfy)
 
 
 def write_marks(source, conditions, statuses, words):

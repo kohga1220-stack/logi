@@ -19,6 +19,8 @@ class Result:
     text: str
     has_main: bool
     marks: list       # [((Dafny の行, 桁), Logi の Pos)]。行は1始まり、桁は0始まり
+    spans: dict       # 手順・関数の名前 → (始まりの行, 終わりの次の行)
+    probes: list      # [(行, 条件の位置の一覧)]。Probe を書いた行
 
     def source_pos(self, line, character):
         """Dafny の位置（行は1始まり、桁は0始まり）→ Logi の位置。"""
@@ -31,6 +33,7 @@ class Translator:
         self.program, self.table = program, table
         self.type_word = {"int": table["int"], "bool": table["bool"]}
         self.parts, self.marks = [], []
+        self.spans, self.probes = {}, []
         self.line, self.col = 1, 0
         self.items = {}
         self.vars = {}          # いま見える名前 → (型, 代入できるか)
@@ -162,9 +165,10 @@ class Translator:
                     raise LogiError(f"「{item.name}」は実行の入口なので、引数・結果・前提条件のない {self.table['method']} にします",
                                     item.pos)
         for item in self.program.items:
-            self.vars = {}
+            self.vars, start = {}, self.line
             self.method(item) if isinstance(item, s.Method) else self.function(item)
-        return Result("".join(self.parts), main is not None, self.marks)
+            self.spans[item.name] = (start, self.line)
+        return Result("".join(self.parts), main is not None, self.marks, self.spans, self.probes)
 
     def params(self, params, assignable):
         self.put("(")
@@ -291,9 +295,12 @@ class Translator:
             self.put(indent + "}\n", st.pos)
         elif isinstance(st, s.Assert):
             self.want(st.expr, "bool", "確認する条件")
-            self.put("assert ", st.pos)
+            self.put("assume {:axiom} " if isinstance(st, s.Assume) else "assert ", st.pos)
             self.expr(st.expr)
             self.put(";\n", st.pos)
+        elif isinstance(st, s.Probe):
+            self.probes.append((self.line, st.targets))
+            self.put("if * { assert false; }\n", st.pos)        # 分かれ道の片方だけで尋ねるので、先の証明に影響しない
         elif isinstance(st, s.Print):
             self.put("print ", st.pos)
             for i, v in enumerate(st.values):

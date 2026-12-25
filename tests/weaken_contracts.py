@@ -1,19 +1,24 @@
 """正しい例題から、結果の条件を1つずつ消して、契約の点検が気づくかを見る。
 
-  python -m logilang.trial.weaken_contracts     # Dafny を25回動かす（10秒ほど）
+  python tests/weaken_contracts.py     # Dafny を25回動かす（10秒ほど）
 
 「報告なし」は、結果が1つに決まることを Dafny が証明できたという意味（消した条件は、残りの条件から導ける）。
 """
 
+import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
-from .. import keywords
-from . import compare, contracts, parser
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from logilang import contracts, keywords  # noqa: E402
+from logilang.parser import parse  # noqa: E402
+
+EXAMPLES = Path(__file__).resolve().parent.parent / "logilang" / "examples"
 
 
 def jobs():
-    for path in sorted((compare.EXAMPLES / "ok").glob("*.logi")):
+    for path in sorted((EXAMPLES / "ok").glob("*.logi")):
         source = path.read_text(encoding="utf-8")
         yield path.stem, "もとのまま", source
         lines = source.splitlines(keepends=True)
@@ -25,7 +30,7 @@ def jobs():
 def look(job):
     table = keywords.load()
     with tempfile.TemporaryDirectory() as folder:
-        return *job[:2], contracts.inspect(parser.parse(job[2], table)[0], table, folder)
+        return *job[:2], contracts.inspect(parse(job[2], table), table, folder)
 
 
 if __name__ == "__main__":
