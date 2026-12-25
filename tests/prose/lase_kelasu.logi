@@ -1,0 +1,28 @@
+// 2つのクラスを合わせた、いちばん高い点。3段の呼び出し
+mutosa lase_tu(pa_nu: numa, to_nu: numa) leta (lase_leta: numa)
+{
+  lase_leta := pa_nu;
+  ipu to_nu > pa_nu { lase_leta := to_nu; }
+}
+
+mutosa lase_pona(pona: semuna<numa>) leta (pona_leta: numa)
+{
+  pona_leta := pona[0];
+  nekulo koto := 1;
+  wailu koto < |pona| {
+    pona_leta := lase_tu(pona_leta, pona[koto]);
+    koto := koto + 1;
+  }
+}
+
+mutosa lase_kelasu(pa_pona: semuna<numa>, to_pona: semuna<numa>) leta (kelasu_leta: numa)
+{
+  nekulo pa_lase := lase_pona(pa_pona);
+  nekulo to_lase := lase_pona(to_pona);
+  kelasu_leta := lase_tu(pa_lase, to_lase);
+}
+
+mutosa tesuto()
+{
+  nekulo leta_a := lase_kelasu([60, 85, 70], [90, 40]);
+}

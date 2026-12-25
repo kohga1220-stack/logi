@@ -238,7 +238,7 @@ def advise(program, table, spoken, unknown, known_of, search):
     """契約から証明できない文について、文が間違っているのか、契約に書いていないだけなのかを言い分ける。"""
     methods = {m.name: m for m in program.items if isinstance(m, s.Method)}
     types, tries, asked = to_dafny.translate(program, table).types, Questions(program, table), []
-    endless, missing = set(), {}
+    endless, missing, loose = set(), {}, {}
     for x in unknown:
         m, here = methods[x.method], Pos(0, len(asked) + 1)           # 0行目は、プログラムにはない
         goal, needs = plain(x.expr), {unparse(c.expr, table) for c in m.clauses if c.kind == "requires"}
@@ -249,6 +249,8 @@ def advise(program, table, spoken, unknown, known_of, search):
         longer = replace(m, clauses=m.clauses + [s.Clause("ensures", goal, here)])
         found = diagnose.look(replace(program, items=[longer if i is m else i for i in program.items]), longer, types[m.name])
         asked.append((x, found if found.kind == "間違い" else None, here, goal))
+        if found.kind == "条件が弱い" and found.trace:
+            loose[id(x)] = found
         if found.kind == "止まらない":
             endless.add(x.method)
         if found.kind == "間違い" and found.pos == here:            # 一部の引数でだけ間違うなら、前提条件の書き忘れかもしれない
@@ -266,7 +268,7 @@ def advise(program, table, spoken, unknown, known_of, search):
     def place_of(here):
         return next((p for p in ("last", "first") if tries.proved(f"q'{here.col}{p}")), None)
     # 1つずつでは通らない文も、ほかの行の後ろに置くと通ることがある（添え字の範囲を、ほかの行が言っているとき）
-    together, fine = Questions(program, table), {}
+    together, fine, skipped = Questions(program, table), {}, set()
     for name in dict.fromkeys(x.method for x, found, here, _ in asked if not found and not place_of(here)):
         m, mine = methods[name], [(here, goal) for x, found, here, goal in asked if x.method == name and not found]
         clauses = [s.Clause("ensures", goal, here) for here, goal in sorted(mine, key=lambda g: not place_of(g[0]))]
@@ -286,6 +288,11 @@ def advise(program, table, spoken, unknown, known_of, search):
         with ThreadPoolExecutor() as pool:                      # ほとんどの時間は Dafny を待っているので、手順ごとに並べて探す
             found_all = pool.map(lambda job: invariants.suggest(job[1], job[2], types[job[0]], table), hard)
             fine.update({job[0]: found for job, found in zip(hard, found_all) if found is not None})
+        for name, changed, longer in [job for job in hard if job[0] not in fine]:
+            chosen, found = some_of(changed, longer, [here for x, bad, here, _ in asked if x.method == name and not bad and not place_of(here)], types[name], table)
+            if chosen:
+                fine[name] = found
+                skipped |= {id(x) for x, _, here, _ in asked if x.method == name and here not in chosen}
     for x, found, here, goal in asked:
         m = methods[x.method]
         place = place_of(here)
@@ -304,7 +311,7 @@ def advise(program, table, spoken, unknown, known_of, search):
         elif place:
             x.line, x.place = f"{table['ensures']} {unparse(goal, table)}", place
             x.why = f"契約に書いていないだけ。「{m.name}」の結果の条件の{ {'last': '最後', 'first': '最初'}[place] }に次の1行を足すと、検証を通る: {table['ensures']} {unparse(goal, table)}"
-        elif x.method in fine:
+        elif x.method in fine and id(x) not in skipped:
             x.line = f"{table['ensures']} {unparse(goal, table)}"
             more, x.loops = "と、くり返しの不変条件（下に示す）" if fine[x.method] else "", fine[x.method]
             x.why = (f"契約に書いていないだけ。「{m.name}」の結果の条件の最後に、ほかの文の行{more}と一緒に次の1行を足すと、検証を通る: "
@@ -313,6 +320,31 @@ def advise(program, table, spoken, unknown, known_of, search):
             example = allowed(program, m, known_of[x.method], x.expr, table)
             x.why += f"。例: {example} のとき、契約は守られているのに、この文は成り立たない" if example else ""
             x.why += "。動かして破れる例は見つからないが、契約に足しても証明は通らない"
+            for _, text, values in loose[id(x)].trace if id(x) in loose else []:
+                if "手順「" in text:                                  # 呼んだ手順について、文章が言い足りない
+                    given = "、".join(f"{p.name} = {contracts.show_value(v, table)}" for p, v in zip(m.params, loose[id(x)].args))
+                    seen = "、".join(f"{n} = {contracts.show_value(v, table)}" for n, v in values.items())
+                    x.why += f"。呼んだ{text.split('の契約')[0]}について、文が足りないのかもしれない: {given} のとき、{seen} でもよいことになっている"
+
+
+def some_of(program, method, marks, types, table):
+    """全部の文は一緒に証明できないとき、できる文だけを選ぶ。marks: 文から来た条件の目印の位置。戻り値は (選んだ目印, 不変条件の案)。
+
+    1文だけを足した手順でそれぞれ探し、見つかった分を合わせて、もう一度確かめる。合わせて通らなければ、最初の1文だけにする。"""
+    def only(chosen):
+        less = replace(method, clauses=[c for c in method.clauses if c.pos not in marks or c.pos in chosen])
+        return replace(program, items=[less if i is method else i for i in program.items]), less
+    if len(marks) < 2:
+        return [], []
+    with ThreadPoolExecutor() as pool:
+        found = list(pool.map(lambda mark: invariants.suggest(*only([mark]), types, table), marks))
+    good = [(mark, ideas) for mark, ideas in zip(marks, found) if ideas is not None]
+    union = {(id(i.loop), i.where, unparse(i.expr)): i for _, ideas in good for i in ideas}.values()
+    union = [replace(i, pos=Pos(0, n)) for n, i in enumerate(sorted(union, key=lambda i: not invariants.early(i)), 1)]
+    chosen = [mark for mark, _ in good]
+    if len(good) > 1 and invariants.confirmed(*only(chosen), union, table):
+        return chosen, union
+    return ([good[0][0]], good[0][1]) if good else ([], [])
 
 
 OPPOSITE = {"<": ">=", ">=": "<", ">": "<=", "<=": ">", "==": "!=", "!=": "=="}

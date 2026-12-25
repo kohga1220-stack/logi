@@ -1,0 +1,15 @@
+// 合格者の数と、全員が合格か（わざと間違えてある: >= のはずが >）。文章は koto_pona.txt
+lunaja koto(sa: semuna<numa>, ka: numa): numa {
+  ipu |sa| == 0 { 0 } otepi { koto(sa[..|sa| - 1], ka) + (ipu sa[|sa| - 1] >= ka { 1 } otepi { 0 }) }
+}
+
+mutosa koto_pona(pona: semuna<numa>, totale: numa) leta (koto_leta: numa, epule_leta: pemija)
+{
+  koto_leta := 0;
+  nekulo posipa := 0;
+  wailu posipa < |pona| {
+    ipu pona[posipa] > totale { koto_leta := koto_leta + 1; }
+    posipa := posipa + 1;
+  }
+  epule_leta := koto_leta == |pona|;
+}

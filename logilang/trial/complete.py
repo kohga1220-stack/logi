@@ -16,8 +16,10 @@ from .parser import parse
 
 def insert(source, lines):
     """lines: [(位置, 行の一覧, 後ろか)]。位置の「{」や条件の前に、行を足す。後ろなら、位置の括弧のすぐ後に足す。"""
-    text = source.split("\n")
-    for pos, new, behind in sorted(lines, key=lambda x: (x[0].line, x[0].col, x[2]), reverse=True):       # 後ろから足すと、前の位置がずれない
+    text, places = source.split("\n"), {}
+    for pos, new, behind in lines:                                                          # 同じ場所に足すものは、渡した順に並べる
+        places.setdefault((pos.line, pos.col, behind), (pos, [], behind))[1].extend(new)
+    for pos, new, behind in [places[k] for k in sorted(places, reverse=True)]:              # 後ろから足すと、前の位置がずれない
         cut = pos.col - 1 + behind
         before, after = text[pos.line - 1][:cut], text[pos.line - 1][cut:]
         margin = before[:len(before) - len(before.lstrip())] or ""
@@ -48,9 +50,26 @@ def complete(source, prose, table, words):
         if needs:
             first = min((c.pos for c in m.clauses), key=lambda p: (p.line, p.col), default=m.start)
             lines.append((first, needs, False))
-    source = insert(source, lines)
+    source, spoken = insert(source, lines), None
+    calls = {m.name: set(check.called(m.body)) & {i.name for i in program.items if isinstance(i, s.Method)} - {m.name}
+             for m in program.items if isinstance(m, s.Method)}
+    for _ in calls or [None]:
+        judged = speech.judge(parse(source, table), table, prose, words)
+        lines = written(parse(source, table), judged, table)
+        source = insert(source, lines)
+        spoken = [old if old.line else new for old, new in zip(spoken or judged, judged)]
+        # ほかの手順を呼ぶ手順は、呼ばれる側の契約ができてから、もう一度調べる
+        if not lines or not any(calls.get(x.method) for x in spoken if x.claim != "assumed" and x.status != "proven" and not x.line):
+            break
     program = parse(source, table)
-    spoken, lines = speech.judge(program, table, prose, words), []
+    with tempfile.TemporaryDirectory() as folder:
+        outcome = check.check(program, to_dafny.translate(program, table), table, folder)
+    return source, spoken, outcome
+
+
+def written(program, spoken, table):
+    """文から、足す行。[(位置, 行の一覧, 後ろか)]。"""
+    lines = []
     for m in [i for i in program.items if isinstance(i, s.Method)]:
         mine = [x for x in spoken if x.method == m.name and x.line]
         front = [x.line for x in mine if x.place == "first"]
@@ -62,15 +81,15 @@ def complete(source, prose, table, words):
             lines.append((m.start, back, False))
         loops = next((x.loops for x in mine if x.loops), [])
         for loop in {id(i.loop): i.loop for i in loops}.values():
+            first = min((c.pos for c in loop.clauses), key=lambda p: (p.line, p.col), default=loop.start)
+            ranges = [invariants.line(i, table) for i in loops if i.loop is loop and invariants.early(i)]
+            if ranges:
+                lines.append((first, ranges, False))
             for where, pos in (("invariant", loop.start), ("decreases", loop.start), ("inside", loop.start), ("after", loop.end)):
-                found = [invariants.line(i, table) for i in loops if i.loop is loop and i.where == where]
+                found = [invariants.line(i, table) for i in loops if i.loop is loop and i.where == where and not invariants.early(i)]
                 if found:
                     lines.append((pos, found, where in ("inside", "after")))
-    source = insert(source, lines)
-    program = parse(source, table)
-    with tempfile.TemporaryDirectory() as folder:
-        outcome = check.check(program, to_dafny.translate(program, table), table, folder)
-    return source, spoken, outcome
+    return lines
 
 
 def unsaid(source, prose, table, words):

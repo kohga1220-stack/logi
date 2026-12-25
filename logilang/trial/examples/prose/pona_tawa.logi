@@ -1,0 +1,27 @@
+// いちばん高い点と低い点の差。ほかの手順を呼ぶ例。契約は、同じ名前の .txt の文章から作る。
+mutosa lase_pona(pona: semuna<numa>) leta (lase_leta: numa)
+{
+  lase_leta := pona[0];
+  nekulo koto := 1;
+  wailu koto < |pona| {
+    ipu pona[koto] > lase_leta { lase_leta := pona[koto]; }
+    koto := koto + 1;
+  }
+}
+
+mutosa sumole_pona(pona: semuna<numa>) leta (sumole_leta: numa)
+{
+  sumole_leta := pona[0];
+  nekulo koto := 1;
+  wailu koto < |pona| {
+    ipu pona[koto] < sumole_leta { sumole_leta := pona[koto]; }
+    koto := koto + 1;
+  }
+}
+
+mutosa pona_tawa(pona: semuna<numa>) leta (tawa_leta: numa)
+{
+  nekulo lase_a := lase_pona(pona);
+  nekulo sumole_a := sumole_pona(pona);
+  tawa_leta := lase_a - sumole_a;
+}

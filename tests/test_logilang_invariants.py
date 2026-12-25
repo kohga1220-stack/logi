@@ -14,7 +14,8 @@ from logilang.to_dafny import translate
 from logilang.trial import complete, parser, speech
 from logilang.unparse import unparse
 
-EXAMPLES = Path(__file__).resolve().parent.parent / "logilang" / "examples" / "ok"
+ROOT = Path(__file__).resolve().parent.parent
+EXAMPLES = ROOT / "logilang" / "examples" / "ok"
 LOOPS = Path(__file__).resolve().parent / "loops"
 TABLE, WORDS = keywords.load(), keywords.load_marks()
 real = pytest.mark.skipif(shutil.which("dafny") is None, reason="dafny が入っていない")
@@ -75,7 +76,7 @@ def test_lines_go_before_the_brace():
     source = "mutosa a(i: numa) {\n  wailu i < 3 { }\n}\nmutosa u()\n  nijo tulue\n{\n}"
     program = parse(source)
     [loop] = [x for x in program.items[0].body]
-    lines = [(program.items[0].start, ["kuawo 1 < 2"], False), (loop.start, ["aloi 0 < 1", "aloi 0 < 2"], False),
+    lines = [(program.items[0].start, ["kuawo 1 < 2"], False), (loop.start, ["aloi 0 < 1"], False), (loop.start, ["aloi 0 < 2"], False),
              (loop.start, ["jejo 3 < 4;"], True), (loop.end, ["jejo 4 < 5;"], True), (program.items[1].start, ["kuawo 2 < 3"], False)]
     made = complete.insert(source, lines)
     assert made == ("mutosa a(i: numa)\n  kuawo 1 < 2\n{\n  wailu i < 3\n    aloi 0 < 1\n    aloi 0 < 2\n  {\n    jejo 3 < 4;\n    }\n  jejo 4 < 5;\n}\n"
@@ -121,3 +122,62 @@ def test_a_decreasing_value_is_found():
     program, method, types, _ = pieces("\n".join("" if n > 9 and "tekupo" in line or "aloi" in line else line for n, line in enumerate(lines)), "seme_tipito_leta")
     found = [invariants.line(i, TABLE) for i in invariants.suggest(program, method, types, TABLE)]
     assert found[-1] == "tekupo lemeno_numa + leta_numa" and sum("tekupo" in x for x in found) == 1
+
+
+@real
+def test_half_written_invariants_are_kept_and_completed():
+    """もう書いてある不変条件の、番号の範囲を使う案も試せる（範囲を言う条件が、案より前に来る）。"""
+    lines = (EXAMPLES / "11_lase_pona.logi").read_text(encoding="utf-8").split("\n")
+    kept = [line for line in lines if "aloi epule" not in line]
+    assert len(kept) == len(lines) - 1
+    program, method, types, _ = pieces("\n".join(kept), "lase_pona")
+    assert [invariants.line(i, TABLE) for i in invariants.suggest(program, method, types, TABLE)] == [
+        "aloi epule posipa: 0..koto { pona_semuna[posipa] <= lase_numa }"]
+
+
+@real
+def test_a_text_about_procedures_that_call_each_other():
+    """呼ばれる手順の契約を先に作り、呼ぶ手順を後から証明する。足りない文があれば、どの手順の話かを言う。"""
+    folder = ROOT / "logilang" / "trial" / "examples" / "prose"
+    source, prose = [(folder / f"pona_tawa.{x}").read_text(encoding="utf-8") for x in ("logi", "txt")]
+    made, spoken, outcome = complete.complete(source, prose, TABLE, WORDS)
+    assert outcome.verdict.ok and all(x.claim == "assumed" or x.line for x in spoken)
+    assert "kuawo epule i: 0..|pona|, u: 0..|pona| { pona[i] - pona[u] <= tawa_leta }" in made
+    less = "\n".join(line for line in prose.split("\n") if not ("pote epule i" in line and "lase_leta" in line))
+    _, spoken, outcome = complete.complete(source, less, TABLE, WORDS)
+    assert outcome.verdict.ok
+    [x] = [x for x in spoken if x.claim != "assumed" and not x.line]
+    assert "呼んだ手順「lase_pona」について、文が足りないのかもしれない" in x.why
+
+
+def from_prose(stem, text="koto_pona"):
+    folder = ROOT / "tests" / "prose"
+    return complete.complete((folder / f"{stem}.logi").read_text(encoding="utf-8"), (folder / f"{text}.txt").read_text(encoding="utf-8"), TABLE, WORDS)
+
+
+@real
+def test_a_value_decided_after_the_loop():
+    """結果がくり返しのあとの代入で決まるとき、その代入を逆にたどった言い方で、不変条件を探す。"""
+    made, spoken, outcome = from_prose("koto_pona")
+    assert outcome.verdict.ok and all(x.line for x in spoken)
+    assert "aloi koto_leta == posipa ==> epule i: 0..posipa { pona[i] >= totale }" in made
+
+
+@real
+def test_one_wrong_sentence_does_not_drop_the_others():
+    _, spoken, outcome = from_prose("koto_pona_moli")
+    assert outcome.verdict.ok and "間違い。動かすと破れる: pona = [0]、totale = 0" in spoken[0].why
+    assert [bool(x.line) for x in spoken] == [False, True, True]
+
+
+def test_assignments_after_the_loop_are_traced_back():
+    source = """mutosa ano(sa: semuna<numa>) leta (e: numa, u: numa) kuawo e >= 0 {
+      nekulo koto := 0; u := 0;
+      wailu koto < |sa| { koto := koto + 1; }
+      ipu koto > 3 { u := koto; } otepi { u := 1; }
+      e, u := u + 1, koto; }"""
+    program = parse(source)
+    [method] = program.items
+    loop = next(x for x in method.body if isinstance(x, s.While))
+    said = [unparse(g) for g in invariants.before_tail(program, method, loop, method.clauses[0].expr)]
+    assert said == ["e >= 0", "koto > 3 ==> koto + 1 >= 0", "!(koto > 3) ==> 1 + 1 >= 0"]

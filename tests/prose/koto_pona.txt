@@ -1,0 +1,4 @@
+koto_pona:
+koto_leta pio seme tote koto(pona, totale) pulonu.
+koto_leta no pio moli lase tanute |pona| pulonu.
+ipu epule_leta pio tulue, pote epule i inute 0..|pona|, pona[i] no pio moli sumole tanute totale pulonu.

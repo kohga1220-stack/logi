@@ -1,0 +1,24 @@
+// 出席の記録。続けて休んだ日数の、いちばん長いもの
+mutosa lase_alo(alo_ka: semuna<pemija>) leta (lase_leta: numa)
+{
+  lase_leta := 0;
+  nekulo ima := 0;
+  nekulo i_ta := 0;
+  wailu i_ta < |alo_ka| {
+    ipu alo_ka[i_ta] { ima := 0; } otepi { ima := ima + 1; }
+    ipu ima > lase_leta { lase_leta := ima; }
+    i_ta := i_ta + 1;
+  }
+}
+
+// 点を、上と下の境目におさめる
+mutosa lana(pona: semuna<numa>, sumole_eta: numa, lase_eta: numa) leta (nue_pona: semuna<numa>)
+{
+  nue_pona := [];
+  wailu |nue_pona| < |pona| {
+    nekulo ka := pona[|nue_pona|];
+    ipu ka < sumole_eta { ka := sumole_eta; }
+    ipu ka > lase_eta { ka := lase_eta; }
+    nue_pona := nue_pona + [ka];
+  }
+}
