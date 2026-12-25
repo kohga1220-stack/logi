@@ -2,6 +2,8 @@
 
 dictionary/final.csv の active な語と dictionary/glossary_en.csv（英語訳）を合わせ、
 ブラウザでも Node でも読める classic script として書き出す。
+active でない語（廃止した語）は、形と品詞だけを LOGI_LEXICON.retired に入れる。翻訳には使わず、
+web/pending.js が仮の語を作るときに、同じ形・1文字違いの形を避けるためだけに使う（coin_words.py と同じ）。
 
 使い方: python tools/build_web.py
 """
@@ -35,6 +37,12 @@ def load_glossary():
         return {r["word"]: [e for e in r["en"].split("|") if e] for r in csv.DictReader(f)}
 
 
+def build_retired():
+    """active でない語の形・品詞・日本語の意味（final.csv の順）。"""
+    return [{"w": r["word"], "pos": r["pos"], "jaNote": r["meaning_ja"]}
+            for r in load_rows(DEFAULT_DICTIONARY) if r["status"] != "active"]
+
+
 def build():
     rows = [r for r in load_rows(DEFAULT_DICTIONARY) if r["status"] == "active"]
     glossary = load_glossary()
@@ -53,11 +61,14 @@ def build():
     return entries
 
 
-def render(entries):
-    lines = ",\n".join(json.dumps(e, ensure_ascii=False, separators=(",", ":")) for e in entries)
+def render(entries, retired=()):
+    def dump(items):
+        return ",\n".join(json.dumps(e, ensure_ascii=False, separators=(",", ":")) for e in items)
     return (
         "// 自動生成: python tools/build_web.py（編集しないでください）\n"
-        "var LOGI_LEXICON = [\n" + lines + "\n];\n"
+        "var LOGI_LEXICON = [\n" + dump(entries) + "\n];\n"
+        "// 廃止した語の形（翻訳には使わない。web/pending.js が仮の語で同じ形を作らないため）\n"
+        "LOGI_LEXICON.retired = [\n" + dump(retired) + "\n];\n"
         "if (typeof module !== 'undefined') { module.exports = LOGI_LEXICON; }\n"
     )
 
@@ -65,8 +76,9 @@ def render(entries):
 def main():
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     entries = build()
-    OUTPUT.write_text(render(entries), encoding="utf-8")
-    print(f"wrote {OUTPUT} ({len(entries)} entries)")
+    retired = build_retired()
+    OUTPUT.write_text(render(entries, retired), encoding="utf-8")
+    print(f"wrote {OUTPUT} ({len(entries)} entries, {len(retired)} retired forms)")
 
 
 if __name__ == "__main__":

@@ -14,7 +14,7 @@ import build_web  # noqa: E402
 
 
 def test_lexicon_js_is_up_to_date():
-    expected = build_web.render(build_web.build())
+    expected = build_web.render(build_web.build(), build_web.build_retired())
     assert build_web.OUTPUT.read_text(encoding="utf-8") == expected, "python tools/build_web.py を実行してください"
 
 

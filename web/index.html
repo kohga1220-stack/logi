@@ -54,6 +54,12 @@
     padding: 12px; background: var(--accent-soft); border-radius: 8px; word-break: break-word; white-space: pre-wrap;
   }
   .logi .unk { color: var(--bad); }
+  .logi .pend { color: var(--warn); text-decoration: underline dashed; text-underline-offset: 4px; }
+  .logi .pend small { font-size: 0.7em; font-weight: 400; }
+  td.w.pend { color: var(--warn); }
+  .tag { display: inline-block; font-size: 0.75rem; color: var(--warn); background: var(--warn-bg); border-radius: 6px; padding: 0 6px; margin-left: 6px; font-family: system-ui, sans-serif; }
+  .opt { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 0.88rem; color: var(--muted); }
+  .pend-note { margin: 10px 0 0; font-size: 0.85rem; color: var(--warn); }
   .logi.empty { color: var(--muted); font-weight: 400; font-size: 1rem; }
   .badge { font-size: 0.8rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 10px; }
   .copy { border: 1px solid var(--line); background: transparent; color: var(--text); border-radius: 8px; padding: 4px 12px; font: inherit; font-size: 0.85rem; cursor: pointer; }
@@ -86,6 +92,7 @@
     </div>
     <textarea id="input" placeholder="例: 私はリンゴを食べる。 / I eat an apple." autocomplete="off" spellcheck="false"></textarea>
     <div class="chips" id="samples" aria-label="例文"></div>
+    <label class="opt"><input type="checkbox" id="pending-on" checked> 辞書にない英語に、仮の語をつける（その場で作る。正式な語ではない）</label>
   </section>
 
   <div class="arrow" aria-hidden="true">▼</div>
@@ -99,6 +106,7 @@
       </span>
     </div>
     <div class="logi empty" id="output" aria-live="polite">ここに翻訳が表示されます</div>
+    <p class="pend-note" id="pend-note" hidden>（仮）のついた語は、辞書にない英語から、この場で作った仮の語です。正式な Logi の語ではありません。辞書に入れるときは、重複の確認と M1ko の決定を通します。</p>
     <ul class="notes" id="notes" hidden></ul>
     <table id="gloss" hidden>
       <thead><tr><th>Logi</th><th>意味</th></tr></thead>
@@ -113,6 +121,7 @@
         <li>機械翻訳ではありません。<code>dictionary/final.csv</code> の語と、決まった文型のルールで変換します。</li>
         <li>対応する文型: 時制（過去・未来）、進行・完了、否定、疑問、比較、関係節、動名詞、数字、前置詞句、接続語（しかし・だから・もし〜なら・because・if など）。</li>
         <li>辞書にない語は <span style="color:var(--bad)">[語?]</span> のまま残し、注意書きを出します。</li>
+        <li>英語の入力では、辞書にない語に、<code>tools/coin_words.py</code> と同じ規則で仮の語をその場で作り、<span style="color:var(--warn)">形（仮）</span>と印をつけます。品詞は推定で、正式な語ではありません（辞書には入りません）。文の途中で大文字で始まる語（人名・地名）と、日本語の入力の語には、仮の語をつけません。</li>
         <li>英語の意味は <code>dictionary/glossary_en.csv</code>（未確認）にもとづきます。</li>
         <li>仕様: <code>docs/grammar.md</code></li>
       </ul>
@@ -123,9 +132,13 @@
 
 <script src="lexicon.js"></script>
 <script src="translator.js"></script>
+<script src="pending.js"></script>
 <script>
 (function () {
-  var translator = LogiTranslator.createTranslator(LOGI_LEXICON);
+  var plainTranslator = LogiTranslator.createTranslator(LOGI_LEXICON);
+  var pendingTranslator = LogiTranslator.createTranslator(LOGI_LEXICON, { pending: LogiPending.createPendingCoiner(LOGI_LEXICON) });
+  var pendingOn = document.getElementById('pending-on');
+  var pendNote = document.getElementById('pend-note');
   var input = document.getElementById('input');
   var output = document.getElementById('output');
   var notesEl = document.getElementById('notes');
@@ -136,7 +149,7 @@
   var lastLogi = '';
   var timer = null;
 
-  var SAMPLES = ['私はリンゴを食べる。', 'あなたは学生ですか？', 'もし彼が来れば、私は行く。', '彼が来るとき、私は行く。', 'I eat an apple.', 'What is your name?', 'I like him because he is a teacher.', 'If I were a bird, I would fly.'];
+  var SAMPLES = ['私はリンゴを食べる。', 'あなたは学生ですか？', 'もし彼が来れば、私は行く。', '彼が来るとき、私は行く。', 'I eat an apple.', 'What is your name?', 'I like him because he is a teacher.', 'If I were a bird, I would fly.', 'I saw a walrus.'];
   var samplesEl = document.getElementById('samples');
   SAMPLES.forEach(function (s) {
     var b = document.createElement('button');
@@ -160,7 +173,7 @@
     output.textContent = '';
     notesEl.hidden = true; notesEl.textContent = '';
     glossEl.hidden = true; glossEl.querySelector('tbody').textContent = '';
-    badge.hidden = true; copyBtn.hidden = true;
+    badge.hidden = true; copyBtn.hidden = true; pendNote.hidden = true;
     lastLogi = '';
     if (!text.trim()) {
       output.className = 'logi empty';
@@ -168,6 +181,7 @@
       return;
     }
     var r;
+    var translator = pendingOn.checked ? pendingTranslator : plainTranslator;
     try { r = translator.translate(text, lang); }
     catch (e) { r = { lang: 'ja', logi: '', items: [], notes: ['翻訳中にエラーが起きました: ' + e.message], unknown: [] }; }
     output.className = 'logi';
@@ -176,13 +190,21 @@
       output.textContent = '訳せませんでした';
     } else {
       lastLogi = r.logi;
-      // 未登録語を赤で示す
-      r.logi.split(/(\[[^\]]*\?\])/).forEach(function (part) {
+      // 未登録語を赤で、仮の語を下線つきで示す
+      var mark = LogiTranslator.PENDING_MARK;
+      r.logi.split(/(\[[^\]]*\?\]|[a-z]+（仮）)/).forEach(function (part) {
         if (!part) return;
+        var span;
         if (/^\[.*\?\]$/.test(part)) {
-          var span = document.createElement('span'); span.className = 'unk'; span.textContent = part; output.appendChild(span);
+          span = document.createElement('span'); span.className = 'unk'; span.textContent = part; output.appendChild(span);
+        } else if (part.slice(-mark.length) === mark) {
+          span = document.createElement('span'); span.className = 'pend'; span.title = '仮の語（正式な語ではない）';
+          span.appendChild(document.createTextNode(part.slice(0, -mark.length)));
+          var small = document.createElement('small'); small.textContent = mark; span.appendChild(small);
+          output.appendChild(span);
         } else output.appendChild(document.createTextNode(part));
       });
+      if (r.pending && r.pending.length) pendNote.hidden = false;
       copyBtn.hidden = false;
     }
     badge.hidden = false;
@@ -196,7 +218,8 @@
       var tbody = glossEl.querySelector('tbody');
       r.items.forEach(function (it) {
         var tr = document.createElement('tr');
-        var td1 = document.createElement('td'); td1.className = 'w' + (it.unknown ? ' unk' : ''); td1.textContent = it.w;
+        var td1 = document.createElement('td'); td1.className = 'w' + (it.unknown ? ' unk' : it.pending ? ' pend' : ''); td1.textContent = it.w;
+        if (it.pending) { var tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = '仮'; td1.appendChild(tag); }
         var td2 = document.createElement('td'); td2.textContent = it.gloss;
         tr.appendChild(td1); tr.appendChild(td2); tbody.appendChild(tr);
       });
@@ -204,6 +227,7 @@
   }
 
   input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(render, 120); });
+  pendingOn.addEventListener('change', render);
   copyBtn.addEventListener('click', function () {
     if (!lastLogi) return;
     var done = function () { copyBtn.textContent = 'コピーしました'; setTimeout(function () { copyBtn.textContent = 'コピー'; }, 1200); };

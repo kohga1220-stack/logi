@@ -3219,4 +3219,40 @@ var LOGI_LEXICON = [
 {"w":"kuloti","pos":"adv","ja":["時計回りに"],"jaNote":"時計回りに","en":["clockwise"]},
 {"w":"kulesi","pos":"adv","ja":["十文字に"],"jaNote":"十文字に","en":["crosswise"]}
 ];
+// 廃止した語の形（翻訳には使わない。web/pending.js が仮の語で同じ形を作らないため）
+LOGI_LEXICON.retired = [
+{"w":"koka","pos":"noun","jaNote":"時計"},
+{"w":"puleta","pos":"noun","jaNote":"パン"},
+{"w":"soluta","pos":"noun","jaNote":"塩"},
+{"w":"tamakoa","pos":"noun","jaNote":"卵"},
+{"w":"jata","pos":"noun","jaNote":"風"},
+{"w":"aula","pos":"noun","jaNote":"時間"},
+{"w":"mosa","pos":"noun","jaNote":"月"},
+{"w":"alao","pos":"verb","jaNote":"洗う"},
+{"w":"melo","pos":"verb","jaNote":"結婚する"},
+{"w":"laito","pos":"verb","jaNote":"書く"},
+{"w":"sulipo","pos":"verb","jaNote":"寝る/眠る"},
+{"w":"suto","pos":"verb","jaNote":"座る"},
+{"w":"tuko","pos":"verb","jaNote":"作る"},
+{"w":"weto","pos":"verb","jaNote":"待つ"},
+{"w":"ko","pos":"verb","jaNote":"行く"},
+{"w":"sutano","pos":"verb","jaNote":"立つ"},
+{"w":"peto","pos":"verb","jaNote":"話す"},
+{"w":"koko","pos":"verb","jaNote":"聞く"},
+{"w":"lilo","pos":"verb","jaNote":"聞く"},
+{"w":"memo","pos":"verb","jaNote":"覚える"},
+{"w":"mio","pos":"verb","jaNote":"見る"},
+{"w":"seo","pos":"verb","jaNote":"言う"},
+{"w":"siko","pos":"verb","jaNote":"思う"},
+{"w":"suo","pos":"verb","jaNote":"座る"},
+{"w":"wato","pos":"verb","jaNote":"見る"},
+{"w":"kale","pos":"adj","jaNote":"現在の"},
+{"w":"pae","pos":"adj","jaNote":"主な"},
+{"w":"pate","pos":"adj","jaNote":"悪い"},
+{"w":"pike","pos":"adj","jaNote":"大きい"},
+{"w":"sate","pos":"adj","jaNote":"悲しい"},
+{"w":"sile","pos":"adj","jaNote":"静かな"},
+{"w":"sutue","pos":"adj","jaNote":"愚かな"},
+{"w":"kuti","pos":"adv","jaNote":"良く"}
+];
 if (typeof module !== 'undefined') { module.exports = LOGI_LEXICON; }
