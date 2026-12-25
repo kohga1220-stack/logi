@@ -13,10 +13,9 @@ from dataclasses import dataclass
 from itertools import product
 from pathlib import Path
 
-from .. import dafny
-from .. import syntax as s
-from ..errors import Pos
-from . import check
+from . import dafny, to_dafny
+from . import syntax as s
+from .errors import Pos
 from .evaluate import Budget, Evaluator
 
 
@@ -111,9 +110,9 @@ def inspect(program, table, folder):
     """見つかったものの一覧。"""
     asked = questions(program, table)
     items = program.items + [m for m, _, _ in asked if m]
-    translator = check.Translator(s.Program(items), table)
+    result = to_dafny.translate(s.Program(items), table)
     dfy = Path(folder) / "contracts.dfy"
-    dfy.write_text(translator.translate().text, encoding="utf-8")
+    dfy.write_text(result.text, encoding="utf-8")
     verdict = dafny.verify(dfy)
     lines = [d.line for d in verdict.diagnostics]
     if None in lines:
@@ -121,7 +120,7 @@ def inspect(program, table, folder):
     contradictory, out = set(), []
     for method, if_proved, finding in asked:
         if method:
-            a, b = translator.spans[method.name]
+            a, b = result.spans[method.name]
             proved = not any(a <= line < b for line in lines)
             if proved != if_proved:
                 continue

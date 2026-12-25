@@ -1,6 +1,6 @@
 """例題の本体を1か所ずつ壊し、「証明済み」の印が嘘にならないかを、実際に動かして確かめる。
 
-  python -m logilang.trial.break_examples        # Dafny を何十回も動かす（1分ほど）
+  python tests/break_examples.py        # Dafny を何十回も動かす（1分ほど）
 
 壊したプログラムごとに、次の2つを比べる。
   印: Dafny の結果からつけた、条件ごとの印
@@ -15,11 +15,16 @@ import tempfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from itertools import product
+from pathlib import Path
 
-from .. import keywords
-from .. import syntax as s
-from . import check, compare, parser
-from .evaluate import Budget, Runner, Undefined, Violation
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from logilang import check, keywords  # noqa: E402
+from logilang import syntax as s  # noqa: E402
+from logilang.evaluate import Budget, Runner, Undefined, Violation  # noqa: E402
+from logilang.parser import parse  # noqa: E402
+from logilang.to_dafny import translate  # noqa: E402
+
+EXAMPLES = Path(__file__).resolve().parent.parent / "logilang" / "examples"
 
 SWAPS = [("<", "<="), (">", ">="), ("<=", "<"), ("+", "-"), ("-", "+"), ("0", "1"), ("1", "2"), ("==", "!="), ("tulue", "lone"),
          ("lone", "tulue"), ("!=", "=="), (">=", ">")]
@@ -60,8 +65,9 @@ def judge(job):
     name, change, source, wanted = job
     table = keywords.load()
     with tempfile.TemporaryDirectory() as folder:
-        outcome = check.check(source, table, folder)
-    results, bad = behaviour(outcome.program)
+        program = parse(source, table)
+        outcome = check.check(program, translate(program, table), table, folder)
+    results, bad = behaviour(program)
     proven = {(c.kind, c.pos) for c, st in zip(outcome.conditions, outcome.statuses) if st == "proven"}
     clean = outcome.verdict.ok
     # もとの例で値が決まる引数だけを比べる（深い再帰など、この道具の上限に当たるものは除く）
@@ -78,9 +84,9 @@ def judge(job):
 
 def main():
     jobs = []
-    for path in sorted((compare.EXAMPLES / "ok").glob("*.logi")):
+    for path in sorted((EXAMPLES / "ok").glob("*.logi")):
         source = path.read_text(encoding="utf-8")
-        wanted, bad = behaviour(parser.parse(source)[0])
+        wanted, bad = behaviour(parse(source))
         assert not bad, path
         jobs += [(path.stem, change, text, wanted) for change, text in broken(source)]
     with ThreadPoolExecutor(4) as pool:

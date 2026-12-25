@@ -15,9 +15,14 @@ from . import parser, sentence
 EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
 
 
+def samples():
+    """比べる例題（正しい例と、間違えた例）。"""
+    return sorted([*EXAMPLES.glob("ok/*.logi"), *EXAMPLES.glob("stop/*.logi")])
+
+
 def to_sentences(source, table=None):
     """条件を文に直したソースと、文にできなかった条件の一覧 [(条件, 理由)]。できない条件は、式のまま残す。"""
-    _, conditions = parser.parse(source, table or keywords.load())
+    conditions = parser.parse(source, table or keywords.load()).conditions
     lines, failed = source.splitlines(keepends=True), []
     for c in sorted(conditions, key=lambda c: (c.end.line, c.end.col), reverse=True):
         i = c.pos.line - 1
@@ -46,10 +51,10 @@ def size(conditions):
 def main():
     total, failed = [0] * 6, []
     print("例 | 条件の数 | 字句（式 → 文）| 文字（式 → 文）| 文にできない条件")
-    for path in sorted(EXAMPLES.glob("*/*.logi")):
+    for path in samples():
         source = path.read_text(encoding="utf-8")
         spoken, bad = to_sentences(source)
-        a, b = (size(parser.parse(x)[1]) for x in (source, spoken))
+        a, b = (size(parser.parse(x).conditions) for x in (source, spoken))
         total = [x + y for x, y in zip(total, (*a, *b))]
         failed += [(path.stem, *f) for f in bad]
         print(f"{path.parent.name}/{path.stem} | {a[0]} | {a[1]} → {b[1]} | {a[2]} → {b[2]} | {len(bad)}")

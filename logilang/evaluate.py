@@ -2,7 +2,7 @@
 
 import operator
 
-from .. import syntax as s
+from . import syntax as s
 
 OPS = {"+": operator.add, "-": operator.sub, "*": operator.mul, "<": operator.lt, "<=": operator.le,
        ">": operator.gt, ">=": operator.ge, "==": operator.eq, "!=": operator.ne}
