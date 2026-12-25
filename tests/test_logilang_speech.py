@@ -139,3 +139,11 @@ def test_truisms_are_pointed_out():
     [found] = speech.judge(parser.parse("mutosa a() leta (leta_numa: numa) kuawo leta_numa == 1 { leta_numa := 1; }", TABLE), TABLE,
                            f"a:\nleta_numa pio seme tote leta_numa {P}.\n", WORDS)
     assert found.status == "proven" and "何も言っていない" in found.notes[0]
+
+
+@real
+def test_a_wrong_function_proves_nothing_about_itself():
+    """関数の結果の条件が間違っていると、それを使う文も通ってしまう。関数のほうの誤りを見て、認めない。"""
+    source = ("lunaja koto(i: numa): numa kuawo koto(i) == i + 1 { i }\n"
+              "mutosa a() leta (leta_numa: numa) kuawo leta_numa == 1 { leta_numa := 1; }")
+    assert [st for st, _ in marks(f"a:\nkoto(leta_numa) pio seme tote 2 {P}.\n", source)] == ["unchecked"]

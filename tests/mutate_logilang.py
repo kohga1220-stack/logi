@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 D, P, F = "logilang/to_dafny.py", "logilang/parser.py", "logilang/dafny.py"
 C, S, K, E = "logilang/check.py", "logilang/trial/sentence.py", "logilang/contracts.py", "logilang/evaluate.py"
+T = "logilang/trial/speech.py"
 MUTANTS = [
     ("nijo を ensures にする", D, '{c.kind} ", c.pos', '{"ensures" if c.kind == "requires" else c.kind} ", c.pos'),
     ("kuawo を requires にする", D, '{c.kind} ", c.pos', '{"requires" if c.kind == "ensures" else c.kind} ", c.pos'),
@@ -79,6 +80,15 @@ MUTANTS = [
     ("値の計算: 切り出しの外れを許す", E, "if not 0 <= low <= high <= len(a):", "if False:"),
     ("値の計算: 範囲の終わりを1つ手前で止める", E, "self.value(first.high, env, depth)))", "self.value(first.high, env, depth) - 1))"),
     ("値の計算: 番号を、書きかえたあとの値で計算する", E, "                places = [", "                env.update({t.name: v for t, v in zip(st.targets, values) if isinstance(t, s.Name)})\n                places = ["),
+    ("文章: 書き手の「証明済み」を信じる", T, '            x.why = "契約からは証明できない"', '            x.status = x.claim or x.status\n            x.why = "契約からは証明できない"'),
+    ("文章: 言っていない前提を見逃す", T, "        if missing:", "        if False:"),
+    ("文章: 矛盾を見ない", T, "        elif questions.silent(empty):", "        elif False:"),
+    ("文章: 証明できていない結果の条件も使う", T, 'known = known_of[name] = given + needs + facts', 'known = known_of[name] = given + needs + [c.expr for c in m.clauses if c.kind == "ensures"]'),
+    ("文章: 仮定に頼ったことを隠す", T, 'x.status, x.why = st, ', 'x.status, x.why = "proven", '),
+    ("文章: 代名詞を値として読む", T, "        if used:", "        if False:"),
+    ("文章: 読めない文も証明済みにする", T, "status: str = \"unchecked\"", "status: str = \"proven\""),
+    ("文章: 使った関数の誤りを見ない", T, "return self.silent(name) and all(self.silent(f) for f in used)", "return self.silent(name)"),
+    ("文: epule と alo を取り違える", S, '_range("forall"', '_range("exists"'),
     ("点検: 空の配列しか試さない", K, "range(length + 1)", "range(1)"),
 ]
 
@@ -101,7 +111,7 @@ def run(mutant):
         target.write_text(text.replace(old, new), encoding="utf-8")
         without = {**os.environ, "PATH": os.pathsep.join(p for p in os.environ["PATH"].split(os.pathsep)
                                                        if not (Path(p) / "dafny").exists())}
-        test = {S: "test_logilang_trial", C: "test_logilang_marks", K: "test_logilang_marks", E: "test_logilang_marks"}.get(path, "test_logilang")
+        test = {S: "test_logilang_trial", C: "test_logilang_marks", K: "test_logilang_marks", E: "test_logilang_marks", T: "test_logilang_speech"}.get(path, "test_logilang")
         if not survives(folder, without, test):
             return label, "Dafny なしで気づく"
         return label, "見逃す" if survives(folder, dict(os.environ), test) else "Dafny ありで気づく"

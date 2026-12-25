@@ -41,6 +41,10 @@ def test_sentence_words_are_dictionary_words():
     ("i pio seme tote to mipulu ni kupulu to pulu pe", "i == 2025"),
     ("ka pio tulue o i pio seme tote pa e u pio seme tote to", "ka || (i == 1 && u == 2)"),
     ("ipu ka pio tulue, i pio seme tote pa o u pio seme tote to", "ka ==> (i == 1 || u == 2)"),
+    ("ipu ka pio tulue, ipu i pio seme tote pa, u pio seme tote to", "ka ==> i == 1 ==> u == 2"),
+    ("pote epule koto inute 0..i, koto no pio seme tote u e ka pio tulue", "epule koto: 0..i { koto != u && ka }"),
+    ("koto ta koto pio seme tote u o ka pio tulue alo inute 0..i", "alo koto: 0..i { koto == u || ka }"),
+    ("ka pio tulue e koto ta koto pio seme tote u alo inute 0..i", "ka && alo koto: 0..i { koto == u }"),
 ])
 def test_sentences_mean_what_the_expressions_mean(text, expression):
     a, b = read(f": {text}."), read(f" {expression};")
@@ -80,7 +84,7 @@ def test_random_conditions_survive_the_round_trip():
 
 @pytest.mark.parametrize("text, words", [
     (": i pio.", "読めません"), (": i pio moli lase tanute ni", "「.」がありません"), (": .", "読めません"),
-    (": i pio seme tote pa pa.", "数詞"), (": ipu ka pio tulue, ipu ka pio tulue, ka pio tulue.", "読めません"),
+    (": i pio seme tote pa pa.", "数詞"), (": ipu ka pio tulue, i pio seme tote pa, ka pio tulue.", "読めません"),
 ])
 def test_unreadable_sentences_are_refused(text, words):
     with pytest.raises(LogiError, match=words):
