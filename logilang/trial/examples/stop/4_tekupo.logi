@@ -1,9 +1,0 @@
-// 間違い: 数を減らし忘れて、ループが終わらない。止まることが証明できず、動かす前に止まる。
-mutosa puwoja() {
-  nekulo koto_numa := 3;
-  wailu koto_numa > 0
-    tekupo koto_numa
-  {
-    mowo koto_numa;
-  }
-}

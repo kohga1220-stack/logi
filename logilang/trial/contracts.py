@@ -130,19 +130,19 @@ def inspect(program, table, folder):
         elif finding.item in contradictory:
             continue                    # 矛盾した前提条件からは何でも証明できるので、続きの答えに意味がない
         if finding.kind == "不明":
-            finding = explain(program, next(i for i in program.items if i.name == finding.item), finding)
+            finding = explain(program, next(i for i in program.items if i.name == finding.item), finding, table)
         out.append(finding)
     return out
 
 
-def explain(program, method, finding):
+def explain(program, method, finding, table):
     """結果が1つに決まると証明できなかった手順について、具体的な例を探す。"""
     example = two_results(program, method)
     if not example:
         return Finding("不明", method.name, method.pos, f"「{method.name}」の結果が1つに決まるかは分からない（証明も、反例も見つからない）")
 
     def show(params, values):
-        return ", ".join(f"{p.name} = {v}" for p, v in zip(params, values))
+        return ", ".join(f"{p.name} = {table[str(v).lower()] if isinstance(v, bool) else v}" for p, v in zip(params, values))
     args, one, two = example
     return Finding("ゆるい", method.name, method.pos, f"「{method.name}」の契約だけでは、結果が1つに決まらない。"
                    f"例: {show(method.params, args) or '引数なし'} のとき、{show(method.results, one)} も {show(method.results, two)} も契約を満たす")

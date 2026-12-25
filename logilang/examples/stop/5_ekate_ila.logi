@@ -1,0 +1,12 @@
+// 間違い: 閏年の判定で、100で割れる年を外し忘れている。
+mutosa ekate_ila(ila: numa) leta (leta_ekate_ila: pemija)
+  kuawo leta_ekate_ila ==> (ila % 4 == 0 && ila % 100 != 0) || ila % 400 == 0
+  kuawo (ila % 4 == 0 && ila % 100 != 0) || ila % 400 == 0 ==> leta_ekate_ila
+{
+  leta_ekate_ila := ila % 4 == 0;
+}
+
+mutosa puwoja() {
+  nekulo pa_ila := ekate_ila(1900);
+  mowo pa_ila;
+}

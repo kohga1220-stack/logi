@@ -8,8 +8,13 @@
 
 条件ごとではなく手順ごとに落とすのは、Dafny が、証明に失敗した条件をその先では成り立つものとして扱うため。
 失敗した条件のあとの条件は、報告がなくても、証明されたとは言えない。
+
+決して動かない場所の条件は、何を書いても「証明」される。そこで、条件ごとに「ここには来ない」（偽）を証明できるかも
+尋ねる（探り）。証明できてしまったら、中身のない証明なので未確認にする。
 """
 
+import copy
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -20,8 +25,16 @@ from . import parser
 OPTIONS = ["--warn-contradictory-assumptions"]      # 矛盾した前提条件で「証明」されたものを報告させる
 
 
+@dataclass
+class Probe:
+    """「ここには来ない」を尋ねる場所。targets は、ここに来ることを確かめたい条件の位置。"""
+    targets: list
+    pos: object
+
+
 class Translator(to_dafny.Translator):
     def translate(self):
+        self.probes = []            # [(行, targets)]
         self.spans = {}
         return super().translate()
 
@@ -36,13 +49,54 @@ class Translator(to_dafny.Translator):
         self.spans[f.name] = (start, self.line)
 
     def statement(self, st, indent):
-        if isinstance(st, parser.Assume):
+        if isinstance(st, Probe):
+            self.probes.append((self.line, st.targets))
+            self.put("if * { assert false; }\n", st.pos)        # 分かれ道の片方だけで尋ねるので、先の証明に影響しない
+        elif isinstance(st, parser.Assume):
             self.want(st.expr, "bool", "仮定する条件")
             self.put("assume {:axiom} ", st.pos)
             self.expr(st.expr)
             self.put(";\n", st.pos)
         else:
             super().statement(st, indent)
+
+
+def with_probes(program):
+    """探りを入れた写し。確認する条件の前、ループの前、手順を終える場所すべてに入れる。"""
+    program = copy.deepcopy(program)
+
+    def walk(body, ending):
+        out = []
+        for st in body:
+            if isinstance(st, s.Assert):
+                out.append(Probe([st.pos], st.pos))
+            elif isinstance(st, s.While):
+                out.append(Probe([c.pos for c in st.clauses if c.kind == "invariant"], st.pos))
+                st.body = walk(st.body, ending)
+            elif isinstance(st, s.If):
+                st.then = walk(st.then, ending)
+                st.other = st.other and walk(st.other, ending)
+            elif isinstance(st, s.Return):
+                out.append(Probe(ending, st.pos))
+            out.append(st)
+        return out
+    for m in program.items:
+        if isinstance(m, s.Method):
+            ending = [c.pos for c in m.clauses if c.kind == "ensures"]
+            m.body = walk(m.body, ending)
+            if not (m.body and isinstance(m.body[-1], s.Return)):
+                m.body.append(Probe(ending, m.end))
+    return program
+
+
+def reached(program, table, folder):
+    """そこに来ることがある、と確かめられた条件の位置。"""
+    t = Translator(with_probes(program), table)
+    dfy = Path(folder) / "probes.dfy"
+    dfy.write_text(t.translate().text, encoding="utf-8")
+    verdict = dafny.verify(dfy, ["--error-limit", "0"])
+    lines = {d.line for d in verdict.diagnostics if "assertion might not hold" in d.message}
+    return {pos for line, targets in t.probes if line in lines for pos in targets}
 
 
 def called(node):
@@ -79,6 +133,7 @@ class Outcome:
     statuses: list            # conditions と同じ順の印
     result: object            # 変換した Dafny
     verdict: object
+    unreached: list           # 報告はなかったが、決して来ない場所にあった条件
 
     @property
     def lies(self):
@@ -119,8 +174,16 @@ def check(source, table, folder):
     result = translator.translate()
     dfy = Path(folder) / "program.dfy"
     dfy.write_text(result.text, encoding="utf-8")
-    verdict = dafny.verify(dfy, OPTIONS)
-    return Outcome(program, conditions, judge(program, conditions, translator.spans, verdict), result, verdict)
+    with ThreadPoolExecutor(2) as pool:
+        verdict = pool.submit(dafny.verify, dfy, OPTIONS)
+        arrived = pool.submit(reached, program, table, folder)
+        verdict, arrived = verdict.result(), arrived.result()
+    statuses = judge(program, conditions, translator.spans, verdict)
+    functions = {f.name for f in program.items if isinstance(f, s.Function)}      # 関数に「場所」はない。矛盾は OPTIONS が見つける
+    unreached = [c for c, st in zip(conditions, statuses)
+                 if st == "proven" and c.item not in functions and c.pos not in arrived]
+    statuses = ["unchecked" if c in unreached else st for c, st in zip(conditions, statuses)]
+    return Outcome(program, conditions, statuses, result, verdict, unreached)
 
 
 def write_marks(source, conditions, statuses, words):

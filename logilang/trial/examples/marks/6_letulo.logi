@@ -1,0 +1,21 @@
+// 決して動かない場所の条件。何を書いても Dafny は「証明」するが、「証明済み」とは呼ばない。
+mutosa pa_letulo(iliu_numa: numa) {
+  ipu iliu_numa > 1 { letulo; } otepi { letulo; }
+  jejo 1 == 2;
+}
+mutosa to_letulo() {
+  ipu tulue { letulo; }
+  jejo lone;
+}
+mutosa te_letulo() {
+  nekulo i := 0;
+  wailu tulue aloi i <= 3 tekupo 5 - i {
+    ipu i == 3 { letulo; }
+    i := i + 1;
+  }
+  jejo lone;
+}
+mutosa ku_letulo(iliu_numa: numa) {
+  ipu iliu_numa > 1 && iliu_numa < 0 { jejo iliu_numa == 9; }
+}
+mutosa puwoja() { }

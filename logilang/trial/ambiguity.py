@@ -2,7 +2,7 @@
 
   python -m logilang.trial.ambiguity
 
-1. 試作の例にある条件の文を、結びつきの順番を決める前と後の文法で数える。
+1. 例題の条件を文にしたもの（compare.to_sentences）を、結びつきの順番を決める前と後の文法で数える。
 2. 話し言葉の側（関係節・名詞の並び）で、規則を足すと何通りになるかを数える。文法書の規則のうち、ここで要る部分だけを
    表にした小さな文法なので、Logi の文法の全体を調べたものではない。
 3. corpus/examples.csv で、規則を変えると直す文がいくつあるかを数える。
@@ -12,7 +12,7 @@ import csv
 import re
 from pathlib import Path
 
-from . import parser, sentence
+from . import compare, parser, sentence
 
 HERE = Path(__file__).resolve().parent
 CORPUS = HERE.parent.parent / "corpus" / "examples.csv"
@@ -57,7 +57,7 @@ def spoken_counts():
 
 
 def contract_counts():
-    """(ファイル, 文, 決める前の読みの数, 決めた後の読みの数)。同じ文は1度だけ。"""
+    """例題の条件を文にしたもの。(文, 決める前の読みの数, 決めた後の読みの数)。同じ文は1度だけ。"""
     seen = {}
 
     class Recorder(parser.TrialParser):
@@ -67,8 +67,8 @@ def contract_counts():
             text = " ".join(t.text for t in self.tokens[start:self.i])
             seen.setdefault(text, self.last_sentence)
             return node
-    for path in sorted(HERE.glob("examples/*/*.logi")):
-        Recorder(path.read_text(encoding="utf-8")).program()
+    for path in sorted(compare.EXAMPLES.glob("*/*.logi")):
+        Recorder(compare.to_sentences(path.read_text(encoding="utf-8"))[0]).program()
     for text, tokens in seen.items():
         yield text, len(sentence.readings(tokens, sentence.UNDECIDED)), len(sentence.readings(tokens, sentence.DECIDED))
 
@@ -87,8 +87,11 @@ def corpus_counts():
 
 if __name__ == "__main__":
     print("条件の文（決める前 / 決めた後）")
-    for text, a, b in contract_counts():
-        print(f"  {a} / {b}  {text}")
+    counts = list(contract_counts())
+    print(f"  {len(counts)}文のうち、決める前に2通り以上に読める文: {sum(a > 1 for _, a, _ in counts)}、決めた後: {sum(b > 1 for *_, b in counts)}")
+    for text, a, b in counts:
+        if a > 1:
+            print(f"  {a} / {b}  {text}")
     print("話し言葉の文（決める前 / 決めた後）")
     for text, a, b in spoken_counts():
         print(f"  {a} / {b}  {text}")

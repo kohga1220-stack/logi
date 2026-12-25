@@ -93,7 +93,7 @@ class TrialParser(parser.Parser):
         ends = {".", *self.marks.values()}
         while self.tok.text not in ends:
             t = self.tok
-            if t.kind == "end":
+            if t.kind not in ("name", "number", "op", "if", "true", "false") or t.text in ("{", "}", ";", ":"):
                 raise LogiError("文の終わりの「.」がありません", t.pos)
             if t.text in sentence.WORDS or t.text == ",":
                 tokens.append((self.next().text, t.text))

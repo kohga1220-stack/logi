@@ -93,3 +93,62 @@ def numeral(words):
         total, last = total + DIGITS[words[i]] * unit, unit
         i += 1 if unit == 1 else 2
     return total
+
+
+class NotSayable(Exception):
+    """この条件は、いまの文の文法では言えない。"""
+
+
+def write_term(e):
+    """計算の式を、記号のまま書く（必要な括弧だけつける）。"""
+    level = {"+": 1, "-": 1, "*": 2, "/": 2, "%": 2}
+
+    def go(e, least):
+        if isinstance(e, s.Num):
+            return e.value
+        if isinstance(e, s.Name):
+            return e.name
+        if isinstance(e, s.Call):
+            return f"{e.name}({', '.join(go(a, 0) for a in e.args)})"
+        if isinstance(e, s.Unary) and e.op == "-":
+            return "-" + go(e.operand, 3)
+        if isinstance(e, s.Binary) and e.op in level:
+            k = level[e.op]
+            text = f"{go(e.left, k)} {e.op} {go(e.right, k + 1)}"
+            return text if k >= least else f"({text})"
+        raise NotSayable("計算の式の中に、条件か、もし（ipu）がある")
+    if isinstance(e, s.Num) and int(e.value) < 10:
+        return next(w for w, n in DIGITS.items() if n == int(e.value))
+    return go(e, 0)
+
+
+def write(e):
+    """条件の式 → Logi の文（終わりの「.」は付けない）。"""
+    phrase = {"<": "pio moli sumole tanute", ">": "pio moli lase tanute", "==": "pio seme tote",
+              ">=": "no pio moli sumole tanute", "<=": "no pio moli lase tanute", "!=": "no pio seme tote"}
+
+    def text(e):
+        """0 = もし、1 = o、2 = e、3 = 1つの節。(強さ, 文)"""
+        if isinstance(e, s.Compare):
+            parts = [f"{write_term(a)} {phrase[op]} {write_term(b)}" for (op, _), a, b in zip(e.ops, e.operands, e.operands[1:])]
+            return 3 if len(parts) == 1 else 2, " e ".join(parts)
+        if isinstance(e, s.Binary) and e.op in ("&&", "||", "==>"):
+            level = {"==>": 0, "||": 1, "&&": 2}[e.op]
+            (la, a), (lb, b) = text(e.left), text(e.right)
+            if e.op == "==>" and min(la, lb) > 0:
+                return 0, f"ipu {a}, {b}"
+            if e.op == "==>" or la < level or lb < level:
+                raise NotSayable("文には括弧がないので、この順番では結べない")
+            return level, f"{a} {'o' if e.op == '||' else 'e'} {b}"
+        if isinstance(e, s.Unary) and e.op == "!":
+            if isinstance(e.operand, (s.Name, s.Call)):
+                return 3, f"{write_term(e.operand)} pio lone"
+            if isinstance(e.operand, s.Compare) and len(e.operand.ops) == 1:
+                flip = {"<": ">=", ">": "<=", "==": "!=", ">=": "<", "<=": ">", "!=": "=="}
+                (op, pos), = e.operand.ops
+                return text(s.Compare(e.operand.operands, [(flip[op], pos)], e.pos))
+            raise NotSayable("節のまとまりを否定する言い方がない")
+        if isinstance(e, (s.Name, s.Call)):
+            return 3, f"{write_term(e)} pio tulue"
+        raise NotSayable("真偽の値そのものは、文にならない")
+    return text(e)[1]

@@ -49,6 +49,8 @@ def main(argv=None):
                 Path(path).write_text(text, encoding="utf-8") if args.write else print(text, end="")
                 return 0
             show_diagnostics(path, source, outcome.result, outcome.verdict, table)
+            for c in outcome.unreached:
+                report(path, source, c.pos, "ここには決して来ないので、何を書いても通る。証明とは言えない")
             show_conditions(outcome, table, marks)
             for c, st in outcome.lies:
                 report(path, source, c.claim_pos, f"偽りの印: 「{marks['proven']}」と書いてあるが、検証の結果は「{marks[st]}」")
