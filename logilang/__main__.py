@@ -19,7 +19,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import check, contracts, dafny, keywords, messages
+from . import check, contracts, dafny, diagnose, keywords, messages
 from .errors import LogiError, ToolMissing
 from .parser import parse, tokenize
 from .to_dafny import translate
@@ -52,6 +52,8 @@ def verified(path, source, program, result, table, folder):
     marks = keywords.load_marks()
     outcome = check.check(program, result, table, folder)
     show_diagnostics(path, source, result, outcome.verdict, table)
+    for pos, text in diagnose.explain_all(program, result, outcome.verdict, table):
+        report(path, source, pos, text)
     for c in outcome.unreached:
         report(path, source, c.pos, "ここには決して来ないので、何を書いても通る。証明とは言えない")
     for c, status in outcome.lies:

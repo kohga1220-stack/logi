@@ -10,7 +10,15 @@ OPS = {"+": operator.add, "-": operator.sub, "*": operator.mul, "<": operator.lt
 
 
 class Undefined(Exception):
-    """値が決まらない（0 で割る、関数の前提条件を守らない、深すぎる）。"""
+    """値が決まらない（0 で割る、配列の外に出る、関数の前提条件を守らない、深すぎる）。"""
+
+    def __init__(self, pos=None, reason=""):
+        super().__init__(reason)
+        self.pos, self.reason = pos, reason
+
+
+class TooDeep(Undefined):
+    """この道具の都合で、関数の呼び出しをたどりきれない。プログラムの誤りではない。"""
 
 
 class Budget(Exception):
@@ -47,23 +55,25 @@ class Evaluator:
         if isinstance(e, s.Contents):
             return Counter(self.value(e.array, env, depth))
         if isinstance(e, s.Index):
-            return self.element(self.value(e.array, env, depth), self.value(e.index, env, depth))
+            return self.element(self.value(e.array, env, depth), self.value(e.index, env, depth), e.pos)
         if isinstance(e, s.Update):
-            return self.replaced(*(self.value(x, env, depth) for x in (e.array, e.index, e.value)))
+            return self.replaced(*(self.value(x, env, depth) for x in (e.array, e.index, e.value)), e.pos)
         if isinstance(e, s.Slice):
             a = self.value(e.array, env, depth)
             low = self.value(e.low, env, depth) if e.low else 0
             high = self.value(e.high, env, depth) if e.high else len(a)
             if not 0 <= low <= high <= len(a):
-                raise Undefined
+                raise Undefined(e.pos, f"長さ {len(a)} の配列から {low}..{high} を切り出そうとする")
             return a[low:high]
         if isinstance(e, s.Quantifier):
             return self.quantifier(e, e.ranges, env, depth)
         if isinstance(e, s.Call):
             f = self.functions[e.name]
             inner = {p.name: self.value(a, env, depth) for p, a in zip(f.params, e.args)}
-            if depth > 60 or not all(self.value(c.expr, inner, depth + 1) for c in f.clauses if c.kind == "requires"):
-                raise Undefined
+            if depth > 60:
+                raise TooDeep(e.pos)
+            if not all(self.value(c.expr, inner, depth + 1) for c in f.clauses if c.kind == "requires"):
+                raise Undefined(e.pos, f"関数「{e.name}」の前提条件を守らずに呼ぶ")
             return self.value(f.body, inner, depth + 1)
         a = self.value(e.left, env, depth)
         if e.op in ("&&", "||", "==>"):
@@ -73,20 +83,20 @@ class Evaluator:
         b = self.value(e.right, env, depth)
         if e.op in "/%":
             if b == 0:
-                raise Undefined
+                raise Undefined(e.pos, "0 で割る")
             rest = a % abs(b)
             return rest if e.op == "%" else (a - rest) // b
         return OPS[e.op](a, b)
 
     @staticmethod
-    def element(array, i):
+    def element(array, i, pos=None):
         if not 0 <= i < len(array):
-            raise Undefined
+            raise Undefined(pos, f"長さ {len(array)} の配列の {i} 番を使う")
         return array[i]
 
     @classmethod
-    def replaced(cls, array, i, value):
-        cls.element(array, i)
+    def replaced(cls, array, i, value, pos=None):
+        cls.element(array, i, pos)
         return (*array[:i], value, *array[i + 1:])
 
     def quantifier(self, e, ranges, env, depth):
@@ -119,6 +129,7 @@ class Runner(Evaluator):
 
     def __init__(self, program, budget=300_000):
         super().__init__(program, budget)
+        self.program, self.output = program, []
         self.methods = {m.name: m for m in program.items if isinstance(m, s.Method)}
 
     def demand(self, clauses, kind, env):
@@ -133,6 +144,8 @@ class Runner(Evaluator):
         self.demand(m.clauses, "requires", env)
         env.update({r.name: None for r in m.results})
         self.block(m.body, env)
+        if any(env[r.name] is None for r in m.results):
+            raise TypeError("結果に値が入らないまま終わった")
         self.demand(m.clauses, "ensures", env)
         return [env[r.name] for r in m.results]
 
@@ -151,22 +164,28 @@ class Runner(Evaluator):
                 places = [self.value(t.index, env) if isinstance(t, s.Index) else None for t in st.targets]
                 for t, i, v in zip(st.targets, places, values):         # 右側と番号は、入れる前の値で計算してある
                     name = t.name if i is None else t.array.name
-                    env[name] = v if i is None else self.replaced(env[name], i, v)
+                    env[name] = v if i is None else self.replaced(env[name], i, v, t.pos)
             elif isinstance(st, s.CallStmt):
                 self.right([st.call], env)
             elif isinstance(st, s.If):
                 if self.block(st.then if self.value(st.cond, env) else st.other or [], env):
                     return True
             elif isinstance(st, s.While):
-                while True:
-                    self.demand(st.clauses, "invariant", env)
-                    if not self.value(st.cond, env):
-                        break
-                    if self.block(st.body, env):
-                        return True
+                if self.loop(st, env):
+                    return True
             elif isinstance(st, s.Assert):
                 if not self.value(st.expr, env):
                     raise Violation("assert", st.pos, dict(env))
+            elif isinstance(st, s.Print):
+                self.output.append([self.value(v, env) for v in st.values])
             elif isinstance(st, s.Return):
                 return True
         return False
+
+    def loop(self, st, env):
+        while True:
+            self.demand(st.clauses, "invariant", env)
+            if not self.value(st.cond, env):
+                return False
+            if self.block(st.body, env):
+                return True

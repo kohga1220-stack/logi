@@ -9,6 +9,7 @@
 import random
 import sys
 import tempfile
+import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from itertools import product
@@ -17,7 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import logilang_random  # noqa: E402
 
-from logilang import check, keywords  # noqa: E402
+from logilang import check, diagnose, keywords  # noqa: E402
 from logilang import syntax as s  # noqa: E402
 from logilang.evaluate import Budget, Runner, Undefined, Violation  # noqa: E402
 from logilang.parser import parse  # noqa: E402
@@ -44,6 +45,24 @@ def violated(program, args):
     return bad, undefined
 
 
+def loosened(program, types, proven, seconds=0.15):
+    """証明器の見方（くり返しは不変条件だけ、呼んだ手順は契約だけ）で動かして破れた、「証明済み」の条件。1つもないはず。"""
+    r, bad, runs = random.Random(1), [], 0
+    for m in program.items:
+        mine = {c.pos for c in proven if c.item == m.name}
+        end = time.monotonic() + seconds
+        while isinstance(m, s.Method) and mine and time.monotonic() < end:
+            runs += 1
+            runner = diagnose.Modular(program, runs, types[m.name])
+            try:
+                found = diagnose.attempt(runner, m, r.choice(ARGS))
+            except (diagnose.Skip, Budget):
+                continue
+            if found and found[0] in mine:
+                bad.append((m.name, found, runner.trace))
+    return bad, runs
+
+
 def one(seed):
     source = logilang_random.claims(seed)
     for _ in range(6):
@@ -59,8 +78,9 @@ def one(seed):
     reach, spans = check.reachable(program), outcome.result.spans            # 呼んだ関数の中で外に出たなら、報告はそちらにある
     silent = [name for name in undefined if not any(lines & set(range(*spans[used])) for used in reach[name] & set(spans))]
     arrays = sum(any(w in c.text for w in ("u_sa", "[", "|u", "|[")) for c in proven)
-    return Counter(証明済み=len(proven), うち配列=arrays, 外に出る手順=len(undefined), 報告なしに外に出る=len(silent), 未確認=outcome.statuses.count("unchecked"),
-                   決して来ない=len(outcome.unreached), 動かすと破れる=len(bad), 印の嘘=len(lies)), seed, lies + silent
+    loose, runs = loosened(program, outcome.result.types, proven)
+    return Counter(証明器の見方で動かした回数=runs, 証明器の見方で破れる=len(loose), 証明済み=len(proven), うち配列=arrays, 外に出る手順=len(undefined), 報告なしに外に出る=len(silent), 未確認=outcome.statuses.count("unchecked"),
+                   決して来ない=len(outcome.unreached), 動かすと破れる=len(bad), 印の嘘=len(lies)), seed, lies + silent + loose
 
 
 if __name__ == "__main__":
@@ -71,4 +91,4 @@ if __name__ == "__main__":
             if lies:
                 print(f"種 {seed}: 印の嘘 {lies}")
     print(dict(total))
-    sys.exit(1 if total["印の嘘"] or total["報告なしに外に出る"] else 0)
+    sys.exit(1 if total["印の嘘"] or total["報告なしに外に出る"] or total["証明器の見方で破れる"] else 0)

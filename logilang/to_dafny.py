@@ -31,6 +31,7 @@ class Result:
     marks: list       # [((Dafny の行, 桁), Logi の Pos)]。行は1始まり、桁は0始まり
     spans: dict       # 手順・関数の名前 → (始まりの行, 終わりの次の行)
     probes: list      # [(行, 条件の位置の一覧)]。Probe を書いた行
+    types: dict       # 手順・関数の名前 → {中の名前: 型}
 
     def source_pos(self, line, character):
         """Dafny の位置（行は1始まり、桁は0始まり）→ Logi の位置。"""
@@ -42,10 +43,11 @@ class Translator:
     def __init__(self, program, table):
         self.program, self.table = program, table
         self.parts, self.marks = [], []
-        self.spans, self.probes = {}, []
+        self.spans, self.probes, self.types = {}, [], {}
         self.line, self.col = 1, 0
         self.items = {}
         self.vars = {}          # いま見える名前 → (型, 代入できるか)
+        self.seen = {}          # いまの手順・関数で宣言した名前すべて
 
     # --- 出力 ---
     def put(self, text, pos=None):
@@ -62,7 +64,7 @@ class Translator:
     def declare(self, name, type_, assignable, pos):
         if name in self.vars or name in self.items:
             raise LogiError(f"名前「{name}」は、もう使われています", pos)
-        self.vars[name] = (type_, assignable)
+        self.vars[name] = self.seen[name] = (type_, assignable)
 
     def word(self, type_):
         """型を Logi の語で。"""
@@ -281,10 +283,11 @@ class Translator:
                     raise LogiError(f"「{item.name}」は実行の入口なので、引数・結果・前提条件のない {self.table['method']} にします",
                                     item.pos)
         for item in self.program.items:
-            self.vars, start = {}, self.line
+            self.vars, self.seen, start = {}, {}, self.line
             self.method(item) if isinstance(item, s.Method) else self.function(item)
             self.spans[item.name] = (start, self.line)
-        return Result("".join(self.parts), main is not None, self.marks, self.spans, self.probes)
+            self.types[item.name] = {name: type_ for name, (type_, _) in self.seen.items()}
+        return Result("".join(self.parts), main is not None, self.marks, self.spans, self.probes, self.types)
 
     def params(self, params, assignable):
         self.put("(")
