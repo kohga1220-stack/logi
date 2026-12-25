@@ -105,6 +105,7 @@ logi/
 │   ├── grammar.md          Full grammar specification / 文法仕様書（完全版）
 │   ├── WORKFLOW.md         Roles, scopes and procedures for M1ko / Claude / Antigravity / 3者の分担と進め方
 │   └── STATUS.md           Current state, pending decisions, handoff / いまの状態と引き継ぎ
+├── logilang/               Write in Logi words, prove with Dafny, then run as Python (minimal) / Logi の語で書き、Dafny で証明してから動かす最小版（see logilang/README.md）
 ├── web/
 │   └── index.html          Translator page (Japanese/English → Logi) / 翻訳機（see web/README.md）
 ├── corpus/
