@@ -1,0 +1,4 @@
+mela:
+|pona| pio moli lase tanute ni asumu.
+mela_leta * |pona| no pio moli lase tanute totala(pona) pulonu.
+totala(pona) pio moli sumole tanute (mela_leta + 1) * |pona| pulonu.

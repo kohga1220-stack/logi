@@ -1,0 +1,7 @@
+teta:
+ni no pio moli lase tanute pa_i e pa_i pio moli sumole tanute |ole| asumu.
+ni no pio moli lase tanute to_i e to_i pio moli sumole tanute |ole| asumu.
+|nue| pio seme tote |ole| pulonu.
+nue[pa_i] pio seme tote ole[to_i] e nue[to_i] pio seme tote ole[pa_i] pulonu.
+pote epule i inute 0..|ole|, ipu i no pio seme tote pa_i e i no pio seme tote to_i, nue[i] pio seme tote ole[i] pulonu.
+kojuja(nue) pio seme tote kojuja(ole) pulonu.

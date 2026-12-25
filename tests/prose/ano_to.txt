@@ -1,0 +1,4 @@
+ano_to:
+|pa_pona| pio seme tote |to_pona| asumu.
+|nue| pio seme tote |pa_pona| pulonu.
+pote epule i inute 0..|nue|, nue[i] pio seme tote pa_pona[i] + to_pona[i] pulonu.

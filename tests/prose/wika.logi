@@ -1,0 +1,10 @@
+// 毎週 la ずつためて、目標に届くまでの週の数
+mutosa wika(la: numa, tawa: numa) leta (koto: numa)
+{
+  koto := 0;
+  nekulo ima := 0;
+  wailu ima < tawa {
+    ima := ima + la;
+    koto := koto + 1;
+  }
+}

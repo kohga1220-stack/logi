@@ -1,0 +1,10 @@
+// 同じ人が続けて2回出ているか
+mutosa seme_to(sa: semuna<numa>) leta (alo_ka: pemija)
+{
+  alo_ka := lone;
+  nekulo koto := 1;
+  wailu koto < |sa| {
+    ipu sa[koto - 1] == sa[koto] { alo_ka := tulue; }
+    koto := koto + 1;
+  }
+}

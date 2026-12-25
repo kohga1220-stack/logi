@@ -39,6 +39,29 @@ class Result:
         return self.marks[max(i - 1, 0)][1] if self.marks else None
 
 
+def used_names(node):
+    """式に出てくる名前。"""
+    if isinstance(node, s.Name):
+        return {node.name}
+    parts = node if isinstance(node, (list, tuple)) else [getattr(node, f) for f in getattr(node, "__dataclass_fields__", ())]
+    return set().union(*[used_names(x) for x in parts])
+
+
+def member(e):
+    """「a の中に、x と同じものがある」（ある u: 0..|a| で a[u] == x）なら (x, a)。ほかの形なら None。
+
+    「すべての〜について、〜がある」の中では、Dafny の x in a に直す。意味は同じで、ある のままだと、Dafny は同じ文どうしでも証明できないことがある。"""
+    if e.kind != "exists" or len(e.ranges) != 1 or not (isinstance(e.body, s.Compare) and [op for op, _ in e.body.ops] == ["=="]):
+        return None
+    [r] = e.ranges
+    for cell, value in (e.body.operands, e.body.operands[::-1]):
+        if isinstance(cell, s.Index) and isinstance(cell.array, s.Name) and isinstance(cell.index, s.Name) and cell.index.name == r.name \
+                and isinstance(r.low, s.Num) and int(r.low.value) == 0 and isinstance(r.high, s.Length) and isinstance(r.high.array, s.Name) \
+                and r.high.array.name == cell.array.name and r.name not in used_names(value):
+            return value, cell.array
+    return None
+
+
 class Translator:
     def __init__(self, program, table):
         self.program, self.table = program, table
@@ -48,6 +71,7 @@ class Translator:
         self.items = {}
         self.vars = {}          # いま見える名前 → (型, 代入できるか)
         self.seen = {}          # いまの手順・関数で宣言した名前すべて
+        self.nested = 0         # 「すべての」「ある」の中の深さ
 
     # --- 出力 ---
     def put(self, text, pos=None):
@@ -231,6 +255,13 @@ class Translator:
             self.put("multiset(", e.pos)
             self.expr(e.array)
             self.put(")", e.pos)
+        elif isinstance(e, s.Quantifier) and self.nested and member(e):
+            value, array = member(e)
+            self.put("(", e.pos)
+            self.expr(value)
+            self.put(" in ", e.pos)
+            self.expr(array)
+            self.put(")", e.pos)
         elif isinstance(e, s.Quantifier):
             # {:nowarn}: 証明器の手がかり（トリガー）が選べないという注意を、誤りとして扱わせない
             self.put(f"({e.kind} " + ", ".join(f"{r.name}: int" for r in e.ranges) + " {:nowarn} :: ", e.pos)
@@ -240,7 +271,9 @@ class Translator:
                 self.put(f" <= {r.name} < ", r.pos)
                 self.expr(r.high)
             self.put(") ==> " if e.kind == "forall" else ") && ", e.pos)
+            self.nested += 1
             self.expr(e.body)
+            self.nested -= 1
             self.put(")", e.pos)
         else:
             self.put("(if ", e.pos)

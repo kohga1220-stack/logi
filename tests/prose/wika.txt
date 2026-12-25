@@ -1,0 +1,5 @@
+wika:
+la pio moli lase tanute ni asumu.
+tawa pio moli lase tanute ni asumu.
+koto * la no pio moli sumole tanute tawa pulonu.
+(koto - 1) * la pio moli sumole tanute tawa pulonu.

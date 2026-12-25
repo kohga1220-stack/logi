@@ -1,0 +1,4 @@
+sukua_tu:
+nu no pio moli sumole tanute ni asumu.
+le * le pio moli lase tanute nu pulonu.
+(le - 1) * (le - 1) no pio moli lase tanute nu pulonu.

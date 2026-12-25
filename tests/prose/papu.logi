@@ -1,0 +1,12 @@
+// となりどうしを比べて入れかえ、いちばん大きい値を終わりに送る（1回分）
+mutosa papu(ole: semuna<numa>) leta (nue: semuna<numa>)
+{
+  nue := ole;
+  nekulo koto := 1;
+  wailu koto < |nue| {
+    ipu nue[koto - 1] > nue[koto] {
+      nue[koto - 1], nue[koto] := nue[koto], nue[koto - 1];
+    }
+    koto := koto + 1;
+  }
+}

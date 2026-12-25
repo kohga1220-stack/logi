@@ -1,0 +1,16 @@
+// 表 sa の人が、全員 表 ka にもいるか（二重のくり返し）
+mutosa epule_inu(sa: semuna<numa>, ka: semuna<numa>) leta (le: pemija)
+{
+  le := tulue;
+  nekulo koto := 0;
+  wailu koto < |sa| {
+    nekulo alo_ka := lone;
+    nekulo pusi := 0;
+    wailu pusi < |ka| {
+      ipu ka[pusi] == sa[koto] { alo_ka := tulue; }
+      pusi := pusi + 1;
+    }
+    ipu !alo_ka { le := lone; }
+    koto := koto + 1;
+  }
+}

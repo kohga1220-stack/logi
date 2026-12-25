@@ -1,0 +1,10 @@
+// 0 の人を除いて、残りの人数と、いちばん低い点
+mutosa nuo(pona: semuna<numa>) leta (nue: semuna<numa>)
+{
+  nue := [];
+  nekulo koto := 0;
+  wailu koto < |pona| {
+    ipu pona[koto] != 0 { nue := nue + [pona[koto]]; }
+    koto := koto + 1;
+  }
+}

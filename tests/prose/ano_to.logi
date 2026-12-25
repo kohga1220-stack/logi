@@ -1,0 +1,11 @@
+// 2つの科目の点を、人ごとに足す
+mutosa ano_to(pa_pona: semuna<numa>, to_pona: semuna<numa>) leta (nue: semuna<numa>)
+{
+  nue := [];
+  nekulo i_ta := 0;
+  wailu i_ta < |pa_pona| {
+    nekulo ano := pa_pona[i_ta] + to_pona[i_ta];
+    nue := nue + [ano];
+    i_ta := i_ta + 1;
+  }
+}

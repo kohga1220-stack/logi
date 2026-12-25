@@ -1,0 +1,10 @@
+// 並んだ表に、同じ値がないか（となりだけを見る）
+mutosa teso(sa: semuna<numa>) leta (le: pemija)
+{
+  le := tulue;
+  nekulo koto := 0;
+  wailu koto + 1 < |sa| {
+    ipu sa[koto] >= sa[koto + 1] { le := lone; }
+    koto := koto + 1;
+  }
+}

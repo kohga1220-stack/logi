@@ -1,0 +1,10 @@
+// 全員が同じ点か
+mutosa epule_seme(pona: semuna<numa>) leta (ka: pemija)
+{
+  ka := tulue;
+  nekulo koto := 1;
+  wailu koto < |pona| {
+    ipu pona[koto] != pona[0] { ka := lone; }
+    koto := koto + 1;
+  }
+}

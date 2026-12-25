@@ -1,0 +1,5 @@
+papu:
+|ole| pio moli lase tanute ni asumu.
+|nue| pio seme tote |ole| pulonu.
+kojuja(nue) pio seme tote kojuja(ole) pulonu.
+pote epule i inute 0..|nue|, nue[i] no pio moli lase tanute nue[|nue| - 1] pulonu.

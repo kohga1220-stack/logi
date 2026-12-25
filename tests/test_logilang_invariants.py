@@ -181,3 +181,21 @@ def test_assignments_after_the_loop_are_traced_back():
     loop = next(x for x in method.body if isinstance(x, s.While))
     said = [unparse(g) for g in invariants.before_tail(program, method, loop, method.clauses[0].expr)]
     assert said == ["e >= 0", "koto > 3 ==> koto + 1 >= 0", "!(koto > 3) ==> 1 + 1 >= 0"]
+
+
+@real
+@pytest.mark.parametrize("stem, line", [
+    ("tinu", "aloi epule ju: 0..i_ta { ole[ju] < ka }"),                                     # くり返しの条件が、通りすぎた場所で言うこと
+    ("wika", "aloi ima == koto * la"),                                                       # 毎回同じ数を足す
+    ("inu", "aloi alo_ka ==> alo u: 0..pusi { ka[u] == sa[koto] }"),                         # 内側のくり返しが、いま見ているもの
+    ("wa", "tekupo |sa| - pa_i + (|ka| - to_i)"),                                            # 減る値は、残りの和
+])
+def test_programs_written_only_as_a_body_and_a_text(stem, line):
+    made, spoken, outcome = from_prose(stem, stem)
+    assert outcome.verdict.ok and all(x.claim == "assumed" or x.line for x in spoken)
+    assert line in made
+
+
+def test_simple_forms():
+    e = parse("mutosa ano(a: numa) nijo a + 1 - 1 <= a nijo a - 1 + 1 == a + 1 { }").items[0].clauses
+    assert [unparse(invariants.tidy(c.expr)) for c in e] == ["a <= a", "a == a + 1"]

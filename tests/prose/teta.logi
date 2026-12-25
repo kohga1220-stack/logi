@@ -1,0 +1,6 @@
+// 2つの場所の値を入れかえる
+mutosa teta(ole: semuna<numa>, pa_i: numa, to_i: numa) leta (nue: semuna<numa>)
+{
+  nue := ole;
+  nue[pa_i], nue[to_i] := ole[to_i], ole[pa_i];
+}

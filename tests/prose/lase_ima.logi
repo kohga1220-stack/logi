@@ -1,0 +1,10 @@
+// その日までの、いちばん高い点の表
+mutosa lase_ima(pona: semuna<numa>) leta (nue: semuna<numa>)
+{
+  nue := [];
+  nekulo ima := 0;
+  wailu |nue| < |pona| {
+    ipu |nue| == 0 || pona[|nue|] > ima { ima := pona[|nue|]; }
+    nue := nue + [ima];
+  }
+}

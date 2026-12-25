@@ -1,0 +1,11 @@
+// 合格と不合格の人数を、同時に数える
+mutosa koto_to(pona: semuna<numa>, totale: numa) leta (alo_koto: numa, ni_koto: numa)
+{
+  alo_koto := 0;
+  ni_koto := 0;
+  nekulo i_ta := 0;
+  wailu i_ta < |pona| {
+    ipu pona[i_ta] >= totale { alo_koto := alo_koto + 1; } otepi { ni_koto := ni_koto + 1; }
+    i_ta := i_ta + 1;
+  }
+}
