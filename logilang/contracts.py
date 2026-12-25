@@ -9,7 +9,7 @@ Dafny に、もとのプログラムに加えて、次の小さな問いを証�
 """
 
 import copy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from itertools import product
 from pathlib import Path
 
@@ -17,6 +17,7 @@ from . import dafny, to_dafny
 from . import syntax as s
 from .errors import Pos
 from .evaluate import Budget, Evaluator
+from .unparse import unparse
 
 
 @dataclass
@@ -25,6 +26,7 @@ class Finding:
     item: str
     pos: Pos
     message: str
+    fix: list = field(default_factory=list)      # 足せば結果が1つに決まりそうな条件（式）。いまのプログラムの動きから作った案
 
 
 SIZES = [(1, 2, 1), (3, 3, 1), (8, 3, 2)]      # 試す値: (整数の幅, 配列の長さ, 配列の要素の幅)。-幅〜幅 を全部
@@ -153,6 +155,8 @@ def inspect(program, table, folder):
             continue                    # 矛盾した前提条件からは何でも証明できるので、続きの答えに意味がない
         if finding.kind == "不明":
             finding = explain(program, next(i for i in program.items if i.name == finding.item), finding, table)
+        if finding.kind in ("ゆるい", "なし"):
+            advise(program, next(i for i in program.items if i.name == finding.item), finding, table)
         out.append(finding)
     return out
 
@@ -176,3 +180,13 @@ def explain(program, method, finding, table):
     args, one, two = example
     return Finding("ゆるい", method.name, method.pos, f"「{method.name}」の契約だけでは、結果が1つに決まらない。"
                    f"例: {show(method.params, args) or '引数なし'} のとき、{show(method.results, one)} も {show(method.results, two)} も契約を満たす")
+
+
+def advise(program, method, finding, table):
+    """何を足せば結果が1つに決まるか。足しても決まらないなら、何も言わない（途中までの案は、かえって紛らわしい）。"""
+    from . import missing                               # missing も、この点検の小さな値を使う
+    _, chosen, left = missing.suggest(program, method, [c.expr for c in method.clauses if c.kind == "ensures"])
+    if chosen and not left:
+        finding.fix = [e for _, e in chosen]
+        finding.message += ("。次の条件を足すと、1つに決まりそう（いまのプログラムの動きから作った案なので、意図に合うかは人が決める）: "
+                            + "、".join(f"{table['ensures']} {unparse(e, table)}" for e in finding.fix))

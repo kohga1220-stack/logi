@@ -173,6 +173,7 @@ class While:
     body: list
     pos: Pos
     start: Pos = None     # 本体の「{」の位置
+    end: Pos = None       # 本体の「}」の位置
 
 
 @dataclass

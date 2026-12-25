@@ -1,0 +1,7 @@
+mutosa ano(sa: semuna<numa>, to_nu: numa) leta (nue: semuna<numa>)
+  kuawo |nue| == |sa|
+  kuawo epule i: 0..|sa| { nue[i] >= to_nu && nue[i] >= sa[i] }
+  kuawo epule i: 0..|sa| { nue[i] == to_nu || nue[i] == sa[i] }
+{
+  nue := []; wailu |nue| < |sa| { ipu sa[|nue|] < to_nu { nue := nue + [to_nu]; } otepi { nue := nue + [sa[|nue|]]; } }
+}

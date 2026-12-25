@@ -1,0 +1,6 @@
+mutosa ano(sa: semuna<numa>) leta (le: numa)
+  nijo |sa| > 0
+  kuawo le == sa[|sa| - 1]
+{
+  le := sa[|sa| - 1];
+}

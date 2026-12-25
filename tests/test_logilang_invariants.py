@@ -14,15 +14,16 @@ from logilang.to_dafny import translate
 from logilang.trial import complete, parser, speech
 from logilang.unparse import unparse
 
+EXAMPLES = Path(__file__).resolve().parent.parent / "logilang" / "examples" / "ok"
 LOOPS = Path(__file__).resolve().parent / "loops"
 TABLE, WORDS = keywords.load(), keywords.load_marks()
 real = pytest.mark.skipif(shutil.which("dafny") is None, reason="dafny が入っていない")
 
 
-def pieces(source):
+def pieces(source, name="ano"):
     program = parse(source)
-    method = next(m for m in program.items if m.name == "ano")
-    return program, method, translate(program).types["ano"], next(x for x in method.body if isinstance(x, s.While))
+    method = next(m for m in program.items if m.name == name)
+    return program, method, translate(program).types[name], next(x for x in method.body if isinstance(x, s.While))
 
 
 def test_candidates_come_from_the_goal_and_survive_running():
@@ -67,18 +68,19 @@ def test_a_body_and_prose_are_enough():
     said = speech.judge(program, TABLE, "ano:\n|nue| pio seme tote |sa| pulonu.\n"
                         "pote epule i inute 0..|sa|, nue[i] pio seme tote 2 * sa[i] pulonu.\n", WORDS)
     assert all("検証を通る: kuawo" in x.why for x in said)
-    assert [unparse(e) for _, e in said[1].loops] == ["|nue| <= |sa|", "epule i: 0..|nue| { nue[i] == 2 * sa[i] }"]
+    assert [unparse(i.expr) for i in said[1].loops] == ["|nue| <= |sa|", "epule i: 0..|nue| { nue[i] == 2 * sa[i] }"]
 
 
 def test_lines_go_before_the_brace():
     source = "mutosa a(i: numa) {\n  wailu i < 3 { }\n}\nmutosa u()\n  nijo tulue\n{\n}"
     program = parse(source)
     [loop] = [x for x in program.items[0].body]
-    lines = [(program.items[0].start, ["kuawo 1 < 2"]), (loop.start, ["aloi 0 < 1", "aloi 0 < 2"]), (program.items[1].start, ["kuawo 2 < 3"])]
+    lines = [(program.items[0].start, ["kuawo 1 < 2"], False), (loop.start, ["aloi 0 < 1", "aloi 0 < 2"], False),
+             (loop.start, ["jejo 3 < 4;"], True), (loop.end, ["jejo 4 < 5;"], True), (program.items[1].start, ["kuawo 2 < 3"], False)]
     made = complete.insert(source, lines)
-    assert made == ("mutosa a(i: numa)\n  kuawo 1 < 2\n{\n  wailu i < 3\n    aloi 0 < 1\n    aloi 0 < 2\n  { }\n}\n"
+    assert made == ("mutosa a(i: numa)\n  kuawo 1 < 2\n{\n  wailu i < 3\n    aloi 0 < 1\n    aloi 0 < 2\n  {\n    jejo 3 < 4;\n    }\n  jejo 4 < 5;\n}\n"
                     "mutosa u()\n  nijo tulue\n  kuawo 2 < 3\n{\n}")
-    assert [c.text for c in parse(made).conditions] == ["1 < 2", "0 < 1", "0 < 2", "tulue", "2 < 3"]
+    assert [c.text for c in parse(made).conditions] == ["1 < 2", "0 < 1", "0 < 2", "3 < 4", "4 < 5", "tulue", "2 < 3"]
 
 
 @real
@@ -99,7 +101,23 @@ def test_the_made_example_runs(capfd):
     """道具が書き出したままの例。元のプログラムに行を足しただけで、検証を通って動く。"""
     folder = Path(complete.__file__).parent / "examples" / "prose"
     made, bare = [(folder / f"{n}.logi").read_text(encoding="utf-8").split("\n")[1:] for n in ("pona_ano_leta", "pona_ano")]
-    added = [line for line in made if line.strip().startswith(("nijo", "kuawo", "aloi"))]
-    assert len(added) == 16 and "".join("".join(line for line in made if line not in added).split()) == "".join("".join(bare).split())
+    added = [line for line in made if line.strip().startswith(("nijo", "kuawo", "aloi", "jejo"))]
+    assert len(added) == 18 and "".join("".join(line for line in made if line not in added).split()) == "".join("".join(bare).split())
     assert cli.main(["run", str(folder / "pona_ano_leta.logi")]) == 0
     assert capfd.readouterr().out == "236 75 2 tulue\n"
+
+
+@real
+def test_hints_about_slices_are_found():
+    lines = (LOOPS / "totala_pona.logi").read_text(encoding="utf-8").split("\n")
+    program, method, types, _ = pieces("\n".join(line for line in lines if "jejo" not in line))
+    assert [invariants.line(i, TABLE) for i in invariants.suggest(program, method, types, TABLE)] == [
+        "aloi koto <= |sa|", "jejo sa[..koto + 1][..koto] == sa[..koto];", "jejo sa[..koto] == sa;", "aloi leta_numa == totala(sa[..koto])"]
+
+
+@real
+def test_a_decreasing_value_is_found():
+    lines = (EXAMPLES / "7_seme_tipito.logi").read_text(encoding="utf-8").split("\n")
+    program, method, types, _ = pieces("\n".join("" if n > 9 and "tekupo" in line or "aloi" in line else line for n, line in enumerate(lines)), "seme_tipito_leta")
+    found = [invariants.line(i, TABLE) for i in invariants.suggest(program, method, types, TABLE)]
+    assert found[-1] == "tekupo lemeno_numa + leta_numa" and sum("tekupo" in x for x in found) == 1

@@ -249,6 +249,18 @@ $ python -m logilang mark ファイル.logi      # 印を、検証の結果に�
 
 正しい例題13本から、結果の条件を1つずつ消した29通りで試しました（`python tests/weaken_contracts.py`）。契約がゆるくなった24通りはすべて見つけました。残りの5通りは、消しても結果が1つに決まるもので、4通りは報告なし、1通りは「不明」でした。もとの13本では、誤った報告はなく、`3_tipito`（掛け算を含む）、`9_apano`（並べ替え）、`10_satuso`（二分探索）が「不明」になります。証明器が答えを出せないものです。「不明」のときは、どこまでの小さな値を試したかも出します。
 
+「ゆるい」と「なし」のときは、**何を足せば結果が1つに決まるか**も示します。手順を小さな値で動かし、実際の結果ではいつも成り立ち、別の結果を外す条件を、決まった形の中から選びます。上の例の契約に `lase_numa == pa_numa || lase_numa == to_numa` を書き忘れていれば、次のように続きます。
+
+```
+。次の条件を足すと、1つに決まりそう（いまのプログラムの動きから作った案なので、意図に合うかは人が決める）: kuawo lase_numa == pa_numa || lase_numa == to_numa
+```
+
+案は、いまのプログラムのすることを写したものです。プログラムが間違っていれば、案も間違いを写します。足しても決まらないときは、案は出さず、例だけを出します。
+
+例題と試験用のプログラム61本の結果の条件127個を、1つずつ消して確かめました（`python tests/hint_contracts.py 0 1`）。消しても別の結果が見つからない10個を除く117個で、別の結果の例が出ました。案が出たのは91個で、そのすべてで、残りの条件と合わせて元の条件を証明できました。案の形を決めたあとに書いた10本に限ると、19個のうち12個です。
+
+動かした結果と、少し変えた誤りの結果を分ける条件を探すことは、EvoSpex（Molina ら, 2021）と GAssert（Terragni ら, 2021）に先例があります。あちらは進化計算で Java の条件を作ります。ここでは、変えた結果のうち、書いてある契約を満たしてしまうものだけを使うので、「いまの契約に足りない分」だけが出ます。
+
 結果が1つに決まるかを証明器に尋ねる考え方は、DafnyCert に先例があります（ほかの先例との比べは [`trial/`](trial/README.md#先例との違い)）。わざとゆるくした契約もあるので、「ゆるい」は間違いとは限りません。
 
 ## 証明できなかった理由
@@ -301,6 +313,8 @@ tests/loops/powa.logi:3: 「ano」は、次の行をくり返しに足すと、�
   9行目の wailu に: aloi leta_numa == powa(la, koto)
 ```
 
+配列を切り出して関数に渡すときに要る手がかり（`jejo sa[..koto + 1][..koto] == sa[..koto];` など）と、くり返しが止まることの証明に要る減る値（`tekupo lemeno_numa + leta_numa` など）も、要るときは一緒に示します。
+
 案は、足したプログラムが本当に検証を通ったときだけ出します。やり方は、(1) 結果の条件の `|sa|` や `nu` を、数えている変数に置きかえるなどして候補を作り、(2) 小さな値で動かして破れる候補を捨て、(3) 残りを Dafny に証明させて、通らないものを捨てていき、(4) なくてもよいものを減らす、です。Galeotti ら（2014）が Java でした方法と、ほとんど同じです。新しい考えではありません。
 
 **どこまで通じるか**（`python tests/drop_invariants.py`）。作り方を見て書いた例だけで測ると良く見えすぎるので、作り方を決めた**あとに**新しいプログラムを書き、初めて試したときの数も残します。
@@ -331,6 +345,10 @@ tests/loops/powa.logi:3: 「ano」は、次の行をくり返しに足すと、�
 ## 出典
 
 Furia, C. A., & Meyer, B. (2010). *Inferring Loop Invariants using Postconditions*. arXiv. https://arxiv.org/abs/0909.0884
+
+Molina, F., Ponzio, P., Aguirre, N., & Frias, M. (2021). *EvoSpex: An Evolutionary Algorithm for Learning Postconditions*. arXiv. https://arxiv.org/abs/2102.13569
+
+Terragni, V., Jahangirova, G., Tonella, P., & Pezzè, M. (2021). *GAssert: A Fully Automated Tool to Improve Assertion Oracles*. arXiv. https://arxiv.org/abs/2103.02901
 
 Padhi, S., Sharma, R., & Millstein, T. (2016). *Data-Driven Precondition Inference with Learned Features*. PLDI 2016. https://saswat.padhi.me/publications/pldi2016_pie/
 

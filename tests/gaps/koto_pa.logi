@@ -1,0 +1,7 @@
+mutosa ano(sa: semuna<numa>, ka: semuna<numa>) leta (nue: semuna<numa>)
+  kuawo |nue| == |sa| + |ka|
+  kuawo epule i: 0..|sa| { nue[i] == sa[i] }
+  kuawo epule i: 0..|ka| { nue[|sa| + i] == ka[i] }
+{
+  nue := sa + ka;
+}

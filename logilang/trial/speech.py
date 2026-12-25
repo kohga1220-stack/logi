@@ -15,6 +15,7 @@ import copy
 import csv
 import re
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
 from itertools import product
 from pathlib import Path
@@ -42,7 +43,7 @@ class Spoken:
     why: str = ""             # 印の理由（日本語）
     status: str = "unchecked"
     notes: list = field(default_factory=list)
-    loops: list = field(default_factory=list)      # 一緒に足す不変条件 [(くり返し, 式)]（手順ごとに同じもの）
+    loops: list = field(default_factory=list)      # 一緒に足す不変条件と手がかり [invariants.Idea]（手順ごとに同じもの）
     line: str = ""            # 契約に足せば検証を通る行
     place: str | None = None  # その行の場所: last / first / None（ほかの行の後ろ）
 
@@ -272,6 +273,7 @@ def advise(program, table, spoken, unknown, known_of, search):
         together.asked.append(replace(calling(replace(m, clauses=m.clauses + clauses), name, f"q'all'{name}"), name=f"q'all'{name}"))
     if together.asked:
         together.run()
+        hard = []
         for q in together.asked:
             name = q.name.removeprefix("q'all'")
             loops = [x for x in invariants.inside(q.body) if isinstance(x, s.While)]
@@ -280,9 +282,10 @@ def advise(program, table, spoken, unknown, known_of, search):
             elif search and loops and name not in endless:                                      # くり返しの不変条件が足りないだけかもしれない
                 longer = replace(methods[name], clauses=q.clauses)
                 changed = replace(program, items=[longer if i is methods[name] else i for i in program.items])
-                found = invariants.suggest(changed, longer, types[name], table)
-                if found is not None:
-                    fine[name] = found
+                hard.append((name, changed, longer))
+        with ThreadPoolExecutor() as pool:                      # ほとんどの時間は Dafny を待っているので、手順ごとに並べて探す
+            found_all = pool.map(lambda job: invariants.suggest(job[1], job[2], types[job[0]], table), hard)
+            fine.update({job[0]: found for job, found in zip(hard, found_all) if found is not None})
     for x, found, here, goal in asked:
         m = methods[x.method]
         place = place_of(here)
@@ -365,10 +368,6 @@ def show(expr, program):
         return next((c.text for c in program.conditions if c.expr is expr), "?")
 
 
-def show_loop(loop, e, table):
-    return f"{loop.pos.line}行目の {table['while']} に: {table['invariant']} {unparse(e, table)}"
-
-
 def lies(spoken):
     return [x for x in spoken if x.claim == "proven" and x.status != "proven"]
 
@@ -399,7 +398,7 @@ def main(argv, program, table):
         if x.claim or x.expr is not None:
             print(f"{path}:{x.pos.line}:{x.pos.col}: {words[x.status]} {x.text}\n    {x.why}" + "".join(f"。{n}" for n in x.notes))
     for name, loops in {x.method: x.loops for x in spoken if x.loops}.items():
-        print(f"「{name}」のくり返しに、一緒に足す行:\n" + "\n".join(f"    {show_loop(loop, e, table)}" for loop, e in loops))
+        print(f"「{name}」のくり返しに、一緒に足す行:\n" + "\n".join(f"    {invariants.show(i, table)}" for i in loops))
     for x in lies(spoken):
         print(f"{path}:{x.pos.line}:{x.pos.col}: 偽りの印: 「{words['proven']}」とは言えない")
     return 1 if lies(spoken) else 0

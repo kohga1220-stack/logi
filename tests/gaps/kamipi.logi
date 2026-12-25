@@ -1,0 +1,6 @@
+mutosa ano(pa_nu: numa, to_nu: numa) leta (leta_pa: numa, leta_to: numa)
+  kuawo leta_pa == to_nu
+  kuawo leta_to == pa_nu
+{
+  leta_pa, leta_to := to_nu, pa_nu;
+}

@@ -117,8 +117,8 @@ def show_loops(path, program, result, table):
             print(f"{path}:{m.pos.line}: 「{m.name}」を通す案は見つからなかった")
             continue
         print(f"{path}:{m.pos.line}: 「{m.name}」は、次の行をくり返しに足すと、検証を通る")
-        for loop, e in found:
-            print(f"  {loop.pos.line}行目の {table['while']} に: {table['invariant']} {unparse(e, table)}")
+        for idea in found:
+            print(f"  {invariants.show(idea, table)}")
     return 1 if failed else 0
 
 

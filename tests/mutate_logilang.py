@@ -98,6 +98,12 @@ MUTANTS = [
     ("文章: まとめて足す形を試さない", T, "        elif x.method in fine:", "        elif False:"),
     ("不変条件: 使った関数の誤りを見ない", I, "if confirmed(program, method, ideas, table) else None", ""),
     ("不変条件: 動かして破れる候補を残す", I, "if not always(program, e, states):", "if False:"),
+    ("不変条件: 切り出しの手がかりを出さない", I, "in hints(program, method, st, scope, types):", "in []:"),
+    ("不変条件: 減る値を足さない", I, "some = shrinking(program, method, some, loops, states, table)", "some = None"),
+    ("言い足りない: 決まらない案も出す", K, "if chosen and not left:", "if chosen:"),
+    ("言い足りない: 残りの条件を満たさない例を出す", "logilang/missing.py", "and Evaluator(program, 5_000).holds(conditions, {**args, **other}):", ":"),
+    ("言い足りない: 実際の結果で成り立たない案を出す", "logilang/missing.py", "if all(Evaluator(program, 5_000).holds([expr], {**args, **real}) for args, real in found):", "if True:"),
+    ("言い足りない: 要らなくなった条件を残す", "logilang/missing.py", 'if not (" <= " in text', 'if True or not (" <= " in text'),
     ("前提: 破れる引数が残っても出す", N, "if left or len(kept)", "if len(kept)"),
     ("前提: うまくいく引数まで削る条件も出す", N, " or len(kept) < 0.9 * len(good) and not named", ""),
     ("理由: 間違いを、条件の弱さと言う", G, "            if found:\n", "            if False:\n"),
@@ -128,7 +134,7 @@ def run(mutant):
         target.write_text(text.replace(old, new), encoding="utf-8")
         without = {**os.environ, "PATH": os.pathsep.join(p for p in os.environ["PATH"].split(os.pathsep)
                                                        if not (Path(p) / "dafny").exists())}
-        test = {S: "test_logilang_trial", C: "test_logilang_marks", K: "test_logilang_marks", E: "test_logilang_marks test_logilang_diagnose", T: "test_logilang_speech", G: "test_logilang_diagnose", I: "test_logilang_invariants", N: "test_logilang_preconditions", F: "test_logilang test_logilang_marks"}.get(path, "test_logilang")
+        test = {S: "test_logilang_trial", C: "test_logilang_marks", K: "test_logilang_marks test_logilang_missing", "logilang/missing.py": "test_logilang_missing", E: "test_logilang_marks test_logilang_diagnose", T: "test_logilang_speech", G: "test_logilang_diagnose", I: "test_logilang_invariants", N: "test_logilang_preconditions", F: "test_logilang test_logilang_marks"}.get(path, "test_logilang")
         if not survives(folder, without, test):
             return label, "Dafny なしで気づく"
         return label, "見逃す" if survives(folder, dict(os.environ), test) else "Dafny ありで気づく"

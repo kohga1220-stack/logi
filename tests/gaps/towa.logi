@@ -1,0 +1,8 @@
+mutosa ano(nu: numa) leta (ka: pemija, le: numa)
+  nijo nu >= 0
+  kuawo ka == (nu % 2 == 0)
+  kuawo ka ==> 2 * le == nu
+  kuawo !ka ==> 2 * le + 1 == nu
+{
+  le := nu / 2; ka := nu % 2 == 0;
+}

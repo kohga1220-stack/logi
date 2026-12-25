@@ -206,7 +206,8 @@ class Parser:
             cond = self.expr()
             clauses = self.clauses("invariant", "decreases")
             start = self.tok.pos
-            return s.While(cond, clauses, self.block()[0], t.pos, start)
+            body, end = self.block()
+            return s.While(cond, clauses, body, t.pos, start, end)
         node = self.simple()
         self.expect(";", "文の終わり")
         return node

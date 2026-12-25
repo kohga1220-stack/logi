@@ -1,0 +1,7 @@
+mutosa ano(nu: numa) leta (sa: semuna<numa>)
+  nijo nu >= 0
+  kuawo |sa| == nu
+  kuawo epule i: 0..|sa| { sa[i] == i }
+{
+  sa := []; wailu |sa| < nu { sa := sa + [|sa|]; }
+}

@@ -1,0 +1,6 @@
+mutosa ano(pa_nu: numa, to_nu: numa, ke_nu: numa) leta (le: numa)
+  kuawo le >= pa_nu && le >= to_nu && le >= ke_nu
+  kuawo le == pa_nu || le == to_nu || le == ke_nu
+{
+  le := pa_nu; ipu to_nu > le { le := to_nu; } ipu ke_nu > le { le := ke_nu; }
+}
