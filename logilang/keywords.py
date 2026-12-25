@@ -12,7 +12,7 @@ MARKS = Path(__file__).resolve().parent / "marks.csv"
 STATUSES = {"proven", "assumed", "unchecked"}
 ROLES = {
     "method", "function", "returns", "requires", "ensures", "invariant", "decreases", "if", "else", "while",
-    "var", "return", "assert", "print", "int", "bool", "true", "false", "main",
+    "var", "return", "assert", "print", "int", "bool", "true", "false", "main", "seq", "forall", "exists", "contents",
 }
 # docs/grammar.md §2: 音節は (C)V だけ。名前は、Logi の語を _ でつないでよい
 WORD = re.compile(r"(?:[ptkmnslwj]?[aeiou])+")

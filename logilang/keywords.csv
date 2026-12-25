@@ -18,3 +18,7 @@ bool,pemija,noun,仮の語,（真偽値）,boolean,辞書に「真偽値」が�
 true,tulue,adj,辞書,本当の,true,真
 false,lone,adj,辞書,間違った,wrong,偽。辞書に「偽」がない。嘘（lija）は話し手の意図を含むので使わない
 main,puwoja,noun,辞書,プログラム,program,この名前の手順から実行を始める
+seq,semuna,noun,辞書,順序,sequence,順番に並んだ値（配列）。英語の sequence に当たる語。辞書に「配列」「列」がない
+forall,epule,adj,辞書,すべての,every,範囲の中のすべての番号で成り立つ
+exists,alo,verb,辞書,ある,exist,範囲の中に、成り立つ番号がある。ループ不変条件の aloi と1字違い（置ける場所が違うので、取り違えると誤りになる）
+contents,kojuja,noun,辞書,内容,content,順番を見ないで、何がいくつあるか。並べ替えの前と後で、内容が同じことを言うのに使う

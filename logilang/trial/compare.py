@@ -16,8 +16,9 @@ EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
 
 
 def samples():
-    """比べる例題（正しい例と、間違えた例）。"""
-    return sorted([*EXAMPLES.glob("ok/*.logi"), *EXAMPLES.glob("stop/*.logi")])
+    """比べる例題（正しい例と、間違えた例）。配列の例は除く（文の文法に、配列の言い方がない）。"""
+    return [p for p in sorted([*EXAMPLES.glob("ok/*.logi"), *EXAMPLES.glob("stop/*.logi")])
+            if keywords.load()["seq"] + "<" not in p.read_text(encoding="utf-8")]
 
 
 def to_sentences(source, table=None):

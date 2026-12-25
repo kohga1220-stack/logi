@@ -12,6 +12,8 @@ RULES = [(re.compile(p), ja) for p, ja in [
     (r"this (?:loop )?invariant could not be proved on entry|invariant could not be proved on entry",
      "ループに入るときに、不変条件（{invariant}）が成り立つと証明できない"),
     (r"invariant could not be proved to be maintained", "ループの本体を1回まわしたあとも不変条件（{invariant}）が成り立つと証明できない"),
+    (r"index out of range", "番号が配列の外に出る可能性がある"),
+    (r"lower bound out of range|upper bound below lower bound", "切り出す範囲が配列の外に出る可能性がある"),
     (r"possible division by zero", "0 で割る可能性がある"),
     (r"assertion might not hold", "確認する条件（{assert}）が成り立つと証明できない"),
     (r"cannot prove termination", "止まることを証明できない。減る値（{decreases}）を書くと証明できることがある"),

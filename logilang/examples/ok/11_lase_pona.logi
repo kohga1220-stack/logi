@@ -1,0 +1,24 @@
+// 空でない配列の、いちばん大きい値。
+mutosa lase_pona(pona_semuna: semuna<numa>) leta (lase_numa: numa)
+  nijo |pona_semuna| > 0
+  kuawo epule posipa: 0..|pona_semuna| { pona_semuna[posipa] <= lase_numa }
+  kuawo alo posipa: 0..|pona_semuna| { pona_semuna[posipa] == lase_numa }
+{
+  lase_numa := pona_semuna[0];
+  nekulo koto := 1;
+  wailu koto < |pona_semuna|
+    aloi 1 <= koto <= |pona_semuna|
+    aloi epule posipa: 0..koto { pona_semuna[posipa] <= lase_numa }
+    aloi alo posipa: 0..koto { pona_semuna[posipa] == lase_numa }
+  {
+    ipu pona_semuna[koto] > lase_numa {
+      lase_numa := pona_semuna[koto];
+    }
+    koto := koto + 1;
+  }
+}
+
+mutosa puwoja() {
+  nekulo leta_numa := lase_pona([62, 88, 71]);
+  mowo leta_numa;
+}

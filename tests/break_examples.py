@@ -1,6 +1,6 @@
 """例題の本体を1か所ずつ壊し、「証明済み」の印が嘘にならないかを、実際に動かして確かめる。
 
-  python tests/break_examples.py        # Dafny を何十回も動かす（1分ほど）
+  python tests/break_examples.py        # Dafny を何十回も動かす（2分ほど）
 
 壊したプログラムごとに、次の2つを比べる。
   印: Dafny の結果からつけた、条件ごとの印
@@ -20,6 +20,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from logilang import check, keywords  # noqa: E402
 from logilang import syntax as s  # noqa: E402
+from logilang.errors import LogiError  # noqa: E402
 from logilang.evaluate import Budget, Runner, Undefined, Violation  # noqa: E402
 from logilang.parser import parse  # noqa: E402
 from logilang.to_dafny import translate  # noqa: E402
@@ -28,17 +29,21 @@ EXAMPLES = Path(__file__).resolve().parent.parent / "logilang" / "examples"
 
 SWAPS = [("<", "<="), (">", ">="), ("<=", "<"), ("+", "-"), ("-", "+"), ("0", "1"), ("1", "2"), ("==", "!="), ("tulue", "lone"),
          ("lone", "tulue"), ("!=", "=="), (">=", ">")]
+SMALL = {"int": (-3, -1, 0, 1, 2, 3, 5, 8, 100, 400), "bool": (False, True), "seq<bool>": ((), (True,), (False, True)),
+         "seq<int>": ((), (0,), (2, 1), (1, 1), (0, 1, 3), (3, 0, 1), (2, 2, 1, 5), (-1, 0, 2, 5, 5))}
 
 
 def broken(source):
-    """本体（条件・見出し・注釈の行のほか）の記号を1か所だけ変えたソース。入口の手順は変えない。"""
+    """本体（条件・見出し・注釈の行のほか）の記号を1か所だけ変えるか、文を1つ消したソース。入口の手順は変えない。"""
     lines = source.splitlines(keepends=True)
     last = next(i for i, line in enumerate(lines) if "puwoja" in line)
     for i, line in enumerate(lines[:last]):
         if re.match(r"\s*(//|mutosa|lunaja|nijo|kuawo|aloi|tekupo|jejo)", line):
             continue
+        if line.rstrip().endswith(";") and "nekulo" not in line:
+            yield f"{i + 1}行目を消す", "".join([*lines[:i], "\n", *lines[i + 1:]])
         for old, new in SWAPS:
-            for m in re.finditer(rf"(?<=[ (]){re.escape(old)}(?=[ ;)])", line):
+            for m in re.finditer(rf"(?<=[ ([]){re.escape(old)}(?=[ ;)\],])", line):
                 yield f"{i + 1}行目 {old} → {new}", "".join([*lines[:i], line[:m.start()] + new + line[m.end():], *lines[i + 1:]])
 
 
@@ -48,7 +53,7 @@ def behaviour(program):
     for m in program.items:
         if not isinstance(m, s.Method):
             continue
-        for args in product(*[(False, True) if p.type == "bool" else (-3, -1, 0, 1, 2, 3, 5, 8, 100, 400) for p in m.params]):
+        for args in product(*[SMALL[p.type] for p in m.params]):
             try:
                 results[m.name, args] = Runner(program, 20_000).call(m.name, args)
             except Violation as v:
@@ -64,9 +69,13 @@ def behaviour(program):
 def judge(job):
     name, change, source, wanted = job
     table = keywords.load()
-    with tempfile.TemporaryDirectory() as folder:
+    try:
         program = parse(source, table)
-        outcome = check.check(program, translate(program, table), table, folder)
+        translated = translate(program, table)
+    except LogiError:
+        return "止めた（変換の前。型が合わない）", name, change
+    with tempfile.TemporaryDirectory() as folder:
+        outcome = check.check(program, translated, table, folder)
     results, bad = behaviour(program)
     proven = {(c.kind, c.pos) for c, st in zip(outcome.conditions, outcome.statuses) if st == "proven"}
     clean = outcome.verdict.ok
@@ -90,7 +99,7 @@ def main():
         assert not bad, path
         jobs += [(path.stem, change, text, wanted) for change, text in broken(source)]
     with ThreadPoolExecutor(4) as pool:
-        out = list(pool.map(judge, jobs))
+        out = list(pool.map(judge, jobs[int(sys.argv[1]) - 1::int(sys.argv[2])] if sys.argv[1:] else jobs))     # 引数 2 3 なら、3つに分けた2つ目
     for kind, n in Counter(o[0] for o in out).most_common():
         print(f"{n}\t{kind}")
     for kind, name, change in out:

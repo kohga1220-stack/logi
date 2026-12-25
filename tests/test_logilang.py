@@ -82,6 +82,21 @@ def test_booleans_are_printed_as_logi_words():
     assert '(if (1 < 2) then "tulue" else "lone")' in flat(MAIN.format("mowo 1 < 2;"))
 
 
+def test_arrays_are_values():
+    """配列は中身を書きかえない「値」。a[i] := v は、a を、i 番目だけ違う新しい配列に入れかえる。"""
+    out = flat(MAIN.format("nekulo a, i := [1, 2], 0; a[i] := 5; a[0], i, a[1] := a[1], 7, a[0];"))
+    assert "a := a[i := 5];" in out
+    assert "a, i := a[0 := a[1]][1 := a[0]], 7;" in out             # 右側の a は、入れかえる前の配列
+    assert "var a: seq<bool> := [];" in flat(MAIN.format("nekulo a: semuna<pemija> := [];"))
+    assert "print a[1..], " not in out and "a[..1] + a[1..]" in flat(MAIN.format("nekulo a := [1]; a := a[..1] + a[1..];"))
+
+
+def test_ranges_are_always_bounded():
+    out = flat("lunaja a(e: semuna<numa>): pemija { epule i: 0..|e|, u: i..5 { alo o: i..u { e[o] == e[i] } } }")
+    assert "(forall i: int, u: int {:nowarn} :: (0 <= i < |e| && i <= u < 5) ==> " in out
+    assert "(exists o: int {:nowarn} :: (i <= o < u) && " in out
+
+
 def test_decreases_clauses_become_one_tuple():
     out = flat("mutosa a(i: numa, u: numa) nijo i > 0 tekupo i, u kuawo tulue tekupo 0 { }")
     assert "requires (i > 0) decreases i, u, 0 ensures true" in out
@@ -107,6 +122,29 @@ def test_decreases_clauses_become_one_tuple():
     ("mutosa a() { mowo 1 < 3 > 2; }", 1, 25, "続けて書ける"),
     ("mutosa a() { mowo \"a\"; }", 1, 19, "使えない文字"),
     ("mowo 1;", 1, 1, "いちばん外側"),
+    ("mutosa a() { mowo 1[0]; }", 1, 19, "[ の左は配列（semuna）ですが、numa"),
+    ("mutosa a() { mowo [1, tulue]; }", 1, 23, "配列の要素"),
+    ("mutosa a() { mowo [[1]]; }", 1, 20, "配列の要素"),
+    ("mutosa a(e: semuna<semuna<numa>>) { }", 1, 20, "配列の要素の型"),
+    ("mutosa a() { nekulo e := []; }", 1, 21, "型を書きます"),
+    ("mutosa a() { mowo |[]|; }", 1, 20, "要素の型が分かりません"),
+    ("mutosa a() { jejo [] == []; }", 1, 19, "要素の型が分かりません"),
+    ("mutosa a() { nekulo e: semuna<numa> := [tulue]; }", 1, 21, "semuna<pemija>"),
+    ("mutosa a() { nekulo e := kojuja([1]); }", 1, 21, "変数に入れられません"),
+    ("mutosa a() { mowo kojuja([1]); }", 1, 19, "見せられません"),
+    ("mutosa a() { jejo kojuja([1]) == [1]; }", 1, 34, "配列の内容"),
+    ("mutosa a() { jejo [1] < [2]; }", 1, 19, "比べる値は numa"),
+    ("mutosa a() { nekulo e := [1]; e[tulue] := 1; }", 1, 33, "要素の番号は numa"),
+    ("mutosa a() { nekulo e := [1]; e[0] := tulue; }", 1, 31, "「e」に入れる値"),
+    ("mutosa a() { nekulo e := [1]; e, e[0] := [2], 3; }", 1, 39, "2つの値を一度に"),
+    ("mutosa a() { nekulo e := [1]; e[0], e := 3, [2]; }", 1, 39, "2つの値を一度に"),
+    ("mutosa a(e: semuna<numa>) { e[0] := 1; }", 1, 29, "引数「e」"),
+    ("mutosa a() leta (i: numa) { i := 0; } mutosa e() { nekulo u := [1]; u[0] := a(); }", 1, 69, "いったん変数に"),
+    ("mutosa a() { jejo epule i: 0..3 { i := 1 }; }", 1, 37, "「}」が必要"),
+    ("mutosa a() { jejo epule i { tulue }; }", 1, 27, "「:」が必要"),
+    ("mutosa a(i: numa) { jejo epule i: 0..3 { tulue }; }", 1, 32, "もう使われています"),
+    ("mutosa a() { jejo epule i: 0..3 { tulue }; mowo i; }", 1, 49, "宣言がありません"),
+    ("mutosa a() { jejo epule i: 0..i { tulue }; }", 1, 31, "宣言がありません"),
     ("mutosa a() { letulo; jejo lone; }", 1, 22, "決して動きません"),      # Dafny は、ここの偽を「証明」してしまう
 ])
 def test_mistakes_are_reported_at_the_logi_position(source, line, col, words):
@@ -182,9 +220,12 @@ def test_missing_dafny_is_not_a_pass(monkeypatch, capsys):
 
 real = pytest.mark.skipif(shutil.which("dafny") is None, reason="dafny が入っていない")
 EXPECTED = {"1_lase": "8\n", "2_totala": "5050\n", "3_tipito": "3 2\nlone\n", "4_ila": "lone tulue tulue\n", "5_lana": "0 10 7\n",
-            "6_sukua": "9 10\n", "7_seme_tipito": "12\n", "8_ano_semuna": "832040\n"}
+            "6_sukua": "9 10\n", "7_seme_tipito": "12\n", "8_ano_semuna": "832040\n",
+            "9_apano": "[-2, 3, 3, 5, 9]\n", "10_satuso": "2 tulue\n5\n", "11_lase_pona": "88\n",
+            "12_lepepa": "[3, 2, 1] [2, 1] [7, 2, 1]\n", "13_koto": "2 [tulue, lone, tulue, lone]\n"}
 STOPS_AT = {"1_kuawo": (3, "結果の条件"), "2_aloi": (8, "不変条件"), "3_nijo": (10, "前提条件"), "4_tekupo": (4, "減る値"),
-            "5_ekate_ila": (3, "結果の条件"), "6_sumole_sukua": (5, "結果の条件"), "7_ano_semuna": (17, "不変条件")}
+            "5_ekate_ila": (3, "結果の条件"), "6_sumole_sukua": (5, "結果の条件"), "7_ano_semuna": (17, "不変条件"),
+            "8_apano": (14, "配列の外"), "9_satuso": (14, "止まること"), "10_apano_kojuja": (17, "不変条件")}
 
 
 def run_cli(path, keep):
@@ -201,7 +242,8 @@ def results(tmp_path_factory):
     extra.write_text(EXTRA, encoding="utf-8")
     files = {p.stem: p for p in [*OK.glob("*.logi"), *STOP.glob("*.logi"), extra]}
     for name, text in {**{f"random{s}": logilang_random.program(s)[0] for s in SEEDS},
-                       "true": conditions_program(True), "false": conditions_program(False)}.items():
+                       "true": conditions_program(True), "false": conditions_program(False),
+                       "arrays": arrays_program()}.items():
         files[name] = base / f"{name}.logi"
         files[name].write_text(text, encoding="utf-8")
     with ThreadPoolExecutor(3) as pool:
@@ -219,6 +261,31 @@ def conditions_program(truth):
     for n, (text, value) in enumerate(conditions):
         condition = text if value == truth else f"!({text})"
         lines += [f"mutosa {logilang_random.name(n)}() {{", *head, f"  jejo {condition};", "}"]
+    return "\n".join([*lines, "mutosa puwoja() { }"]) + "\n"
+
+
+# u_sa = [3, -1, 4, 4]、u_la = 2 のときに成り立つ条件（2行目）と、成り立たない条件（3行目）。真偽は手で決めた
+ARRAYS = {
+    True: ["u_sa[0] == 3 && u_sa[|u_sa| - 1] == 4", "|u_sa| == 4 && |u_sa[1..]| == 3 && |u_sa + [1]| == 5", "u_sa[1..3] == [-1, 4]",
+           "u_sa[..2] == [3, -1]", "u_sa[u_la..] == [4, 4]", "u_sa[1 := 7] == [3, 7, 4, 4]", "u_sa[1 := 7][1] == 7 && u_sa[1] == -1",
+           "[1] + [2, 3] == [1, 2, 3]", "[1, 2] != [2, 1]", "kojuja([1, 2]) == kojuja([2, 1])", "kojuja([1, 1, 2]) != kojuja([1, 2, 2])",
+           "epule i: 0..|u_sa| { u_sa[i] >= -1 }", "epule i: 3..3 { lone }", "epule i: 5..2 { lone }", "alo i: 0..|u_sa| { u_sa[i] == -1 }",
+           "epule i: 1..|u_sa|, u: i..|u_sa| { u_sa[i] <= u_sa[u] }", "alo i: 0..4, u: i + 1..4 { u_sa[i] == u_sa[u] }",
+           "epule i: 0..|u_sa| { alo u: 0..|u_sa| { u_sa[u] >= u_sa[i] && u != 0 } }", "[tulue, lone][0] && ![tulue, lone][1]"],
+    False: ["u_sa[0] == -1", "|u_sa| == 3", "u_sa[1..3] == [3, -1]", "u_sa[1 := 7] == u_sa", "[1, 2] == [2, 1]",
+            "kojuja([1, 1, 2]) == kojuja([1, 2, 2])", "epule i: 0..|u_sa| { u_sa[i] > -1 }", "alo i: 3..3 { tulue }", "alo i: 0..|u_sa| { u_sa[i] == 5 }",
+            "epule i: 0..|u_sa|, u: i..|u_sa| { u_sa[i] <= u_sa[u] }", "alo i: 0..3, u: i + 1..3 { u_sa[i] == u_sa[u] }",
+            "u_sa[4] == u_sa[4]", "u_sa[-1] == u_sa[-1]", "u_sa[3..5] == u_sa[3..5]", "u_sa[2..1] == []", "u_sa[4 := 1] == u_sa[4 := 1]",
+            "epule i: 0..5 { u_sa[i] == u_sa[i] }"],            # 外に出る番号は、同じものどうしを比べても通らない
+}
+
+
+def arrays_program():
+    lines = []
+    for n, text in enumerate(ARRAYS[True] + ARRAYS[False]):
+        lines += [f"mutosa {logilang_random.name(n)}() {{", "  nekulo u_sa, u_la := [3, -1, 4, 4], 2;",
+                  "  jejo u_sa[0] + u_sa[1] + u_sa[2] + u_sa[3] == 10;",       # 「ある」の証明には、候補の要素が前に出てきている必要がある
+                  f"  jejo {text};", "}"]
     return "\n".join([*lines, "mutosa puwoja() { }"]) + "\n"
 
 
@@ -288,3 +355,13 @@ def test_true_conditions_are_proved_and_false_ones_are_not(results):
     wanted = {n for n, line in enumerate(source, 1) if line.startswith("  jejo")}
     got = {int(n) for n in re.findall(r"false\.logi:(\d+):\d+: 確認する条件", results["false"][0].stderr)}
     assert len(wanted) == 60 and got == wanted
+
+
+@real
+def test_conditions_about_arrays(results):
+    """印（証明済みか）が、手で決めた真偽と同じになる。"""
+    text = results["arrays"][0].stderr
+    marks = keywords.load_marks()
+    for truth, conditions in ARRAYS.items():
+        for c in conditions:
+            assert f" {marks['proven' if truth else 'unchecked']} jejo {c}\n" in text, c

@@ -1,0 +1,34 @@
+// 間違い: 絞りこむときに真ん中を残してしまい（mitula + 1 のはずが mitula）、止まらなくなる。
+lunaja apano(ole_semuna: semuna<numa>): pemija {
+  epule pusi: 0..|ole_semuna|, nete: pusi..|ole_semuna| { ole_semuna[pusi] <= ole_semuna[nete] }
+}
+
+mutosa satuso(pona_semuna: semuna<numa>, talosa_numa: numa) leta (posipa: numa)
+  nijo apano(pona_semuna)
+  kuawo 0 <= posipa <= |pona_semuna|
+  kuawo epule numa_pusi: 0..posipa { pona_semuna[numa_pusi] < talosa_numa }
+  kuawo epule numa_nete: posipa..|pona_semuna| { pona_semuna[numa_nete] >= talosa_numa }
+{
+  posipa := 0;
+  nekulo enapa := |pona_semuna|;
+  wailu posipa < enapa
+    aloi 0 <= posipa <= enapa <= |pona_semuna|
+    aloi epule numa_pusi: 0..posipa { pona_semuna[numa_pusi] < talosa_numa }
+    aloi epule numa_nete: enapa..|pona_semuna| { pona_semuna[numa_nete] >= talosa_numa }
+  {
+    nekulo mitula := (posipa + enapa) / 2;
+    ipu pona_semuna[mitula] < talosa_numa {
+      posipa := mitula;
+    } otepi {
+      enapa := mitula;
+    }
+  }
+}
+
+mutosa puwoja() {
+  nekulo pona_semuna := [1, 3, 5, 5, 8];
+  nekulo posipa := satuso(pona_semuna, 5);
+  mowo posipa, posipa < |pona_semuna| && pona_semuna[posipa] == 5;
+  posipa := satuso(pona_semuna, 9);
+  mowo posipa;
+}
