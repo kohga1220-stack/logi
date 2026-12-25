@@ -1,0 +1,5 @@
+ano_posipa:
+|pona| pio moli lase tanute ni asumu.
+pote epule i inute 0..|pona|, pote epule u inute 0..i, pona[u] no pio moli lase tanute pona[i] asumu.
+pote epule i inute 0..|pona| / 2, pona[i] no pio moli lase tanute ano pulonu.
+pote epule i inute |pona| / 2..|pona|, pona[i] no pio moli sumole tanute ano pulonu.

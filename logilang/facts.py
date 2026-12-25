@@ -14,9 +14,11 @@ from pathlib import Path
 
 from . import contracts, dafny, to_dafny
 from . import syntax as s
+from .contracts import larger
+from .diagnose import constants
 from .errors import Pos
 from .evaluate import Budget, Evaluator, TooDeep, Undefined
-from .invariants import NOWHERE, compare, inside, larger, name, number, placed
+from .invariants import NOWHERE, compare, inside, name, number, placed
 
 
 def recursive(f):
@@ -29,7 +31,7 @@ def values(program, f, seed=0):
     needs = [c.expr for c in f.clauses if c.kind == "requires"]
     small = list(product(*[list(contracts.small(p.type, contracts.SIZES[1])) for p in f.params]))
     chosen = small if len(small) <= 300 else r.sample(small, 300)
-    for args in [*chosen, *[tuple(larger(p.type, r) for p in f.params) for _ in range(150)]]:
+    for args in [*chosen, *[tuple(larger(p.type, r, sorted(constants(program.items))) for p in f.params) for _ in range(150)]]:
         env = dict(zip([p.name for p in f.params], args))
         try:
             if Evaluator(program, 20_000).holds(needs, env):
@@ -57,7 +59,8 @@ def shapes(program, f, envs):
         out.append((compare(call, "<=", size), None))
         cases = [(about("forall", op, v), result) for v in ints for op in ("<", ">", "!=", "==", "<=", ">=")
                  for result in (compare(call, "==", number(0)), compare(call, "==", size))]
-        cases += [(about("exists", op, v), compare(call, ">", number(0))) for v in ints for op in ("==", "<", ">", "<=", ">=")]
+        cases += [(about("exists", op, v), result) for v in ints for op in ("==", "<", ">", "<=", ">=")
+                  for result in (compare(call, ">", number(0)), compare(call, "<", size))]
         cases += [(about("forall", ">=", number(0)), compare(call, ">=", number(0))), (about("forall", "==", number(0)), compare(call, "==", number(0)))]
         out += [(s.Binary("==>", case, result, NOWHERE), case) for case, result in cases]
     if len(f.params) == 1 and ints:                                               # 1つの数の関数: 2 * f(n) が n の2次式で書けるか

@@ -11,9 +11,10 @@ from dataclasses import dataclass
 from itertools import combinations, product
 
 from . import contracts, keywords
-from .diagnose import Skip, attempt
+from .contracts import larger
+from .diagnose import Skip, attempt, constants
 from .evaluate import Budget, Evaluator, Runner, Undefined, Violation
-from .invariants import larger, parts
+from .invariants import parts
 from .parser import Parser
 from .unparse import unparse
 
@@ -27,7 +28,7 @@ class Gap:
 
 def runs(program, method, seed=0):
     """[(引数, 結果)]。"""
-    r, out = random.Random(seed), []
+    r, out, special = random.Random(seed), [], sorted(constants(program.items))
     names = [p.name for p in method.params], [p.name for p in method.results]
     for size in contracts.SIZES[:2] + [None]:
         if size:
@@ -37,7 +38,7 @@ def runs(program, method, seed=0):
                 total *= len(d)
             choices = list(product(*domains)) if total <= 200 else [tuple(r.choice(d) for d in domains) for _ in range(200)]
         else:
-            choices = [tuple(larger(p.type, r) for p in method.params) for _ in range(150)]
+            choices = [tuple(larger(p.type, r, special) for p in method.params) for _ in range(300 if special else 150)]
         for args in choices:
             try:
                 if attempt(Runner(program, 20_000), method, args) is None:

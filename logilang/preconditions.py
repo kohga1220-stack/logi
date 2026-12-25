@@ -10,9 +10,10 @@ from itertools import combinations, product
 
 from . import contracts
 from . import syntax as s
-from .diagnose import Skip, attempt
+from .contracts import larger
+from .diagnose import Skip, attempt, constants
 from .evaluate import Budget, Evaluator, Runner
-from .invariants import NOWHERE, compare, larger, name, number
+from .invariants import NOWHERE, compare, name, number
 from .unparse import unparse
 
 
@@ -34,14 +35,14 @@ def shapes(program, method):
 
 def suggest(program, method, seed=0):
     """いちばんゆるい前提条件（式の一覧。最大2つ）。いらないか、見つからなければ None。"""
-    r, good, bad = random.Random(seed), [], []
+    r, good, bad, special = random.Random(seed), [], [], sorted(constants(program.items))
     for size in contracts.SIZES[:2] + [None]:
         domains = [list(contracts.small(p.type, size)) for p in method.params] if size else []
         total = 1
         for d in domains:
             total *= len(d)
         if size is None:
-            choices = [tuple(larger(p.type, r) for p in method.params) for _ in range(100)]
+            choices = [tuple(larger(p.type, r, special) for p in method.params) for _ in range(300 if special else 100)]
         else:
             choices = list(product(*domains)) if total <= 400 else [tuple(r.choice(d) for d in domains) for _ in range(400)]
         for args in choices:

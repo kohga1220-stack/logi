@@ -1,0 +1,14 @@
+// 順位: 自分より高い点の人の数に1を足す
+lunaja lasela(sa: semuna<numa>, nu: numa): numa {
+  ipu |sa| == 0 { 0 } otepi { lasela(sa[..|sa| - 1], nu) + ipu sa[|sa| - 1] > nu { 1 } otepi { 0 } }
+}
+
+mutosa kelasu_nu(pona: semuna<numa>, posipa: numa) leta (nue: numa)
+{
+  nue := 1;
+  nekulo koto := 0;
+  wailu koto < |pona| {
+    ipu pona[koto] > pona[posipa] { nue := nue + 1; }
+    koto := koto + 1;
+  }
+}

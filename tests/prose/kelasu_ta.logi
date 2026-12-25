@@ -1,0 +1,10 @@
+// 点を、3つの段に分ける（80以上は3、60以上は2、ほかは1）
+mutosa kelasu_ta(pona: semuna<numa>) leta (nue: semuna<numa>)
+{
+  nue := [];
+  nekulo koto := 0;
+  wailu koto < |pona| {
+    ipu pona[koto] >= 80 { nue := nue + [3]; } otepi ipu pona[koto] >= 60 { nue := nue + [2]; } otepi { nue := nue + [1]; }
+    koto := koto + 1;
+  }
+}

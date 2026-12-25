@@ -1,0 +1,5 @@
+nesulo_to:
+|nue| pio seme tote |pona| pulonu.
+pote epule i inute 0..|nue|, ni no pio moli lase tanute nue[i] e nue[i] no pio moli lase tanute 100 pulonu.
+pote epule i inute 0..|pona|, ipu ni no pio moli lase tanute pona[i] e pona[i] no pio moli lase tanute 100, nue[i] pio seme tote pona[i] pulonu.
+nete no pio moli lase tanute |pona| pulonu.

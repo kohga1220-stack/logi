@@ -1,0 +1,10 @@
+// 前の回との差の表
+mutosa sema_nue(pona: semuna<numa>) leta (nue: semuna<numa>)
+{
+  nue := [];
+  nekulo koto := 1;
+  wailu koto < |pona| {
+    nue := nue + [pona[koto] - pona[koto - 1]];
+    koto := koto + 1;
+  }
+}

@@ -1,0 +1,5 @@
+kelasu_ta:
+|nue| pio seme tote |pona| pulonu.
+pote epule i inute 0..|pona|, ipu pona[i] no pio moli sumole tanute 80, nue[i] pio seme tote 3 pulonu.
+pote epule i inute 0..|pona|, ipu pona[i] pio moli sumole tanute 60, nue[i] pio seme tote 1 pulonu.
+pote epule i inute 0..|nue|, nue[i] no pio moli sumole tanute 1 e nue[i] no pio moli lase tanute 3 pulonu.

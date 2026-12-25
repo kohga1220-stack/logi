@@ -207,13 +207,16 @@ def look(program, method, types, seconds=2.0, seed=0):
     """method が証明できない理由。types: method の中の名前 → 型（to_dafny の Result.types）。"""
     r, end, tried, slow = random.Random(seed), time.monotonic() + seconds / 2, 0, None
     legal, special = [], sorted(constants(program.items))[:40]
-    for level in contracts.SIZES:
-        domains = [list(contracts.small(p.type, level)) + special * (p.type == "int" and level is not contracts.SIZES[0])
+    arrays = special and any(p.type == "seq<int>" for p in method.params)              # 配列の中身も、プログラムに書かれた数の境目に当てる
+    for level in [*contracts.SIZES[:1], *([None] if arrays else []), *contracts.SIZES[1:]]:
+        domains = [list(contracts.small(p.type, level or contracts.SIZES[0])) + special * (p.type == "int" and level is not contracts.SIZES[0])
                    for p in method.params]
         total = 1
         for d in domains:
             total *= len(d)
-        if total <= 400:
+        if level is None:
+            choices = [tuple(contracts.larger(p.type, r, special) for p in method.params) for _ in range(300)]
+        elif total <= 400:
             choices = list(contracts.product(*domains))
         else:
             choices = [tuple(r.choice(d) for d in domains) for _ in range(400)]

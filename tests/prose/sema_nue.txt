@@ -1,0 +1,4 @@
+sema_nue:
+|pona| pio moli lase tanute ni asumu.
+|nue| pio seme tote |pona| - 1 pulonu.
+pote epule i inute 0..|nue|, nue[i] pio seme tote pona[i + 1] - pona[i] pulonu.

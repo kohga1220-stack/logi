@@ -18,7 +18,8 @@ from pathlib import Path
 
 from . import check, contracts, dafny, to_dafny
 from . import syntax as s
-from .diagnose import Modular, assigned
+from .contracts import larger
+from .diagnose import Modular, assigned, constants
 from .diagnose import steps as climbs
 from .errors import LogiError, Pos
 from .evaluate import Budget, Evaluator, Runner, TooDeep, Undefined, Violation
@@ -326,15 +327,6 @@ class Watcher(Runner):
                 return True
 
 
-def larger(type_, r):
-    """もう少し大きい、でたらめな値。小さい値だけだと、たまたま成り立つ候補が残る。"""
-    if type_ == "bool":
-        return r.random() < 0.5
-    if type_ == "int":
-        return r.randint(-3, 12)
-    return tuple(larger(type_[4:-1], r) if type_ == "seq<bool>" else r.randint(-3, 3) for _ in range(r.randint(4, 6)))
-
-
 def watch(program, method, loops):
     """小さな引数で動かして集めた、くり返しごとの途中の値。"""
     r, states, runs = random.Random(0), {}, []
@@ -345,7 +337,8 @@ def watch(program, method, loops):
             total *= len(d)
         choices = list(product(*domains)) if total <= 250 else [tuple(r.choice(d) for d in domains) for _ in range(250)]
         runs.append(choices)
-    runs.append([tuple(larger(p.type, r) for p in method.params) for _ in range(150)])
+    special = sorted(constants(program.items))
+    runs.append([tuple(larger(p.type, r, special) for p in method.params) for _ in range(300 if special else 150)])
     for choices in runs:
         for args in choices:
             try:
