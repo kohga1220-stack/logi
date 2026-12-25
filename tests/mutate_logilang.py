@@ -89,6 +89,12 @@ MUTANTS = [
     ("文章: 読めない文も証明済みにする", T, "status: str = \"unchecked\"", "status: str = \"proven\""),
     ("文章: 使った関数の誤りを見ない", T, "return self.silent(name) and all(self.silent(f) for f in used)", "return self.silent(name)"),
     ("文: epule と alo を取り違える", S, '_range("forall"', '_range("exists"'),
+    ("型の誤りのあと、残りを証明済みにする", F, " or not CHECKED.search(summary)", ""),
+    ("文章: 間違った文の行もすすめる", T, "if found and found.pos == here:", "if False:"),
+    ("文章: 検証しないで行をすすめる", T, "        elif place:", "        elif True:\n            place = place or 'last'"),
+    ("文章: 最初に置く形を試さない", T, 'for place, clauses in [("last", longer.clauses), ("first", first)]', 'for place, clauses in [("last", longer.clauses), ("first", longer.clauses)]'),
+    ("文章: まとめて足すとき、書いた順のまま", T, "sorted(mine, key=lambda g: not place_of(g[0]))", "mine"),
+    ("文章: まとめて足す形を試さない", T, "        elif x.method in fine:", "        elif False:"),
     ("理由: 間違いを、条件の弱さと言う", G, "            if found:\n", "            if False:\n"),
     ("理由: 不変条件を守らない状態を示す", G, "            if self.holds(conditions, new):", "            if True:"),
     ("理由: Dafny が気づく範囲を知らない", G, "or not self.counted(st, names, start, new)", ""),
@@ -117,7 +123,7 @@ def run(mutant):
         target.write_text(text.replace(old, new), encoding="utf-8")
         without = {**os.environ, "PATH": os.pathsep.join(p for p in os.environ["PATH"].split(os.pathsep)
                                                        if not (Path(p) / "dafny").exists())}
-        test = {S: "test_logilang_trial", C: "test_logilang_marks", K: "test_logilang_marks", E: "test_logilang_marks test_logilang_diagnose", T: "test_logilang_speech", G: "test_logilang_diagnose"}.get(path, "test_logilang")
+        test = {S: "test_logilang_trial", C: "test_logilang_marks", K: "test_logilang_marks", E: "test_logilang_marks test_logilang_diagnose", T: "test_logilang_speech", G: "test_logilang_diagnose", F: "test_logilang test_logilang_marks"}.get(path, "test_logilang")
         if not survives(folder, without, test):
             return label, "Dafny なしで気づく"
         return label, "見逃す" if survives(folder, dict(os.environ), test) else "Dafny ありで気づく"

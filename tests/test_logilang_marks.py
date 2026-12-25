@@ -206,3 +206,11 @@ def test_contract_inspection_of_arrays(tmp_path):
     assert found.kind == "不明" and "すべて試した範囲では、1つに決まった" in found.message
     [found] = contracts.inspect(parse("".join(x for x in lines if "kuawo epule" not in x)), TABLE, tmp_path)       # 順に並ぶことを言わない
     assert found.kind == "ゆるい" and "nue_semuna = [0, -1]" in found.message
+
+
+@pytest.mark.skipif(shutil.which("dafny") is None, reason="dafny が入っていない")
+def test_a_type_error_leaves_nothing_proven(tmp_path):
+    """Dafny は、型の誤りが1つあると、何も証明しない。報告がないことを、証明できたことと取り違えない。"""
+    dfy = tmp_path / "x.dfy"
+    dfy.write_text("method A() { assert false; }\nmethod B() { assert 1 == true; }\n", encoding="utf-8")
+    assert [d.line for d in dafny.verify(dfy).diagnostics] == [2, None]

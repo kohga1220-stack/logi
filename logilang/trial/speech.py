@@ -11,17 +11,19 @@
 プログラムと結びつかない文（mi pasu ito apa. など）は、証明しようがないので、「証明済み」を名のれない。
 """
 
+import copy
 import csv
 import re
 import tempfile
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from itertools import product
 from pathlib import Path
 
-from .. import check, contracts, dafny, keywords, to_dafny
+from .. import check, contracts, dafny, diagnose, keywords, to_dafny
 from .. import syntax as s
 from ..errors import LogiError, Pos
 from ..evaluate import Budget, Evaluator
+from ..unparse import unparse
 from . import parser, sentence
 
 DICTIONARY = Path(__file__).resolve().parents[2] / "dictionary" / "final.csv"
@@ -183,7 +185,7 @@ def judge(program, table, source, words):
         outcome = check.check(program, to_dafny.translate(program, table), table, folder)
     status = {id(c.expr): st for c, st in zip(outcome.conditions, outcome.statuses)}
     methods = {m.name: m for m in program.items if isinstance(m, s.Method)}
-    questions, plans, known_of = Questions(program, table), [], {}
+    questions, plans, known_of, unknown = Questions(program, table), [], {}, []
     for name in dict.fromkeys(x.method for x in spoken if x.expr is not None):
         m, mine = methods[name], [x for x in spoken if x.method == name and x.expr is not None]
         given = [x.expr for x in mine if x.claim == "assumed"]
@@ -220,9 +222,104 @@ def judge(program, table, source, words):
             if questions.proved(alone):
                 x.notes.append("手順が何をしても成り立つ（プログラムについては何も言っていない）")
         else:
-            example = allowed(program, methods[x.method], known_of[x.method], x.expr, table)
-            x.why = "契約からは証明できない" + (f"。例: {example} のとき、契約は守られているのに、この文は成り立たない" if example else "")
+            x.why = "契約からは証明できない"
+            unknown.append(x) if x not in unknown else None
+    unknown = [x for x in unknown if x.status == "unchecked"]
+    if unknown:
+        advise(program, table, spoken, unknown, known_of)
     return spoken
+
+
+def advise(program, table, spoken, unknown, known_of):
+    """契約から証明できない文について、文が間違っているのか、契約に書いていないだけなのかを言い分ける。"""
+    methods = {m.name: m for m in program.items if isinstance(m, s.Method)}
+    types, tries, asked = to_dafny.translate(program, table).types, Questions(program, table), []
+    for x in unknown:
+        m, here = methods[x.method], Pos(0, len(asked) + 1)           # 0行目は、プログラムにはない
+        goal, needs = plain(x.expr), {unparse(c.expr, table) for c in m.clauses if c.kind == "requires"}
+        given = [plain(y.expr) for y in spoken if y.method == x.method and y.claim == "assumed" and y.expr is not None]
+        for e in reversed([e for e in given if unparse(e, table) not in needs]):        # 前提条件は、契約にもうある
+            goal = s.Binary("==>", e, goal, here)
+        goal = moved(goal, here)
+        longer = replace(m, clauses=m.clauses + [s.Clause("ensures", goal, here)])
+        found = diagnose.look(replace(program, items=[longer if i is m else i for i in program.items]), longer, types[m.name])
+        asked.append((x, found if found.kind == "間違い" else None, here, goal))
+        first = [c for c in longer.clauses if c.kind == "requires"] + longer.clauses[-1:] + [c for c in m.clauses if c.kind != "requires"]
+        for place, clauses in [("last", longer.clauses), ("first", first)]:        # 添え字の範囲を言う条件は、それを使う条件より前に要る
+            name = f"q'{here.col}{place}"
+            tries.asked.append(replace(calling(longer, m.name, name), name=name, clauses=clauses))
+    tries.run()
+
+    def place_of(here):
+        return next((p for p in ("last", "first") if tries.proved(f"q'{here.col}{p}")), None)
+    # 1つずつでは通らない文も、ほかの行の後ろに置くと通ることがある（添え字の範囲を、ほかの行が言っているとき）
+    together, fine = Questions(program, table), {}
+    for name in dict.fromkeys(x.method for x, found, here, _ in asked if not found and not place_of(here)):
+        m, mine = methods[name], [(here, goal) for x, found, here, goal in asked if x.method == name and not found]
+        clauses = [s.Clause("ensures", goal, here) for here, goal in sorted(mine, key=lambda g: not place_of(g[0]))]
+        together.asked.append(replace(calling(replace(m, clauses=m.clauses + clauses), name, f"q'all'{name}"), name=f"q'all'{name}"))
+    if together.asked:
+        together.run()
+        fine = {q.name.removeprefix("q'all'") for q in together.asked if together.proved(q.name)}
+    for x, found, here, goal in asked:
+        m = methods[x.method]
+        place = place_of(here)
+        if found and found.pos == here:
+            values = {**dict(zip([p.name for p in m.params], found.args)), **found.env}
+            example = "、".join(f"{p.name} = {contracts.show_value(values[p.name], table)}" for p in m.params + m.results if p.name in values)
+            x.why = f"間違い。動かすと破れる: {example}" + ("" if found.what == "ensures" else f"（{found.what}）")
+        elif found:                                       # プログラムのほうの条件が、先に破れる
+            at = "、".join(f"{p.name} = {contracts.show_value(v, table)}" for p, v in zip(m.params, found.args))
+            x.why = f"「{m.name}」そのものが、{found.pos.line}行目で破れる" + (f"（{at} のとき）" if at else "") + "。先にプログラムを直す"
+        elif place:
+            x.why = f"契約に書いていないだけ。「{m.name}」の結果の条件の{ {'last': '最後', 'first': '最初'}[place] }に次の1行を足すと、検証を通る: {table['ensures']} {unparse(goal, table)}"
+        elif x.method in fine:
+            x.why = (f"契約に書いていないだけ。「{m.name}」の結果の条件の最後に、ほかの文の行と一緒に次の1行を足すと、検証を通る: "
+                     f"{table['ensures']} {unparse(goal, table)}")
+        else:
+            example = allowed(program, m, known_of[x.method], x.expr, table)
+            x.why += f"。例: {example} のとき、契約は守られているのに、この文は成り立たない" if example else ""
+            x.why += "。動かして破れる例は見つからないが、契約に足しても証明は通らない"
+
+
+def moved(e, pos):
+    """位置を全部 pos にした写し。どこで破れても、この文のせいだと分かるように。"""
+    if isinstance(e, Pos):
+        return pos
+    if isinstance(e, (list, tuple)):
+        return type(e)(moved(x, pos) for x in e)
+    if hasattr(e, "__dataclass_fields__"):
+        return replace(e, **{f: moved(getattr(e, f), pos) for f in e.__dataclass_fields__})
+    return e
+
+
+OPPOSITE = {"<": ">=", ">=": "<", ">": "<=", "<=": ">", "==": "!=", "!=": "=="}
+
+
+def plain(e):
+    """「大きくない」のような文から来た !(a > b) を、a <= b にした写し。"""
+    e = copy.deepcopy(e)
+    if isinstance(e, s.Unary) and e.op == "!" and isinstance(e.operand, s.Compare) and len(e.operand.ops) == 1:
+        [(op, pos)] = e.operand.ops
+        return replace(e.operand, ops=[(OPPOSITE[op], pos)])
+    if isinstance(e, s.Binary) and e.op in ("&&", "||", "==>"):
+        return replace(e, left=plain(e.left), right=plain(e.right))
+    if isinstance(e, s.Quantifier):
+        return replace(e, body=plain(e.body))
+    return e
+
+
+def calling(node, old, new):
+    """自分を呼ぶ手順で、呼ぶ先も新しい名前にした写し。"""
+    node = copy.deepcopy(node)
+
+    def walk(x):
+        if isinstance(x, s.Call) and x.name == old:
+            x.name = new
+        for y in x if isinstance(x, (list, tuple)) else [getattr(x, f) for f in getattr(x, "__dataclass_fields__", ())]:
+            walk(y)
+    walk(node)
+    return node
 
 
 def allowed(program, method, known, goal, table):
