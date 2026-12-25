@@ -1,0 +1,5 @@
+seme_nue:
+pote epule i inute 0..|sa|, pote epule u inute 0..i, sa[u] no pio moli lase tanute sa[i] asumu.
+pote epule i inute 0..|nue|, pote epule u inute 0..i, nue[u] pio moli sumole tanute nue[i] pulonu.
+pote epule i inute 0..|sa|, u ta nue[u] pio seme tote sa[i] alo inute 0..|nue| pulonu.
+pote epule i inute 0..|nue|, u ta sa[u] pio seme tote nue[i] alo inute 0..|sa| pulonu.

@@ -1,0 +1,5 @@
+koto_lase:
+|pona| pio moli lase tanute ni asumu.
+pote epule i inute 0..|pona|, pona[i] no pio moli lase tanute lase_leta pulonu.
+nete pio seme tote kotola(pona, lase_leta) pulonu.
+nete pio moli lase tanute ni pulonu.

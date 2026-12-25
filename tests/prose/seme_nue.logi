@@ -1,0 +1,10 @@
+// 並んだ表から、同じ値の重なりを除く
+mutosa seme_nue(sa: semuna<numa>) leta (nue: semuna<numa>)
+{
+  nue := [];
+  nekulo koto := 0;
+  wailu koto < |sa| {
+    ipu |nue| == 0 || nue[|nue| - 1] != sa[koto] { nue := nue + [sa[koto]]; }
+    koto := koto + 1;
+  }
+}

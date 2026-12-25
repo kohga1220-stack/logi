@@ -27,6 +27,7 @@ from .unparse import unparse
 NOWHERE = Pos(0, 0)
 SILLY = re.compile(r"\b(\w+)( \+ 1)? - \(?\1\b| - \([^()]* - ")        # x - x、x - (y - z)
 TWICE = re.compile(r"[+-] 1\)? [+-] 1\b")
+OPPOSITE = {"<": ">=", ">=": "<", ">": "<=", "<=": ">", "==": "!=", "!=": "=="}
 ALIKE = 4                  # 同じことを言っていそうな候補を、いくつまで残すか（試した値では同じでも、本当は違うことがある）
 MOST = 90                  # 1つのくり返しについて、証明器に渡す候補の数の上限
 
@@ -147,6 +148,22 @@ def candidates(program, method, loop, scope, types):
             out.append(s.Quantifier("forall", [s.Range(fresh, number(0), c, NOWHERE)], past, NOWHERE))
     for g, c, x in product([g for g in goals if isinstance(g, s.Compare)], counted, [number(0), *starts]):       # 1回でも回ったあとは成り立つ
         out.append(s.Binary("||", compare(c, "==", x), g, NOWHERE))
+    for c, a, b in product([c.expr for c in method.clauses if c.kind == "requires"], [n for n in moving if n in arrays], arrays):
+        if a not in moving or b in moving or types[a] != types[b]:                             # 前提条件は、書きかえている配列でも成り立ったまま
+            continue
+        for p in parts(c):
+            if any(isinstance(x, s.Name) and x.name == b for x in inside(p)):
+                out.append(swap(p, lambda x: name(a) if isinstance(x, s.Name) and x.name == b else None))
+    asked = [x.cond for x in inside(loop.body) if isinstance(x, s.If)]
+    for g, c in product([p for e in asked for p in parts(e)], counted):                        # 分かれ道の条件は、もう見た側の全部で成り立つ（反対の側では成り立たない）
+        if isinstance(g, s.Compare) and len(g.ops) == 1:
+            for at in {unparse(x): x for x in inside(g) if isinstance(x, s.Index) and isinstance(x.index, s.Name) and x.index.name in moving and isinstance(x.array, s.Name)}.values():
+                each = swap(g, lambda x: name(fresh) if isinstance(x, s.Name) and x.name == at.index.name else None)
+                no = replace(each, ops=[(OPPOSITE[each.ops[0][0]], NOWHERE)])
+                out += [s.Quantifier("forall", [s.Range(fresh, low, high, NOWHERE)], e, NOWHERE) for e in (each, no)
+                        for low, high in ((number(0), c), (c, s.Length(at.array, NOWHERE)))]
+    for q in [g for g in goals if isinstance(g, s.Quantifier) and g.kind == "forall" and len(g.ranges) == 1]:      # 「すべての」を、いちばん初めの1つだけに
+        out += [swap(p, lambda x: q.ranges[0].low if isinstance(x, s.Name) and x.name == q.ranges[0].name else None) for p in parts(q.body)]
     fixed = [name(n) for n in ints if n not in moving]
     out += [compare(v, "==", s.Binary("*", c, x, NOWHERE)) for v, c, x in product(counted, counted, fixed) if v != c]     # 毎回 x ずつ足す
     sizes = [s.Length(name(a), NOWHERE) for a in moving if a in arrays]

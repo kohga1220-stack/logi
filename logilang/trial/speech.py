@@ -231,6 +231,10 @@ def judge(program, table, source, words, search=True):
     unknown = [x for x in unknown if x.status == "unchecked"]
     if unknown:
         advise(program, table, spoken, unknown, known_of, search)
+    for x in unknown:                                                 # 読めなかった仮定を抜いて調べたことを、黙っていない
+        dropped = [f"{y.pos.line}行目" for y in spoken if y.claim == "assumed" and y.expr is None and y.method == x.method]
+        if dropped and not x.line:
+            x.why = f"{'、'.join(dropped)}の仮定が読めないので、その仮定なしで調べた。{x.why}"
     return spoken
 
 
@@ -347,15 +351,12 @@ def some_of(program, method, marks, types, table):
     return ([good[0][0]], good[0][1]) if good else ([], [])
 
 
-OPPOSITE = {"<": ">=", ">=": "<", ">": "<=", "<=": ">", "==": "!=", "!=": "=="}
-
-
 def plain(e):
     """「大きくない」のような文から来た !(a > b) を a <= b に、重なった「すべての」を1つにした写し。"""
     e = copy.deepcopy(e)
     if isinstance(e, s.Unary) and e.op == "!" and isinstance(e.operand, s.Compare) and len(e.operand.ops) == 1:
         [(op, pos)] = e.operand.ops
-        return replace(e.operand, ops=[(OPPOSITE[op], pos)])
+        return replace(e.operand, ops=[(invariants.OPPOSITE[op], pos)])
     if isinstance(e, s.Binary) and e.op in ("&&", "||", "==>"):
         return replace(e, left=plain(e.left), right=plain(e.right))
     if isinstance(e, s.Quantifier):

@@ -61,7 +61,9 @@ class TrialParser(parser.Parser):
         self.last_sentence = tokens
         found = sentence.readings(tokens, sentence.DECIDED)
         if len(found) != 1:
-            raise LogiError("この文は、条件の文として読めません" if not found else f"この文は、{len(found)}通りに読めます", first.pos)
+            odd = next((b for (k, _), (j, b) in zip(tokens, tokens[1:]) if k == j == "TERM" and isinstance(b, s.Name)), None)      # 値が2つ並ぶ: 知らない語
+            why = f"。「{odd.name}」の前後が、つながりません（「または」は o、「かつ」は e）" if odd else ""
+            raise LogiError("この文は、条件の文として読めません" + why if not found else f"この文は、{len(found)}通りに読めます", first.pos)
         return found[0]
 
     def atom(self):

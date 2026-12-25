@@ -178,3 +178,12 @@ def test_a_whole_contract_is_built_from_prose():
     whys = [why for _, why in marks(text, source)][1:]
     assert ["検証を通る" in w for w in whys] == [True, True, False], whys
     assert whys[2].startswith("間違い。動かすと破れる")
+
+
+@real
+def test_an_unread_assumption_is_never_dropped_in_silence():
+    """仮定が読めないとき、その仮定なしの反例を、ただの「間違い」とは言わない。つながらない語も名指しする。"""
+    source = "mutosa a(i: numa) leta (leta_numa: numa) { leta_numa := i; }"
+    [(_, unread), (_, why)] = marks(f"a:\ni pio seme tote ni eo i pio seme tote 1 {A}.\nleta_numa no pio moli sumole tanute ni {P}.\n", source)
+    assert "「eo」の前後が、つながりません" in unread
+    assert why.startswith("2行目の仮定が読めないので、その仮定なしで調べた。間違い。動かすと破れる")

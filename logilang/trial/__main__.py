@@ -41,6 +41,9 @@ def write_program(path, prose, table):
                                                 table, keywords.load_marks())
     print(source, end="", flush=True)
     wrong = [x for x in spoken if x.claim != "assumed" and x.status != "proven" and not x.line]
+    unread = [x for x in spoken if x.claim == "assumed" and x.expr is None]
+    for x in unread:
+        print(f"{prose}:{x.pos.line}:{x.pos.col}: 使っていない仮定: {x.text}\n    {x.why}", file=sys.stderr)
     for x in wrong:
         print(f"{prose}:{x.pos.line}:{x.pos.col}: 足していない: {x.text}\n    {x.why.replace('そのものが、', 'そのものが、できたプログラムの ')}", file=sys.stderr)
     for pos, text in [] if outcome.verdict.ok else complete.reasons(source, outcome, table):
@@ -52,7 +55,7 @@ def write_program(path, prose, table):
             print("    次の文を足すと、1つに決まりそう" + ("（プログラムについて正しいことは証明できた）" if proven else "") +
                   "。いまのプログラムの動きから作った文なので、言いたいことに合うかは、人が決める:", file=sys.stderr)
             print("\n".join(f"      {x} {keywords.load_marks()['proven']}." for x in said), file=sys.stderr)
-    return 0 if outcome.verdict.ok and not wrong else 1
+    return 0 if outcome.verdict.ok and not wrong and not unread else 1
 
 
 if __name__ == "__main__":

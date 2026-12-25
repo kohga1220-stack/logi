@@ -158,6 +158,18 @@ $ python -m logilang.trial complete 中身.logi 文章.txt > できた.logi
 | 2回目の8個 | 3 | 8 |
 | 3回目の8個 | 6 | 8 |
 | 4回目の8個 | 8 | 8 |
+| 5回目の8個（公約数、両端からの入れかえ、いちばん高い点の人数など、形を変えた） | 4 | 8 |
+
+**関数の性質も探します。** 「いちばん高い点を取った人の数」のような題材では、「表に無い数は、数えると0個」という性質が要ります。これは関数の定義をたどる帰納法でしか出てこないので、くり返しの条件をいくら探しても通りません。文が証明できずに残ったときだけ、関数（`lunaja`）の結果の条件の候補を決まった形で作り、小さい値で試し、Dafny が証明できたものを足します。要らなかったものは消します。
+
+```
+lunaja totala(i: numa): numa nijo i >= 0
+  kuawo 2 * totala(i) == i * i + i        ← 道具が見つけて足した行
+```
+
+試して予想し、帰納法で証明して、ほかの証明に使うやり方は、HipSpec（Claessen ら, 2013）に先例があります。あちらは関数どうしの等式を広く探します。ここでは、題材に出てきた形（数え上げ、合計、1つの数の2次式）だけです。
+
+仮定の文が読めないときは、「使っていない仮定」としてその文を示し、その手順の「間違い」は仮定なしで調べた結果だと言います。
 
 ほかの手順を呼ぶ手順は、呼ばれる側の契約ができてから、もう一度調べます。いちばん高い点と低い点の差を求める例（[`examples/prose/pona_tawa.txt`](examples/prose/pona_tawa.txt)）では、2つの手順の文から2つの契約ができ、それを使って差の文が証明できます。呼ばれる側の文が足りないときは、どの手順の、どんな場合かを言います。
 
@@ -222,6 +234,7 @@ Li, Z., & Song, C. (2026). *Natural Language based Specification and Verificatio
 
 - Amaral, I., Mendes, A., & Campos, J. (2025). *MutDafny: A Mutation-Based Approach to Assess Dafny Specifications*. arXiv. https://arxiv.org/abs/2511.15403
 - Amster, M., Baker, H., Henniger, S., An, O., Graciolli, F., & Amin, N. (n.d.). *claimcheck: Measuring and Improving Specification Faithfulness*. arXiv. https://arxiv.org/pdf/2610.17358
+- Claessen, K., Johansson, M., Rosén, D., & Smallbone, N. (2013). Automating Inductive Proofs using Theory Exploration. *Lecture Notes in Computer Science, 7898*, 392–406. https://research.chalmers.se/en/publication/175485
 - Corvidae Coding Projects. (n.d.). *Thermite*. GitHub. https://github.com/Corvidae-Coding-Projects/Thermite
 - Gordon, C. S., & Matskevich, S. (2023). *Trustworthy Formal Natural Language Specifications*. arXiv. https://arxiv.org/abs/2310.03885
 - Silva, Á., Amaral, I., Martins, R., & Mendes, A. (n.d.). *DafnyCert: Certifying Specification Strength in Dafny*. arXiv. https://arxiv.org/pdf/2611.15548

@@ -1,0 +1,14 @@
+// その日までの合計の表
+lunaja totala(sa: semuna<numa>): numa {
+  ipu |sa| == 0 { 0 } otepi { totala(sa[..|sa| - 1]) + sa[|sa| - 1] }
+}
+
+mutosa totala_nue(sa: semuna<numa>) leta (nue: semuna<numa>)
+{
+  nue := [];
+  nekulo ano := 0;
+  wailu |nue| < |sa| {
+    ano := ano + sa[|nue|];
+    nue := nue + [ano];
+  }
+}

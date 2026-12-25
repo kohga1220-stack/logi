@@ -1,0 +1,5 @@
+pusi_ano:
+pote epule i inute 0..|pona|, pote epule u inute 0..i, pona[u] no pio moli lase tanute pona[i] asumu.
+ni no pio moli lase tanute posipa e posipa no pio moli lase tanute |pona| pulonu.
+pote epule i inute 0..posipa, pona[i] pio moli sumole tanute totale pulonu.
+pote epule i inute posipa..|pona|, pona[i] no pio moli sumole tanute totale pulonu.

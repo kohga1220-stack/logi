@@ -18,7 +18,7 @@
 
 | PR | 担当 | 内容 | 状態 |
 |---|---|---|---|
-| logilang: 初めての人向けの案内と、壊した題材で嘘が入らないことの確かめ（`claude/logilang-honest`）| Claude | 辞書・文法は変えていない | CI 確認後に Claude がマージ（M1ko「マージ毎回自動でよい」2026-12-25）|
+| logilang: 関数の性質を道具に探させる、読めない仮定を黙って捨てない（`claude/logilang-fifth`）| Claude | 辞書・文法は変えていない | CI 確認後に Claude がマージ（M1ko「マージ毎回自動でよい」2026-12-25）|
 | 翻訳機の仮の語（`claude/project-thread-f20v0v`）| Claude | 英語の入力で辞書にない語に、その場で仮の語（`wakesa（仮）`）をつける。`web/pending.js`（`coin_words.py`・`pending_words.py` の規則を JavaScript に写した。外部 API なし）、`lexicon.js` に廃止した語の形（`retired`）を追加。提案026 の段階2 に当たる（段階1 の `pending_words.csv` は作っていない）| M1ko がマージを判断（ドラフト）|
 | 第30弾の確認と直し | Claude | 【修正推奨】21語（20語を削除。うち8語は日本語を既存語に併記。`lunima` は英語を `countertop` に直した）。残り80語を `ok`（【任意】35語は note に書いて残した）。`tools/check_sources.py` を追加。ANTI の併記の依頼3件を反映 | CI 確認後にマージ（M1ko が「全て許可」）|
 

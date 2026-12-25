@@ -1,0 +1,10 @@
+// 並んだ点の表で、合格点に届く最初の場所を、半分ずつに絞って探す
+mutosa pusi_ano(pona: semuna<numa>, totale: numa) leta (posipa: numa)
+{
+  posipa := 0;
+  nekulo nete := |pona|;
+  wailu posipa < nete {
+    nekulo ano := (posipa + nete) / 2;
+    ipu pona[ano] < totale { posipa := ano + 1; } otepi { nete := ano; }
+  }
+}

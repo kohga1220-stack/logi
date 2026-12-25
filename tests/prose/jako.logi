@@ -1,0 +1,8 @@
+// 2つの数の、共通の約数のうち、いちばん大きいもの（余りを使う）
+mutosa jako(pa_nu: numa, to_nu: numa) leta (nue: numa)
+{
+  nue := pa_nu;
+  wailu pa_nu % nue != 0 || to_nu % nue != 0 {
+    nue := nue - 1;
+  }
+}

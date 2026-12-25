@@ -1,0 +1,9 @@
+// 1 から i までの合計を、公式で求める。くり返しはない。公式が合うことは、関数の性質（帰納法）が要る
+lunaja totala(i: numa): numa nijo i >= 0 {
+  ipu i == 0 { 0 } otepi { totala(i - 1) + i }
+}
+
+mutosa totala_i(nu: numa) leta (ano: numa)
+{
+  ano := nu * (nu + 1) / 2;
+}
