@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+import logilang_random
 from logilang import __main__ as cli
 from logilang import dafny, keywords
 from logilang.errors import LogiError
@@ -135,6 +136,9 @@ sys.exit({code})
 """
 GOOD = '{"type":"status","value":"Dafny program verifier finished with 1 verified, 0 errors"}'
 
+REPORT = ('{"type":"diagnostic","value":{"location":{"range":{"start":{"line":1,"character":0}}},'
+          '"defaultFormatMessage":"assertion might not hold"}}')
+
 
 @pytest.mark.skipif(sys.platform == "win32", reason="実行できるスクリプトを偽の Dafny にする")
 @pytest.mark.parametrize("stdout, code, runs", [
@@ -142,6 +146,7 @@ GOOD = '{"type":"status","value":"Dafny program verifier finished with 1 verifie
     (GOOD, 4, False),                                                    # 終了コードが失敗
     (GOOD.replace("0 errors", "1 error"), 0, False),
     (GOOD.replace("0 errors", "0 errors, 1 time out"), 0, False),        # 時間切れは合格ではない
+    (REPORT + "\n" + GOOD, 0, False),                                     # 誤りの報告が1つでもあれば合格ではない
     ("", 0, False),                                                      # 何も言わないのは合格ではない
     ("壊れた出力", 0, False),
 ])
@@ -183,12 +188,29 @@ def results(tmp_path_factory):
     extra = base / "extra.logi"
     extra.write_text(EXTRA, encoding="utf-8")
     files = {p.stem: p for p in [*OK.glob("*.logi"), *STOP.glob("*.logi"), extra]}
-    with ThreadPoolExecutor(2) as pool:
+    for name, text in {**{f"random{s}": logilang_random.program(s)[0] for s in SEEDS},
+                       "true": conditions_program(True), "false": conditions_program(False)}.items():
+        files[name] = base / f"{name}.logi"
+        files[name].write_text(text, encoding="utf-8")
+    with ThreadPoolExecutor(3) as pool:
         done = pool.map(lambda kv: run_cli(kv[1], base / kv[0]), files.items())
         return {name: (d, base / name) for name, d in zip(files, done)}
 
 
-# 例にない書き方: if の式、真偽値の引数、負の数の割り算、途中の letulo、入れ子の if、複数の減る値、Dafny の語と同じ形の名前 to
+SEEDS = (1, 2)
+
+
+def conditions_program(truth):
+    """値の決まった変数についての条件を、1つずつ別の手順で jejo に渡す。truth=False なら、すべて偽の条件。"""
+    functions, head, conditions = logilang_random.assertions(7)
+    lines = [*functions]
+    for n, (text, value) in enumerate(conditions):
+        condition = text if value == truth else f"!({text})"
+        lines += [f"mutosa {logilang_random.name(n)}() {{", *head, f"  jejo {condition};", "}"]
+    return "\n".join([*lines, "mutosa puwoja() { }"]) + "\n"
+
+
+# 例にない書き方: if の式、真偽値の引数、負の数の割り算、途中の letulo、値の入れ替え、入れ子の if、複数の減る値、Dafny の語と同じ形の名前 to
 EXTRA = """
 lunaja lase(i: numa, u: numa): numa { ipu i >= u { i } otepi ipu i == u { i } otepi { u } }
 mutosa ito(u: pemija) leta (i: numa) kuawo u ==> i == 1 kuawo !u ==> i == 2 {
@@ -202,6 +224,8 @@ mutosa koto(i: numa, u: numa) nijo i >= 0 && u >= 0 tekupo i, u {
 mutosa puwoja() {
   nekulo to := lase(-4, 7);
   nekulo i := ito(lone);
+  to, i := i, to;
+  to, i := i, to;
   jejo i == 2 && -7 / 2 == -4 && -7 % 2 == 1;
   mowo to, i, -7 / 2, -7 % 2, !tulue, 007;
   koto(2, 1);
@@ -234,3 +258,21 @@ def test_unproved_programs_stop_before_python(results, name):
     assert done.stdout == ""                                             # 何も実行していない
     assert [p.name for p in folder.iterdir()] == ["program.dfy"]         # Python も作っていない
     assert re.search(rf"{name}\.logi:{line}:\d+: .*{words}", done.stderr), done.stderr
+
+
+@real
+@pytest.mark.parametrize("seed", SEEDS)
+def test_random_programs_print_what_python_computes(results, seed):
+    """変換器とは別に計算した値と、証明を通して動かした結果が同じになる。"""
+    done, _ = results[f"random{seed}"]
+    assert done.returncode == 0, done.stderr
+    assert done.stdout == logilang_random.program(seed)[1]
+
+
+@real
+def test_true_conditions_are_proved_and_false_ones_are_not(results):
+    assert results["true"][0].returncode == 0, results["true"][0].stderr
+    source = conditions_program(False).splitlines()
+    wanted = {n for n, line in enumerate(source, 1) if line.startswith("  jejo")}
+    got = {int(n) for n in re.findall(r"false\.logi:(\d+):\d+: 確認する条件", results["false"][0].stderr)}
+    assert len(wanted) == 60 and got == wanted

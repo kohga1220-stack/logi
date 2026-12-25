@@ -16,7 +16,7 @@
 
 | PR | 担当 | 内容 | 状態 |
 |---|---|---|---|
-| logilang（最小版） | Claude | Logi の語で書いたプログラムを Dafny で証明し、通ったものだけ Python で動かす。新しいフォルダ `logilang/`。辞書・文法は変えていない | M1ko がマージする |
+| logilang（最小版） | Claude | Logi の語で書いたプログラムを Dafny で証明し、通ったものだけ Python で動かす。新しいフォルダ `logilang/`。辞書・文法は変えていない | CI 確認後に Claude がマージ（M1ko「マージやプッシュはしていいよ」2026-12-25）|
 | 第30弾の確認と直し | Claude | 【修正推奨】21語（20語を削除。うち8語は日本語を既存語に併記。`lunima` は英語を `countertop` に直した）。残り80語を `ok`（【任意】35語は note に書いて残した）。`tools/check_sources.py` を追加。ANTI の併記の依頼3件を反映 | CI 確認後にマージ（M1ko が「全て許可」）|
 
 ## 文法への依頼（Antigravity → Claude）
