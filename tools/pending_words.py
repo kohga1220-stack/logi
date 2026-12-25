@@ -61,17 +61,20 @@ def parse_word(arg):
 
 def load_state():
     """辞書の今の状態。(taken, verbs, pos_of, english_to_word) を返す。
-    english_to_word は (英語, 品詞) → 語。coin_words.py の main と同じ作り（同じ組の最初の語）"""
+    english_to_word は (英語, 品詞) → 語。coin_words.py の main と同じ作り（同じ組の最初の語）。
+    ただし、glossary_en.csv の行は、辞書（final.csv）の順に並べ直してから読む。翻訳機の web/pending.js は
+    lexicon.js（final.csv の順）しか持たないので、同じ順にして、同じ結果になるようにする（tests/test_web_pending.py）"""
     _, rows = coin_words.load_dictionary()
     taken = {r["regenerated"] for r in rows}
     verbs = {r["regenerated"] for r in rows if r["pos"] == "verb"}
     pos_of = {r["regenerated"]: r["pos"] for r in rows}
+    order = {r["regenerated"]: i for i, r in enumerate(rows)}
     english_to_word = {}
     with GLOSSARY.open(newline="", encoding="utf-8") as f:
-        for g in csv.reader(f):
-            if len(g) >= 2:
-                for e in g[1].split("|"):
-                    english_to_word.setdefault((e.strip().lower(), pos_of.get(g[0])), g[0])
+        gloss = [g for g in csv.reader(f) if len(g) >= 2 and g[0] in order]
+    for g in sorted(gloss, key=lambda g: order[g[0]]):
+        for e in g[1].split("|"):
+            english_to_word.setdefault((e.strip().lower(), pos_of.get(g[0])), g[0])
     return taken, verbs, pos_of, english_to_word
 
 
