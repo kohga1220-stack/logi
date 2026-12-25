@@ -41,6 +41,13 @@ def small(type_, size):
     return [a for n in range(length + 1) for a in product(elements, repeat=n)]
 
 
+def show_value(v, table):
+    """値を Logi の書き方で。"""
+    if isinstance(v, tuple):
+        return "[" + ", ".join(show_value(x, table) for x in v) + "]"
+    return table[str(v).lower()] if isinstance(v, bool) else str(v)
+
+
 def two_results(program, method):
     """同じ引数で、契約を満たす違う結果が2つある例を、小さな値から順に探す。
 
@@ -164,13 +171,8 @@ def explain(program, method, finding, table):
             reason += "。" + ("、".join(tried) or "真偽値") + "をすべて試した範囲では、1つに決まった"
         return Finding("不明", method.name, method.pos, f"「{method.name}」の結果が1つに決まるかは分からない（{reason}）")
 
-    def one_value(v):
-        if isinstance(v, tuple):
-            return "[" + ", ".join(map(one_value, v)) + "]"
-        return table[str(v).lower()] if isinstance(v, bool) else str(v)
-
     def show(params, values):
-        return ", ".join(f"{p.name} = {one_value(v)}" for p, v in zip(params, values))
+        return ", ".join(f"{p.name} = {show_value(v, table)}" for p, v in zip(params, values))
     args, one, two = example
     return Finding("ゆるい", method.name, method.pos, f"「{method.name}」の契約だけでは、結果が1つに決まらない。"
                    f"例: {show(method.params, args) or '引数なし'} のとき、{show(method.results, one)} も {show(method.results, two)} も契約を満たす")

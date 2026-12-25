@@ -1,0 +1,9 @@
+// logilang/examples/ok/10_satuso.logi についての文章。書き手は、証明の結果をまだ知らずに印を付けている。
+mi pasu meko iliu puwoja unusu.
+
+satuso:
+apano(pona_semuna) pio tulue asumu.
+posipa no pio moli lase tanute |pona_semuna| pulonu.
+ipu posipa pio moli lase tanute ni, pona_semuna[0] pio moli sumole tanute talosa_numa pulonu.
+ipu posipa pio moli sumole tanute |pona_semuna|, pona_semuna[posipa] pio seme tote talosa_numa pulonu.
+iliu puwoja pio pasute pulonu.

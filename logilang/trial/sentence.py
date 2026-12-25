@@ -3,15 +3,19 @@
 文法は表（規則の一覧）で持つ。読み方が1つに決まるかは、規則から作れる木を全部作って数える（思い込みで決めない）。
 DECIDED は、この試作で使う文法。UNDECIDED は、docs/grammar.md に結びつきの順番が書かれていないとおりに書いた文法で、比較用。
 
+範囲は、`pote epule i inute 0..5, 文`（0..5 の中のすべての i について）と `i ta 文 alo inute 0..5`（〜である i が 0..5 の中にある）。
+
 語はどれも辞書にある: no（否定）pio（です）moli（もっと）lase（大きい）sumole（小さい）tanute（より）seme … tote（〜と同じ）
-e（と）o（または）ipu（もし）tulue（本当の）lone（間違った）。計算の式は記号のまま、1つの名詞句として文に入れる。
+e（と）o（または）pote（〜のために）epule（すべての）alo（ある）inute（〜の中に）ta（関係節）ipu（もし）tulue（本当の）lone（間違った）。計算の式は記号のまま、1つの名詞句として文に入れる。
 """
 
 from functools import lru_cache
 
+from .. import keywords
 from .. import syntax as s
+from ..errors import LogiError
 
-WORDS = {"no", "pio", "moli", "lase", "sumole", "tanute", "seme", "tote", "e", "o"}
+WORDS = {"no", "pio", "moli", "lase", "sumole", "tanute", "seme", "tote", "e", "o", "pote", "inute", "ta"}
 DIGITS = {w: n for n, w in enumerate(["ni", "pa", "to", "te", "ku", "pe", "so", "se", "wa", "ja"])}
 UNITS = {"pulu": 10, "kupulu": 100, "mipulu": 1000}
 RESERVED = WORDS | set(DIGITS) | set(UNITS)      # 文に出てくる名前（変数・引数・関数）には使えない
@@ -44,11 +48,23 @@ for no in ([], ["no"]):
         ("C", ["TERM", *no, "pio", "tulue"], _truth(True)),
         ("C", ["TERM", *no, "pio", "lone"], _truth(False)),
     ]
+
+
+def _range(kind, x, limits, body):
+    if not isinstance(x, s.Name):
+        raise LogiError("範囲の変数は、1つの名前で書きます", x.pos)
+    return s.Quantifier(kind, [s.Range(x.name, *limits, x.pos)], body, x.pos)
+
+
 SAME = lambda x: x      # noqa: E731
+EVERY = lambda *p: _range("forall", p[2], p[4], p[6])      # noqa: E731
+SOME = lambda *p: _range("exists", p[0], p[-1], p[2])      # noqa: E731
 IF = lambda _, a, __, b: s.Binary("==>", a, b, a.pos)      # noqa: E731
 # e は o より強く結ぶ。ipu A, B は、コンマの前と後ろの全体にかかる
 DECIDED = CLAUSES + [
-    ("TEXT", ["ipu", "OR", ",", "OR"], IF), ("TEXT", ["OR"], SAME),
+    ("TEXT", ["ipu", "OR", ",", "TEXT"], IF), ("TEXT", ["OR"], SAME),
+    ("TEXT", ["pote", "epule", "TERM", "inute", "RANGE", ",", "TEXT"], EVERY),
+    ("C", ["TERM", "ta", "OR", "alo", "inute", "RANGE"], SOME),
     ("OR", ["OR", "o", "AND"], _join("||")), ("OR", ["AND"], SAME),
     ("AND", ["AND", "e", "C"], _join("&&")), ("AND", ["C"], SAME),
 ]
@@ -95,11 +111,14 @@ def numeral(words):
     return total
 
 
+CONTENTS = keywords.load()["contents"]
+
+
 class NotSayable(Exception):
     """この条件は、いまの文の文法では言えない。"""
 
 
-def write_term(e):
+def write_term(e, least=0):
     """計算の式を、記号のまま書く（必要な括弧だけつける）。"""
     level = {"+": 1, "-": 1, "*": 2, "/": 2, "%": 2}
 
@@ -110,6 +129,19 @@ def write_term(e):
             return e.name
         if isinstance(e, s.Call):
             return f"{e.name}({', '.join(go(a, 0) for a in e.args)})"
+        if isinstance(e, s.Array):
+            return f"[{', '.join(go(x, 0) for x in e.items)}]"
+        if isinstance(e, s.Length):
+            return f"|{go(e.array, 0)}|"
+        if isinstance(e, s.Contents):
+            return f"{CONTENTS}({go(e.array, 0)})"
+        if isinstance(e, (s.Index, s.Slice, s.Update)):
+            base = go(e.array, 4)
+            if isinstance(e, s.Index):
+                return f"{base}[{go(e.index, 0)}]"
+            if isinstance(e, s.Update):
+                return f"{base}[{go(e.index, 0)} := {go(e.value, 0)}]"
+            return f"{base}[{go(e.low, 0) if e.low else ''}..{go(e.high, 0) if e.high else ''}]"
         if isinstance(e, s.Unary) and e.op == "-":
             return "-" + go(e.operand, 3)
         if isinstance(e, s.Binary) and e.op in level:
@@ -117,9 +149,9 @@ def write_term(e):
             text = f"{go(e.left, k)} {e.op} {go(e.right, k + 1)}"
             return text if k >= least else f"({text})"
         raise NotSayable("計算の式の中に、条件か、もし（ipu）がある")
-    if isinstance(e, s.Num) and int(e.value) < 10:
+    if least == 0 and isinstance(e, s.Num) and int(e.value) < 10:
         return next(w for w, n in DIGITS.items() if n == int(e.value))
-    return go(e, 0)
+    return go(e, least)
 
 
 def write(e):
@@ -135,20 +167,28 @@ def write(e):
         if isinstance(e, s.Binary) and e.op in ("&&", "||", "==>"):
             level = {"==>": 0, "||": 1, "&&": 2}[e.op]
             (la, a), (lb, b) = text(e.left), text(e.right)
-            if e.op == "==>" and min(la, lb) > 0:
+            if e.op == "==>" and la > 0:
                 return 0, f"ipu {a}, {b}"
             if e.op == "==>" or la < level or lb < level:
                 raise NotSayable("文には括弧がないので、この順番では結べない")
             return level, f"{a} {'o' if e.op == '||' else 'e'} {b}"
         if isinstance(e, s.Unary) and e.op == "!":
-            if isinstance(e.operand, (s.Name, s.Call)):
+            if isinstance(e.operand, (s.Name, s.Call, s.Index)):
                 return 3, f"{write_term(e.operand)} pio lone"
             if isinstance(e.operand, s.Compare) and len(e.operand.ops) == 1:
                 flip = {"<": ">=", ">": "<=", "==": "!=", ">=": "<", "<=": ">", "!=": "=="}
                 (op, pos), = e.operand.ops
                 return text(s.Compare(e.operand.operands, [(flip[op], pos)], e.pos))
             raise NotSayable("節のまとまりを否定する言い方がない")
-        if isinstance(e, (s.Name, s.Call)):
+        if isinstance(e, (s.Name, s.Call, s.Index)):
             return 3, f"{write_term(e)} pio tulue"
+        if isinstance(e, s.Quantifier):
+            level, said = text(e.body)
+            if e.kind == "exists" and level == 0:
+                raise NotSayable("「ある」の中に、もし や すべての は入れられない")
+            for r in reversed(e.ranges):
+                limits = f"{write_term(r.low, 1)}..{write_term(r.high, 1)}"
+                said = f"pote epule {r.name} inute {limits}, {said}" if e.kind == "forall" else f"{r.name} ta {said} alo inute {limits}"
+            return 0 if e.kind == "forall" else 3, said
         raise NotSayable("真偽の値そのものは、文にならない")
     return text(e)[1]
