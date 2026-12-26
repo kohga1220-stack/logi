@@ -12,6 +12,7 @@
 import random
 import re
 import tempfile
+import time
 from dataclasses import dataclass, replace
 from itertools import combinations, permutations, product
 from pathlib import Path
@@ -30,6 +31,7 @@ SILLY = re.compile(r"\b(\w+)( \+ 1)? - \(?\1\b| - \([^()]* - ")        # x - x�
 TWICE = re.compile(r"[+-] 1\)? [+-] 1\b")
 OPPOSITE = {"<": ">=", ">=": "<", ">": "<=", "<=": ">", "==": "!=", "!=": "=="}
 ALIKE = 4                  # 同じことを言っていそうな候補を、いくつまで残すか（試した値では同じでも、本当は違うことがある）
+until = None               # 案を探すのをやめる時刻（time.monotonic）。None なら、最後まで探す
 MOST = 90                  # 1つのくり返しについて、証明器に渡す候補の数の上限
 
 
@@ -931,10 +933,16 @@ def ending(program, table):
 def suggest(program, method, types, table):
     """[Idea]。書き足すと method が検証を通る。見つからなければ None。"""
     loops = [x for x in inside(method.body) if isinstance(x, s.While)]
+    if late():
+        return None
     states = watch(program, method, loops)
     found = search(program, method, types, table, loops, states)
     # 候補を増やすと、証明器が迷って、通るはずのものが通らなくなることがある（挿入ソート）。前の候補でだめだったときだけ増やす
     return found if found is not None else search(program, method, types, table, loops, states, strict=True)
+
+
+def late():
+    return until is not None and time.monotonic() > until
 
 
 def typed(program, method, ideas, table):
@@ -968,6 +976,8 @@ def search(program, method, types, table, loops, states, strict=False):
     short = sorted(ideas, key=lambda i: len(unparse(i.expr)))                    # 優先順位が外れたときのために、短い順でも試す
     tries = [ideas[:n] for n in dict.fromkeys((whole, usual, needed, whole // 2, whole // 4))] + [short[:whole // n] for n in (2, 4) if not strict]
     for some in tries:                                                           # 多すぎて証明器が時間切れになったら、簡単なものだけで
+        if late():
+            return None
         ok, some = proven_part(program, method, some, table)
         if not ok:
             some = shrinking(program, method, some, loops, states, table)

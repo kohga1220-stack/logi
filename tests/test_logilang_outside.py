@@ -7,6 +7,7 @@ import outside
 import pytest
 
 from logilang import invariants, keywords
+from logilang.evaluate import Budget, Runner
 from logilang.parser import parse
 from logilang.to_dafny import translate
 from logilang.trial import complete, sentence
@@ -99,3 +100,18 @@ def test_a_condition_is_restated_when_a_sentence_has_no_parentheses():
                 "  kuawo epule i: 0..|sa| { ipu sa[i] < 0 { la > sa[i] } otepi { la >= nu } }\n{ la := 0; }").items
     said = sentence.write_all(m.clauses[0].expr)
     assert len(said) == 2 and all(x.startswith("pote epule") for x in said)
+
+
+def test_a_procedure_that_calls_itself_forever_does_not_break_the_tool():
+    program = parse("mutosa ano(nu: numa) leta (la: numa) kuawo la == nu { la := ano(nu); }")
+    with pytest.raises(Budget):
+        Runner(program).call("ano", (1,))
+
+
+@real
+def test_the_search_stops_when_time_is_up(monkeypatch):
+    """時間を使い切ったら、手がかりを探すのをやめる。証明できない文は足さないので、嘘にはならない。"""
+    monkeypatch.setattr(complete, "LONGEST", -1)
+    source, prose = outside.stripped(dafny_import.convert(FILL)[0])
+    _, spoken, _ = complete.complete(source, prose, TABLE, WORDS)
+    assert invariants.until is None and all(not x.line and x.status != "proven" for x in spoken if "epule" in x.text)

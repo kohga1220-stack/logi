@@ -5,6 +5,7 @@
 """
 
 import tempfile
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 from .. import check, contracts, diagnose, facts, invariants, to_dafny
@@ -13,6 +14,8 @@ from ..errors import Pos
 from ..unparse import unparse
 from . import sentence, speech
 from .parser import parse
+
+LONGEST = 600              # 手がかりを探すのは、ここまで（秒）。間違ったプログラムでは、案をいくら試しても通らない
 
 
 def insert(source, lines):
@@ -37,6 +40,14 @@ def insert(source, lines):
 
 def complete(source, prose, table, words):
     """(できたソース, 文ごとの結果, 検証の結果)。"""
+    invariants.until = time.monotonic() + LONGEST
+    try:
+        return made(source, prose, table, words)
+    finally:
+        invariants.until = None
+
+
+def made(source, prose, table, words):
     program = parse(source, table)
     forbidden, spoken = speech.pronouns(), speech.split(prose, words)
     lines = []
