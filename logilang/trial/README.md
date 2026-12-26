@@ -163,6 +163,23 @@ $ python -m logilang.trial complete 中身.logi 文章.txt > できた.logi
 | 7回目の8個（中央の値、3段の成績、順位、平均からのずれなど、点の集計） | 6 | 8 |
 | 8回目の6個（手順が2つ以上つながるもの、選択ソートなど、少し長めのもの） | 5 | 6 |
 
+**ほかの人が書いた題材でも測りました**（2026-12-26）。上の題材は、道具と同じ作り手が書いたので、成績が甘く出ます。そこで、公開されている Dafny のプログラムの集まり DafnyBench（Loughridge ら, 2024）の782件から、この言語で書ける347件を機械で直し、2組に分けました。一方を見て道具を直し、もう一方は最後まで開かず、1度だけ測りました。
+
+| 開かずに取り分けた170件で、通った数 | 直す前の道具 | 直したあと |
+|---|---|---|
+| 証明の手がかりを消して、Dafny だけ | — | 39（23%） |
+| 手がかりを道具が探す | 125（74%） | **143（84%）** |
+| 条件も消して、文章から作り直す | 118（69%） | **141（83%）** |
+| 元の人が書いた手がかりつき（目安） | — | 160（94%） |
+
+「通った」は、元の条件を1つも変えずに、全体が検証を通ったものだけです。10分で時間切れにしました。気をつけることが3つあります。
+
+- 782件のうち292件は、文字列・クラス・小数など、この言語にない書き方があるので除きました。「世の中のプログラムの8割が通る」という意味ではありません。
+- 文章は、条件の式から機械で作りました。人が書いた文章で同じように通るかは、確かめていません。
+- 元のプログラムのライセンスがまちまちなので、プログラムはこのリポジトリに入れていません。入れたのは、直す道具と、番号ごとの結果（[`tests/outside_results.csv`](../../tests/outside_results.csv)）だけです。
+
+規則、除いた数と理由、悪くなったもの、通らなかったものは [`LOG.md`](LOG.md) の21巡目にあります。
+
 **関数の性質も探します。** 「いちばん高い点を取った人の数」のような題材では、「表に無い数は、数えると0個」という性質が要ります。これは関数の定義をたどる帰納法でしか出てこないので、くり返しの条件をいくら探しても通りません。文が証明できずに残ったときだけ、関数（`lunaja`）の結果の条件の候補を決まった形で作り、小さい値で試し、Dafny が証明できたものを足します。要らなかったものは消します。
 
 ```
@@ -207,7 +224,7 @@ lunaja totala(i: numa): numa nijo i >= 0
 
 ### 先例との違い
 
-新しいと言えるかは、控えめに見ています。部品には、どれも先例があります。
+新しいと言えるかは、控えめに見ています。部品にも、**「文に、証明の結果で決まる印を付ける」という中心の考えにも、先例があります**（2026-12-26 に調べ直して、下の表に3つ足しました）。
 
 | 先例 | あちらがすること | ここと同じ点 | ここと違う点 |
 |---|---|---|---|
@@ -218,15 +235,28 @@ lunaja totala(i: numa): numa nijo i >= 0
 | 形式的な自然言語の仕様（Gordon & Matskevich, 2023） | 英語の一部で書いた仕様を、Lean の命題に変え、読み方の証拠も残す | 決まった文法の文を、命題として読む | 証明の結果を、文の印にはしない |
 | claimcheck（Amster et al., n.d.） | 形式的な仕様を、言語モデルが英語に戻し、もとの要求と比べる | 仕様を文に戻す | あちらは意味のずれを調べる。印は付けない |
 | 証拠性の印をもつ人工言語 Lojban（The Logical Language Group, n.d.） | `ja'o`（結論する）、`ru'a`（仮定する）などを文に付ける | 確かさの出どころを、文の印にする | あちらは話し手の申告で、確かめる仕組みはない |
+| Elfe（Doré & Broda, 2018） | 決まった英語で書いた数学の証明を、証明器で確かめ、**1行ずつ、通れば緑、通らなければ赤で示す** | **文ごとの印を、証明の結果で決める** | 対象は数学の証明で、プログラムの動きではない。印は画面の色で、文の中の語ではない |
+| Isabelle/Naproche（De Lon et al., 2021; Wenzel, 2019） | ふつうの数学の文章に近い言葉を読み、証明器で確かめ、結果の知らせを文章に付けて見せる | 話す言葉に近い文と、証明の結果をつなぐ | 同上 |
+| 確かめられるソースコードの説明文（Kuhn & Bergel, 2014） | 決まった英語で書いたプログラムの説明文を、コードと矛盾しないか確かめる | プログラムについての文を、機械で確かめる | 確かめるのはクラスの関係などの作りで、動かした結果ではない |
 
-残る違いは、「**話すための文法で書いた文に付く証拠の印を、証明の結果で決める**」という組み合わせです。調べた範囲（2026-12-25 の Web 検索と、上の資料の要約・本文の一部）では同じものは見つかりませんでしたが、網羅的に調べたわけではありません。
+**言えること**（先例との比べから）:
+
+- 手順の引数と結果についての Logi の文に、プログラムの証明の結果で決まる印が付く。書き手が `pulonu`（証明済み）と書いても、証明できなければ誤りになる。
+- その印は、画面の色ではなく、文の中に書いて声に出せる語である。Lojban の証拠の印は語だが、話し手の申告で、確かめない。Elfe の印は証明で決まるが、語ではない。この2つを合わせたものは、調べた範囲では見つからなかった。
+
+**言えないこと**:
+
+- 「文と証明の結果を印でつなぐ考えは、ここが初めて」とは言えない。Elfe が、数学の証明の文について先にしている。
+- 「同じものはない」とも言えない。Web 検索と、上の資料の要約・本文の一部を見ただけで、網羅的には調べていない。
+- 印が語であることに、色や別の欄より良い点があるかは、確かめていない。人に読んでもらう試験がいる。
+- 広く話すための印にはならない（上の「得るものはあるか」）。
 
 **文章から契約を作ること**は、いま盛んに研究されています。Lahiri（2026）は、ふつうの言葉で書いた意図を、検査できる仕様に直すことを大きな課題とし、直した仕様が正しいかを確かめる基準が使い手のほかにないこと、ふつうの言葉があいまいなことを、難しさに挙げています。Li と Song（2026）は、文章のままの仕様を言語モデルに確かめさせ、それだけでは健全な検証器にならないと書いています。この試作は、あいまいさを推測で解かず、1通りに読める文だけを受け付けて、確かめるのは証明器と実行に任せる点が違います。そのかわり、言えることは狭くなります。
 
 ## 限界
 
 - [最小版の限界](../README.md#限界何が証明され何が証明されないか)は、すべてここにも当てはまります。
-- 例題は小さなものが15本です。大きなプログラムでどうなるかは分かりません。
+- 確かめたのは、例題も外の題材も、1つの手順が数十行までの小さなプログラムです。大きなプログラムでどうなるかは分かりません。
 - 式と文のどちらが読みやすいかは、人で確かめていません。比べたのは、長さ・書ける範囲・判定です。
 
 ## 出典
@@ -239,7 +269,12 @@ Li, Z., & Song, C. (2026). *Natural Language based Specification and Verificatio
 - Amster, M., Baker, H., Henniger, S., An, O., Graciolli, F., & Amin, N. (n.d.). *claimcheck: Measuring and Improving Specification Faithfulness*. arXiv. https://arxiv.org/pdf/2610.17358
 - Claessen, K., Johansson, M., Rosén, D., & Smallbone, N. (2013). Automating Inductive Proofs using Theory Exploration. *Lecture Notes in Computer Science, 7898*, 392–406. https://research.chalmers.se/en/publication/175485
 - Corvidae Coding Projects. (n.d.). *Thermite*. GitHub. https://github.com/Corvidae-Coding-Projects/Thermite
+- De Lon, A., Koepke, P., Lorenzen, A., Marti, A., Schütz, M., & Wenzel, M. (2021). The Isabelle/Naproche Natural Language Proof Assistant. *Automated Deduction – CADE 28*, 614–624. https://doi.org/10.1007/978-3-030-79876-5_36
+- Doré, M., & Broda, K. (2018). *The Elfe System: Verifying mathematical proofs of undergraduate students*. arXiv. https://arxiv.org/abs/1801.10513
 - Gordon, C. S., & Matskevich, S. (2023). *Trustworthy Formal Natural Language Specifications*. arXiv. https://arxiv.org/abs/2310.03885
+- Kuhn, T., & Bergel, A. (2014). *Verifiable Source Code Documentation in Controlled Natural Language*. arXiv. https://arxiv.org/abs/1311.2702
+- Loughridge, C., Sun, Q., Ahrenbach, S., Cassano, F., Sun, C., Sheng, Y., Mudide, A., Misu, M. R. H., Amin, N., & Tegmark, M. (2024). *DafnyBench: A Benchmark for Formal Software Verification*. arXiv. https://arxiv.org/abs/2406.08467
 - Silva, Á., Amaral, I., Martins, R., & Mendes, A. (n.d.). *DafnyCert: Certifying Specification Strength in Dafny*. arXiv. https://arxiv.org/pdf/2611.15548
 - The Logical Language Group. (n.d.). *The Complete Lojban Language* (v1.1), 13.11 Evidentials. https://lojban.org/publications/cll/cll_v1.1_xhtml-section-chunks/section-evidentials.html
+- Wenzel, M. (2019). *Interaction with Formal Mathematical Documents in Isabelle/PIDE*. arXiv. https://arxiv.org/abs/1905.01735
 - Tomb, A. (2023, October 27). *Identifying specification problems in Dafny programs*. Dafny Blog. https://dafny.org/blog/2023/10/27/proof-dependencies/

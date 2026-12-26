@@ -143,7 +143,10 @@ class Runner(Evaluator):
         env = dict(zip([p.name for p in m.params], args))
         self.demand(m.clauses, "requires", env)
         env.update({r.name: None for r in m.results})
-        self.block(m.body, env)
+        try:
+            self.block(m.body, env)
+        except RecursionError:                                   # 自分を呼び出し続ける手順。止まらないのかもしれない
+            raise Budget from None
         if any(env[r.name] is None for r in m.results):
             raise TypeError("結果に値が入らないまま終わった")
         self.demand(m.clauses, "ensures", env)

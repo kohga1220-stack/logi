@@ -65,21 +65,21 @@ def runs(source, seed):
     return count, None
 
 
-def check_broken(paths, table, words):
+def check_broken(items, table, words, seeds=2):
+    """items: [(名前, 手順の中身, 文章)]"""
     count = Counter()
-    for path in paths:
-        original = path.read_text(encoding="utf-8")
+    for name, original, prose in items:
         if "わざと間違えてある" in original:
             continue
-        for seed in range(2):
-            source, what = broken(original, f"{path.stem}{seed}")
+        for seed in range(seeds):
+            source, what = broken(original, f"{name}{seed}")
             if source is None:
                 continue
             try:
-                made, spoken, outcome = complete.complete(source, path.with_suffix(".txt").read_text(encoding="utf-8"), table, words)
+                made, spoken, outcome = complete.complete(source, prose, table, words)
             except LogiError as e:
                 count["型が合わない"] += 1
-                print(f"{path.stem}: {what}: {e.message}", flush=True)
+                print(f"{name}: {what}: {e.message}", flush=True)
                 continue
             said = [x for x in spoken if x.claim != "assumed"]
             count["文"] += len(said)
@@ -89,15 +89,15 @@ def check_broken(paths, table, words):
                     kind = "間違いと言った文" if "間違い" in x.why else "先に中身が破れると言った文" if "そのものが" in x.why else "分からないと言った文"
                     count[kind] += 1
                     if kind == "分からないと言った文":
-                        print(f"{path.stem}: {what}: 分からない: {x.text}", flush=True)
+                        print(f"{name}: {what}: 分からない: {x.text}", flush=True)
             count["全体が検証を通った" if outcome.verdict.ok else "全体は通らない"] += 1
             if outcome.verdict.ok:
                 times, lie = runs(made, seed)
                 count["動かした回数"] += times
                 count["嘘"] += lie is not None
-                print(f"{path.stem}: {what}: " + (f"嘘 {lie}" if lie else "嘘なし"), flush=True)
+                print(f"{name}: {what}: " + (f"嘘 {lie}" if lie else "嘘なし"), flush=True)
             else:
-                print(f"{path.stem}: {what}: 通らない", flush=True)
+                print(f"{name}: {what}: 通らない", flush=True)
     print(dict(count))
 
 
@@ -105,7 +105,9 @@ def main():
     if sys.argv[1] == "broken":
         part, whole, *names = sys.argv[2:]
         paths = [p for p in sorted((ROOT / "tests" / "prose").glob("*.logi")) if not names or p.stem in names]
-        return check_broken(paths[int(part)::int(whole)], keywords.load(), keywords.load_marks())
+        items = [(p.stem, p.read_text(encoding="utf-8"), p.with_suffix(".txt").read_text(encoding="utf-8"))
+                 for p in paths[int(part)::int(whole)] if p.with_suffix(".txt").exists()]
+        return check_broken(items, keywords.load(), keywords.load_marks())
     part, whole, *names = sys.argv[1:]
     table, words, count = keywords.load(), keywords.load_marks(), Counter()
     paths = [p for p in sorted((ROOT / "tests" / "prose").glob("*.logi")) if not names or p.stem in names]

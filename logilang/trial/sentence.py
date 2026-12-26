@@ -233,7 +233,124 @@ def write_all(e):
                                                               or isinstance(b, (s.Unary, s.Binary)) and b.op in ("!", "&&", "||", "==>")):
                 return [s.Binary("==>", a, b, e.pos), s.Binary("==>", s.Unary("!", a, e.pos), negated(b), e.pos)]
         return [e]
-    try:
-        return [write(e)]
-    except NotSayable:
-        return [write(x) for x in pieces(e)]
+    for way in (lambda: [e], lambda: pieces(e), lambda: sayable(e)):
+        try:
+            return [write(x) for x in way()]
+        except NotSayable as problem:
+            last = problem
+    raise last
+
+
+def is_condition(e):
+    return isinstance(e, (s.Compare, s.Quantifier, s.Bool)) or isinstance(e, (s.Unary, s.Binary)) and e.op in ("!", "&&", "||", "==>")
+
+
+def choice(e):
+    """計算の式の中の、いちばん初めの「もし」。範囲の変数を使う「すべての」「ある」の中は見ない。"""
+    if isinstance(e, s.IfExpr):
+        return e
+    if isinstance(e, s.Quantifier) or not hasattr(e, "__dataclass_fields__"):
+        return None
+    for f in e.__dataclass_fields__:
+        x = getattr(e, f)
+        for y in x if isinstance(x, list) else [x]:
+            found = choice(y)
+            if found is not None:
+                return found
+    return None
+
+
+def partial(e):
+    """値がないことのある式（配列の要素・切り出し・割り算）が入っているか。"""
+    if isinstance(e, (s.Index, s.Slice, s.Update, s.Call)) or isinstance(e, s.Binary) and e.op in "/%":
+        return True
+    return any(partial(y) for f in getattr(e, "__dataclass_fields__", ()) for x in [getattr(e, f)]
+               for y in (x if isinstance(x, list) else [x]) if hasattr(y, "__dataclass_fields__"))
+
+
+def instead(e, old, new):
+    if e is old:
+        return new
+    if isinstance(e, list):
+        return [instead(x, old, new) for x in e]
+    if hasattr(e, "__dataclass_fields__") and not hasattr(e, "line"):
+        return type(e)(**{f: instead(getattr(e, f), old, new) for f in e.__dataclass_fields__})
+    return e
+
+
+def clauses(e, sign=True, most=24):
+    """条件を、「または」でつないだ組の一覧（全部が成り立つ）に直す。組の中身は、比較・真偽の値・「すべての」・「ある」。sign が偽なら、e の否定。"""
+    def both(a, b):
+        return a + b
+
+    def either(a, b):
+        if len(a) * len(b) > most:
+            raise NotSayable("文に分けると、多くなりすぎる")
+        return [x + y for x in a for y in b]
+    go = lambda x, keep=True: clauses(x, sign == keep, most)      # noqa: E731
+    if isinstance(e, s.Unary) and e.op == "!":
+        return go(e.operand, False)
+    if isinstance(e, s.Binary) and e.op in ("&&", "||"):
+        if (e.op == "&&") != sign:
+            return either(go(e.left), go(e.right))
+        right = go(e.right)
+        if partial(e.right) and not partial(e.left):                         # 「a かつ b」の b が、a のときだけ意味をもつとき（番号の範囲など）
+            right = either(go(e.left, False), right)
+        return both(go(e.left), right)
+    if isinstance(e, s.Binary) and e.op == "==>":
+        return (either if sign else both)(go(e.left, False), go(e.right))
+    if isinstance(e, s.IfExpr):
+        return both(either(clauses(e.cond, False, most), go(e.then)), either(clauses(e.cond, True, most), go(e.other)))
+    if isinstance(e, s.Bool):
+        return [] if e.value == sign else [[]]
+    if isinstance(e, s.Compare) and len(e.ops) > 1:
+        out = s.Compare(e.operands[:2], e.ops[:1], e.pos)
+        for op, a, b in zip(e.ops[1:], e.operands[1:], e.operands[2:]):
+            out = s.Binary("&&", out, s.Compare([a, b], [op], e.pos), e.pos)
+        return go(out)
+    if isinstance(e, s.Compare) and e.ops[0][0] in ("==", "!=") and any(is_condition(x) for x in e.operands):       # 条件どうしが同じ
+        a, b = e.operands
+        same = sign == (e.ops[0][0] == "==")
+        return both(either(clauses(a, False, most), clauses(b, same, most)), either(clauses(a, True, most), clauses(b, not same, most)))
+    inner = choice(e)
+    if inner is not None:                                                    # x == (もし c なら a、でなければ b) は、2つに分ける
+        return both(either(clauses(inner.cond, False, most), go(instead(e, inner, inner.then))),
+                    either(clauses(inner.cond, True, most), go(instead(e, inner, inner.other))))
+    return [[e if sign else negated(e)]]
+
+
+def joined(parts, op):
+    out = parts[0]
+    for x in parts[1:]:
+        out = s.Binary(op, out, x, x.pos)
+    return out
+
+
+def sayable(e):
+    """括弧がなくても言えるように、条件を分けて言い直したもの（全部合わせると、もとと同じ意味）。"""
+    out = []
+    for group in clauses(e):
+        if not group:
+            raise NotSayable("真偽の値そのものは、文にならない")
+        every = [x for x in group if isinstance(x, s.Quantifier) and x.kind == "forall"]
+        rest = [some(x) for x in group if not (isinstance(x, s.Quantifier) and x.kind == "forall")]
+        if not every:
+            out.append(joined(rest, "||"))
+            continue
+        if any(isinstance(x, s.Quantifier) for x in rest):
+            raise NotSayable("「すべての」と「ある」を、または でつなぐ言い方がない")
+        given = [some(negated(x)) for x in every[1:] + rest]
+        for body in sayable(every[0].body):
+            whole = s.Quantifier("forall", every[0].ranges, body, e.pos)
+            out.append(s.Binary("==>", joined(given, "&&"), whole, e.pos) if given else whole)
+    return out
+
+
+def some(e):
+    """「ある」の中身を、「と」の組を「または」でつないだ形に直す（この形なら、括弧がいらない）。"""
+    if not (isinstance(e, s.Quantifier) and e.kind == "exists"):
+        return e
+    groups = [[some(negated(x)) for x in group] for group in clauses(e.body, False)]
+    if any(isinstance(x, s.Quantifier) and x.kind == "forall" for g in groups for x in g) or not all(groups):
+        raise NotSayable("「ある」の中に、もし や すべての は入れられない")
+    return s.Quantifier("exists", e.ranges, joined([joined(g, "&&") for g in groups], "||"), e.pos)
