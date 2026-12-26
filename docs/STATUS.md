@@ -2,7 +2,7 @@
 
 作業を始めるときに読み、終えるときに更新します。ルールは [docs/WORKFLOW.md](WORKFLOW.md)。
 
-現在のバージョン: v0.41
+現在のバージョン: v0.42
 
 ## 決定してほしいこと（M1ko）
 
@@ -21,7 +21,7 @@
 
 | PR | 担当 | 内容 | 状態 |
 |---|---|---|---|
-| 提案035（`claude/project-thread-xncc80`）| Claude（Duet が引き継ぎ。M1ko の「claude codeの作業をあなたが引き継いで」、2026-12-26）| 基本語・場所の言い方・あいさつ（v0.41）、第34〜36弾の150語 | CI 確認後に Claude がマージ（M1ko の一任）|
+| 提案036（`claude/project-thread-xncc80`）| Claude（Duet が引き継ぎ。M1ko の「claude codeの作業をあなたが引き継いで」、2026-12-26）| は が目的語の文と、注意の出ない誤訳（v0.42）、`tools/grid_check.js` | CI 確認後に Claude がマージ（M1ko の一任）|
 | 提案033 #157（`claude/everyday-words-2`）| Claude（Log1）| 同じ中身を #158 でマージ済み。#157 は要らない | 閉じてよい |
 
 ## 文法への依頼（Antigravity → Claude）

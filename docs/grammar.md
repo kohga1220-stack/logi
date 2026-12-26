@@ -567,6 +567,13 @@ SVO + 前置詞句で代替。
 - **すすめる言い方**（〜はいかが・Would you like）= `tu wonuto … ka?`。**従属節のあとの命令**は、主語を置かない（`ipu tu pio tilete, neo!`）。
 - **あいさつのあとに文が続くとき**は、2つの文に分ける（`mi pio moke. toiwa pio wela ka?`）。決まった形は提案035 §2。
 
+### は が目的語の文・させる・目的の なる（v0.42 確定、提案036）
+- **〜は〜が＋他動詞**は、した人を主語にする: この本は母が書いた → `mama pasu kako iliu pupa.`。英語が話せる・彼が好きだ の が は目的語のまま。閉まる・開く のような自動詞は、は の語が主語（`sopa kuloso atute ula ja.`）。
+- **〜て でつないだ節**にも、後ろの節が過去なら `pasu` を付ける（§10.3.1）: `pasu liko jeta, e pasu neo.`（水を飲んで寝た）。
+- **目的語を問う who・whose** = 目的語の位置に `kua`・`kua + 名詞`（`tu pasu mito kua ka?`、`tu pasu loto kua pupa ka?`）。
+- **〜させること** = `kosona` + 人 + 形容詞、または `tote` + 動名詞（`mi wonuto kosona li ape.`、`mi wonuto kosona li tote ikona.`）。
+- **〜になるために・〜になること** = `pote pekomona …`・`pekomona …`（`li konu sutuko pote pekomona toka.`）。
+
 ### 仮定法
 接続詞 ipu（もし）+ 仮定マーカー wutu
 - ipu mi wutu pio pata, mi wutu pulaio.（もし鳥なら、飛ぶのに）
@@ -817,5 +824,6 @@ v0.5 で po を **tulimo**（英 dream の音訳: d→t, r→l, 子音連続を 
 | v0.39 | 残りの前置詞（〜以外 `etete`、〜の前に `atute N pukona`、〜の代わりに `kasolu N suwuka`）、数の範囲（約 `luwi`、以上 数 + `o moli`、以下 数 + `o lese`）、疑問詞 + ても（`oluto` + `awa`／`aja`）、〜ば〜ほど、AとBのどちら（`wata A o B`）、否定と相の順を決めた（提案033、§7）。機能語1語（`etete`）と日常語50語を追加した |
 | v0.40 | 並べ方（A, B, and C = すべて `e`）、目的語が2つの動詞（物 + `tote` + 受け手）、〜までに `pipolu`、時間がかかる `teko` + 時間、座る・掛ける の「に」 `onute`、一緒の「で」 `witute` など、既存の形の使い分けを決めた（提案034、§7）。文法の語は増やしていない。日常語50語を追加し、教育基本語彙をもとに既存の語へ日本語の言い方を併記した |
 | v0.41 | 店・学校・機械などの名（ある語を並べる `pupa sopa`）、色の名、〜おきに `epule` + 数 + 単位、〜の外で、すすめる言い方、あいさつの決まった形を決めた（提案035、§7）。文法の語は増やしていない。日常語150語（第34〜36弾）を追加し、既存の語に日本語の言い方を併記した |
+| v0.42 | は が目的語の文（この本は母が書いた）、て形の節の時、目的語を問う who・whose、動名詞の させる、〜になるために を決めた（提案036、§7）。文法の語も辞書の語も増やしていない。辞書の全部の語と文型を掛け合わせる `tools/grid_check.js` を足した |
 | v0.4 | 疑問詞はその場置き、法副詞は副詞の位置（マーカーの前）と §7 に追記 |
 | v0.4 | 同義語33語を deprecated にし（status / replaced_by 列を追加）、正本の選び方を §10.6 に記載 |

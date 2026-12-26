@@ -20,7 +20,7 @@ tikupa,noun,辞書/字引,dictionary,v0.7追加,ok,
 etuma,noun,教育,education,v0.7追加,ok,
 ekuka,noun,試験,exam|examination,v0.7追加,ok,
 kutata,noun,学年,grade,v0.7追加,ok,
-jima,noun,体育館,gym,v0.7追加,ok,
+jima,noun,体育館/ジム,gym,v0.7追加,ok,
 omua,noun,宿題,homework,v0.7追加,ok,
 lanua,noun,言語,language,v0.7追加,ok,
 notepa,noun,ノート/帳面,notebook,v0.7追加,ok,
@@ -399,7 +399,7 @@ ipe,adj,重い/重たい,heavy,v0.7追加,ok,
 ile,adj,高い,high,v0.7追加,ok,
 lote,adj,長い,long,v0.7追加,ok,
 loke,adj,低い,low,v0.7追加,ok,
-solume,adj,短い,short|brief,v0.7追加,ok,
+solume,adj,短い/背の低い,short|brief,v0.7追加,ok,
 supe,adj,遅い,slow,v0.7追加,ok,
 wawe,adj,背の高い,tall,v0.7追加,ok,
 pulose,adj,茶色い,brown,v0.7追加,ok,
@@ -2627,7 +2627,7 @@ tiso,verb,からかう,tease,ANTI追加,ok,第32弾（Claude）。M1ko の一任
 luloko,verb,証明する,prove,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
 lemilo,verb,引退する,retire,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
 emo,verb,目指す/狙う,aim,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
-temito,verb,要求する,demand,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+temito,verb,要求する/求める,demand,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
 puweto,verb,ふりをする,pretend,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認。出典の見出し語は、近い基本語の「ふり」
 powo,verb,投票する,vote,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
 ojopo,verb,得る/手に入れる,obtain|gain|acquire,ANTI追加,ok,第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認

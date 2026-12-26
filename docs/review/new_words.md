@@ -36,7 +36,7 @@
 | etuma | 教育 | education |  | ok |
 | ekuka | 試験 | exam / examination |  | ok |
 | kutata | 学年 | grade |  | ok |
-| jima | 体育館 | gym |  | ok |
+| jima | 体育館/ジム | gym |  | ok |
 | omua | 宿題 | homework |  | ok |
 | lanua | 言語 | language |  | ok |
 | notepa | ノート/帳面 | notebook |  | ok |
@@ -425,7 +425,7 @@
 | ile | 高い | high | 語幹が同じ: ila, ili, ilo; 同じ英語の語: uji | ok |
 | lote | 長い | long | 語幹が同じ: lota, loto | ok |
 | loke | 低い | low | 語幹が同じ: loka, loko | ok |
-| solume | 短い | short / brief |  | ok |
+| solume | 短い/背の低い | short / brief |  | ok |
 | supe | 遅い | slow | 語幹が同じ: supa, supo | ok |
 | wawe | 背の高い | tall |  | ok |
 | pulose | 茶色い | brown |  | ok |
@@ -2724,7 +2724,7 @@
 | luloko | 証明する | prove |  | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | lemilo | 引退する | retire |  | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | emo | 目指す/狙う | aim | 語幹が同じ: ema, eme; 同じ英語の語: puwupa | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
-| temito | 要求する | demand | 同じ英語の語: temawa | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| temito | 要求する/求める | demand | 同じ英語の語: temawa | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | puweto | ふりをする | pretend |  | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認。出典の見出し語は、近い基本語の「ふり」 |
 | powo | 投票する | vote | 語幹が同じ: powa | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | ojopo | 得る/手に入れる | obtain / gain / acquire | 同じ英語の語: peloma | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
