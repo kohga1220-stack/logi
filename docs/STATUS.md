@@ -16,7 +16,7 @@
 
 | PR | 担当 | 内容 | 状態 |
 |---|---|---|---|
-| 提案026 段階3 の測定と、仮の語の登録（`claude/undecided-by-delegation`）| Claude | 測る前に合格線などを固定して PLaMo 3 Translate 2B を測り、合格（文つき 72/100、語だけ 143/200、線は 50%）。`lunaja`・`pemija` を辞書に追加 | CI 確認後に Claude がマージ |
+| 提案027: 〜だけではなく〜も・どこにも・一度も（`claude/proposal-027`）| Claude | v0.33。2つの節 `no onuli` / `patu … olusi`、`epule pupaka` + `no`、`nepi`。水がない・There is N の取りこぼしも直した | CI 確認後に Claude がマージ |
 
 ## 文法への依頼（Antigravity → Claude）
 
