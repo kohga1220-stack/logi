@@ -66,11 +66,16 @@ def complete(source, prose, table, words):
         program = parse(source, table)
         result = to_dafny.translate(program, table)
         failed = {d.line for d in outcome.verdict.diagnostics}
-        for m in [i for i in program.items if isinstance(i, s.Method) and failed & set(range(*result.spans[i.name]))]:
+        uses = check.reachable(program)
+        # 呼ばれる側から先に。呼ぶ側の案は、呼ばれる側が検証を通るときにしか出ない
+        for n in sorted([i.name for i in program.items if isinstance(i, s.Method) and failed & set(range(*result.spans[i.name]))], key=lambda n: len(uses[n])):
+            program = parse(source, table)
+            m = next(i for i in program.items if i.name == n)
             if any(isinstance(x, s.While) for x in invariants.inside(m.body)):
-                needed += loop_lines(invariants.suggest(program, m, result.types[m.name], table) or [], table)
+                lines = loop_lines(invariants.suggest(program, m, result.types[n], table) or [], table)
+                needed += lines
+                source = insert(source, lines)
     if needed:
-        source = insert(source, needed)
         outcome = checked(source, table)
     return source, spoken, outcome
 
