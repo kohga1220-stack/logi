@@ -20,9 +20,23 @@
   var DIGITS = ['ni', 'pa', 'to', 'te', 'ku', 'pe', 'so', 'se', 'wa', 'ja'];
   var PLACES = ['', 'pulu', 'kupulu', 'mipulu'];
 
-  // 数字 → Logi の数詞列（docs/grammar.md §5）。9999 まで。
+  // 数字 → Logi の数詞列（docs/grammar.md §5）。999,999 まで。1万以上は「千」がいくつあるかで数える（docs/proposals/028）
   function numberToLogi(n) {
     if (n === 0) return ['ni'];
+    if (n > 999999) return ['[' + n + '?]'];
+    if (n > 9999) {
+      var below = n % 1000;
+      var tail = [];
+      if (below) {
+        // 千より下は、これまでどおり、空いた位に ni を置く（12050 = pa pulu to mipulu ni kupulu pe pulu）
+        String(below + 1000).slice(1).split('').map(Number).forEach(function (d, k, all) {
+          if (d === 0 && !all.slice(k + 1).some(Boolean)) return;
+          tail.push(DIGITS[d]);
+          if (k < 2) tail.push(PLACES[2 - k]);
+        });
+      }
+      return numberToLogi(Math.floor(n / 1000)).concat(['mipulu'], tail);
+    }
     var digits = String(n).split('').map(Number);
     var out = [];
     var len = digits.length;
@@ -536,13 +550,15 @@
     if (byW.onuli && byW.olusi) ['だけではなく', 'だけじゃなく', 'だけでなく', 'だけではなくて', 'だけじゃなくて', 'だけでなくて', 'ばかりではなく', 'ばかりでなく', 'のみならず'].forEach(function (a) { addJa(a, { k: 'NOTONLY' }); });
     if (byW.nepi) {
       ['一度も', 'いちども', '決して', 'けっして'].forEach(function (a) { addJa(a, { k: 'NEVER' }); });
-      ['二度と', 'にどと'].forEach(function (a) { addJa(a, { k: 'NEVER', again: true }); });
+      ['二度と', 'にどと', '2度と'].forEach(function (a) { addJa(a, { k: 'NEVER', again: true }); });
     }
     if (byW.pupaka && byW.epule) [['どこにも', 'に'], ['どこへも', 'へ'], ['どこでも', 'で'], ['どこにでも', 'に'], ['どこへでも', 'へ']].forEach(function (a) { addJa(a[0], { k: 'ANYPLACE', p: a[1] }); });
     // 助詞のあとの「ない」（水がない）は、ある（alo）の否定。どこか（不定）は、疑問詞 wela では表せないので、訳さずに示す
     ['ない', 'ありません'].forEach(function (a) { addJa(a, { k: 'NAI', text: a }); });
     ['なかった', 'ありませんでした'].forEach(function (a) { addJa(a, { k: 'NAI', text: a, past: true }); });
-    addJa('どこか', { k: 'UNK', text: 'どこか' });
+    // どこか・どこかに → some pupaka（いくつかの場所のどれか = ある場所）（docs/proposals/028）
+    if (byW.pupaka && byW.some) [['どこかに', 'に'], ['どこかへ', 'へ'], ['どこかで', 'で'], ['どこか', null]].forEach(function (a) { addJa(a[0], { k: 'SOMEPLACE', p: a[1] }); });
+    else addJa('どこか', { k: 'UNK', text: 'どこか' });
     var PARTIAL_W = { ewa: 1, epule: 1, epuli: 1, aloi: 1, suli: 1 };
     var DEG_ADV = { peli: 1, ekisi: 1, lateli: 1, sumoli: 1, tui: 1 };
 
@@ -576,8 +592,46 @@
       return false;
     }
 
+    // 漢数字（docs/proposals/028）: 単位の語の前だけ、算用数字に直す（二回 → 2回、二十人 → 20人）。一緒・一番 など、辞書にある長い語が先
+    var KANSUJI = { '〇': 0, '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9 };
+    var KANSUJI_UNIT = /^(?:人(?![々間生気形類前格])|日(?![本中常課])|年(?![齢中])|か月|ヶ月|カ月|ヵ月|月(?!曜)|時(?!代|期)|分(?!か|析|野|別|類|配)|秒|回|度(?!も)|週|歳|才|個|匹|冊|枚|台|本(?!当|気|物)|頭|羽|杯|番目|倍|円|ドル|つ|メートル|キロ|グラム|リットル|パーセント|センチ)/;
+    function kansujiValue(x) {
+      var total = 0, section = 0, digit = 0, plain = '';
+      for (var i = 0; i < x.length; i++) {
+        var c = x.charAt(i);
+        if (KANSUJI[c] !== undefined) { digit = KANSUJI[c]; plain += digit; }
+        else if (c === '万') { total += (section + digit || 1) * 10000; section = 0; digit = 0; plain = null; }
+        else { section += (digit || 1) * { '十': 10, '百': 100, '千': 1000 }[c]; digit = 0; plain = null; }
+        if (plain === null) plain = '';
+      }
+      return /^[〇一二三四五六七八九]+$/.test(x) ? parseInt(x.split('').map(function (c) { return KANSUJI[c]; }).join(''), 10) : total + section + digit;
+    }
+    function normalizeNumbers(text) {
+      // 50,000 → 50000、5万 → 50000、ひとつ・ふたり など
+      text = text.replace(/([0-9]),(?=[0-9]{3}(?![0-9]))/g, '$1');
+      text = text.replace(/([0-9]+)万([0-9]*)(千)?/g, function (m, a, b, sen) { return String(parseInt(a, 10) * 10000 + (b ? parseInt(b, 10) * (sen ? 1000 : 1) : 0)) + (sen && !b ? sen : ''); });
+      text = text.replace(/([0-9]+)千(?=円|ドル|人)/g, function (m, a) { return a + '000'; });
+      [['ひとつ', 1], ['ふたつ', 2], ['みっつ', 3], ['よっつ', 4], ['いつつ', 5]].forEach(function (k) { text = text.replace(new RegExp(k[0] + '(?=[をがはもにのだで、。くとお]|$)', 'g'), k[1] + 'つ'); });
+      text = text.replace(/ふたり(?=[のでがはをもと])/g, '2人').replace(/ひとり(?=[のがはをも])/g, '1人');
+      var out = '';
+      for (var i = 0; i < text.length;) {
+        var m = /^[〇一二三四五六七八九十百千万]+/.exec(text.slice(i));
+        if (!m) { out += text.charAt(i); i++; continue; }
+        var rest = text.slice(i + m[0].length);
+        var prev = text.charAt(i - 1);
+        var longer = 0;
+        for (var len = Math.min(jaMax, text.length - i); len > m[0].length; len--) if (jaMap[text.substr(i, len)]) { longer = len; break; }
+        var whole = m[0] + rest;
+        var skip = longer || !KANSUJI_UNIT.test(rest) || /[一-鿿]/.test(prev) && !/[週月日年時分中約第毎今後]/.test(prev) ||
+          /^十分(?![間前後])/.test(whole) && !/時/.test(prev) || /^一時(?![間半にか])/.test(whole);
+        out += skip ? m[0] : String(kansujiValue(m[0]));
+        i += m[0].length;
+      }
+      return out;
+    }
+
     function tokenizeJa(text) {
-      text = toHalfWidth(text.replace(/\s+/g, ''));
+      text = normalizeNumbers(toHalfWidth(text.replace(/\s+/g, '')));
       var tokens = [];
       var i = 0;
       var unk = '';
@@ -616,6 +670,31 @@
           i += rel[0].length;
           continue;
         }
+        // もう一度・もう一回 → aki（docs/proposals/028）
+        var again = /^もう(1度だけ|1回だけ|1度|1回)(?!も)/.exec(text.slice(i));
+        if (again && byW.aki) { flush(); tokens.push({ k: 'ADV', e: byW.aki, s: again[0] }); i += again[0].length; continue; }
+        // N回目 → taima semuna N、何回目 も同じ
+        var nth = /^([0-9]+|何)(?:回|度)目/.exec(text.slice(i));
+        if (nth) { flush(); tokens.push({ k: 'N', e: byW.taima, s: nth[0], nth: nth[1] === '何' ? ['aua', 'mene'] : numberToLogi(parseInt(nth[1], 10)) }); i += nth[0].length; continue; }
+        // 何時 → wata ula。何回・何人・何時間 → aua mene …、何回も → mene …、数回・数人・数日前 → sepele …
+        var whHour = /^何時(?!間|代)/.exec(text.slice(i));
+        if (whHour) { flush(); tokens.push({ k: 'CAL', kind: 'clock', items: ['wata', 'ula'], s: '何時' }); i += 2; continue; }
+        var whDay = /^何日(?=です|だ|でし|か|ですか|に|$|[？?。])/.exec(text.slice(i));
+        if (whDay) { flush(); tokens.push({ k: 'CAL', kind: 'date', items: ['wata', 'teia'], s: '何日' }); i += 2; continue; }
+        var vague = /^(何|数)(回|度|人|個|匹|冊|枚|台|本|頭|羽|杯|時間|日間|年間|週間|か月|ヶ月|カ月|分間|秒|日(?=[前後も])|年(?=[前後も])|分(?=[前後も])|日(?!本))(前|後)?(に)?(も)?/.exec(text.slice(i));
+        if (vague && !(vague[1] === '何' && vague[2] === '日' && !vague[3] && !vague[5]) && byW.sepele) {
+          flush();
+          var vq = vague[1] === '数' ? ['sepele'] : vague[5] ? ['mene'] : ['aua', 'mene'];
+          var vu = { '回': 'taima', '度': 'taima', '時間': 'ula', '日間': 'teia', '日': 'teia', '年間': 'ila', '年': 'ila', '週間': 'wika', 'か月': 'monata', 'ヶ月': 'monata', 'カ月': 'monata', '分間': 'minuta', '分': 'minuta', '秒': 'sekopa' }[vague[2]];
+          var vlen = vague[0].length;
+          if (vague[4] && !vague[3] && !vague[5]) vlen--;           // 「何人に」の に は助詞として残す
+          var vs0 = text.substr(i, vlen);
+          if (vu) tokens.push({ k: 'SPAN', items: vq.concat([vu], vague[3] ? [vague[3] === '前' ? 'pipolu' : 'aputi'] : []), rel: !!vague[3], s: vs0 });
+          else if (vague[2] === '人' && !/^の[一-鿿ァ-ヶ]/.test(text.slice(i + vlen))) tokens.push({ k: 'NUM', nw: vq, s: vs0 }, { k: 'N', e: byW.mana, s: '人' });
+          else tokens.push({ k: 'NUMC', nw: vq, s: vs0 });
+          i += vlen;
+          continue;
+        }
         var ordPre = /^第([0-9]+)/.exec(text.slice(i));
         if (ordPre) { flush(); tokens.push({ k: 'ORD', n: parseInt(ordPre[1], 10) }); i += ordPre[0].length; continue; }
         // N分のM（分数）: 3分の1 → FRAC（docs/proposals/017）。3分（3 minutes）とは「の」で区別する
@@ -632,13 +711,28 @@
             if (cal.merge) { prevTok.items = prevTok.items.concat([cal.unit], numberToLogi(num)); prevTok.kind = cal.kind; }
             else tokens.push({ k: 'CAL', kind: cal.kind, items: [cal.unit].concat(numberToLogi(num)) });
             i += m[0].length + 1;
+            if (cal.kind === 'clock' && text.charAt(i) === '半' && byW.alema) { var ct = tokens[tokens.length - 1]; ct.items = ct.items.concat(['alema']); i++; }
             continue;
           }
           // 助数詞（個・匹・冊・枚・台・羽・杯。本・頭は、助詞のあとだけ）は落とす。N番目 は順序数（docs/proposals/013）
           var restAfter = text.slice(i + m[0].length);
           // N倍（docs/proposals/017）: 直前の文節（〜の・〜より）に付ける
           if (/^倍/.test(restAfter)) { tokens.push({ k: 'MULT', n: num }); i += m[0].length + 1; continue; }
-          var ctrM = /^(個(?!人|性|別|室|体)|匹(?!敵)|冊(?!子)|枚(?!挙)|台(?!風|所|詞|本)|羽(?!根|織)|杯|本(?!日|当|気|物|人|来|質|屋|棚|社|店|音|文|格)|頭(?!痛|脳|部))/.exec(restAfter);
+          // 3日に（月なし）は日付（onute teia te）。1日に3回 は回数
+          if (/^日に(?![0-9何数])/.test(restAfter) && num <= 31) { tokens.push({ k: 'CAL', kind: 'date', items: ['teia'].concat(numberToLogi(num)), s: text.substr(i, m[0].length + 1) }); i += m[0].length + 1; continue; }
+          // 期間（3時間・3日間・3年間・3か月・3週間）と、〜前・〜後（docs/proposals/028）
+          var spanM = /^(時間|日間?|年間?|週間|か月間?|ヶ月間?|カ月間?|ヵ月間?|分間?|秒間?)(前|後|ぶり)?/.exec(restAfter);
+          if (spanM && !/^分の/.test(restAfter)) {
+            var su = { '時': 'ula', '日': 'teia', '年': 'ila', '週': 'wika', 'か': 'monata', 'ヶ': 'monata', 'カ': 'monata', 'ヵ': 'monata', '分': 'minuta', '秒': 'sekopa' }[spanM[1].charAt(0)];
+            var rel2 = spanM[2] === '前' || spanM[2] === '後';
+            if (byW[su] && (rel2 || /間|か月|ヶ月|カ月|ヵ月|秒/.test(spanM[1])) && spanM[2] !== 'ぶり') {
+              var spanLen = spanM[0].length + (rel2 && restAfter.charAt(spanM[0].length) === 'に' ? 1 : 0);
+              tokens.push({ k: 'SPAN', items: numberToLogi(num).concat([su], rel2 ? [spanM[2] === '前' ? 'pipolu' : 'aputi'] : []), rel: rel2, s: text.substr(i, m[0].length + spanLen) });
+              i += m[0].length + spanLen;
+              continue;
+            }
+          }
+          var ctrM = /^(つ|人(?=の[一-鿿ァ-ヶ]|も)|個(?!人|性|別|室|体)|匹(?!敵)|冊(?!子)|枚(?!挙)|台(?!風|所|詞|本)|羽(?!根|織)|杯|本(?!日|当|気|物|人|来|質|屋|棚|社|店|音|文|格)|頭(?!痛|脳|部))/.exec(restAfter);
           var prevT = tokens[tokens.length - 1];
           if (ctrM && (ctrM[1] !== '本' && ctrM[1] !== '頭' || (prevT && prevT.k === 'P' && /^[をがはも]$/.test(prevT.p)))) {
             tokens.push({ k: 'NUMC', n: num });
@@ -679,19 +773,38 @@
         if (found && found.tok.k === 'CAUS') {
           flush();
           var cm = CAUS_END.exec(text.slice(i + found.len));
-          tokens.push({ k: 'V', e: found.tok.e, tags: Object.assign({ aux: 'koso', caus: true }, CAUS_TAGS[cm[1]]) });
+          tokens.push({ k: 'V', e: found.tok.e, tags: Object.assign({ aux: 'koso', caus: true }, CAUS_TAGS[cm[1]]), s: text.substr(i, found.len + cm[0].length) });
           i += found.len + cm[0].length;
         } else if (found) {
           flush();
           var vs = found.tok.k === 'V' && found.tok.e ? verbSuffix(found.tok, text.slice(i + found.len)) : null;
-          if (vs) { tokens.push(vs.tok); i += found.len + vs.len; }
-          else { tokens.push(found.tok); i += found.len; }
+          var used = found.len + (vs ? vs.len : 0);
+          tokens.push(Object.assign({}, vs ? vs.tok : found.tok, { s: text.substr(i, used) }));
+          i += used;
         }
         else if (!unk && (text.charAt(i) === 'お' || text.charAt(i) === 'ご') && startsContentWord(text, i + 1)) { i++; }   // 接頭辞のお・ごは落とす（docs/proposals/010）
         else { unk += text.charAt(i); i++; }
       }
       flush();
-      return tokens;
+      return joinKanji(tokens);
+    }
+    // 漢字の熟語を、1文字の名詞に割って訳さない（日本 → 日 + 本、東京 → 東 + 京）。漢字どうしが直接つながり、
+    // 片方でも1文字なら、つなげて1つの未登録語にする
+    function joinKanji(tokens) {
+      var KANJI = /^[一-鿿々]+$/;
+      function kanjiText(t) {
+        if (!t || (t.k !== 'N' && t.k !== 'UNK')) return null;
+        var x = t.k === 'UNK' ? t.text : t.s;
+        return x && KANJI.test(x) ? x : null;
+      }
+      var out = [];
+      tokens.forEach(function (t) {
+        var prev = out[out.length - 1];
+        var a = kanjiText(prev), b = kanjiText(t);
+        if (a && b && (a.length === 1 || b.length === 1 || prev.joined)) out[out.length - 1] = { k: 'UNK', text: a + b, joined: true };
+        else out.push(t);
+      });
+      return out;
     }
 
     // ---------------------------------------------------------------- 日本語の構文
@@ -751,7 +864,8 @@
         if (t.k === 'ADV') { if (t.negFirst || t.partial) advs.push(item('no')); advs.push(item(t.e.w)); i++; continue; }
         if (t.k === 'WH' && (t.e.w === 'waia' || t.e.w === 'aua')) { advs.push(item(t.e.w)); i++; continue; }
         if (t.k === 'NUMC') {
-          var qn = words(numberToLogi(t.n));
+          var qn = words(numWords(t));
+          if (tokens[i + 1] && tokens[i + 1].k === 'P' && /^[をがはもにで]$/.test(tokens[i + 1].p) && !mods.length) { i++; finish(qn); continue; }
           var pc = chunks[chunks.length - 1];
           if (tokens[i + 1] && tokens[i + 1].k === 'P' && tokens[i + 1].p === 'の') { mods = mods.concat(qn); i += 2; continue; }
           if (pc && !pc.counter && /^[をがはも]$/.test(pc.particle || '')) { pc.items = qn.concat(pc.items); i++; continue; }
@@ -787,7 +901,7 @@
           continue;
         }
         if (t.k === 'NUM') {
-          var nums = words(numberToLogi(t.n));
+          var nums = words(numWords(t));
           // 「水を2リットル飲む」: 数 + 単位の語 は、直前の「〜を・〜が」の名詞に付ける（to litapa jeta）
           var unitTok = tokens[i + 1];
           var unitPc = chunks[chunks.length - 1];
@@ -800,8 +914,28 @@
           if (tokens[i + 1] && tokens[i + 1].k === 'CTR') {
             var ctr = tokens[i + 1];
             i += 2;
-            finish(nums.concat(item(ctr.w)), { counter: true });
+            var times = nums.concat(item(ctr.w));
+            // 週に2回・1日に3回 → to taima epule wika（docs/proposals/028）
+            var per = ctr.w === 'taima' ? chunks[chunks.length - 1] : null;
+            var perUnit = per && per.particle === 'に' && !per.span ? per.items[per.items.length - 1].w : null;
+            if (perUnit && PER_UNIT[perUnit] && (per.items.length === 1 || (per.items.length === 2 && per.items[0].w === 'pa'))) {
+              chunks.pop();
+              times = times.concat([item('epule'), item(perUnit)]);
+            }
+            finish(times, { counter: true });
+            var tc = chunks[chunks.length - 1];
+            if (tc.particle === 'は' || tc.particle === 'も' || tc.particle === 'で' || tc.particle === 'に') tc.particle = null;
           } else { mods = mods.concat(nums); i++; }
+          continue;
+        }
+        // 期間（3時間）と 〜前・〜後（3年前）: 前置詞なしの数量として、文の最後に置く。「3時間の旅」は名詞の前
+        if (t.k === 'SPAN') {
+          i++;
+          var afterSpan = tokens[i];
+          if (afterSpan && afterSpan.k === 'P' && afterSpan.p === 'の' && isNpStart(tokens[i + 1])) { mods = mods.concat(words(t.items)); i++; continue; }
+          var spanC = { items: words(t.items), particle: null, counter: true, span: true };
+          if (afterSpan && afterSpan.k === 'P') { spanC.particle = afterSpan.p; i++; if (/^[にはもで]$/.test(afterSpan.p)) spanC.particle = null; }
+          chunks.push(spanC);
           continue;
         }
         if (t.k === 'CAL' || t.k === 'TIME') {
@@ -912,13 +1046,25 @@
           if (nxt && nxt.k === 'P' && nxt.p === 'の' && isNpStart(tokens[i + 1])) {
             prefix = prefix.concat(mods, head); mods = []; i++; continue;
           }
+          // 名詞 + 名詞（ミステリー小説・テニスクラブ）: 「の」と同じく、前の名詞が後ろの名詞にかかる
+          if (isCompoundPart(t) && isCompoundPart(nxt) && !timeNounKind(head) && !WEEKDAYS[head[0].w]) {
+            prefix = prefix.concat(mods, head); mods = []; continue;
+          }
           if (nxt && nxt.k === 'P' && nxt.p === 'と' && isNpStart(tokens[i + 1])) {
             prefix = prefix.concat(mods, head, [item('e')]); mods = []; i++; continue;
           }
           if (nxt && nxt.k === 'OR' && isNpStart(tokens[i + 1])) {
             prefix = prefix.concat(mods, head, [item('o')]); mods = []; i++; continue;
           }
+          // 助詞のない「昨日」「朝」は、時を表す文節（文末の語は補語なので除く）
+          if (nxt && nxt.k !== 'P' && nxt.k !== 'COP' && timeNounKind(head)) {
+            finish(head, { timeKind: timeNounKind(head) });
+            continue;
+          }
           finish(head);
+          // 二人で行く: 人数の「で」は場所ではないので、前置詞をつけない
+          var hc = chunks[chunks.length - 1];
+          if (hc.particle === 'で' && hc.items.length > 1 && t.e && t.e.w === 'mana' && isNumberWord(hc.items[0].w)) { hc.particle = null; hc.span = true; }
           continue;
         }
         i++;
@@ -926,8 +1072,17 @@
       return chunks;
     }
 
+    function isCompoundPart(t) {
+      if (!t || (t.k !== 'N' && t.k !== 'UNK')) return false;
+      var x = t.k === 'UNK' ? t.text : t.s;
+      return !!x && x.length > 1 && !/[ぁ-ん]/.test(x) && !(t.e && (t.e.w === 'ili' || t.e.w === 'teli'));
+    }
+    function numWords(t) { return t.nw || numberToLogi(t.n); }
     function headItemsOf(t) {
+      if (t.nth) return [item(t.e.w), item('semuna')].concat(words(t.nth));
       if (t.k === 'UNK') return [unknown(t.text)];
+      if (t.k === 'NUM' || t.k === 'NUMC') return words(numWords(t));
+      if (t.k === 'DONNA') return [item('wata')];
       if (t.k === 'ADJ' || t.k === 'ANA') return [item(t.e.w)];
       return t.negFirst ? [item('no'), item(t.e.w)] : [item(t.e.w)];
     }
@@ -937,14 +1092,22 @@
     var BENEFIT_OBJECT = { elupo: 1 };
     var NON_DEGREE_ADV = { kani: 1, masi: 1, sati: 1, mei: 1, olusi: 1, kuni: 1, no: 1, mosi: 1, moli: 1 };
     var UNIT_WORDS = { metela: 1, kipoma: 1, milima: 1, lulama: 1, kikoka: 1, litapa: 1, pepuka: 1 };
+    var PER_UNIT = { wika: 1, teia: 1, ila: 1, monata: 1, ula: 1, minuta: 1 };
     var DAYPARTS = { mola: 1, apuja: 1, ipa: 1, naita: 1 };
     var WEEKDAYS = { moputa: 1, tusuma: 1, wetuna: 1, tupusa: 1, pukipa: 1, satuka: 1, sunuta: 1 };
+    // 助詞なしで時を表せる名詞（昨日映画を見た）。昨日・今日・明日・今夜 は前置詞なし、朝・夜・夏 などは inute（朝に = inute mola）
+    var DAY_NOUN = { jesutea: 1, tuteia: 1, moloa: 1, tonita: 1 };
+    var SPAN_NOUN = { mola: 1, apuja: 1, ipa: 1, naita: 1, supila: 1, sumela: 1, otuna: 1, winapa: 1, wikepa: 1 };
+    function timeNounKind(items) {
+      var w = items.length ? items[items.length - 1].w : null;
+      return SPAN_NOUN[w] ? 'span' : DAY_NOUN[w] ? 'rel' : null;
+    }
     // 時を表す語の前置詞（docs/proposals/008）: 時刻 atute、曜日・日付 onute、月・年 inute。毎〜・来〜・先〜は前置詞なし
-    var TIME_PREP = { clock: 'atute', date: 'onute', weekday: 'onute', month: 'inute', year: 'inute', rel: null };
+    var TIME_PREP = { clock: 'atute', date: 'onute', weekday: 'onute', month: 'inute', year: 'inute', span: 'inute', rel: null };
     // 文節の助詞から前置詞句の語列を作る。前置詞にならない助詞は null
     function prepItems(c) {
       var tk = c.timeKind;
-      if (!tk && c.particle === 'に' && c.items.length === 1 && WEEKDAYS[c.items[0].w]) tk = 'weekday';
+      if (!tk && c.particle === 'に') tk = c.items.length === 1 && WEEKDAYS[c.items[0].w] ? 'weekday' : timeNounKind(c.items);
       if (tk && (c.particle === 'に' || !c.particle)) {
         return TIME_PREP[tk] ? [item(TIME_PREP[tk])].concat(c.items) : c.items;
       }
@@ -1182,6 +1345,15 @@
       var chunks = chunkJa(toks, advs, notes);
       var subjectChunk = null;
       var rest = [];
+      // 「昨日は」「夏は」は、ほかに主語があるか、述語が動詞・形容詞なら、主語ではなく時を表す語（今日は彼も来た・昨日は寒かった）
+      var topicTime = false;
+      chunks.forEach(function (c) {
+        if (c.particle !== 'は') return;
+        var tk = c.timeKind || timeNounKind(c.items);
+        if (!tk) return;
+        var other = chunks.some(function (d) { return d !== c && /^[はがも]$/.test(d.particle || '') && !timeNounKind(d.items) && !d.timeKind; });
+        if (other || (pred && (pred.kind === 'verb' || pred.kind === 'adj')) || changePred) { c.particle = null; c.timeKind = tk; topicTime = !other; }
+      });
       chunks.forEach(function (c) {
         if (!subjectChunk && (c.particle === 'は' || c.particle === 'が' || c.particle === 'も')) {
           subjectChunk = c;
@@ -1310,6 +1482,19 @@
         });
         ir.pps = ir.pps.concat(purposePps);
         var bareLeft = [];
+        // 生徒が三人いる: 人数は、「〜が・〜を」の名詞の前に置く。その名詞がなければ、人数が主語（何人来た）
+        bare = bare.filter(function (c) {
+          var nh = c.items.length - 1;
+          if (c.counter || nh < 1 || c.items[nh].w !== 'mana' || !c.items.slice(0, nh).every(function (x) { return isNumberWord(x.w) || PLACES.indexOf(x.w) > 0; })) return true;
+          var cnt = c.items.slice(0, nh);
+          if (ir.object) ir.object = cnt.concat(ir.object);
+          else if (subjectChunk && subjectChunk.particle === 'が') ir.subject = cnt.concat(ir.subject);
+          else if (!ir.subject) ir.subject = c.items;
+          else return true;
+          return false;
+        });
+        var quantity = bare.filter(isQuantity);
+        bare = bare.filter(function (c) { return !isQuantity(c); });
         bare.forEach(function (c) {
           var w0 = c.items.length === 1 ? c.items[0].w : null;
           if (w0 === 'wela' || w0 === 'wena') ir.pps.push([item('atute')].concat(c.items));
@@ -1318,6 +1503,7 @@
           else bareLeft.push(c);
         });
         leftover(ir, bareLeft, notes);
+        quantity.forEach(function (c) { ir.pps.push(c.items); });   // 回数・期間は文の最後（docs/proposals/028）
         if (recipientObj && !ir.object) ir.object = recipientObj;
         if (pred.gerundOf) {
           // 〜ことになる: 主語を somena にし、もとの主語（なる人）は動名詞の前に置く（受動態を避ける。docs/proposals/022）
@@ -1381,6 +1567,7 @@
         }
         ir.verb = 'pio';
         ir.complement = comp;
+        if (topicTime && !ir.subject) ir.subject = [item('li')];   // 昨日は寒かった → It was cold yesterday
         withP.filter(function (c) { return c !== yori && c !== to && c !== ga && c !== hodo && c !== multC && c !== gerWo; }).forEach(function (c) {
           if (prepItems(c)) ir.pps.push(prepItems(c));
         });
@@ -1412,6 +1599,12 @@
       return ir;
     }
 
+    // 回数・期間の文節（3回・3時間・3年前・何回）
+    function isNumberWord(w) { return DIGITS.indexOf(w) >= 0 || w === 'sepele' || w === 'mene' || w === 'aua'; }
+    function isQuantity(c) {
+      if (c.span) return !c.particle;
+      return !!c.counter && !c.particle && c.items.some(function (it) { return it.w === 'taima' || it.w === 'teia' || it.w === 'ila' || it.w === 'minuta'; });
+    }
     function leftover(ir, chunks, notes) {
       if (!chunks.length) return;
       ir.extra = (ir.extra || []);
@@ -1438,12 +1631,38 @@
         var prev = out[out.length - 1];
         // どこにも・どこでも → すべての場所（epule pupaka）+ 助詞
         if (t.k === 'ANYPLACE') { out.push({ k: 'ADJ', e: byW.epule, tags: {}, attr: true }, { k: 'N', e: byW.pupaka }, { k: 'P', p: t.p }); return; }
+        if (t.k === 'SOMEPLACE') {
+          var lastV = tokens[tokens.length - 1];
+          var goV = lastV && lastV.k === 'V' && (lastV.e.w === 'iko' || lastV.e.w === 'komo');
+          out.push({ k: 'ADJ', e: byW.some, tags: {}, attr: true }, { k: 'N', e: byW.pupaka }, { k: 'P', p: t.p || (goV ? 'へ' : 'で') });
+          return;
+        }
         if (t.k === 'NAI') { out.push({ k: 'V', e: byW.alo, tags: t.past ? { neg: true, past: true } : { neg: true } }); return; }
         // にも・でも・へも など: も は olusi（副詞の位置）
         if (t.k === 'P' && t.p === 'も' && prev && prev.k === 'P' && /^(に|へ|で|と|から|まで)$/.test(prev.p) && byW.olusi) { out.push({ k: 'ADV', e: byW.olusi }); return; }
         out.push(t);
       });
-      return out;
+      return bothMo(out);
+    }
+    // A も B も → pope A e B（両方。ない があれば、どちらも〜ない）（docs/proposals/028）
+    function bothMo(ts) {
+      var isMo = function (t) { return t.k === 'P' && t.p === 'も'; };
+      var a = ts.findIndex(isMo);
+      if (a < 1 || !byW.pope) return ts;
+      var b = -1;
+      for (var j = a + 1; j < ts.length; j++) {
+        if (isMo(ts[j])) { b = j; break; }
+        if (!(isNpStart(ts[j]) || (ts[j].k === 'P' && ts[j].p === 'の') || ts[j].k === 'COMMA')) return ts;
+      }
+      if (b < a + 2) return ts;
+      var st = a - 1;
+      while (st > 0 && (isNpStart(ts[st - 1]) || (ts[st - 1].k === 'P' && ts[st - 1].p === 'の'))) st--;
+      var last = ts[ts.length - 1];
+      var hasSubj = ts.slice(0, st).some(function (t) { return t.k === 'P' && (t.p === 'は' || t.p === 'が'); });
+      var part = last.k === 'V' && !INTRANS_W[last.e.w] && (hasSubj || !(ts[a - 1].k === 'PRON' || ts[a - 1].e && ts[a - 1].e.w === 'mana')) &&
+        !ts.some(function (t) { return t.k === 'P' && t.p === 'を'; }) ? 'を' : 'が';
+      return ts.slice(0, st).concat([{ k: 'ADJ', e: byW.pope, tags: {}, attr: true }], ts.slice(st, a), [{ k: 'P', p: 'と' }],
+        ts.slice(a + 1, b).filter(function (t) { return t.k !== 'COMMA'; }), [{ k: 'P', p: part }], ts.slice(b + 1));
     }
     // 主語（〜は）のあとの「N も V」の も は、目的語（私はバナナも食べる）。いる・来る などの自動詞の前は、これまでどおり
     var INTRANS_W = { alo: 1, komo: 1, iko: 1, lipo: 1, lano: 1, neo: 1 };
@@ -1580,6 +1799,41 @@
       g.en.forEach(function (k) { EN_GREETING[k] = g.w; EN_GREETING_IMP[k] = !!g.imp; });
     });
 
+    // 訳に出てこない語を探す。文型を読み切れずに落とした語を、黙って消さないための最後の確認
+    var SAME_VERB = { oo: 'asuko', iko: 'komo', suke: 'laiko', sonu: 'pikosu' };   // 規則で別の語に替わる語
+    function missingJa(tokens, irs) {
+      var seen = {};
+      irs.forEach(function (ir) {
+        generate(ir).concat(ir.conn ? [item(ir.conn)] : [], ir.sub ? [item(ir.sub)] : [], ir.answer ? [item(ir.answer)] : []).forEach(function (it) {
+          seen[it.w] = 1;
+          if (it.gerund) seen[it.gerund] = 1;
+          if (it.unknown) seen['?' + it.unknown] = 1;
+        });
+      });
+      var out = [];
+      tokens.forEach(function (t, ti) {
+        var need = [];
+        if (t.k === 'UNK') { if (!seen['?' + t.text]) out.push(t.text); return; }
+        if (t.k === 'NUM' && t.n === 1 && seen.epule && seen.taima) return;   // 1日に3回
+        if (t.s === '人' && !seen.mana && tokens[ti - 1] && /^NUM/.test(tokens[ti - 1].k)) return;   // 生徒が3人 → te punila
+        if (t.k === 'NUM' || t.k === 'NUMC') { if (!numWords(t).every(function (w) { return seen[w]; })) out.push(t.s || String(t.n)); return; }
+        if (t.k === 'CAL' || t.k === 'TIME' || t.k === 'SPAN') { if (!t.items.every(function (w) { return seen[w.w || w]; })) out.push(t.s || '日付・時刻'); return; }
+        if (!t.s) return;
+        if (t.e && t.e.w) need.push(t.e.w);
+        if (t.gerundOf) need.push(t.gerundOf.w);
+        if ((t.k === 'SUBC' || t.k === 'CONJ') && t.w) need.push(t.w);
+        if (t.tags && t.tags.modal) need.push(t.tags.modal);
+        if (t.k === 'KOTO' || t.k === 'P' || t.k === 'YESNO' || t.w === 'kasolu') need = [];
+        // 〜てもいい（kani）
+        if (t.k === 'ADJ' && t.e.w === 'kute' && seen.kani && tokens[ti - 1] && tokens[ti - 1].p === 'も') need = [];
+        var lost = need.some(function (w) { return !seen[w] && !(SAME_VERB[w] && seen[SAME_VERB[w]]) && !(t.tags && t.tags.ambig); });
+        if (!lost && t.tags && t.tags.neg && !seen.no && !seen.nepi) lost = true;
+        if (lost) out.push(t.s);
+      });
+      return out;
+    }
+    function dropNote(list) { return '訳に入れられなかった語があります: ' + list.join('、'); }
+
     function translateJa(text) {
       var notes = [];
       var parts = [];
@@ -1679,7 +1933,11 @@
           if (!answer && irs.some(function (x) { return x.polite; }) && byW.pilisu) answer = 'pilisu';
         }
         if (answer && irs.length) irs[0].answer = answer;
-        if (irs.length) parts.push(irs);
+        if (irs.length) {
+          var lost = missingJa(s.tokens, irs);
+          if (lost.length) notes.push(dropNote(dedupe(lost)));
+          parts.push(irs);
+        }
       });
       return finalize(parts, notes, 'ja');
     }
@@ -1837,8 +2095,22 @@
       'slept', 'sat', 'stood', 'thought', 'knew', 'felt', 'found', 'lost', 'sold', 'sent', 'spent', 'paid', 'met',
       'said', 'told', 'heard', 'had', 'began', 'taught', 'caught', 'chose', 'broke', 'drove', 'forgot', 'wore',
       'won', 'left', 'led', 'threw', 'shook', 'held', 'understood', 'became', 'got', 'grew', 'kept', 'bought', 'built', 'lent', 'brought'].forEach(function (w) { IRREGULAR_PAST[w] = 1; });
+    // 不規則動詞の続き: 原形 過去形 過去分詞（過去分詞が過去形と同じなら省く）
+    ('arise arose arisen,awake awoke awoken,bear bore borne,beat beat beaten,bend bent,bet bet,bind bound,bite bit bitten,bleed bled,blow blew blown,breed bred,' +
+      'burn burnt,burst burst,cast cast,cling clung,creep crept,deal dealt,dig dug,do did done,draw drew drawn,dream dreamt,feed fed,fight fought,flee fled,' +
+      'forbid forbade forbidden,forgive forgave forgiven,freeze froze frozen,grind ground,hang hung,hide hid hidden,hit hit,hurt hurt,kneel knelt,lay laid,lean leant,' +
+      'leap leapt,learn learnt,let let,lie lay lain,light lit,mean meant,mistake mistook mistaken,overcome overcame,put put,quit quit,ride rode ridden,ring rang rung,' +
+      'rise rose risen,seek sought,set set,sew sewed sewn,shine shone,shoot shot,show showed shown,shrink shrank shrunk,shut shut,sink sank sunk,slide slid,smell smelt,' +
+      'speak spoke spoken,spell spelt,spill spilt,spin spun,split split,spread spread,spring sprang sprung,steal stole stolen,stick stuck,sting stung,strike struck,swear swore sworn,' +
+      'sweep swept,swell swelled swollen,swing swung,tear tore torn,wake woke woken,weave wove woven,weep wept,wind wound,withdraw withdrew withdrawn,cut cut,cost cost').split(',').forEach(function (r) {
+      var f = r.split(' ');
+      if (f[1] !== f[0] && !IRREGULAR_VERBS[f[1]]) { IRREGULAR_VERBS[f[1]] = f[0]; IRREGULAR_PAST[f[1]] = 1; }
+      if (f[2] && f[2] !== f[0] && !IRREGULAR_VERBS[f[2]]) IRREGULAR_VERBS[f[2]] = f[0];
+    });
+    var IRREGULAR_S = { has: 'have', does: 'do' };
     var IRREGULAR_ADJ = { better: 'good', best: 'good', worse: 'bad', worst: 'bad' };
-    var IRREGULAR_NOUN = { people: 'person', children: 'child', men: 'man', women: 'woman', feet: 'foot' };
+    var IRREGULAR_NOUN = { people: 'person', children: 'child', men: 'man', women: 'woman', feet: 'foot', teeth: 'tooth', mice: 'mouse', geese: 'goose', oxen: 'ox',
+      knives: 'knife', lives: 'life', leaves: 'leaf', wives: 'wife', wolves: 'wolf', shelves: 'shelf', thieves: 'thief', halves: 'half', loaves: 'loaf', selves: 'self', calves: 'calf' };
     // to + 動詞が目的ではなく補語になる動詞（need to eat・ask him to go など）と、目的語がなくても目的を取る移動の動詞
     var TO_COMPLEMENT = { need: 1, have: 1, decide: 1, plan: 1, learn: 1, promise: 1, expect: 1, agree: 1, refuse: 1, manage: 1,
       offer: 1, prepare: 1, continue: 1, forget: 1, remember: 1, seem: 1, ask: 1, tell: 1, allow: 1, help: 1, advise: 1, order: 1,
@@ -1863,6 +2135,7 @@
     // 英語の表層形 → [{lemma, form}] の候補
     function verbCandidates(tok) {
       var out = [];
+      if (IRREGULAR_S[tok]) out.push({ lemma: IRREGULAR_S[tok], form: 's' });
       if (IRREGULAR_VERBS[tok]) out.push({ lemma: IRREGULAR_VERBS[tok], form: IRREGULAR_PAST[tok] ? 'past' : 'pp' });
       out.push({ lemma: tok, form: 'base' });
       if (/ing$/.test(tok) && tok.length > 4) {
@@ -2011,7 +2284,7 @@
         }
         if (tok === 'howmuch__') { items.push(item('aua'), item('mene')); cur.next(); sawHead = true; break; }
         if (DETERMINERS[tok]) { cur.next(); sawDet = true; continue; }
-        if (POSSESSIVES[tok]) { items.push(item(POSSESSIVES[tok])); cur.next(); continue; }
+        if (POSSESSIVES[tok] && !(tok === 'her' && !(cur.peek(1) && !PREPS[cur.peek(1)] && !AUX_START[cur.peek(1)] && !DETERMINERS[cur.peek(1)] && !(findAdv(cur.peek(1)) && !findAdj(cur.peek(1)) && !findNoun(cur.peek(1)))))) { items.push(item(POSSESSIVES[tok])); cur.next(); sawDet = true; continue; }
         var num = numberFrom(cur);
         if (num !== null) {
           // 「20 years old」は copula 側で扱う
@@ -2214,10 +2487,136 @@
       return out;
     }
 
+    // 回数・期間（docs/proposals/028）: once → pa taima、three times a week → te taima epule wika、for two days → to teia、
+    // two years ago → to ila pipolu。前置詞のいらない語列なので、qty__ で始まる 1 語にまとめ、文の最後に置く
+    var EN_UNIT = {};
+    [['time', 'taima'], ['second', 'sekopa'], ['minute', 'minuta'], ['hour', 'ula'], ['day', 'teia'], ['week', 'wika'], ['month', 'monata'], ['year', 'ila']].forEach(function (u) {
+      if (byW[u[1]]) { EN_UNIT[u[0]] = u[1]; EN_UNIT[u[0] + 's'] = u[1]; }
+    });
+    function countWords(tokens, i) {
+      var t = tokens[i];
+      if (t === undefined) return null;
+      if (/^[0-9]+$/.test(t)) return { w: numberToLogi(parseInt(t, 10)), n: 1 };
+      if (NUMWORDS[t] !== undefined) {
+        var v = NUMWORDS[t], nx = NUMWORDS[tokens[i + 1]];
+        if (v >= 20 && nx > 0 && nx < 10) return { w: numberToLogi(v + nx), n: 2 };
+        return { w: numberToLogi(v), n: 1 };
+      }
+      if ((t === 'a' || t === 'an') && tokens[i + 1] === 'few') return { w: ['piue'], n: 2 };
+      if (t === 'a' || t === 'an') return { w: ['pa'], n: 1, art: true };
+      if (t === 'several' && byW.sepele) return { w: ['sepele'], n: 1 };
+      if (t === 'many') return { w: ['mene'], n: 1 };
+      return null;
+    }
+    function rewriteEnTimes(tokens) {
+      if (!byW.taima || !byW.epule) return tokens;
+      // How many times did you go?・How many hours … → 文末の aua mene taima。How long did you wait? → aua lote taima
+      if (tokens[0] === 'how' && tokens[1] === 'many' && EN_UNIT[tokens[2]] && AUX_START[tokens[3]]) return tokens.slice(3).concat(['qty__aua_mene_' + EN_UNIT[tokens[2]]]);
+      if (tokens[0] === 'how' && tokens[1] === 'long' && AUX_START[tokens[2]] && !(BE[tokens[2]] && !tokens.slice(3).some(function (t) { return /ing$/.test(t); })) && byW.lote) return tokens.slice(2).concat(['qty__aua_lote_taima']);
+      var out = [];
+      for (var i = 0; i < tokens.length; i++) {
+        var t = tokens[i], q = null, used = 0;
+        // もう一度: once more・once again・one more time・again → aki
+        if (t === 'once' && (tokens[i + 1] === 'more' || tokens[i + 1] === 'again')) { out.push('again'); i += 1; continue; }
+        if ((t === 'one' || t === 'once') && tokens[i + 1] === 'more' && tokens[i + 2] === 'time') { out.push('again'); i += 2; continue; }
+        if (t === 'for' && tokens[i + 1] === 'the' && tokens[i + 2] === 'first' && tokens[i + 3] === 'time' && byW.pusi) { out.push('qty__pusi'); i += 3; continue; }
+        if (t === 'half' && tokens[i + 1] === 'past') {
+          var hp = countWords(tokens, i + 2);
+          if (hp && !hp.art) { out.push('cal__ula_' + hp.w.concat(['alema']).join('_')); i += 1 + hp.n; continue; }
+        }
+        if (t === 'once' && !(i === 0 && clauseStartsAt(tokens, 1))) { q = ['pa', 'taima']; used = 1; }
+        else if (t === 'twice') { q = ['to', 'taima']; used = 1; }
+        else {
+          var at = t === 'for' ? i + 1 : i;
+          var c = countWords(tokens, at);
+          var u = c ? EN_UNIT[tokens[at + c.n]] : null;
+          if (c && u && u === 'taima' && t !== 'for' && !c.art && /s$/.test(tokens[at + c.n])) { q = c.w.concat(['taima']); used = c.n + 1; }
+          else if (c && u && u !== 'taima') {
+            var after = tokens[at + c.n + 1];
+            if (t !== 'for' && after === 'ago') { q = c.w.concat([u, 'pipolu']); used = c.n + 2; }
+            else if (t !== 'for' && after === 'later') { q = c.w.concat([u, 'aputi']); used = c.n + 2; }
+            else if (t === 'for' && after !== 'old') { q = c.w.concat([u]); used = 1 + c.n + 1; }
+          } else if (t === 'for' && /^(minutes|hours|days|weeks|months|years)$/.test(tokens[i + 1] || '')) { q = ['mene', EN_UNIT[tokens[i + 1]]]; used = 2; }
+        }
+        if (!q) { out.push(t); continue; }
+        // a day・per week・every month → epule + 単位
+        var p = tokens[i + used], pu = EN_UNIT[tokens[i + used + 1]];
+        if (q[q.length - 1] === 'taima' && (p === 'a' || p === 'an' || p === 'per' || p === 'every' || p === 'each') && pu && pu !== 'taima') { q = q.concat(['epule', pu]); used += 2; }
+        out.push('qty__' + q.join('_'));
+        i += used - 1;
+      }
+      return out;
+    }
+    // 文頭の副詞・時の語・前置詞句（Yesterday I …・In the morning he …・Now I …）を、文の最後に移す
+    function unfront(tokens, question) {
+      if (tokens.length < 3 || question && (WH[tokens[0]] || AUX_START[tokens[0]])) return tokens;
+      var skip = 0;
+      var t = tokens[0];
+      if (/^qty__/.test(t)) skip = 1;
+      else if (PREPS[t] && !PRONOUNS[t]) {
+        var c = new Cursor(tokens.slice(1));
+        if (parseNP(c, { notes: [] })) skip = 1 + c.i;
+      } else if (findNoun(t) && timeNounKind([item(findNoun(t).e.w)])) skip = 1;
+      else if ({ last: 1, next: 1, every: 1, 'this': 1, one: 1 }[t] && (EN_UNIT[tokens[1]] || (findNoun(tokens[1] || '') && timeNounKind([item(findNoun(tokens[1]).e.w)])))) skip = 2;
+      else if (findAdv(t) && !findVerb(t) && !findAdj(t) && !NEG_FRONT[t]) skip = 1;
+      if (!skip) return tokens;
+      var from = tokens[skip] === ',' ? skip + 1 : skip;
+      if (!clauseStartsAt(tokens, from)) return tokens;
+      return tokens.slice(from).concat(tokens.slice(0, skip));
+    }
+    var NEG_FRONT = { not: 1, never: 1, only: 1, more: 1, most: 1, very: 1, too: 1 };
+    // 文の最後に続く、前置詞句・回数や期間・時の語・副詞を ir に足す。読めない語は [語?] のまま残す
+    function enTail(cur, ir, ctx) {
+      while (cur.more()) {
+        var t = cur.peek();
+        if (/^qty__/.test(t)) { ir.pps.push(words(cur.next().slice(5).split('_'))); continue; }
+        if (PREPS[t]) {
+          var save = cur.i;
+          cur.next();
+          var np = parseNP(cur, ctx);
+          if (np) { ir.pps.push([item(PREPS[t])].concat(np.items)); continue; }
+          cur.i = save;
+        }
+        if (enTimeNP(cur, ir, ctx)) continue;
+        var av = findAdv(t);
+        if (av) { ir.advs.push(item(av.w)); cur.next(); continue; }
+        ir.extra = (ir.extra || []).concat([unknown(cur.next())]);
+      }
+    }
+    // today・last week・every day のような、前置詞のない時の名詞句
+    function enTimeNP(cur, ir, ctx) {
+      var t = cur.peek();
+      var n = findNoun(t || '');
+      var k = { last: 1, next: 1, every: 1, 'this': 1 }[t] ? cur.peek(1) : null;
+      var kn = k ? findNoun(k) : null;
+      var isTime = (n && DAY_NOUN[n.e.w]) || (k && (EN_UNIT[k] && EN_UNIT[k] !== 'taima' || (kn && (timeNounKind([item(kn.e.w)]) || WEEKDAYS[kn.e.w]))));
+      if (!isTime) return false;
+      var np = parseNP(cur, ctx);
+      if (!np) return false;
+      ir.pps.push(np.items);
+      return true;
+    }
+
     function translateEnTokens(tokens, question, notes, opts) {
       opts = opts || {};
       if (!tokens.length) return null;
-      tokens = quantityPhrases(tokens);
+      tokens = unfront(rewriteEnTimes(quantityPhrases(tokens)), question);
+      // neither A nor B → both A and B + no、either A or B → A o B（docs/proposals/028）
+      var nei = tokens.indexOf('neither'), nor = tokens.indexOf('nor');
+      if (nei >= 0 && nor > nei) {
+        var irB = translateEnTokens(tokens.map(function (t, k) { return k === nei ? 'both' : k === nor ? 'and' : t; }), question, notes, opts);
+        if (irB) irB.neg = true;
+        return irB;
+      }
+      if (tokens.indexOf('either') >= 0 && tokens.indexOf('or') > tokens.indexOf('either')) tokens = tokens.filter(function (t) { return t !== 'either'; });
+      // 疑問の anyone・anything は、誰か（somena）・何か（sema）（docs/proposals/028）
+      if (question) tokens = tokens.map(function (t) { return t === 'anyone' || t === 'anybody' ? 'someone' : t === 'anything' && byW.sema ? 'something' : t; });
+      // somewhere・疑問の anywhere → some place
+      var sw = tokens.findIndex(function (t) { return t === 'somewhere' || (t === 'anywhere' && question); });
+      if (sw > 0 && byW.pupaka) {
+        var goS = tokens.slice(0, sw).some(function (t) { var gs = findVerb(t); return gs && MOTION_VERB[gs.lemma]; });
+        tokens = tokens.slice(0, sw).concat(PREPS[tokens[sw - 1]] ? [] : [goS ? 'to' : 'at'], ['some', 'place'], tokens.slice(sw + 1));
+      }
       // どこにも・どこでも（docs/proposals/027）: nowhere → every place + 否定、anywhere・everywhere → every place。疑問の anywhere（どこかに）は対象外
       var pi = tokens.findIndex(function (t) { return t === 'nowhere' || t === 'everywhere' || (t === 'anywhere' && !question); });
       if (pi > 0 && byW.pupaka) {
@@ -2277,6 +2676,8 @@
       var ctx = { notes: notes };
 
       var whWord = null;
+      // what time → wata ula（何時）、how often → aua opi、how long → aua mene taima（どのくらいの時間）（docs/proposals/028）
+      if (question && tokens[0] === 'what' && tokens[1] === 'time' && tokens.length > 2) tokens = ['what', 'hour'].concat(tokens.slice(2));
       var whMod = false;
       var whPrefix = [item('wata')];
       if (question && tokens[0] === 'how') {
@@ -2291,6 +2692,17 @@
         // how much is it? → it is (aua mene)
         } else if (tokens[1] === 'much' && BE[tokens[2]] && tokens.length > 3) {
           tokens = tokens.slice(3).concat([tokens[2], 'howmuch__']);
+        // How tall is he? → li pio aua wawe ka?、How often do you go? → tu aua opi iko ka?（docs/proposals/028）
+        } else if (tokens[1] && AUX_START[tokens[2]] && tokens.length > 3 && (findAdj(tokens[1]) || findAdv(tokens[1]))) {
+          var howAdj = BE[tokens[2]] ? findAdj(tokens[1]) : null;
+          var howAdv = howAdj ? null : findAdv(tokens[1]);
+          if (howAdj || howAdv) {
+            var irH = translateEnTokens(tokens.slice(2), true, notes, Object.assign({}, opts, { howPred: !!howAdj }));
+            if (!irH) return null;
+            if (howAdj) irH.complement = [item('aua'), item(howAdj.e.w)];
+            else irH.advs = [item('aua'), item(howAdv.w)].concat(irH.advs);
+            return irH;
+          }
         }
       }
       if (question && WH[tokens[0]]) {
@@ -2377,7 +2789,7 @@
           continue;
         }
         // have been to X は「行ったことがある」。been を gone に読み替えて、行く（iko）+ 前置詞句にする（docs/proposals/020）
-        if (tk === 'been' && perfect && cur.peek(1) === 'to') { cur.t[cur.i] = 'gone'; break; }
+        if (tk === 'been' && perfect && (cur.peek(1) === 'to' || cur.peek(1) === 'there' || cur.peek(1) === 'here')) { cur.t[cur.i] = 'gone'; break; }
         if (BE[tk]) { beForm = tk; cur.next(); continue; }
         var adv = findAdv(tk);
         if (adv && !findVerb(tk) && !findNoun(tk) && !findAdj(tk)) {
@@ -2429,6 +2841,7 @@
           if (locNP) ir.pps.push([item(pw)].concat(locNP.items));
           else if (whWord) { ir.pps.push([item(pw), item(WH[whWord])]); whWord = null; }
           else ir.pps.push([item(pw)]);
+          enTail(cur, ir, ctx);
           return finishEn(ir, whWord, whMod);
         }
         if (whWord === 'where' || whWord === 'when') {
@@ -2493,25 +2906,18 @@
           }
           ir.complement = comp;
           // 形容詞のあとの前置詞句（the youngest in us・happy in the house）
-          while (cur.more() && PREPS[cur.peek()]) {
-            var p2 = cur.next();
-            var pn2 = parseNP(cur, ctx);
-            if (pn2) ir.pps.push([item(PREPS[p2])].concat(pn2.items));
-          }
+          enTail(cur, ir, ctx);
           return finishEn(ir, whWord, whMod);
         }
         cur.i = save2;
         var npc = parseNP(cur, ctx);
         if (npc) {
           ir.complement = comp.concat(npc.items);
-          while (cur.more() && PREPS[cur.peek()]) {
-            var p1 = cur.next();
-            var pn = parseNP(cur, ctx);
-            if (pn) ir.pps.push([item(PREPS[p1])].concat(pn.items));
-          }
+          enTail(cur, ir, ctx);
           return finishEn(ir, whWord, whMod);
         }
-        if (cur.more()) ir.complement = [unknown(cur.peek())];
+        if (cur.more()) { ir.complement = [unknown(cur.next())]; enTail(cur, ir, ctx); }
+        else if (!whWord && !opts.howPred && ir.advs.some(function (a) { return a.w === 'ili' || a.w === 'teli'; })) ir.verb = 'alo';   // He is here → li ili alo
         return finishEn(ir, whWord, whMod);
       }
 
@@ -2631,6 +3037,8 @@
           else if (whWord && (whWord === 'where' || whWord === 'when')) { ir.pps.push([item(PREPS[t2]), item(WH[whWord])]); whWord = null; }
           continue;
         }
+        if (/^qty__/.test(t2)) { ir.pps.push(words(cur.next().slice(5).split('_'))); continue; }
+        if (enTimeNP(cur, ir, ctx)) continue;
         var gv2 = findVerb(t2);
         if (gv2 && gv2.form === 'ing' && VERB_WANTS_GERUND[lemma] && !ir.object) {
           cur.next();
@@ -2783,7 +3191,10 @@
     }
 
     // 文を節に分け、つなぐ語（patu・sonu・e・o）と従属接続語（ipu・pikosu など）を決める
+    var TIME_CONJ_PREP = { before: 'pipolu', after: 'aputi', until: 'utilu', since: 'pulomute', till: 'utilu' };
+    Object.keys(TIME_CONJ_PREP).forEach(function (w) { if (!PREPS[w] && byW[TIME_CONJ_PREP[w]]) PREPS[w] = TIME_CONJ_PREP[w]; });
     function splitEn(tokens, question) {
+      if (!question || tokens.indexOf(',') > 0) tokens = unfront(tokens, question);
       var segs = [];
       var cur = [];
       var conn = null;
@@ -2809,7 +3220,11 @@
         // 様態 as（docs/proposals/007）: あとに節が続くときだけ
         if (t === 'as' && startsClause && byW.kasolu) { push(); sub = 'kasolu'; continue; }
         if (t === 'so' && startsClause) { push(); conn = 'sonu'; continue; }
-        if (SUB_EN[t] && !(question && i === 0 && t === 'when')) { push(); sub = SUB_EN[t]; continue; }
+        // before・after・until は、あとに節がなく名詞句だけなら前置詞と同じに読む（docs/proposals/028）
+        if (SUB_EN[t] && !(question && i === 0 && t === 'when') && !(TIME_CONJ_PREP[t] && !startsClause)) { push(); sub = SUB_EN[t]; continue; }
+        // Both he and I came・He and I came: and の前にまだ動詞がなければ、名詞どうしの and
+        if ((t === 'and' || t === 'or') && cur.length && !sub && startsNP(cur[0] === 'both' || cur[0] === 'either' ? cur[1] : cur[0]) && !clauseStartsAt(cur, cur[0] === 'both' || cur[0] === 'either' ? 1 : 0) &&
+          !cur.some(function (w) { return AUX_START[w] || BE[w]; }) && !(findVerb(cur[0]) && !findNoun(cur[0]))) { cur.push(t); continue; }
         if ((t === 'and' || t === 'or') && (startsClause || (tokens[i + 1] && findVerbOnly(tokens[i + 1], tokens[i + 2])))) {
           push(); conn = t === 'and' ? 'e' : 'o'; continue;
         }
@@ -2965,6 +3380,45 @@
       return out;
     }
 
+    // 訳に出てこない語を探す（英語）。意味が文法の形（時制・冠詞・語順）に吸収される語は除く
+    var EN_ABSORBED = {};
+    ('a an the do does did am is are was were be been being to of that it there have has had will shall would ll s o clock ' +
+      'th st nd rd so as than let us thank you old years year percent one ones').split(' ').forEach(function (w) { EN_ABSORBED[w] = 1; });
+    var EN_ALSO = {   // 規則で別の語に替わる語
+      not: ['no', 'nepi'], no: ['no'], never: ['nepi'], nobody: ['awa'], nothing: ['aja'], nowhere: ['pupaka'], anyone: ['somena'], anybody: ['somena', 'awa'], anything: ['sema'], somewhere: ['pupaka'], neither: ['pope'], nor: ['e'], either: ['o', 'olusi'], everywhere: ['pupaka'], anywhere: ['pupaka'],
+      need: ['kani', 'masi'], may: ['kani', 'masi'], could: ['kani'], can: ['kani'], should: ['sati'], must: ['masi'], might: ['mei'],
+      twice: ['taima'], times: ['taima'], time: ['taima', 'ula', 'pusi', 'aki'], once: ['taima', 'aki'], ago: ['pipolu'], later: ['aputi'], 'for': ['pusi', 'sekopa', 'minuta', 'ula', 'teia', 'wika', 'monata', 'ila'], much: ['meni', 'mene', 'tui'], many: ['mene'], lot: ['mene', 'meni'], lots: ['mene', 'meni'], how: ['aua', 'wata'],
+      better: ['poni'], more: ['moli', 'initi', 'aki'], most: ['mosi', 'elumi'], but: ['patu'], and: ['e', 'initi'], who: ['ta'], which: ['ta'], kept: ['konupo'], keeps: ['konupo'], or: ['o'], also: ['olusi'], 'in': ['pote'], too: ['tui', 'olusi'],
+      whether: ['ka'], 'if': ['ka', 'ipu'], about: ['suni'], half: ['alema'], hard: ['tipike'], when: ['wenute', 'wena'], since: ['pikosu'], hand: ['patu'], other: ['patu'], on: ['patu'],
+      together: ['tuki'], any: ['alo'], all: ['epuli', 'epule'], every: ['epule'], keep: ['konupo'], come: ['pekomo'], came: ['pekomo'], just: ['onuli'], only: ['onuli'], been: ['iko'],
+      order: ['pote'], like: ['laiko'], while: ['wailu'], whereas: ['patu'], this: ['iliu'], these: ['iliu'], those: ['teliu'], please: ['pilisu']
+    };
+    function missingEn(tokens, irs) {
+      var seen = {};
+      irs.forEach(function (ir) {
+        generate(ir).concat(ir.conn ? [item(ir.conn)] : [], ir.sub ? [item(ir.sub)] : [], ir.answer ? [item(ir.answer)] : [], ir.question ? [item('ka')] : []).forEach(function (it) {
+          seen[it.w] = 1;
+          if (it.gerund) seen[it.gerund] = 1;
+          if (it.unknown) seen['?' + it.unknown] = 1;
+        });
+      });
+      return tokens.filter(function (t) {
+        if (own(EN_ABSORBED, t) || !/^[a-z]+$/.test(t) || seen['?' + t]) return false;
+        if (own(EN_ALSO, t) && EN_ALSO[t].some(function (w) { return seen[w]; })) return false;
+        if (NUMWORDS[t] !== undefined || ORDINALS[t] || MONTHS[t] || FRAC_DEN[t] || FRAC_DEN[t.replace(/s$/, '')]) return false;
+        var direct = [PRONOUNS[t], POSSESSIVES[t], DEMONSTRATIVES[t], PREPS[t], WH[t], MODALS[t], SUB_EN[t], EN_INTERJ[t]];
+        var adv = findAdv(t);
+        if (adv) direct.push(adv.w);
+        verbCandidates(t).concat([{ lemma: t }, { lemma: IRREGULAR_NOUN[t] }, { lemma: IRREGULAR_ADJ[t] }, { lemma: t.replace(/ies$/, 'y') },
+          { lemma: t.replace(/(e?r|e?st)$/, '') }, { lemma: t.replace(/(r|st)$/, '') }, { lemma: t.replace(/i(er|est)$/, 'y') }, { lemma: t.replace(/(.)\1(er|est)$/, '$1') }]).forEach(function (c) {
+          if (CHANGE_EN[c.lemma]) direct.push(CHANGE_EN[c.lemma], 'meko');
+          if (TELL_EN[c.lemma]) direct.push(TELL_EN[c.lemma]);
+          if (c.lemma && own(enIndex, c.lemma)) enIndex[c.lemma].forEach(function (e) { direct.push(e.w, ADV_OF[e.w]); });
+        });
+        return !direct.some(function (w) { return w && seen[w]; });
+      });
+    }
+
     function translateEn(text) {
       var notes = [];
       var parts = [];
@@ -3056,6 +3510,8 @@
           for (var ni = notes.length - 1; ni >= notesBefore; ni--) if (notes[ni] === NO_SUBJECT) notes.splice(ni, 1);
         }
         if (answer) irs[0].answer = answer;
+        var lost = missingEn(expandContractions(body).toLowerCase().match(/[a-z]+/g) || [], irs);
+        if (lost.length) notes.push(dropNote(dedupe(lost)));
         parts.push(irs);
       });
       return finalize(parts, notes, 'en');

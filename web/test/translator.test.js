@@ -503,8 +503,8 @@ test('提案008: 暦と時刻（日本語）', () => {
 });
 
 test('提案008: 数 + 単位は数量のまま（3か月・3時間・5日・2年）', () => {
-  assert.strictEqual(translator.translate('3か月走る。', 'ja').logi, 'lano te muna.');
-  assert.strictEqual(translator.translate('3時間走る。', 'ja').logi, 'lano te taima.');
+  assert.strictEqual(translator.translate('3か月走る。', 'ja').logi, 'lano te monata.');
+  assert.strictEqual(translator.translate('3時間走る。', 'ja').logi, 'lano te ula.');
   assert.strictEqual(translator.translate('2年走る。', 'ja').logi, 'lano to ila.');
   assert.strictEqual(translator.translate('私は20歳です。', 'ja').logi, 'mi oto to pulu ila.');
 });
@@ -1029,9 +1029,6 @@ test('〜だけではなく〜も・どこにも・一度も（docs/proposals/02
     ['I will never go again.', 'mi nepi aki putu iko.'],
   ];
   en.forEach(([src, logi]) => assert.strictEqual(translator.translate(src, 'en').logi, logi, src));
-  // 疑問の anywhere と どこか（不定）は、まだ決めていないので、訳さずに示す
-  assert.ok(translator.translate('Did you go anywhere?', 'en').unknown.length > 0);
-  assert.ok(translator.translate('彼はどこかに行った。', 'ja').unknown.length > 0);
 });
 
 test('ある・ない・There is と、目的語や場所の「も」', () => {
@@ -1068,7 +1065,7 @@ test('既存語に併記した日常語（17語）', () => {
     ['ジャガイモを食べる。', 'ito potata.'],
     ['目を閉じる。', 'kuloso aia.'],
     ['私は仕事を始めた。', 'mi pasu sutato soja.'],
-    ['夕暮れに歩く。', 'wako tote ipa.'],
+    ['夕暮れに歩く。', 'wako inute ipa.'],
     ['水を注ぐ。', 'pumo jeta.'],
     ['包丁で肉を切る。', 'kato mita atute naipa.'],
     ['彼は優しくない。', 'li no pio kaie.'],
@@ -1079,4 +1076,71 @@ test('既存語に併記した日常語（17語）', () => {
     assert.strictEqual(r.logi, logi, src);
     assert.strictEqual(r.unknown.length, 0, src);
   });
+});
+
+test('回数・期間・どこか・A も B も（docs/proposals/028）', () => {
+  const ja = [
+    ['リンゴを三回食べた。', 'pasu ito apa te taima.'],
+    ['週に二回泳ぐ。', 'suwimo to taima epule wika.'],
+    ['一日に三回歯を磨く。', 'puluso tupa te taima epule teia.'],
+    ['もう一度言ってください。', 'pilisu, aki juo!'],
+    ['彼に何度も会った。', 'pasu mito tote li mene taima.'],
+    ['数回行った。', 'pasu iko sepele taima.'],
+    ['何回行きましたか。', 'pasu iko aua mene taima ka?'],
+    ['何人来ましたか。', 'aua mene mana pasu komo ka?'],
+    ['生徒が三人いる。', 'te punila alo.'],
+    ['3時間待った。', 'pasu mato te ula.'],
+    ['三年前に彼に会った。', 'pasu mito tote li te ila pipolu.'],
+    ['三日後に行く。', 'iko te teia aputi.'],
+    ['七時半に起きた。', 'pasu oko atute ula se alema.'],
+    ['今何時ですか。', 'li naui pio wata ula ka?'],
+    ['二回目です。', 'pio taima semuna to.'],
+    ['50,000円です。', 'pio pe pulu mipulu jena.'],
+    ['五万円です。', 'pio pe pulu mipulu jena.'],
+    ['彼は一緒に来た。', 'li tuki pasu komo.'],            // 一緒 の 一 は数ではない
+    ['どこかに行きたい。', 'wonuto ikona tote some pupaka.'],
+    ['彼も私も来た。', 'pope li e mi pasu komo.'],
+    ['私はリンゴもバナナも食べない。', 'mi no ito pope apa e panama.'],
+    ['昨日は寒かった。', 'li pasu pio kole jesutea.'],
+    ['朝コーヒーを飲む。', 'liko kupa inute mola.'],
+    ['今日は彼も来た。', 'li olusi pasu komo tuteia.'],
+  ];
+  const en = [
+    ['I waited for three hours.', 'mi pasu mato te ula.'],
+    ['I run three times a week.', 'mi lano te taima epule wika.'],
+    ['I met him three years ago.', 'mi pasu mito li te ila pipolu.'],
+    ['Try it once more.', 'aki tolo li!'],
+    ['I met him for the first time.', 'mi pasu mito li pusi.'],
+    ['How many times did you go?', 'tu pasu iko aua mene taima ka?'],
+    ['How long did you wait?', 'tu pasu mato aua lote taima ka?'],
+    ['How tall is he?', 'li pio aua wawe ka?'],
+    ['How often do you go there?', 'tu aua opi teli iko ka?'],
+    ['What time is it?', 'li pio wata ula ka?'],
+    ['Yesterday I went to school.', 'mi pasu iko tote sukula jesutea.'],
+    ['In the morning he drinks coffee.', 'li liko kupa inute mola.'],
+    ['After dinner we walked.', 'misu pasu wako aputi tinepa.'],
+    ['Did you go anywhere?', 'tu pasu iko tote some pupaka ka?'],
+    ['Is anyone here?', 'somena ili alo ka?'],
+    ['Both he and I came.', 'pope li e mi pasu komo.'],
+    ['Neither he nor I came.', 'pope li e mi pasu no komo.'],
+    ['He has a red car.', 'li oto lete kala.'],
+  ];
+  ja.forEach(([src, logi]) => { const r = translator.translate(src, 'ja'); assert.strictEqual(r.logi, logi, src); assert.deepStrictEqual(r.notes, [], src); });
+  en.forEach(([src, logi]) => { const r = translator.translate(src, 'en'); assert.strictEqual(r.logi, logi, src); assert.deepStrictEqual(r.notes, [], src); });
+});
+
+test('大きい数（1万以上は千がいくつ）', () => {
+  const cases = { 10000: 'pa pulu mipulu', 12050: 'pa pulu to mipulu ni kupulu pe pulu', 100000: 'pa kupulu mipulu', 50001: 'pe pulu mipulu ni kupulu ni pulu pa', 1000000: '[1000000?]' };
+  Object.keys(cases).forEach((n) => assert.strictEqual(numberToLogi(Number(n)).join(' '), cases[n], n));
+});
+
+test('訳に入れられなかった語は、必ず注意に出す', () => {
+  const lost = (t, lang) => translator.translate(t, lang).notes.some((n) => n.startsWith('訳に入れられなかった語があります'));
+  assert.ok(lost('私は食べないのが好きです。', 'ja'));
+  assert.ok(!lost('彼は私にリンゴを食べるように言った。', 'ja'));
+  assert.ok(!lost('リンゴを食べてもいいですか？', 'ja'));
+  // 熟語を1字ずつの名詞に割らない（日 + 本）
+  assert.deepStrictEqual(translator.translate('日本に行く。', 'ja').unknown, ['日本']);
+  // 数式のような文でも落ちない
+  assert.doesNotThrow(() => translator.translate('10引く6はいくつですか。', 'ja'));
 });

@@ -175,6 +175,7 @@ logi/
 | v0.31 | Quantity and degree — decided in `docs/proposals/024` (M1ko said "全て許可"; option A): *a lot* = `meni`, *all of it* = `epuli`, *most N* = `elumi epule` N, *not very / not much* = `peli` / `meni` + `no`, *a little* = `sumoli`; the translator handles Japanese and English; no new words |
 | v0.32 | Scope of negation — decided in `docs/proposals/025` (M1ko said "全て許可"; option A): partial negation = `no` right before the quantifier/adverb (`no ewa pasu komo.` *Not everyone came*), total negation = `awa` / `aja` + `no` (*Nobody came*), *〜wake dewa nai* negates the preceding clause; the translator handles Japanese and English; no new words |
 | v0.33 | "Not only A but also B", "nowhere", "never" — decided in `docs/proposals/027` (M1ko said "全てお任せで"; option A): two clauses with `no onuli` / `patu … olusi` (`mi no onuli ito apa, patu mi olusi ito panama.`), `no` + verb + `epule pupaka` (*nowhere*), `nepi` (*never*), `nepi aki` (*never again*). No new words. The translator also handles *There is (no) N* / 水がない (`jeta no alo.`) |
+| v0.34 | Counting times, durations, "ago / later", "somewhere", "both A and B" — decided in `docs/proposals/028` (M1ko delegated the choice; option A): `te taima`, `to taima epule wika`, `te ula`, `te ila pipolu`, `some pupaka`, `pope A e B`. No new words. The translator now always reports words it could not place in the output |
 
 ---
 
