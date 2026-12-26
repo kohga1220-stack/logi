@@ -2,6 +2,8 @@
 
     convert(source)              → 手がかり（不変条件・減る値・assert・補題）を消したもの
     convert(source, hints=True)  → 元の人が書いた手がかりも、書けるものは一緒に直したもの
+    convert(source, lengths=True) → 配列の長さは変わらない、という不変条件をくり返しに足したもの
+                                    （Dafny の配列では型から分かることなので、Dafny だけの成績を低く見せないため）
 
 直せないものは Unsupported（理由）、結果の条件のある手順がなければ NoTarget。規則は logilang/trial/LOG.md の21巡目。
 - 書きかえる配列は「渡した配列」と「結果の配列」の2つにする。old(a[i]) は渡した配列。
@@ -1005,6 +1007,7 @@ class Method:
             return self.branch(x, depth, TABLE["if"])
         if kind == "while":
             self.emit(depth, f"{TABLE['while']} {self.show(self.e(x[1]))}")
+            self.fixed(x[3], depth)
             self.loop_clauses(x[2], depth)
             self.emit(depth, "{")
             self.block(x[3], depth + 1)
@@ -1030,6 +1033,31 @@ class Method:
                     if kind in ("invariant", "decreases"):
                         self.hint(depth + 1, kind, one)
 
+    def fixed(self, body, depth):
+        """くり返しの中で要素だけを書きかえる配列は、長さが変わらない。"""
+        if not self.file.lengths:
+            return
+        whole, touched = set(), set()
+        for x in flat(body):
+            if isinstance(x, tuple) and x[0] in ("assign", "var"):
+                for t in x[1] if x[0] == "assign" else []:
+                    (whole if isinstance(t, s.Name) else touched).update(names(root(t)))
+                values = x[2]
+            else:
+                values = [x[1]] if isinstance(x, tuple) and x[0] == "call" else []
+            for v in [v for v in values if self.is_method(v)]:
+                called = self.file.methods[v.name]
+                touched |= {a.name for (n, _), a in zip(called.params, v.args) if n in modified(called) and isinstance(a, s.Name)}
+        head = self.lines.pop()                                       # くり返しの行の前に、長さを取っておく
+        kept = []
+        for new in sorted({self.new[n] for n in touched - whole if n in self.new} & self.array):
+            size = self.fresh("size", "int")
+            self.emit(depth, f"{TABLE['var']} {size} := |{new}|;")
+            kept.append(f"{TABLE['invariant']} |{new}| == {size}")
+        self.lines.append(head)
+        for x in kept:
+            self.emit(depth + 1, x)
+
     def hint(self, depth, kind, e, end=""):
         try:
             out = self.e(e)
@@ -1050,6 +1078,7 @@ class Method:
         me = s.Name(i, P)
         self.emit(depth, f"{TABLE['var']} {i} := {self.show(low)};")
         self.emit(depth, f"{TABLE['while']} " + self.show(s.Compare([high, me] if x.down else [me, high], [("<", P)], P)))
+        self.fixed(x.body, depth)
         if self.file.hints:
             ends = [high, me, low] if x.down else [low, me, high]
             self.emit(depth + 1, f"{TABLE['invariant']} {self.show(s.Compare(ends, [('<=', P), ('<=', P)], P))}")
@@ -1366,8 +1395,8 @@ def modified(d):
 
 
 class File:
-    def __init__(self, source, hints):
-        self.hints, self.lost = hints, 0
+    def __init__(self, source, hints, lengths):
+        self.hints, self.lengths, self.lost = hints, lengths, 0
         decls = Reader(tokenize(source)).file()
         self.problems = {d.name: d.problem for d in decls if d.problem}
         self.lemmas = {d.name for d in decls if d.kind in ("lemma", "greatest", "least", "twostate")}
@@ -1472,9 +1501,9 @@ def method_with_goal(source, wanted):
     return False
 
 
-def convert(source, hints=False):
+def convert(source, hints=False, lengths=False):
     """(logilang のソース, 直せなかった手がかりの数)。"""
-    f = File(source, hints)
+    f = File(source, hints, lengths)
     return f.convert(), f.lost
 
 

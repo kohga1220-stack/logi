@@ -1,7 +1,7 @@
 """ほかの人が書いた題材（DafnyBench）で、道具の成績を測る（手で回す道具。規則は logilang/trial/LOG.md の21巡目）。
 
   python tests/outside.py count  test.json            # 直せる題材の数と、直せない理由（両方の組）
-  python tests/outside.py run    test.json 組 番号 分ける数 出力.jsonl [題材の番号…]    # 組: fix（直す組）か final（最後まで開かない組）
+  python tests/outside.py run    test.json 組 番号 分ける数 出力.jsonl [測り方…]    # 組: fix（直す組）か final（最後まで開かない組）
   python tests/outside.py one    test.json 題材の番号 測り方                 # 1件だけ。できたソースと理由も出す
   python tests/outside.py table  出力.jsonl…           # まとめ
 
@@ -111,10 +111,11 @@ def measure(item, way):
     source, _ = dafny_import.convert(item["ground_truth"])
     try:
         if way == "human":
-            source, lost = dafny_import.convert(item["ground_truth"], hints=True)
+            source, lost = dafny_import.convert(item["ground_truth"], hints=True, lengths=True)
             outcome = complete.checked(source, TABLE)
             return outcome.verdict.ok, f"直せない手がかり {lost}: {outcome.verdict.summary}", source
         if way == "alone":
+            source, _ = dafny_import.convert(item["ground_truth"], lengths=True)
             outcome = complete.checked(source, TABLE)
             return outcome.verdict.ok, outcome.verdict.summary, source
         bare, prose = (source, "") if way == "given" else stripped(source)
@@ -188,8 +189,8 @@ def main():
         done = {(r["id"], r["way"]) for r in map(json.loads, Path(out).read_text(encoding="utf-8").splitlines())} if Path(out).exists() else set()
         with open(out, "a", encoding="utf-8") as f:
             for x in good[int(part)::int(whole)]:
-                for way in WAYS:
-                    if (x["test_ID"], way) in done or only and x["test_ID"] not in only:
+                for way in only or WAYS:
+                    if (x["test_ID"], way) in done:
                         continue
                     row = {**bounded(rest[0], x["test_ID"], way), "from": kind(x["test_file"])}
                     f.write(json.dumps(row, ensure_ascii=False) + "\n")
