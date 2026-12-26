@@ -3,10 +3,12 @@
   python tests/outside.py count  test.json            # 直せる題材の数と、直せない理由（両方の組）
   python tests/outside.py run    test.json 組 番号 分ける数 出力.jsonl [測り方…]    # 組: fix（直す組）か final（最後まで開かない組）
   python tests/outside.py one    test.json 題材の番号 測り方                 # 1件だけ。できたソースと理由も出す
+  python tests/outside.py broken test.json 番号 分ける数 件数   # 中身を1か所ずつ壊して、嘘の条件が入らないかを、動かして確かめる
   python tests/outside.py table  出力.jsonl…           # まとめ
 
 測り方: alone = 手がかりを消して Dafny だけ、prose = 条件も消して文章から、given = 条件は残して手がかりを道具が探す、
 human = 元の人の手がかりつき。test.json はリポジトリに入れていない（元のプログラムのライセンスがまちまちなので）。
+番号ごとの結果は tests/outside_results.csv（old_ は直す前の道具）。
 """
 
 import hashlib
@@ -23,6 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
 
 import dafny_import                                          # noqa: E402
+import prose_programs                                        # noqa: E402
 from logilang import invariants, keywords, to_dafny                      # noqa: E402
 from logilang import syntax as s                             # noqa: E402
 from logilang.errors import LogiError                        # noqa: E402
@@ -183,6 +186,16 @@ def main():
         if rest[3:]:
             return print(json.dumps({"ok": ok, "why": why}, ensure_ascii=False))
         print(made, "通った" if ok else f"通らない: {why.replace(' / ', chr(10) + '  ')}", sep="\n")
+    elif how == "broken":                                                       # 中身を1か所ずつ壊して、嘘の条件が入らないか
+        part, whole, many = map(int, rest[1:])
+        some = sorted((x for x, _ in ready(items)[0]), key=lambda x: hashlib.sha256(x["ground_truth"].encode()).hexdigest()[1:])
+        able = []
+        for x in some:
+            try:
+                able.append((x["test_ID"], *stripped(dafny_import.convert(x["ground_truth"])[0])))
+            except sentence.NotSayable:
+                continue
+        prose_programs.check_broken(able[:many][part::whole], TABLE, WORDS, seeds=1)
     elif how == "run":
         group, part, whole, out, *only = rest[1:]
         good = [x for x, _ in ready(items)[0] if side(x) == group]
