@@ -134,7 +134,7 @@ def candidates(program, method, loop, scope, types, strict=False):
     goals += [e for g in goals for e in pointwise(g, types)]
     layer = goals
     for _ in range(3):                                                           # 関数の中で別の関数を呼んでいることもある
-        layer = [e for g in layer if (e := unfolded(program, g)) is not None]
+        layer = [p for g in layer if (e := unfolded(program, g)) is not None for p in parts(e)]
         goals += layer
     goals += [replace(g, body=g.body.right) for g in goals if isinstance(g, s.Quantifier) and g.kind == "forall"      # 範囲を言い直しただけの前置き
               and isinstance(g.body, s.Binary) and g.body.op == "==>"]
@@ -230,6 +230,17 @@ def candidates(program, method, loop, scope, types, strict=False):
                 continue
             for q in [whole, *rewritten(whole, method, moving, types, counted)[:60]]:
                 out += [s.Binary("==>", b, q, NOWHERE), s.Binary("==>", s.Unary("!", b, NOWHERE), s.Unary("!", q, NOWHERE), NOWHERE)]
+    ordered = {(x.operands[0].array.name, x.ops[0][0]) for g in goals if isinstance(g, s.Quantifier) for x in inside(g.body)     # 並んだ列を作る結果
+               if isinstance(x, s.Compare) and len(x.ops) == 1 and x.ops[0][0] in ("<=", ">=", "<", ">")
+               and all(isinstance(y, s.Index) and isinstance(y.array, s.Name) for y in x.operands) and len({y.array.name for y in x.operands}) == 1}
+    seen_at = {unparse(x): x for x in inside(loop.body) if isinstance(x, s.Index) and isinstance(x.array, s.Name) and x.array.name not in moving
+               and isinstance(x.index, s.Name) and x.index.name in moving}.values()
+    for (r, op), x in product(sorted(ordered), seen_at):                                      # いちばん後ろに置いた値と、これから取る値も、その順
+        if r in moving and types.get(r) == types.get(x.array.name):
+            for size in [s.Length(name(r), NOWHERE), *[c for c in counted if c.name != x.index.name]]:
+                last = s.Index(name(r), s.Binary("-", size, number(1), NOWHERE), NOWHERE)
+                some = s.Binary("&&", compare(number(0), "<", size), compare(x.index, "<", s.Length(x.array, NOWHERE)), NOWHERE)
+                out.append(s.Binary("==>", some, compare(last, op, x), NOWHERE))
     kept = {st.params[0][0]: st.values[0] for st in inside(loop.body) if isinstance(st, s.Var) and len(st.params) == len(st.values) == 1}
     for st in [x for x in inside(loop.body) if isinstance(x, s.Assign) and len(x.targets) == len(x.values)]:      # v := a[i] と取っておく値
         for v, x in zip(st.targets, st.values):
@@ -683,15 +694,27 @@ def sift(program, found, states, moving, types):
         if not all(v is True for v in meaning) and len(same) < ALIKE:
             same.append(e)
     chosen = [(e, meaning) for n in range(ALIKE) for meaning, same in kept.items() for e in same[n:n + 1]]
+    chosen.sort(key=lambda x: isinstance(x[0], s.Quantifier) and x[0].kind == "forall" and rare(program, x[0], states))
     core, other, spare, true = [], [], [], [True] * len(shaken)                 # ほかの候補から（試した値の上で）出てくるものは、後回し
     rich = [any(isinstance(x, (s.Index, s.Slice, s.Quantifier, s.Call, s.Contents)) for x in inside(e)) for e, _ in chosen]
     for (e, meaning), about in sorted(zip(chosen, rich), key=lambda x: x[1]):    # 数の大小が先
         if any(t and v is not True for t, v in zip(true, meaning)):
             (other if about else core).append(e)
             true = [t and v is True for t, v in zip(true, meaning)]
+        elif about and not any(isinstance(x, (s.Quantifier, s.Call, s.Contents, s.Slice)) for x in inside(e)):
+            other.append(e)                                                      # 要素どうしの比べ合いは、証明器の負担にならない
         else:
             spare.append(e)
-    return [(e, rank) for rank, some in enumerate((core, other, spare)) for e in some][:MOST]
+    odd = [e for e in core + other + spare if isinstance(e, s.Quantifier) and e.kind == "forall" and rare(program, e, states)]
+    return [(e, rank) for rank, some in enumerate((core, other, spare)) for e in some if e not in odd][:MOST - len(odd[:MOST // 4])] \
+        + [(e, 3) for e in odd[:MOST // 4]]
+
+
+def rare(program, e, states):
+    """「すべての」の範囲が、途中の値のほとんどで空か。関係のない番号どうしで区切った範囲は、そうなりやすい。"""
+    case = replace(e, kind="exists", body=s.Bool(True, NOWHERE))
+    seen = [v is True for v in measured(program, case, states)]
+    return 3 * sum(seen) < len(seen)
 
 
 # --- 3. 証明する ---
@@ -702,7 +725,7 @@ class Idea:
     expr: object
     pos: Pos                  # 目印の位置（0行目。プログラムにはない）
     where: str = "invariant"  # invariant（不変条件）/ inside（本体の始めの jejo）/ after（くり返しのすぐ後の jejo）/ decreases（減る値）
-    rank: int = 1             # 0 = 数の大小のうち、ほかから出てこないもの、2 = ほかの大小から出てきそうなもの
+    rank: int = 1             # 0 = 数の大小のうち、ほかから出てこないもの、2 = ほかの候補から出てきそうなもの、3 = 範囲がたいてい空のもの
 
 
 def line(idea, table):
@@ -787,18 +810,29 @@ def proven_part(program, method, ideas, table):
 
 def hints(program, method, loop, scope, types):
     """配列を切り出して関数に渡すときの手がかり [(場所, 式)]。Dafny は、a[..k + 1] の始めの k 個が a[..k] と同じことを、自分では思いつかない。"""
-    given = {a.name for c in method.clauses if c.kind == "ensures" for x in inside(c.expr) if isinstance(x, s.Call)
+    ensures, layer = [], [c.expr for c in method.clauses if c.kind == "ensures"]
+    while layer and len(ensures) < 60:                                                        # 関数の中身も見る
+        ensures += layer
+        layer = [e for g in layer if (e := unfolded(program, g)) is not None]
+    given = {a.name for e in ensures for x in inside(e) if isinstance(x, s.Call)
              for y in x.args for a in inside(y) if isinstance(a, s.Name) and types.get(a.name, "").startswith("seq")}
     moving = [n for n in assigned(loop.body) if n in scope]
     counters = [name(n) for n in sorted(moving) if types[n] == "int"] + [s.Length(name(n), NOWHERE) for n in sorted(moving) if types[n].startswith("seq")]
+    looked = {(x.array.name, unparse(x.index)) for x in inside(loop) if isinstance(x, s.Index) and isinstance(x.array, s.Name)}
+    arrays = {a for a, _ in looked}
+
+    def pairs(names):
+        """その配列を見ている番号だけ。1つも見ていなければ、全部。"""
+        return [(a, c) for a, c in product(sorted(names - set(moving)), counters)
+                if (a, unparse(c)) in looked or a not in arrays or not any((a, unparse(x)) in looked for x in counters)]
     out = []
-    for a, c in product(sorted(given - set(moving)), counters):
+    for a, c in pairs(given):
         first = s.Slice(name(a), None, c, NOWHERE)
         longer = s.Slice(name(a), None, s.Binary("+", c, number(1), NOWHERE), NOWHERE)
         out += [("inside", compare(s.Slice(longer, None, c, NOWHERE), "==", first)), ("after", compare(first, "==", name(a)))]
-    mixed = {a.name for c in method.clauses if c.kind == "ensures" for x in inside(c.expr) if isinstance(x, s.Contents) and not isinstance(x.array, s.Name)
+    mixed = {a.name for e in ensures for x in inside(e) if isinstance(x, s.Contents) and not isinstance(x.array, s.Name)
              for a in inside(x.array) if isinstance(a, s.Name) and types.get(a.name, "").startswith("seq")}
-    for a, c in product(sorted(mixed - set(moving)), counters):                               # 内容を比べるとき: 1つ延ばすと、1つ増える
+    for a, c in pairs(mixed):                               # 内容を比べるとき: 1つ延ばすと、1つ増える
         longer = s.Slice(name(a), None, s.Binary("+", c, number(1), NOWHERE), NOWHERE)
         more = compare(longer, "==", s.Binary("+", s.Slice(name(a), None, c, NOWHERE), s.Array([s.Index(name(a), c, NOWHERE)], NOWHERE), NOWHERE))
         enough = compare(c, "<", s.Length(name(a), NOWHERE))
@@ -924,8 +958,8 @@ def search(program, method, types, table, loops, states, strict=False):
             ideas.append(Idea(st, e, Pos(0, len(ideas) + 1), where))
     ideas = typed(program, method, ideas, table)
     ideas.sort(key=lambda i: i.rank)                                    # 範囲を言うものを先に
-    whole = len(ideas)
-    for size in dict.fromkeys((whole, whole // 2, whole // 4)):                  # 多すぎて証明器が時間切れになったら、簡単なものだけで
+    whole, usual, needed = len(ideas), sum(i.rank < 3 for i in ideas), sum(i.rank < 2 for i in ideas)
+    for size in dict.fromkeys((whole, usual, needed, whole // 2, whole // 4)):          # 多すぎて証明器が時間切れになったら、簡単なものだけで
         ok, some = proven_part(program, method, ideas[:size], table)
         if not ok:
             some = shrinking(program, method, some, loops, states, table)
