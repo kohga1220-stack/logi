@@ -132,7 +132,14 @@ def candidates(program, method, loop, scope, types, strict=False):
     goals = [p for c in method.clauses if c.kind == "ensures" for e in before_tail(program, method, loop, c.expr) for p in parts(e)]
     goals += [p.right for p in goals if isinstance(p, s.Binary) and p.op == "==>"]
     goals += [e for g in goals for e in pointwise(g, types)]
-    goals += [e for g in goals if (e := unfolded(program, g)) is not None]
+    layer = goals
+    for _ in range(3):                                                           # 関数の中で別の関数を呼んでいることもある
+        layer = [e for g in layer if (e := unfolded(program, g)) is not None]
+        goals += layer
+    goals += [replace(g, body=g.body.right) for g in goals if isinstance(g, s.Quantifier) and g.kind == "forall"      # 範囲を言い直しただけの前置き
+              and isinstance(g.body, s.Binary) and g.body.op == "==>"]
+    goals += [e for g in goals if (e := in_order(g, types)) is not None]
+    goals += joined(goals, types)
     booleans = [name(n) for n in moving if types[n] == "bool"]
     steps = [x for c in counters for x in (c, s.Binary("+", c, number(1), NOWHERE), s.Binary("-", c, number(1), NOWHERE))]
     outer = [n for n in ints if n not in moving and n in assigned_anywhere(method)]            # 外側のくり返しで数えている変数
@@ -223,8 +230,10 @@ def candidates(program, method, loop, scope, types, strict=False):
                 continue
             for q in [whole, *rewritten(whole, method, moving, types, counted)[:60]]:
                 out += [s.Binary("==>", b, q, NOWHERE), s.Binary("==>", s.Unary("!", b, NOWHERE), s.Unary("!", q, NOWHERE), NOWHERE)]
+    kept = {st.params[0][0]: st.values[0] for st in inside(loop.body) if isinstance(st, s.Var) and len(st.params) == len(st.values) == 1}
     for st in [x for x in inside(loop.body) if isinstance(x, s.Assign) and len(x.targets) == len(x.values)]:      # v := a[i] と取っておく値
         for v, x in zip(st.targets, st.values):
+            x = kept.get(x.name, x) if isinstance(x, s.Name) else x                           # nekulo x := a[i]; … v := x;
             if isinstance(v, s.Name) and v.name in moving and isinstance(x, s.Index) and isinstance(x.array, s.Name) and x.array.name in scope:
                 each = s.Index(x.array, name(fresh), NOWHERE)
                 for low, high in [(number(0), c) for c in counted] + [(c, s.Length(x.array, NOWHERE)) for c in counted]:
@@ -263,7 +272,9 @@ def called_in(goals):
 
 def unfolded(program, e):
     """くり返しのない関数の呼び出しを、その中身に置きかえた条件（pusitiwo(a[..i]) → epule u: 0..i { a[u] > 0 }）。呼び出しがなければ None。"""
-    simple = {f.name: f for f in program.items if isinstance(f, s.Function) and not any(isinstance(x, s.Call) for x in inside(f.body))}
+    calls = check.reachable(program)
+    simple = {f.name: f for f in program.items if isinstance(f, s.Function)
+              and not any(f.name in calls.get(x.name, ()) for x in inside(f.body) if isinstance(x, s.Call))}
     if not any(isinstance(x, s.Call) and x.name in simple for x in inside(e)):
         return None
 
@@ -289,6 +300,39 @@ def trimmed(e):
             return high if low is None else s.Binary("-", high, low, NOWHERE)
         return None
     return swap(e, change)
+
+
+def in_order(goal, types):
+    """となりどうしの順（epule i: 1..n { a[i - 1] <= a[i] }）を、離れた2つの順にしたもの。そうでなければ None。"""
+    if not (isinstance(goal, s.Quantifier) and goal.kind == "forall" and len(goal.ranges) == 1 and isinstance(goal.body, s.Compare)
+            and len(goal.body.ops) == 1 and goal.body.ops[0][0] in ("<=", ">=", "<", ">")):
+        return None
+    (left, right), way = goal.body.operands, goal.ranges[0]
+    if not all(isinstance(x, s.Index) and isinstance(x.array, s.Name) for x in (left, right)) or left.array.name != right.array.name:
+        return None
+    here = way.name
+    if (unparse(left.index), unparse(right.index)) == (f"{here} - 1", here):
+        low, high = tidy(s.Binary("-", way.low, number(1), NOWHERE)) if not isinstance(way.low, s.Num) else number(int(way.low.value) - 1), way.high
+    elif (unparse(left.index), unparse(right.index)) == (here, f"{here} + 1"):
+        low, high = way.low, tidy(s.Binary("+", way.high, number(1), NOWHERE))
+    else:
+        return None
+    other = next(n for n in ("u", "ju", "pusi", "nete", "u_pusi", "u_nete") if n not in types and n != here)
+    return s.Quantifier("forall", [replace(way, low=low, high=high), s.Range(other, s.Binary("+", name(here), number(1), NOWHERE), high, NOWHERE)],
+                        replace(goal.body, operands=[replace(left, index=name(here)), replace(right, index=name(other))]), NOWHERE)
+
+
+def joined(goals, types):
+    """r == a + b の形の結果から、つなぐ途中の形（r == a、r == b）。どこまでつないだかは、rewritten が決める。"""
+    out = []
+    for g in goals:
+        if isinstance(g, s.Compare) and len(g.ops) == 1 and g.ops[0][0] == "==" and isinstance(g.operands[0], s.Name) \
+                and types.get(g.operands[0].name, "").startswith("seq"):
+            e = g.operands[1]
+            while isinstance(e, s.Binary) and e.op == "+":
+                out.append(compare(g.operands[0], "==", e.left))
+                e = e.left
+    return out
 
 
 def pointwise(goal, types):
@@ -332,6 +376,13 @@ def written(loop, goals, moving, arrays, types, fresh):
     for a in [n for n in moving if n in arrays]:
         places = {}
         for st in [x for x in inside(loop.body) if isinstance(x, s.Assign)]:
+            for t, v in zip(st.targets, st.values if len(st.values) == len(st.targets) else []):
+                if isinstance(t, s.Index) and isinstance(t.array, s.Name) and t.array.name == a and isinstance(t.index, s.Name) \
+                        and {x.name for x in inside(v) if isinstance(x, s.Name) and x.name in moving} == {t.index.name}:       # a[i] := （i だけで決まる値）
+                    put = compare(s.Index(name(a), name(fresh), NOWHERE), "==",
+                                  swap(v, lambda x: name(fresh) if isinstance(x, s.Name) and x.name == t.index.name else None))
+                    out += [s.Quantifier("forall", [s.Range(fresh, low, high, NOWHERE)], put, NOWHERE)
+                            for low, high in ((number(0), t.index), (s.Binary("+", t.index, number(1), NOWHERE), s.Length(name(a), NOWHERE)))]
             for t in st.targets:
                 if isinstance(t, s.Index) and isinstance(t.array, s.Name) and t.array.name == a:
                     way = heading(t.index, loop, moving, types)
@@ -435,6 +486,9 @@ def rewritten(goal, method, moving, types, steps, starts=()):
                            if isinstance(x, s.Range) else None)
         for c in [*steps, *starts]:                                              # 数えおろすとき: 始まりを、いま動いている値に
             yield swap(e, lambda x: replace(x, low=c) if isinstance(x, s.Range) and isinstance(x.low, s.Num) else None)
+        for c in steps:                                                          # f(a, 0) のように、数で始まりを渡している関数
+            yield swap(e, lambda x: replace(x, args=[c if isinstance(y, s.Num) else y for y in x.args])
+                       if isinstance(x, s.Call) and any(isinstance(y, s.Num) for y in x.args) else None)
         for a in [n for n in names if types.get(n, "").startswith("seq")]:
             for c in steps:                                                      # 配列の、もう見たところだけ
                 cut = s.Slice(name(a), None, c, NOWHERE)
@@ -442,6 +496,10 @@ def rewritten(goal, method, moving, types, steps, starts=()):
                            if isinstance(x, s.Call) else
                            replace(x, array=swap(x.array, lambda y: cut if isinstance(y, s.Name) and y.name == a else None))
                            if isinstance(x, s.Contents) else None)
+                yield swap(e, lambda x: replace(x, operands=[cut if isinstance(y, s.Name) and y.name == a else
+                                                             replace(y, right=cut) if isinstance(y, s.Binary) and y.op == "+" and isinstance(y.right, s.Name)
+                                                             and y.right.name == a else y for y in x.operands])
+                           if isinstance(x, s.Compare) and any(isinstance(y, s.Name) and types.get(y.name, "").startswith("seq") for y in x.operands) else None)
             for b in [n for n in moving if types[n] == types[a] and n != a]:
                 yield swap(e, lambda x: name(b) if isinstance(x, s.Name) and x.name == a else None)
     seen, layer = {unparse(goal): goal}, [goal]
@@ -616,7 +674,7 @@ def sift(program, found, states, moving, types):
         return tuple(out)
     kept = {}
     for e in sorted(found, key=lambda e: (len(unparse(e)), unparse(e))):
-        if not always(program, e, states):
+        if isinstance(e, s.Compare) and len({unparse(x) for x in e.operands}) == 1 or not always(program, e, states):
             continue
         if isinstance(e, s.Quantifier) and e.kind == "forall" and not used(program, e, states):
             continue
@@ -788,6 +846,46 @@ def shrinking(program, method, ideas, loops, states, table):
         if ok:
             return some
     return None
+
+
+def ending(program, table):
+    """自分を呼び出す関数・手順のうち、止まることを証明できないものに足す、減る値。{名前: [式]}。見つからないものは入れない。
+
+    Dafny が自分で思いつくのは、引数を順に並べたものだけ。番号が配列の終わりへ進む関数では、残りの長さ（|a| - i）が要る。"""
+    tries = {}
+    for f in program.items:
+        if not isinstance(f, (s.Function, s.Method)) or any(c.kind == "decreases" for c in f.clauses) \
+                or not any(isinstance(x, s.Call) and x.name == f.name for x in inside(f.body)):
+            continue
+        ints = [name(p.name) for p in f.params if p.type == "int"]
+        sizes = [s.Length(name(p.name), NOWHERE) for p in f.params if p.type.startswith("seq")]
+        gaps = [s.Binary("-", a, b, NOWHERE) for a, b in product(sizes + ints, ints) if a is not b]
+        below = [compare(x, "<", number(0)) for x in ints]                       # 負の数を、正の数に直して呼ぶとき
+        size = [s.IfExpr(b, s.Unary("-", x, NOWHERE), x, NOWHERE) for b, x in zip(below, ints)]
+        tries[f.name] = [[], *[[e] for e in gaps + ints + sizes], *[[s.IfExpr(b, number(1), number(0), NOWHERE), x] for b, x in zip(below, size)],
+                         *[[s.Binary("+", a, b, NOWHERE)] for a, b in combinations(gaps + ints + sizes, 2)]][:24]
+    if not tries:
+        return {}
+    copies = []
+    for f in [f for f in program.items if f.name in tries]:
+        for k, some in enumerate(tries[f.name]):
+            label = f"q'{f.name}'{k}"
+            copy = swap(f, lambda x: replace(x, name=label, args=x.args) if isinstance(x, s.Call) and x.name == f.name else None)
+            copies.append(replace(copy, name=label, clauses=[*copy.clauses, *[s.Clause("decreases", e, NOWHERE) for e in some]]))
+    result = to_dafny.translate(replace(program, items=program.items + copies), table)
+    with tempfile.TemporaryDirectory() as folder:
+        dfy = Path(folder) / "ending.dfy"
+        dfy.write_text(result.text, encoding="utf-8")
+        found = [d for d in dafny.verify(dfy, ["--filter-symbol", "q'", "--cores", "4", "--verification-time-limit", "10"]).diagnostics]
+    if any(d.line is None for d in found):
+        return {}
+    bad = [d.line for d in found if "terminat" in d.message or "decreases" in d.message or "time" in d.message]
+    out = {}
+    for f, some in tries.items():
+        good = next((e for k, e in enumerate(some) if not any(n in range(*result.spans[f"q'{f}'{k}"]) for n in bad)), None)
+        if good:                                                                 # 空なら、足さなくても止まると分かる
+            out[f] = good
+    return out
 
 
 def suggest(program, method, types, table):
