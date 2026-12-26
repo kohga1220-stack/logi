@@ -7,7 +7,7 @@
 - 語幹が同じ: 語尾の1文字だけが違う、別の品詞の語（例: `kuka` 名詞と `kuko` 動詞）。同じ英語の別品詞なら意図した組です。そうでなければ偶然の一致なので、見分けにくくないか見てください
 - 同じ英語の語: 同じ英語の訳を持つ、別の語（同義語の候補）
 
-確認済み(ok): 2728 / 要修正(fix): 0 / 未確認(draft): 1
+確認済み(ok): 2778 / 要修正(fix): 0 / 未確認(draft): 1
 
 ## v0.7 英検3級レベルの語（487語）
 
@@ -17,13 +17,13 @@
 |---|---|---|---|---|
 | atupa | 大人 | adult |  | ok |
 | onupa | おば/叔母/伯母 | aunt |  | ok |
-| kusina | いとこ | cousin |  | ok |
+| kusina | いとこ/従兄弟 | cousin |  | ok |
 | silupa | 子供/子/子ども | child / kid |  | ok |
 | totela | 娘 | daughter |  | ok |
 | pamipa | 家族 | family |  | ok |
 | kuluna | 孫 | grandchild |  | ok |
-| kupana | 祖父 | grandfather |  | ok |
-| kilana | 祖母 | grandmother |  | ok |
+| kupana | 祖父/おじいさん/おじいちゃん | grandfather |  | ok |
+| kilana | 祖母/おばあさん/おばあちゃん | grandmother |  | ok |
 | mata | 男性/男 | man / guy / fellow | 語幹が同じ: mato | ok |
 | palepa | 親 | parent |  | ok |
 | paluma | 相棒 | partner |  | ok |
@@ -32,16 +32,16 @@
 | juwa | 若者 | youth |  | ok |
 | kulepa | 同級生 | classmate |  | ok |
 | koleka | 単科大学 | college |  | ok |
-| tikupa | 辞書 | dictionary |  | ok |
+| tikupa | 辞書/字引 | dictionary |  | ok |
 | etuma | 教育 | education |  | ok |
 | ekuka | 試験 | exam / examination |  | ok |
 | kutata | 学年 | grade |  | ok |
 | jima | 体育館 | gym |  | ok |
 | omua | 宿題 | homework |  | ok |
 | lanua | 言語 | language |  | ok |
-| notepa | ノート | notebook |  | ok |
+| notepa | ノート/帳面 | notebook |  | ok |
 | pupina | 校長 | principal |  | ok |
-| sumusa | 教科 | subject |  | ok |
+| sumusa | 教科/科目 | subject |  | ok |
 | unipa | 大学 | university |  | ok |
 | akuwa | 俳優 | actor |  | ok |
 | aketa | 女優 | actress |  | ok |
@@ -51,10 +51,10 @@
 | tenuta | 歯医者 | dentist |  | ok |
 | tulapa | 運転手 | driver |  | ok |
 | enina | 技術者 | engineer |  | ok |
-| palita | 農家 | farmer |  | ok |
+| palita | 農家/百姓 | farmer |  | ok |
 | kuiwa | 案内人 | guide | 同じ英語の語: lito | ok |
-| manaka | 経営者 | manager |  | ok |
-| nulusa | 看護師 | nurse |  | ok |
+| manaka | 経営者/支配人 | manager |  | ok |
+| nulusa | 看護師/看護婦 | nurse |  | ok |
 | opapa | 役人 | officer |  | ok |
 | piloka | パイロット | pilot |  | ok |
 | putesa | 社長 | president |  | ok |
@@ -64,7 +64,7 @@
 | papa | 風呂 | bath | 語幹が同じ: pape, papo | ok |
 | patuta | 浴室 | bathroom |  | ok |
 | petula | 寝室 | bedroom |  | ok |
-| tesuka | 机 | desk |  | ok |
+| tesuka | 机/つくえ | desk |  | ok |
 | pupula | 床 | floor |  | ok |
 | usa | 家 | house | 語幹が同じ: use | ok |
 | kisena | 台所 | kitchen |  | ok |
@@ -77,18 +77,18 @@
 | lepula | 冷蔵庫 | refrigerator / fridge |  | ok |
 | luka | 屋根 | roof |  | ok |
 | luma | 部屋 | room |  | ok |
-| topa | タオル | towel | 語幹が同じ: topo | ok |
+| topa | タオル/手拭い | towel | 語幹が同じ: topo | ok |
 | umuta | 傘 | umbrella |  | ok |
 | wala | 壁 | wall |  | ok |
 | pima | 牛肉 | beef | 語幹が同じ: pimo | ok |
 | putika | 朝食 | breakfast |  | ok |
 | putola | バター | butter |  | ok |
-| sikena | 鶏肉 | chicken |  | ok |
+| sikena | 鶏肉/鶏/ニワトリ | chicken |  | ok |
 | tinepa | 夕食/夕飯/晩ご飯 | dinner / supper |  | ok |
-| lunusa | 昼食/昼ご飯/ランチ | lunch |  | ok |
+| lunusa | 昼食/昼ご飯/ランチ/給食 | lunch |  | ok |
 | olana | オレンジ | orange | 同じ英語の語: olae | ok |
 | polapa | 豚肉 | pork |  | ok |
-| potata | じゃがいも/ジャガイモ | potato |  | ok |
+| potata | じゃがいも/ジャガイモ/芋 | potato |  | ok |
 | sanupa | サンドイッチ | sandwich |  | ok |
 | suma | スープ | soup | 語幹が同じ: sumo | ok |
 | tomata | トマト | tomato |  | ok |
@@ -102,9 +102,9 @@
 | natula | 自然 | nature |  | ok |
 | pija | 豚 | pig | 語幹が同じ: pijo | ok |
 | putana | 植物 | plant | 語幹が同じ: putano | ok |
-| lapata | ウサギ | rabbit |  | ok |
+| lapata | ウサギ/兎/うさぎ | rabbit |  | ok |
 | sika | 羊 | sheep | 語幹が同じ: sike | ok |
-| tikela | トラ | tiger |  | ok |
+| tikela | トラ/虎 | tiger |  | ok |
 | wupa | 木材 | wood |  | ok |
 | paseta | 野球 | baseball |  | ok |
 | pasaka | バスケットボール | basketball |  | ok |
@@ -114,21 +114,21 @@
 | konusa | コンサート | concert |  | ok |
 | juita | ギター | guitar |  | ok |
 | opa | 趣味 | hobby | 語幹が同じ: opi, opo | ok |
-| maka | 試合 | match |  | ok |
+| maka | 試合/勝負 | match |  | ok |
 | niana | ピアノ | piano |  | ok |
 | puma | プール | pool | 語幹が同じ: pumo | ok |
 | soma | 歌/曲 | song | 語幹が同じ: some, somi | ok |
 | tenisa | テニス | tennis |  | ok |
 | tikata | 切符/チケット/券 | ticket |  | ok |
-| toa | おもちゃ | toy |  | ok |
+| toa | おもちゃ/玩具 | toy |  | ok |
 | tupipa | 旅行/旅 | trip / journey |  | ok |
 | titea | ビデオ | video |  | ok |
 | pisika | 自転車 | bicycle / bike |  | ok |
-| pumita | 橋 | bridge |  | ok |
+| pumita | 橋/鉄橋 | bridge |  | ok |
 | nuila | 建物/ビル | building |  | ok |
 | puwa | バス | bus | 語幹が同じ: puwo | ok |
 | sima | 都市 | city | 語幹が同じ: sime, simo | ok |
-| koluma | 角 | corner |  | ok |
+| koluma | 角/隅/隅っこ | corner |  | ok |
 | mulita | フライト | flight |  | ok |
 | pupaka | 場所 | place / spot | 同じ英語の語: puto | ok |
 | palana | 飛行機 | plane / airplane |  | ok |
@@ -166,13 +166,13 @@
 | selina | 天井 | ceiling |  | ok |
 | sukita | 技術 | skill |  | ok |
 | tutasa | ごみ/ゴミ | trash |  | ok |
-| kalupa | カート | cart |  | ok |
+| kalupa | カート/トロッコ | cart |  | ok |
 | sama | 影 | shadow |  | ok |
-| kutopa | 押し入れ | closet |  | ok |
+| kutopa | 押し入れ/クローゼット | closet |  | ok |
 | pumapa | 枝 | branch |  | ok |
 | sekusa | 部門 | section |  | ok |
 | pukama | ホーム | platform |  | ok |
-| kaka | 洞窟 | cave | 語幹が同じ: kako | ok |
+| kaka | 洞窟/洞穴 | cave | 語幹が同じ: kako | ok |
 | itema | 品目 | item |  | ok |
 | tutuna | トーナメント | tournament |  | ok |
 | mitula | 真ん中 | middle |  | ok |
@@ -187,7 +187,7 @@
 | sasa | 日陰 | shade | 語幹が同じ: saso | ok |
 | pesupa | 祭り | festival |  | ok |
 | pilusa | 野原 | field |  | ok |
-| latepa | はしご | ladder |  | ok |
+| latepa | はしご/梯子 | ladder |  | ok |
 | anala | アパート | apartment |  | ok |
 | pelika | 値段/物価/価格 | price |  | ok |
 | kukuta | 文化 | culture |  | ok |
@@ -198,7 +198,7 @@
 | enuwa | 入り口 | entrance |  | ok |
 | akika | 事故 | accident |  | ok |
 | tuwina | 双子 | twin |  | ok |
-| kama | かご | cage |  | ok |
+| kama | かご/檻 | cage |  | ok |
 | siwa | 種 | seed | 語幹が同じ: siwo | ok |
 | kukaka | 勇気 | courage |  | ok |
 | itasa | 頭痛 | headache |  | ok |
@@ -212,32 +212,32 @@
 | soja | 仕事/職 | job |  | ok |
 | suwipa | セーター | sweater |  | ok |
 | kenepa | 世代 | generation |  | ok |
-| sunisa | 日光 | sunshine |  | ok |
+| sunisa | 日光/日なた | sunshine |  | ok |
 | kawa | 場合 | case / occasion |  | ok |
 | pakuka | 事実 | fact |  | ok |
 | kumipa | 気候 | climate |  | ok |
 | supata | 像 | statue |  | ok |
 | pikula | 数字 | figure |  | ok |
 | kaja | ガス | gas |  | ok |
-| sisala | はさみ | scissors |  | ok |
+| sisala | はさみ/ハサミ/鋏 | scissors |  | ok |
 | lima | リーグ | league | 語幹が同じ: limo | ok |
-| paja | なべ | pan |  | ok |
+| paja | なべ/鍋/フライパン | pan |  | ok |
 | sikuka | 看板 | sign | 語幹が同じ: sikuko | ok |
 | meoka | 市長 | mayor |  | ok |
 | nopa | メモ | note | 語幹が同じ: nopo | ok |
 | moteta | 模型 | model |  | ok |
 | koja | 原因 | cause | 同じ英語の語: koso | ok |
-| sulika | 神社 | shrine |  | ok |
-| tusata | ほこり | dust |  | ok |
-| kosupa | 海岸 | coast / beach |  | ok |
-| sopusa | はし | chopsticks |  | ok |
+| sulika | 神社/やしろ | shrine |  | ok |
+| tusata | ほこり/塵/ちり/埃 | dust |  | ok |
+| kosupa | 海岸/浜/浜辺/砂浜 | coast / beach |  | ok |
+| sopusa | はし/箸 | chopsticks |  | ok |
 | tita | ダイエット | diet | 語幹が同じ: tite, tito | ok |
 | tepala | 部署 | department |  | ok |
 | iwa | 幹線道路 | highway |  | ok |
 | talata | 伝統 | tradition |  | ok |
 | pakota | 工場 | factory |  | ok |
 | ika | 熱 | heat | 語幹が同じ: iko | ok |
-| temupa | 温度 | temperature |  | ok |
+| temupa | 温度/気温 | temperature |  | ok |
 | pema | 痛み | pain |  | ok |
 | lesuna | 休憩 | rest | 語幹が同じ: lesuno | ok |
 | pewa | 湾 | bay |  | ok |
@@ -254,7 +254,7 @@
 | kalika | 車庫 | garage |  | ok |
 | pukusa | 小銭入れ | purse |  | ok |
 | pejia | 期間 | period |  | ok |
-| waleka | 財布 | wallet |  | ok |
+| waleka | 財布/さいふ | wallet |  | ok |
 | pepela | 発熱 | fever |  | ok |
 | pulomisa | 約束 | promise | 語幹が同じ: pulomiso | ok |
 | nopela | 小説 | novel |  | ok |
@@ -269,19 +269,19 @@
 | otipa | 観衆/聴衆 | audience |  | ok |
 | lesola | リゾート | resort |  | ok |
 | oala | 賞 | award |  | ok |
-| lola | 役割/役 | role | 語幹が同じ: lole, lolo | ok |
+| lola | 役割/役/役目 | role | 語幹が同じ: lole, lolo | ok |
 | atama | 住所 | address |  | ok |
 | pusisa | 楽しみ | pleasure |  | ok |
 | koneta | 大陸 | continent |  | ok |
 | atena | 助言/忠告/アドバイス | advice |  | ok |
 | lesipa | レシピ | recipe |  | ok |
 | ijuta | 地震 | earthquake |  | ok |
-| ipeja | 天国 | heaven |  | ok |
+| ipeja | 天国/天 | heaven |  | ok |
 | teluma | ターミナル | terminal |  | ok |
 | lisepa | 免許 | license |  | ok |
 | wetipa | 結婚式 | wedding |  | ok |
 | ilapa | 健康 | health |  | ok |
-| lulisa | 賞品 | prize |  | ok |
+| lulisa | 賞品/懸賞 | prize |  | ok |
 | tipa | 涙 | tear | 語幹が同じ: tipe, tipo | ok |
 | kumoka | 作物 | crop |  | ok |
 | konipa | 便利 | convenience |  | ok |
@@ -294,31 +294,31 @@
 | puluso | 磨く | brush |  | ok |
 | kuko | 料理する | cook | 語幹が同じ: kuka, kuke | ok |
 | pulino | 持ってくる/もたらす | bring |  | ok |
-| olako | 保持する | hold |  | ok |
+| olako | 保持する/押さえる | hold |  | ok |
 | kuleno | 掃除する | clean | 語幹が同じ: kulene | ok |
 | puo | 買う | buy | 語幹が同じ: pue | ok |
 | tiwo | 描く | draw | 語幹が同じ: tiwa | ok |
 | tuluno | 曲がる | turn |  | ok |
-| liluno | 学ぶ/習う | learn |  | ok |
+| liluno | 学ぶ/習う/教わる | learn |  | ok |
 | sutuko | 勉強する | study |  | ok |
 | putako | 練習する | practice |  | ok |
 | enuso | 楽しむ | enjoy |  | ok |
 | nijo | 必要とする/要る | need / require |  | ok |
-| wuwo | 心配する | worry |  | ok |
-| suluto | 驚かせる | surprise |  | ok |
+| wuwo | 心配する/悩む | worry |  | ok |
+| suluto | 驚かせる/驚かす | surprise |  | ok |
 | sumilo | 微笑む | smile |  | ok |
 | anuso | 答える | answer / reply | 語幹が同じ: anusa; 同じ英語の語: lepaka | ok |
 | inupo | 招待する | invite | 語幹が同じ: inupa | ok |
 | mowo | 見せる | show |  | ok |
 | tanako | 感謝する | thank |  | ok |
 | pekomo | 成る | become |  | ok |
-| puimo | 建てる | build |  | ok |
+| puimo | 建てる/建つ | build |  | ok |
 | alimo | 到着する/着く | arrive |  | ok |
 | mujo | 動く | move |  | ok |
-| letulo | 戻る/帰る/返す | return |  | ok |
-| sipo | 輝く | shine | 語幹が同じ: sipa, sipe | ok |
+| letulo | 戻る/帰る/返す/返る | return |  | ok |
+| sipo | 輝く/照る/光る | shine | 語幹が同じ: sipa, sipe | ok |
 | konupo | 続ける/続く | continue |  | ok |
-| esako | 逃げる | escape |  | ok |
+| esako | 逃げる/抜け出す | escape |  | ok |
 | masuto | 習得する | master | 語幹が同じ: masuta | ok |
 | unuto | 狩る | hunt |  | ok |
 | pupeso | 押しつける | press |  | ok |
@@ -326,7 +326,7 @@
 | kanuko | 取り消す/中止する | cancel |  | ok |
 | pupo | 吹く | blow | 語幹が同じ: pupa, pupe | ok |
 | lelako | くつろぐ | relax |  | ok |
-| opepo | 提供する | offer |  | ok |
+| opepo | 提供する/供える | offer |  | ok |
 | kolepo | 集める | collect |  | ok |
 | ipo | 隠す | hide | 語幹が同じ: ipa, ipe | ok |
 | tukuso | 信頼する | trust | 語幹が同じ: tukusa | ok |
@@ -336,49 +336,49 @@
 | sutiso | 述べる | state |  | ok |
 | suko | 煮込む | stew | 語幹が同じ: suka, suke | ok |
 | atemo | 出席する | attend |  | ok |
-| amo | 嫌う | hate / dislike | 語幹が同じ: ama | ok |
-| limo | 昇る/上がる | rise | 語幹が同じ: lima | ok |
+| amo | 嫌う/憎む | hate / dislike | 語幹が同じ: ama | ok |
+| limo | 昇る/上がる/高まる | rise | 語幹が同じ: lima | ok |
 | akito | 行動する | act |  | ok |
 | jawo | 焼く | bake |  | ok |
 | sumo | 撃つ | shoot | 語幹が同じ: suma | ok |
 | wasupo | 無駄にする | waste | 語幹が同じ: wasupa | ok |
 | tupapo | 旅行する | travel |  | ok |
 | peluto | 演じる | perform |  | ok |
-| tuwiso | ひねる | twist |  | ok |
+| tuwiso | ひねる/ねじる/ねじれる | twist |  | ok |
 | polupo | 乗り込む | board | 語幹が同じ: polupa | ok |
 | kupato | 卒業する | graduate |  | ok |
 | souno | 聞こえる | sound | 語幹が同じ: souna | ok |
 | jejo | 確認する | check |  | ok |
 | putepo | 準備する | prepare |  | ok |
 | atuno | 助言する | advise |  | ok |
-| ano | 加える | add | 語幹が同じ: ana, ane | ok |
-| kulupo | 横切る/渡る | cross |  | ok |
+| ano | 加える/足す | add | 語幹が同じ: ana, ane | ok |
+| kulupo | 横切る/渡る/越す | cross |  | ok |
 | maluko | 印をつける | mark | 語幹が同じ: maluka | ok |
 | soluko | 解決する | solve |  | ok |
-| leto | 上げる | raise | 語幹が同じ: leta, lete, leti | ok |
-| miso | 恋しく思う | miss | 語幹が同じ: misa, misu | ok |
+| leto | 上げる/高める | raise | 語幹が同じ: leta, lete, leti | ok |
+| miso | 恋しく思う/懐かしむ | miss | 語幹が同じ: misa, misu | ok |
 | sumoko | 喫煙する | smoke | 語幹が同じ: sumoka | ok |
 | sikuko | 署名する | sign | 語幹が同じ: sikuka | ok |
 | lenuto | 貸す | lend |  | ok |
 | pimo | 合う | fit | 語幹が同じ: pima | ok |
-| selepo | 祝う | celebrate |  | ok |
+| selepo | 祝う | celebrate / congratulate |  | ok |
 | siwo | 元気づける | cheer | 語幹が同じ: siwa | ok |
-| pupuno | 燃える | burn |  | ok |
+| pupuno | 燃える/焦がす/燃やす | burn |  | ok |
 | putano | 植える | plant | 語幹が同じ: putana | ok |
-| kowo | 恐れる | fear | 語幹が同じ: kowa | ok |
+| kowo | 恐れる/怖がる | fear | 語幹が同じ: kowa | ok |
 | popo | 借りる | borrow / rent | 語幹が同じ: popa, pope; 同じ英語の語: lenala | ok |
-| poiwo | 沸かす/茹でる | boil |  | ok |
+| poiwo | 沸かす/茹でる/沸く | boil |  | ok |
 | kutito | 挨拶する | greet |  | ok |
 | kosuto | 費用がかかる | cost | 同じ英語の語: kosa | ok |
 | pikuso | 修理する | fix |  | ok |
-| polato | 折る | fold |  | ok |
+| polato | 折る/畳む | fold |  | ok |
 | tekolo | 飾る | decorate |  | ok |
 | leliso | 公開する | release |  | ok |
 | piso | 食物を与える | feed | 語幹が同じ: pisa | ok |
-| supulo | 広げる | spread |  | ok |
-| telipo | 配達する | deliver |  | ok |
+| supulo | 広げる/敷く/広まる | spread |  | ok |
+| telipo | 配達する/届ける | deliver |  | ok |
 | satilo | 盗む | steal |  | ok |
-| losupo | あぶる | roast |  | ok |
+| losupo | あぶる/炒る | roast |  | ok |
 
 ### adj（77語）
 
@@ -395,8 +395,8 @@
 | unupe | 空腹な | hungry |  | ok |
 | inape | 興味を持った | interested |  | ok |
 | lonele | 寂しい | lonely |  | ok |
-| mume | 幸運な | lucky |  | ok |
-| sulite | 眠い | sleepy |  | ok |
+| mume | 幸運な | lucky | 語幹が同じ: muma | ok |
+| sulite | 眠い/眠たい | sleepy |  | ok |
 | moke | 申し訳ない | sorry | 語幹が同じ: moka | ok |
 | sulupe | 驚いた/びっくりした | surprised |  | ok |
 | tiluse | 喉が渇いた | thirsty |  | ok |
@@ -410,9 +410,9 @@
 | ekepe | 高価な | expensive |  | ok |
 | pamuse | 有名な | famous |  | ok |
 | pupe | 自由な | free | 語幹が同じ: pupa, pupo | ok |
-| kulipe | 素晴らしい/すごい/すばらしい | great / wonderful |  | ok |
-| aluke | 硬い | hard | 語幹が同じ: aluka, aluki | ok |
-| jame | 遅れた | late | 同じ英語の語: leti | ok |
+| kulipe | 素晴らしい/すごい/すばらしい/凄い | great / wonderful |  | ok |
+| aluke | 硬い/堅い/固い | hard | 語幹が同じ: aluka, aluki | ok |
+| jame | 遅れた/遅刻した | late | 同じ英語の語: leti | ok |
 | apele | 開いた | open | 語幹が同じ: apelo | ok |
 | popule | 人気のある | popular |  | ok |
 | sutape | 奇妙な/変な | strange / odd / weird |  | ok |
@@ -421,7 +421,7 @@
 | telape | ひどい | terrible / awful |  | ok |
 | jowe | 若い | young |  | ok |
 | time | 深い | deep | 語幹が同じ: tima | ok |
-| ipe | 重い | heavy | 語幹が同じ: ipa, ipo | ok |
+| ipe | 重い/重たい | heavy | 語幹が同じ: ipa, ipo | ok |
 | ile | 高い | high | 語幹が同じ: ila, ili, ilo; 同じ英語の語: uji | ok |
 | lote | 長い | long | 語幹が同じ: lota, loto | ok |
 | loke | 低い | low | 語幹が同じ: loka, loko | ok |
@@ -432,7 +432,7 @@
 | kupine | 緑の | green |  | ok |
 | kewe | 黄色い | yellow |  | ok |
 | tine | きつい | tight | 語幹が同じ: tina | ok |
-| kuloke | 混雑した | crowded |  | ok |
+| kuloke | 混雑した/混んだ | crowded |  | ok |
 | totale | 全部の | total | 語幹が同じ: totala | ok |
 | opipe | 公式の | official |  | ok |
 | pamile | 見慣れた | familiar |  | ok |
@@ -440,7 +440,7 @@
 | sepele | 数個の | several |  | ok |
 | alite | 生きた | alive |  | ok |
 | ineke | 国際的な | international |  | ok |
-| nipe | 十分な | enough | 語幹が同じ: nipi, nipo | ok |
+| nipe | 十分な | enough | 語幹が同じ: nipa, nipi, nipo | ok |
 | pasike | 基本的な | basic |  | ok |
 | komate | 快適な | comfortable |  | ok |
 | poleke | 外国の | foreign |  | ok |
@@ -450,7 +450,7 @@
 | lokale | 地元の | local |  | ok |
 | ekate | 余分な | extra |  | ok |
 | kolete | 正しい | correct |  | ok |
-| apise | 欠席した | absent |  | ok |
+| apise | 欠席した/留守の | absent |  | ok |
 | masole | 主要な | major |  | ok |
 | ekike | 優れた | excellent |  | ok |
 | lape | 怠惰な | lazy / idle | 語幹が同じ: lapa, lapo | ok |
@@ -489,7 +489,7 @@
 | noati | この頃 | nowadays |  | ok |
 | lateli | かなり | rather / pretty / quite | 同じ英語の語: kupe | ok |
 | aluki | 一生懸命に | hard | 語幹が同じ: aluka, aluke | ok |
-| sutuli | まっすぐに | straight | 語幹が同じ: sutule | ok |
+| sutuli | まっすぐに/まっすぐ | straight | 語幹が同じ: sutule | ok |
 | jali | 遠くに | far | 語幹が同じ: jale | ok |
 | epepi | これまでに | ever |  | ok |
 | tapi | その時 | then | 語幹が同じ: tapa | ok |
@@ -541,12 +541,12 @@
 | jena | 円 | yen |  | ok |
 | penusa | 鉛筆 | pencil |  | ok |
 | peja | おなか/腹/お腹 | belly |  | ok |
-| enapa | 終わり | end | 同じ英語の語: pino | ok |
-| kanapa | 菓子 | candy / sweets |  | ok |
+| enapa | 終わり/最後 | end | 同じ英語の語: pino | ok |
+| kanapa | 菓子/お菓子/飴 | candy / sweets |  | ok |
 | kolata | 風邪 | cold | 同じ英語の語: kole | ok |
 | suluma | 肩 | shoulder |  | ok |
 | kanesa | 漢字 | kanji |  | ok |
-| kotuta | 金 | gold |  | ok |
+| kotuta | 金/黄金 | gold |  | ok |
 | upa | 髪 | hair | 語幹が同じ: upi, upo | ok |
 | mula | 毛 | fur |  | ok |
 | noluna | 北 | north |  | ok |
@@ -572,12 +572,12 @@
 | tupa | 歯 | tooth | 語幹が同じ: tupo | ok |
 | taluka | 話 | talk | 同じ英語の語: toko | ok |
 | alema | 半分 | half |  | ok |
-| toiwa | トイレ | toilet |  | ok |
+| toiwa | トイレ/便所 | toilet |  | ok |
 | penata | 弁当 | bento / lunch box |  | ok |
-| pukona | 前 | front |  | ok |
+| pukona | 前/正面 | front |  | ok |
 | ima | 耳 | ear | 語幹が同じ: ime, imo | ok |
-| sunena | お土産 | souvenir |  | ok |
-| kumama | 眼鏡 | glasses / spectacles |  | ok |
+| sunena | お土産/土産 | souvenir |  | ok |
+| kumama | 眼鏡/メガネ/めがね | glasses / spectacles |  | ok |
 | kinupa | 幼稚園 | kindergarten |  | ok |
 | sakila | スカート | skirt |  | ok |
 | anewa | ハンカチ | handkerchief |  | ok |
@@ -596,7 +596,7 @@
 | lipeta | 人生/一生 | lifetime |  | ok |
 | tutita | 糸 | thread |  | ok |
 | kunuma | 田舎 | countryside |  | ok |
-| liwa | 命 | life | 語幹が同じ: liwo | ok |
+| liwa | 命/暮らし | life | 語幹が同じ: liwo | ok |
 | nulina | 印刷 | print |  | ok |
 | lija | 嘘/うそ | lie | 語幹が同じ: lijo; 同じ英語の語: lalo | ok |
 | alawa | 腕 | arm |  | ok |
@@ -606,7 +606,7 @@
 | luna | 運 | luck / fortune |  | ok |
 | ekima | 運動 | exercise |  | ok |
 | kiputa | 贈り物/プレゼント | gift / present | 同じ英語の語: naua, naue | ok |
-| poma | お辞儀 | bow |  | ok |
+| poma | お辞儀 | bow | 同じ英語の語: pojo | ok |
 | sujupa | 表 | surface |  | ok |
 | onesa | 温泉 | onsen / hot spring |  | ok |
 | mitina | 会/会合 | meeting |  | ok |
@@ -614,15 +614,15 @@
 | sawa | 形 | shape |  | ok |
 | keta | 神 | god | 語幹が同じ: keto | ok |
 | tunupa | 雷 | thunder |  | ok |
-| sukana | 皮 | skin |  | ok |
+| sukana | 皮/皮膚/肌 | skin |  | ok |
 | suwuka | 代わり | substitute |  | ok |
 | imuka | 感想 | impression |  | ok |
-| patina | 我慢/忍耐 | patience |  | ok |
+| patina | 我慢/忍耐/辛抱 | patience |  | ok |
 | nola | 岸 | shore |  | ok |
 | wununa | 傷 | wound |  | ok |
 | muta | 気分/機嫌 | mood |  | ok |
 | pilipa | 気持ち/感じ/思い | feeling |  | ok |
-| momupa | 競争 | competition / race |  | ok |
+| momupa | 競争/競走 | competition / race |  | ok |
 | powa | 霧 | fog | 語幹が同じ: powo | ok |
 | lekota | 記録 | record |  | ok |
 | nepola | 近所/辺り | neighborhood |  | ok |
@@ -642,12 +642,12 @@
 | juala | 喧嘩 | quarrel |  | ok |
 | sitesa | 見物 | sightseeing |  | ok |
 | nula | 劇 | play | 同じ英語の語: puleo | ok |
-| lekupa | 後悔 | regret |  | ok |
+| lekupa | 後悔 | regret | 同じ英語の語: likulo | ok |
 | atowa | 広告 | advertisement / ad |  | ok |
 | konaka | 工事 | construction |  | ok |
 | tumaka | 交通 | traffic |  | ok |
 | poteka | 粉 | powder |  | ok |
-| pisuta | ごちそう | feast |  | ok |
+| pisuta | ごちそう/ご馳走 | feast |  | ok |
 | sulola | 坂 | slope |  | ok |
 | komota | 作文 | composition / essay |  | ok |
 | ajuna | 賛成 | agreement |  | ok |
@@ -655,7 +655,7 @@
 | mateka | 材料 | material |  | ok |
 | wita | 残念 | pity | 語幹が同じ: wite | ok |
 | tika | 死 | death | 語幹が同じ: tike, tiko | ok |
-| poja | 詩 | poem / poetry |  | ok |
+| poja | 詩 | poem / poetry | 語幹が同じ: pojo | ok |
 | selema | 式 | ceremony |  | ok |
 | towa | 舌 | tongue |  | ok |
 | unama | 下着 | underwear |  | ok |
@@ -683,40 +683,40 @@
 | konoma | 相談 | consultation |  | ok |
 | utuwa | 外 | outside |  | ok |
 | loma | 損 | loss | 語幹が同じ: lomo | ok |
-| nata | 田 | paddy |  | ok |
+| nata | 田/田んぼ/田圃 | paddy |  | ok |
 | kimuma | 体操 | gymnastics |  | ok |
 | tatapa | 畳 | tatami |  | ok |
 | selula | 棚 | shelf |  | ok |
 | tala | 谷 | valley | 語幹が同じ: talo | ok |
 | punuwa | 束 | bundle |  | ok |
 | liluta | 誕生日 | birthday |  | ok |
-| tukepa | 箪笥 | dresser |  | ok |
+| tukepa | 箪笥/タンス/たんす | dresser |  | ok |
 | minisa | 大臣 | minister |  | ok |
 | tipeka | 違い | difference |  | ok |
-| kosana | 注意 | caution |  | ok |
+| kosana | 注意 | caution / attention |  | ok |
 | iwuma | 注射 | injection |  | ok |
 | sapipa | 貯金 | savings |  | ok |
 | pikopa | 漬物 | pickles |  | ok |
 | seija | 土 | soil |  | ok |
 | kutena | 粒 | grain |  | ok |
-| nela | 爪 | nail |  | ok |
+| nela | 爪/釘/くぎ | nail |  | ok |
 | ituja | 積もり | intention |  | ok |
 | ilowa | 鉄 | iron |  | ok |
 | leluwa | 鉄道 | railway |  | ok |
 | temeta | 寺 | temple |  | ok |
 | eluna | 年寄り | elderly | 語幹が同じ: elune | ok |
 | kukola | 戸棚 | cupboard |  | ok |
-| laneta | 土地 | land |  | ok |
-| tima | 泥棒 | thief / burglar | 語幹が同じ: time | ok |
+| laneta | 土地/陸 | land |  | ok |
+| tima | 泥棒/盗人 | thief / burglar | 語幹が同じ: time | ok |
 | komema | 仲間 | companion |  | ok |
-| lenuma | 長さ | length |  | ok |
+| lenuma | 長さ/丈 | length |  | ok |
 | jiaka | 斜め | diagonal |  | ok |
 | wapa | 波 | wave | 語幹が同じ: wapo; 同じ英語の語: seko | ok |
 | seputa | 匂い/香り | scent |  | ok |
-| tiena | 日記 | diary |  | ok |
+| tiena | 日記/日誌 | diary |  | ok |
 | lukapa | 荷物 | luggage / baggage |  | ok |
 | amima | 入学 | admission |  | ok |
-| lusa | 根 | root | 語幹が同じ: luse, luso | ok |
+| lusa | 根/根元 | root | 語幹が同じ: luse, luso | ok |
 | wesa | 願い | wish | 語幹が同じ: weso | ok |
 | tukota | 喉 | throat |  | ok |
 | talina | 飲み物/飲料 | drink | 同じ英語の語: liko | ok |
@@ -724,10 +724,10 @@
 | keika | 乗り物 | vehicle |  | ok |
 | isa | 灰 | ash | 語幹が同じ: ise, isi | ok |
 | kunala | 墓 | grave |  | ok |
-| posusa | 葉書 | postcard |  | ok |
+| posusa | 葉書/はがき/ハガキ | postcard |  | ok |
 | ajela | 拍手 | applause |  | ok |
-| pekina | 初め | beginning |  | ok |
-| puwawa | 旗 | flag |  | ok |
+| pekina | 初め/最初 | beginning |  | ok |
+| puwawa | 旗/国旗 | flag |  | ok |
 | papupa | 畑/農場 | farm |  | ok |
 | tisoka | 発見 | discovery |  | ok |
 | anija | 発表 | announcement |  | ok |
@@ -736,13 +736,13 @@
 | wipa | 幅 | width | 語幹が同じ: wipo | ok |
 | wutupa | 林 | woods |  | ok |
 | nitupa | 針 | needle |  | ok |
-| wula | 馬鹿 | fool / idiot |  | ok |
+| wula | 馬鹿/ばか/バカ | fool / idiot |  | ok |
 | tumoa | 引き出し | drawer |  | ok |
-| pilela | 髭 | beard |  | ok |
+| pilela | 髭/ひげ | beard |  | ok |
 | nila | 膝 | knee |  | ok |
 | lasula | 暇 | leisure |  | ok |
 | lutula | 紐 | string |  | ok |
-| saluna | 一覧表 | chart |  | ok |
+| saluna | 一覧表/リスト | chart / list |  | ok |
 | kopena | 表紙 | cover | 同じ英語の語: pulo | ok |
 | letuta | 評判 | reputation |  | ok |
 | tetima | 昼間 | daytime |  | ok |
@@ -752,14 +752,14 @@
 | kilota | 服装 | clothing |  | ok |
 | saja | 袋 | sack |  | ok |
 | jita | 蓋 | lid |  | ok |
-| putuja | 布団 | futon |  | ok |
-| peneka | 塀 | fence |  | ok |
+| putuja | 布団/ふとん | futon |  | ok |
+| peneka | 塀/柵 | fence |  | ok |
 | lepaka | 返事/返信 | reply / response | 同じ英語の語: anuso | ok |
 | punoka | 放送 | broadcast |  | ok |
 | nuta | 仏 | buddha |  | ok |
-| setika | 棒 | stick / pole |  | ok |
-| jila | 枕 | pillow |  | ok |
-| misupa | 間違い/誤り/ミス | mistake / error |  | ok |
+| setika | 棒/竿/杖 | stick / pole |  | ok |
+| jila | 枕/まくら | pillow |  | ok |
+| misupa | 間違い/誤り/ミス/過ち | mistake / error |  | ok |
 | tina | 松 | pine | 語幹が同じ: tine | ok |
 | imina | 真似 | imitation |  | ok |
 | mina | 豆 | bean | 語幹が同じ: mino | ok |
@@ -770,7 +770,7 @@
 | wima | 麦 | wheat |  | ok |
 | wasupa | 無駄 | waste | 語幹が同じ: wasupo | ok |
 | sesuwa | 胸 | chest |  | ok |
-| juta | 芽 | bud |  | ok |
+| juta | 芽/つぼみ/蕾 | bud |  | ok |
 | nuesa | 迷惑 | nuisance |  | ok |
 | mulupa | 面倒 | trouble |  | ok |
 | pujaja | 毛布 | blanket |  | ok |
@@ -786,12 +786,12 @@
 | kolisa | 廊下 | corridor / hallway |  | ok |
 | kotoka | 綿 | cotton |  | ok |
 | lajea | 割合 | ratio / rate |  | ok |
-| ijaka | インク | ink |  | ok |
+| ijaka | インク/墨 | ink |  | ok |
 | lulama | グラム | gram |  | ok |
 | lupeka | ゴム | rubber |  | ok |
 | senipa | センチ | centimeter |  | ok |
 | topaka | タバコ/たばこ/煙草 | tobacco / cigarette |  | ok |
-| lela | ベル | bell | 語幹が同じ: lelo | ok |
+| lela | ベル/鐘/鈴 | bell | 語幹が同じ: lelo | ok |
 | pumoma | ボタン | button |  | ok |
 | metela | メートル | meter |  | ok |
 | anuta | 握手 | handshake |  | ok |
@@ -803,11 +803,11 @@
 | unea | 家庭 | household |  | ok |
 | kokula | 完成 | completion |  | ok |
 | memola | 記念 | memorial |  | ok |
-| oka | 希望/期待/望み | hope | 語幹が同じ: oko; 同じ英語の語: opo | ok |
+| oka | 希望/期待/望み | hope | 語幹が同じ: oke, oko; 同じ英語の語: opo | ok |
 | kupika | 協力 | cooperation |  | ok |
-| tiseta | 距離 | distance |  | ok |
+| tiseta | 距離/遠く | distance |  | ok |
 | ojosa | 逆 | opposite |  | ok |
-| tesita | 決定 | decision |  | ok |
+| tesita | 決定/決断 | decision |  | ok |
 | polosa | 欠点 | fault |  | ok |
 | ojina | 幸福 | happiness |  | ok |
 | pujiwa | 故障 | breakdown |  | ok |
@@ -844,7 +844,7 @@
 | sija | 罪 | sin | 語幹が同じ: sije, sijo | ok |
 | tekila | 程度 | degree / extent |  | ok |
 | pituka | 特徴 | feature / characteristic |  | ok |
-| ejola | 努力 | effort |  | ok |
+| ejola | 努力/苦心 | effort |  | ok |
 | kojuja | 内容 | content |  | ok |
 | popala | 人気 | popularity |  | ok |
 | jula | 燃料 | fuel |  | ok |
@@ -856,9 +856,9 @@
 | ujua | 平等 | equality |  | ok |
 | ameka | 不安 | anxiety |  | ok |
 | tasa | 変化/変更 | change | 語幹が同じ: taso | ok |
-| tilema | 方向 | direction |  | ok |
-| kamana | 命令 | command | 同じ英語の語: olo | ok |
-| puwupa | 目的 | purpose / aim | 同じ英語の語: emo | ok |
+| tilema | 方向/向き | direction |  | ok |
+| kamana | 命令/号令 | command | 同じ英語の語: olo | ok |
+| puwupa | 目的/狙い/目当て | purpose / aim | 同じ英語の語: emo | ok |
 | ewasa | 予想 | expectation |  | ok |
 | pasopa | 流行 | fashion |  | ok |
 | amaja | 量 | amount / quantity |  | ok |
@@ -878,55 +878,55 @@
 | topo | する | do | 語幹が同じ: topa | ok |
 | enato | 入る | enter |  | ok |
 | lesuno | 休む | rest | 語幹が同じ: lesuna | ok |
-| womo | 暖める | warm | 語幹が同じ: woma, wome | ok |
+| womo | 暖める/温める/暖まる | warm | 語幹が同じ: woma, wome | ok |
 | amuto | 扱う | handle / treat |  | ok |
-| katelo | 集まる/集う | gather |  | ok |
-| apomo | 謝る | apologize |  | ok |
-| ekaso | 表す | express |  | ok |
+| katelo | 集まる/集う/揃う | gather |  | ok |
+| apomo | 謝る/詫びる | apologize |  | ok |
+| ekaso | 表す/言い表す | express |  | ok |
 | komuko | 合わせる | combine |  | ok |
 | paniko | 慌てる | panic |  | ok |
 | ulo | 急ぐ | hurry | 語幹が同じ: ula | ok |
 | aso | 痛む | ache | 語幹が同じ: asa | ok |
 | inaso | 入れる | insert |  | ok |
-| pulomo | 浮かぶ | float |  | ok |
+| pulomo | 浮かぶ/浮かべる/浮く | float |  | ok |
 | kopo | 写す | copy | 語幹が同じ: kopa | ok |
 | saso | 追う/追いかける | chase | 語幹が同じ: sasa | ok |
 | telo | 遅れる | delay | 語幹が同じ: tela, teli | ok |
 | wapo | 起こす | wake | 語幹が同じ: wapa | ok |
 | lekalo | 思い出す | recall |  | ok |
-| teseno | 降りる | descend / get off |  | ok |
-| awo | 掛ける | hang | 語幹が同じ: awa | ok |
-| sulono | 囲む | surround |  | ok |
+| teseno | 降りる/下りる | descend / get off |  | ok |
+| awo | 掛ける/吊る/吊るす/ぶら下げる | hang | 語幹が同じ: awa | ok |
+| sulono | 囲む/囲う | surround |  | ok |
 | tito | 片付ける | tidy | 語幹が同じ: tita, tite | ok |
-| lino | 傾く | lean | 語幹が同じ: lina | ok |
-| piwo | 噛む | bite | 語幹が同じ: piwa | ok |
+| lino | 傾く/もたれる | lean | 語幹が同じ: lina | ok |
+| piwo | 噛む/かじる/くわえる | bite | 語幹が同じ: piwa | ok |
 | kometo | 通う | commute |  | ok |
-| witelo | 枯れる | wither |  | ok |
-| tulaio | 乾かす | dry | 語幹が同じ: tulaie | ok |
-| panaso | 消える | vanish / disappear |  | ok |
+| witelo | 枯れる/しぼむ | wither |  | ok |
+| tulaio | 乾かす/干す | dry | 語幹が同じ: tulaie | ok |
+| panaso | 消える/無くなる | vanish / disappear |  | ok |
 | loko | 腐る | rot | 語幹が同じ: loka, loke | ok |
-| kolamo | 崩れる | collapse |  | ok |
+| kolamo | 崩れる/つぶれる | collapse |  | ok |
 | tisuto | 配る | distribute |  | ok |
 | lepito | 繰り返す | repeat |  | ok |
 | sukelo | 苦しむ | suffer |  | ok |
 | elalo | 消す | erase |  | ok |
-| pukiso | 凍る | freeze |  | ok |
-| lupo | 擦る | rub | 語幹が同じ: lupa | ok |
+| pukiso | 凍る/凍える | freeze |  | ok |
+| lupo | 擦る/もむ | rub | 語幹が同じ: lupa | ok |
 | lepuso | 断る | refuse |  | ok |
 | kilo | 殺す | kill | 語幹が同じ: kila, kile, kili | ok |
 | putumo | 咲く/開花する | bloom |  | ok |
-| suno | 叫ぶ | shout / scream | 語幹が同じ: suna, suni; 同じ英語の語: mukuna | ok |
+| suno | 叫ぶ/怒鳴る | shout / scream | 語幹が同じ: suna, suni; 同じ英語の語: mukuna | ok |
 | lolo | 下げる | lower | 語幹が同じ: lola, lole | ok |
-| sukapo | 刺す | stab |  | ok |
+| sukapo | 刺す/刺さる | stab |  | ok |
 | sukoto | 叱る | scold |  | ok |
-| sinuto | 沈む | sink |  | ok |
-| tilo | 縛る | tie | 語幹が同じ: tila | ok |
-| titeno | 締める | tighten |  | ok |
+| sinuto | 沈む/沈める | sink |  | ok |
+| tilo | 縛る/くくる/結う/結わえる | tie | 語幹が同じ: tila | ok |
+| titeno | 締める/締まる | tighten |  | ok |
 | sato | 喋る | chat | 語幹が同じ: sata, sati | ok |
 | iniko | 知らせる | inform |  | ok |
 | okuso | 調べる | examine | 語幹が同じ: okusa | ok |
 | inolo | 吸う | inhale |  | ok |
-| atapo | 進む | advance |  | ok |
+| atapo | 進む/進める | advance |  | ok |
 | lekopo | 勧める | recommend |  | ok |
 | tisako | 捨てる | discard |  | ok |
 | sulako | 滑る | slip |  | ok |
@@ -934,18 +934,18 @@
 | topulo | 倒す | topple |  | ok |
 | konato | 確かめる | confirm |  | ok |
 | noko | 叩く/たたく | knock | 語幹が同じ: noka, noki | ok |
-| akamo | 溜まる | accumulate |  | ok |
+| akamo | 溜まる/積もる/溜める | accumulate |  | ok |
 | supiko | 足りる | suffice |  | ok |
-| tesapo | 騙す/だます | deceive |  | ok |
+| tesapo | 騙す/だます/ごまかす | deceive |  | ok |
 | apuwo | 近付く/近づく | approach |  | ok |
 | tipelo | 違う | differ |  | ok |
-| sakato | 散る | scatter |  | ok |
+| sakato | 散る/散らかす/散らかる/散らす/散らばる | scatter |  | ok |
 | kutapo | 掴む/つかむ | grab |  | ok |
-| atoso | 付ける/つける | attach |  | ok |
+| atoso | 付ける/つける/くっつける | attach |  | ok |
 | koneko | 伝える | convey |  | ok |
 | lato | 包む | wrap | 語幹が同じ: lata | ok |
-| konimo | 繋ぐ/つなぐ | connect |  | ok |
-| pijo | 積む | pile | 語幹が同じ: pija | ok |
+| konimo | 繋ぐ/つなぐ/繋がる/つながる | connect |  | ok |
+| pijo | 積む/盛る | pile | 語幹が同じ: pija | ok |
 | papo | 詰める | pack | 語幹が同じ: papa, pape | ok |
 | akojo | 連れる | accompany |  | ok |
 | ilumo | 照らす | illuminate |  | ok |
@@ -957,12 +957,12 @@
 | puwo | 流れる | flow | 語幹が同じ: puwa | ok |
 | kuo | 並ぶ | queue | 語幹が同じ: kue | ok |
 | apano | 並べる | arrange |  | ok |
-| lijo | 鳴る | ring | 語幹が同じ: lija; 同じ英語の語: lina | ok |
+| lijo | 鳴る/鳴らす | ring | 語幹が同じ: lija; 同じ英語の語: lina | ok |
 | kupipo | 握る/握り締める | grip |  | ok |
 | suso | 縫う | sew | 語幹が同じ: susa, suse | ok |
 | unapo | 脱ぐ | undress |  | ok |
 | penuko | 塗る | paint |  | ok |
-| lemeno | 残る | remain |  | ok |
+| lemeno | 残る/余る | remain |  | ok |
 | lomo | 乗せる | load | 語幹が同じ: loma | ok |
 | ekeko | 延ばす/伸ばす | extend |  | ok |
 | situlo | 延びる | stretch |  | ok |
@@ -972,30 +972,30 @@
 | lemoto | 外す | remove |  | ok |
 | sepalo | 離す | separate |  | ok |
 | lelomo | 引っ越す | relocate |  | ok |
-| sijo | 冷やす | chill | 語幹が同じ: sija, sije | ok |
-| ipuko | 増える | increase |  | ok |
+| sijo | 冷やす/冷える/冷ます/冷める | chill | 語幹が同じ: sija, sije | ok |
+| ipuko | 増える/増やす | increase |  | ok |
 | wipo | 拭く | wipe | 語幹が同じ: wipa | ok |
 | pilepo | 防ぐ | prevent |  | ok |
 | satepo | 踏む | step |  | ok |
 | tekupo | 減る | decrease |  | ok |
 | peleso | 褒める | praise |  | ok |
 | tiko | 掘る | dig | 語幹が同じ: tika, tike | ok |
-| lono | 巻く | roll | 語幹が同じ: lone | ok |
+| lono | 巻く/転がす/転がる/転げる/丸める | roll | 語幹が同じ: lone | ok |
 | peneto | 曲げる | bend |  | ok |
-| mikupo | 混ぜる | mix |  | ok |
+| mikupo | 混ぜる/混ざる/交ざる | mix |  | ok |
 | sumaso | 纏める | summarize |  | ok |
 | esiso | 迷う | hesitate |  | ok |
 | lotato | 回す | rotate |  | ok |
 | imo | 向かう | head | 語幹が同じ: ima, ime; 同じ英語の語: ita | ok |
 | weluko | 迎える | welcome |  | ok |
-| milo | 剥く | peel | 語幹が同じ: mila | ok |
+| milo | 剥く/むく/剥げる | peel | 語幹が同じ: mila | ok |
 | tileko | 向ける | direct |  | ok |
 | nopo | 結ぶ | knot | 語幹が同じ: nopa | ok |
-| lako | 漏れる | leak | 語幹が同じ: laka | ok |
+| lako | 漏れる/漏らす | leak | 語幹が同じ: laka | ok |
 | emuko | 雇う | employ / hire |  | ok |
-| tipo | 破る | tear | 語幹が同じ: tipa, tipe | ok |
+| tipo | 破る/裂く/裂ける/破く | tear | 語幹が同じ: tipa, tipe | ok |
 | seso | 止む | cease | 語幹が同じ: sesa, sese | ok |
-| kuino | 辞める | quit / resign |  | ok |
+| kuino | 辞める/辞職する/退職する | quit / resign |  | ok |
 | ajio | 避ける | avoid |  | ok |
 | tuto | 汚す | dirty | 語幹が同じ: tuta, tute | ok |
 | lemao | 喜ぶ | rejoice |  | ok |
@@ -1023,12 +1023,12 @@
 | kulose | 近い | close | 語幹が同じ: kulosa, kuloso | ok |
 | jale | 遠い | far / remote / distant | 語幹が同じ: jali | ok |
 | kupape | ありがたい | grateful |  | ok |
-| piete | 美しい | beautiful / handsome |  | ok |
+| piete | 美しい/奇麗な | beautiful / handsome |  | ok |
 | enope | 羨ましい | envious |  | ok |
 | kenume | おとなしい | gentle / docile |  | ok |
 | ite | 痒い | itchy | 語幹が同じ: ita, ito | ok |
 | supipe | 辛い | spicy |  | ok |
-| pitipe | かわいそうな | pitiful / poor | 同じ英語の語: pue | ok |
+| pitipe | かわいそうな/可哀相な | pitiful / poor | 同じ英語の語: pue | ok |
 | sutete | 厳しい/厳格な | strict / tough / severe |  | ok |
 | sumepe | 臭い | smelly |  | ok |
 | pupuse | 悔しい | frustrated |  | ok |
@@ -1038,14 +1038,14 @@
 | salute | 鋭い | sharp |  | ok |
 | sute | ずるい | sly | 語幹が同じ: suta, suti | ok |
 | palese | 大切な | precious |  | ok |
-| pupate | 平らな | flat |  | ok |
+| pupate | 平らな/平たい | flat |  | ok |
 | alose | つらい | harsh |  | ok |
 | pitele | 苦い | bitter |  | ok |
-| lipele | 賑やかな | lively |  | ok |
+| lipele | 賑やかな/にぎやかな | lively |  | ok |
 | lukie | ぬるい | lukewarm |  | ok |
-| enite | 熱心な | enthusiastic |  | ok |
+| enite | 熱心な | enthusiastic / eager / keen |  | ok |
 | inone | 激しい | intense |  | ok |
-| emuwe | 恥ずかしい | embarrassed |  | ok |
+| emuwe | 恥ずかしい | embarrassed / ashamed |  | ok |
 | nakete | 裸の | naked |  | ok |
 | misute | 不思議な | mysterious |  | ok |
 | pake | 太った | fat | 語幹が同じ: paka, pako | ok |
@@ -1057,8 +1057,8 @@
 | putise | 愉快な | pleasant |  | ok |
 | luse | 緩い | loose | 語幹が同じ: lusa, luso | ok |
 | tupune | 酔った | drunk |  | ok |
-| lule | 乱暴な | rough | 語幹が同じ: lula | ok |
-| supute | 立派な | splendid |  | ok |
+| lule | 乱暴な/荒い | rough | 語幹が同じ: lula | ok |
+| supute | 立派な/見事な | splendid |  | ok |
 | seluke | わがままな | selfish |  | ok |
 | suleke | わずかな | slight |  | ok |
 | elake | 上品な | elegant |  | ok |
@@ -1082,7 +1082,7 @@
 | pilumi | しっかり | firmly |  | ok |
 | komuti | すっかり/まったく | completely / altogether / fully / thoroughly |  | ok |
 | puloki | 多分/たぶん/おそらく | probably / perhaps |  | ok |
-| luwi | だいたい/およそ/約 | roughly / approximately |  | ok |
+| luwi | だいたい/およそ/約 | roughly / approximately | 語幹が同じ: luwa | ok |
 | kulapi | だんだん | gradually |  | ok |
 | pulipi | ちゃんと | properly |  | ok |
 | mituwi | 途中 | midway |  | ok |
@@ -1091,7 +1091,7 @@
 | pusi | 初めて/まず | first | 語幹が同じ: pusa, puse, puso | ok |
 | ekisi | 非常に | extremely |  | ok |
 | pakuli | ぼんやり | vaguely |  | ok |
-| enuti | 全く | entirely |  | ok |
+| enuti | 全く | entirely | 語幹が同じ: enuta | ok |
 | epani | やがて | eventually |  | ok |
 | elesi | よそ | elsewhere |  | ok |
 | teliti | わざわざ | deliberately |  | ok |
@@ -1107,7 +1107,7 @@
 |---|---|---|---|---|
 | alutipa | 人工知能 | ai / artificial intelligence |  | ok |
 | netuwa | ネットワーク | network / net | 同じ英語の語: nena | ok |
-| sumawa | スマートフォン/携帯電話/携帯 | smartphone / smart phone / phone | 同じ英語の語: pono, tela | ok |
+| sumawa | スマートフォン/携帯電話/携帯/スマホ | smartphone / smart phone / phone | 同じ英語の語: pono, tela | ok |
 | pasiwa | パスワード | password |  | ok |
 | senasa | センサー | sensor |  | ok |
 | puwoja | プログラム/番組 | program | 同じ英語の語: pupoko | ok |
@@ -1134,9 +1134,9 @@
 |---|---|---|---|---|
 | onapi | オンラインで | online |  | ok |
 
-## Antigravity の追加語（dictionary/anti_additions.csv）（1673語）
+## Antigravity の追加語（dictionary/anti_additions.csv）（1723語）
 
-### noun（1018語）
+### noun（1051語）
 
 | Logi | 日本語 | 英語 | 手がかり | 状況 |
 |---|---|---|---|---|
@@ -1147,7 +1147,7 @@
 | malapa | 玉 | marble / bead |  | ok |
 | oleja | 注文 | order | 同じ英語の語: olo | ok |
 | kikua | 酒 | liquor / sake / alcohol |  | ok |
-| lokoma | 汽車 | locomotive |  | ok |
+| lokoma | 汽車/機関車 | locomotive |  | ok |
 | kueja | 案内 | guidance |  | ok |
 | telewa | 電報 | telegram |  | ok |
 | posota | 格好 | style |  | ok |
@@ -1171,11 +1171,11 @@
 | losuta | 遠慮 | restraint / modesty / reserve |  | ok |
 | kusoma | 下駄 | clogs / clog |  | ok Claude【任意】見出し語は単数 clog が自然（clogs は別名に） |
 | wonuja | 承知 | consent / assent |  | ok |
-| wateta | 水道 | waterworks / plumbing / tap / faucet |  | ok Claude【任意】waterworks はまれ。水道 = tap/water supply。見出し語は tap が自然 |
+| wateta | 水道/蛇口 | waterworks / plumbing / tap / faucet |  | ok Claude【任意】waterworks はまれ。水道 = tap/water supply。見出し語は tap が自然 |
 | tuneta | 性質 | trait / property / quality |  | ok |
 | omoma | ついで | opportunity |  | ok Claude【任意】ついで = incidentally/occasion。opportunity は tana（チャンス）と近い |
 | monosa | 梅雨 | monsoon |  | ok Claude【任意】梅雨 = rainy season。monsoon はより広い意味 |
-| peloma | 得/利益 | profit / gain / benefit / advantage |  | ok |
+| peloma | 得/利益/儲け | profit / gain / benefit / advantage | 同じ英語の語: ojopo | ok |
 | aseja | 上り | ascent / uphill |  | ok |
 | sulaja | 周り | surroundings / perimeter / circumference |  | ok |
 | powula | 乗車 | boarding |  | ok |
@@ -1190,9 +1190,9 @@
 | tujuka | 亀 | turtle / tortoise |  | ok |
 | kusawa | 蟹 | crab |  | ok |
 | salima | 蝦 | shrimp / prawn / lobster |  | ok Claude【任意】lobster（伊勢海老）は別の語。別名から外す |
-| okiwa | 蛸 | octopus |  | ok |
+| okiwa | 蛸/タコ | octopus |  | ok |
 | sujia | 烏賊 | squid / cuttlefish |  | ok |
-| selapa | 貝 | shellfish / clam / seashell |  | ok |
+| selapa | 貝/ハマグリ | shellfish / clam / seashell |  | ok |
 | kapuna | 鯉 | carp |  | ok |
 | kilula | 金魚 | goldfish |  | ok |
 | sapala | 雀 | sparrow |  | ok |
@@ -1200,21 +1200,21 @@
 | wulala | 鶴 | crane |  | ok |
 | nutela | 蝶 | butterfly |  | ok |
 | mosuma | 蚊 | mosquito |  | ok |
-| sotuma | 苺 | strawberry |  | ok |
-| julawa | 葡萄 | grape / grapes |  | ok |
+| sotuma | 苺/いちご/イチゴ | strawberry |  | ok |
+| julawa | 葡萄/ぶどう/ブドウ | grape / grapes |  | ok |
 | pekuma | 柿 | persimmon |  | ok |
 | julula | 梅 | plum / apricot |  | ok Claude【任意】梅 は ume/Japanese apricot。plum（李）と apricot（杏）は別の果物で、どちらも近似 |
-| watila | 西瓜 | watermelon |  | ok |
+| watila | 西瓜/スイカ/すいか | watermelon |  | ok |
 | lemona | レモン | lemon |  | ok |
 | panama | バナナ | banana |  | ok |
-| katota | 人参 | carrot |  | ok |
+| katota | 人参/にんじん/ニンジン | carrot |  | ok |
 | latika | 大根 | radish |  | ok |
 | kapama | キャベツ | cabbage |  | ok |
-| tukala | 葱 | scallion / leek / onion |  | ok Claude【任意】onion は 玉ねぎ（別の語）。別名から外す |
+| tukala | 葱/玉ねぎ/ねぎ/タマネギ | scallion / leek / onion |  | ok Claude【任意】onion は 玉ねぎ（別の語）。別名から外す |
 | musula | 茸 | mushroom / fungus |  | ok |
-| umona | 饂飩 | udon / noodle |  | ok Claude【任意】noodle は 麺 全般。別名から外す |
+| umona | 饂飩/うどん/麺 | udon / noodle |  | ok Claude【任意】noodle は 麺 全般。別名から外す |
 | sokola | チョコレート | chocolate |  | ok |
-| nisuka | ビスケット/クッキー | biscuit / cookie / cracker |  | ok |
+| nisuka | ビスケット/クッキー/煎餅 | biscuit / cookie / cracker |  | ok |
 | muima | ジュース | juice |  | ok |
 | pinaka | 酢 | vinegar |  | ok |
 | silisa | 菊 | chrysanthemum |  | ok |
@@ -1227,20 +1227,20 @@
 | ojuka | 沖 | offshore / offing |  | ok Claude【任意】offshore は形容詞・副詞が主で、名詞の offing はまれ。置き換えるなら open sea（2語）しかなく、現状維持でもよい |
 | lenopa | 虹 | rainbow |  | ok |
 | lulona | 霜 | frost |  | ok |
-| tusopa | 雫 | droplet |  | ok |
+| tusopa | 雫/滴/しずく | droplet |  | ok |
 | pipuwa | 泡 | bubble / foam / froth |  | ok |
 | susiwa | 湯気 | steam / vapor |  | ok |
 | jusuna | 津波 | tsunami |  | ok |
 | luluja | 洪水 | flood / deluge |  | ok |
 | tisasa | 災害 | disaster / calamity / catastrophe |  | ok |
-| tolusa | 公害 | pollution / contamination |  | ok |
+| tolusa | 公害/汚染 | pollution / contamination |  | ok |
 | kopila | 銅 | copper / bronze |  | ok |
 | mineka | 鉱物 | mineral / ore |  | ok |
-| jolea | 額 | forehead / brow |  | ok |
+| jolea | 額/おでこ | forehead / brow |  | ok |
 | patoka | 尻 | buttocks / hip |  | ok Claude【任意】hip は 腰。別名から外す |
-| linuka | 皺 | wrinkle / crease |  | ok |
+| linuka | 皺/しわ | wrinkle / crease |  | ok |
 | salopa | 唾 | saliva / spit |  | ok |
-| sinita | 嚔 | sneeze |  | ok |
+| sinita | 嚔/くしゃみ | sneeze |  | ok |
 | ikeka | しゃっくり | hiccup |  | ok |
 | tisipa | 目眩 | dizziness / vertigo |  | ok |
 | tiuwa | 下痢 | diarrhea |  | ok |
@@ -1248,7 +1248,7 @@
 | nelepa | 神経 | nerve |  | ok |
 | tikosa | 消化 | digestion |  | ok |
 | eseta | 食欲 | appetite |  | ok |
-| papika | 疲労 | fatigue / exhaustion / weariness |  | ok |
+| papika | 疲労/疲れ | fatigue / exhaustion / weariness |  | ok |
 | ikisa | 衛生 | hygiene / sanitation |  | ok |
 | tinina | 消毒 | disinfection / sterilization |  | ok |
 | pumewa | 予防 | prevention / precaution |  | ok |
@@ -1256,26 +1256,26 @@
 | osewa | 入院 | hospitalization |  | ok |
 | timala | 退院 | discharge |  | ok Claude【任意】discharge は多義（放電など）。退院 の意味では hospital discharge。現状維持でもよい |
 | panuja | 包帯 | bandage / dressing |  | ok |
-| peketa | バケツ | bucket / pail |  | ok |
+| peketa | バケツ/桶 | bucket / pail |  | ok |
 | mupuma | 箒 | broom |  | ok |
 | wasata | 洗面器 | washbasin / basin |  | ok |
 | totupa | 歯ブラシ | toothbrush |  | ok |
 | lasota | 剃刀 | razor |  | ok |
 | paweka | 電池 | battery |  | ok |
 | sukeja | 螺子 | screw / bolt |  | ok Claude【任意】bolt は ボルト（別の語）。別名から外す |
-| siwina | 筒 | cylinder / tube |  | ok |
+| siwina | 筒/管 | cylinder / tube |  | ok |
 | sitopa | 栓 | stopper / plug / cork |  | ok |
 | sujasa | 秤 | scale / balance |  | ok |
-| lulela | 物差し | ruler |  | ok |
+| lulela | 物差し/定規 | ruler |  | ok |
 | ketuja | 薬缶 | kettle / teapot |  | ok Claude【任意】teapot は 急須（別の語）。別名から外す |
 | molula | 釜 | cauldron |  | ok Claude【任意】cauldron はまれ。釜 は pot が近いが使用中の可能性。現状維持でもよい |
-| kuseta | 座布団 | cushion |  | ok |
+| kuseta | 座布団/クッション | cushion |  | ok |
 | petosa | シーツ | bedsheet / sheet |  | ok |
-| kuwula | カーテン | curtain / drape |  | ok |
+| kuwula | カーテン/幕 | curtain / drape |  | ok |
 | pinuna | 家具 | furniture |  | ok |
 | etawa | 垣根 | hedge |  | ok |
 | nimuna | 煙突 | chimney / smokestack |  | ok |
-| wamea | 倉庫 | warehouse / storehouse |  | ok |
+| wamea | 倉庫/蔵 | warehouse / storehouse |  | ok |
 | tolama | 寮 | dormitory / dorm |  | ok |
 | pajuwa | 床屋 | barbershop / barber |  | ok |
 | muleka | 運動場 | playground |  | ok |
@@ -1300,13 +1300,13 @@
 | lenesa | レンズ | lens |  | ok |
 | tenoka | テント | tent |  | ok |
 | tiluja | 太鼓 | drum / tambourine |  | ok Claude【任意】tambourine は タンバリン（別の語）。別名から外す |
-| luputa | 笛 | flute / whistle / fife |  | ok |
+| luputa | 笛/汽笛 | flute / whistle / fife |  | ok |
 | jiopa | バイオリン | violin / fiddle |  | ok |
-| suwosa | 刀 | sword / katana |  | ok |
+| suwosa | 刀/剣 | sword / katana |  | ok |
 | wiluma | 意志 | willpower / volition |  | ok |
 | mioma | 違反 | violation / infringement / breach |  | ok |
 | tipola | 外交 | diplomacy |  | ok |
-| utapa | 外出 | outing / excursion |  | ok |
+| utapa | 外出/遠足 | outing / excursion |  | ok |
 | kokepa | 会話 | conversation / dialogue |  | ok |
 | ajapa | 学問 | academics |  | ok Claude【任意】academics（複数形）は学業・学界。学問 は learning か scholarship が近い |
 | woleta | 価値/値打ち | worth / merit / value |  | ok |
@@ -1326,7 +1326,7 @@
 | tokuka | 主義 | doctrine / principle |  | ok |
 | nupuka | 出版 | publishing / publication |  | ok |
 | jukupa | 証明/証拠 | proof / certification / evidence |  | ok |
-| lelana | 親戚 | relative / kin / kinsfolk |  | ok |
+| lelana | 親戚/親類 | relative / kin / kinsfolk |  | ok |
 | lekama | 推薦 | recommendation / endorsement |  | ok |
 | nolita | 政治 | politics |  | ok |
 | manuna | 製造 | manufacture |  | ok |
@@ -1356,9 +1356,9 @@
 | teoja | 理論 | theory |  | ok |
 | tesosa | 論文 | thesis / treatise / dissertation |  | ok |
 | meluta | 黴 | mold / mildew |  | ok |
-| pemuwa | カボチャ | pumpkin / squash |  | ok Claude【任意】squash は ズッキーニ・スポーツ名と衝突しやすい。別名から外す |
-| nukuma | 胡瓜 | cucumber |  | ok |
-| kewupa | 昆布 | kelp / seaweed |  | ok Claude【任意】seaweed は 海藻 全般。別名から外す（若布・海苔と衝突しやすい） |
+| pemuwa | カボチャ/かぼちゃ | pumpkin / squash |  | ok Claude【任意】squash は ズッキーニ・スポーツ名と衝突しやすい。別名から外す |
+| nukuma | 胡瓜/きゅうり/キュウリ | cucumber |  | ok |
+| kewupa | 昆布/海苔 | kelp / seaweed |  | ok Claude【任意】seaweed は 海藻 全般。別名から外す（若布・海苔と衝突しやすい） |
 | wakama | 若布 | wakame |  | ok |
 | sawuta | 鮭 | salmon |  | ok |
 | meawa | マヨネーズ | mayonnaise |  | ok |
@@ -1372,7 +1372,7 @@
 | mupala | マフラー | scarf / muffler |  | ok |
 | sipepa | ファスナー | zipper / fastener |  | ok |
 | tatuma | バッジ | badge |  | ok |
-| masoka | マスク | mask |  | ok |
+| masoka | マスク/お面/仮面 | mask |  | ok |
 | walula | 風船 | balloon |  | ok |
 | nipua | 花火 | firework / fireworks |  | ok |
 | melosa | メロディー | melody / tune |  | ok |
@@ -1414,7 +1414,7 @@
 | panona | 空想 | fantasy / daydream |  | ok |
 | somita | 孤独 | solitude / loneliness |  | ok |
 | ajoka | 苦しみ | agony / suffering / anguish |  | ok |
-| mukuna | 悲鳴 | scream / shriek | 同じ英語の語: suno | ok |
+| mukuna | 悲鳴/叫び | scream / shriek | 同じ英語の語: suno | ok |
 | onaja | 婚約 | engagement / betrothal |  | ok |
 | luwita | 恋人 | sweetheart / lover |  | ok |
 | uwia | 主婦 | housewife / homemaker |  | ok |
@@ -1439,7 +1439,7 @@
 | lapuka | 歌舞伎 | kabuki |  | ok |
 | lakuna | 落語 | rakugo |  | ok |
 | iwewa | 生け花 | ikebana |  | ok |
-| kakena | カレンダー | calendar |  | ok |
+| kakena | カレンダー/暦 | calendar |  | ok |
 | senoma | 感覚 | sensation / sense |  | ok |
 | kunona | 冠 | crown / coronet / tiara |  | ok |
 | sapuwa | 供給 | supply / provision |  | ok |
@@ -1459,9 +1459,9 @@
 | pipana | 振動 | vibration / oscillation |  | ok |
 | likusa | 長方形 | rectangle / oblong |  | ok |
 | umiwa | 単位 | unit / credit |  | ok |
-| sitama | 段階 | stage / phase |  | ok |
+| sitama | 段階/舞台 | stage / phase |  | ok |
 | wukuwa | 彫刻 | sculpture / carving |  | ok |
-| samika | 頂上 | summit / peak / top |  | ok |
+| samika | 頂上/てっぺん/峰 | summit / peak / top |  | ok |
 | kumesa | 墜落 | crash |  | ok Claude【任意】crash は広い。墜落 は fall（落下）に近いが、航空機なら可 |
 | pimosa | 哲学 | philosophy |  | ok |
 | naluwa | パーティー | party / banquet |  | ok |
@@ -1481,10 +1481,10 @@
 | wupola | 目下 | subordinate / junior / inferior |  | ok Claude【任意】inferior は 劣った。別名から外す |
 | susota | 物置 | storeroom / shed |  | ok |
 | wopia | 紅葉 | foliage |  | ok Claude【任意】foliage は葉全般。紅葉 は autumn leaves（2語）が近く、現状維持でもよい |
-| nomuka | 文句 | complaint / grumble / objection |  | ok |
+| nomuka | 文句/不平 | complaint / grumble / objection |  | ok |
 | munuja | 夕焼け | sunset / afterglow |  | ok |
-| petita | 嫁 | bride |  | ok Claude【任意】嫁 は日常では wife / daughter-in-law。bride は婚礼の花嫁に限る |
-| towuta | 連続 | continuation / succession / series |  | ok |
+| petita | 嫁/お嫁さん | bride |  | ok Claude【任意】嫁 は日常では wife / daughter-in-law。bride は婚礼の花嫁に限る |
+| towuta | 連続/続き | continuation / succession / series |  | ok |
 | jaluja | 別れ | parting / farewell / separation |  | ok |
 | tiwuka | 割引 | discount / rebate |  | ok |
 | makupa | 背景 | background / backdrop |  | ok |
@@ -1499,29 +1499,29 @@
 | lokipa | 論理 | logic |  | ok |
 | molaka | 道徳 | morality / ethics / morals |  | ok |
 | sosuka | 正義 | justice / righteousness |  | ok |
-| wujita | 誇り | pride |  | ok |
+| wujita | 誇り/自慢 | pride |  | ok |
 | umeja | 謙遜 | humility |  | ok |
 | newula | 油断 | negligence / carelessness |  | ok Claude【任意】negligence は法的な過失。油断 は carelessness が自然。見出し語を carelessness に |
 | lopuma | 反省 | reflection / introspection / remorse |  | ok |
-| tiwapa | 失望 | disappointment / despair |  | ok |
+| tiwapa | 失望/絶望 | disappointment / despair |  | ok |
 | limula | 謎 | riddle / enigma / mystery |  | ok |
 | topima | 話題 | topic / theme |  | ok |
 | nekoka | 交渉 | negotiation / bargaining |  | ok |
 | losela | 予約 | reservation / booking / appointment |  | ok |
 | munota | 登山 | mountaineering / alpinism |  | ok |
-| nisina | 釣り | fishing / angling |  | ok |
+| nisina | 釣り/漁 | fishing / angling |  | ok |
 | mukia | スキー | skiing / ski |  | ok |
 | mukata | スケート | skating / skate |  | ok |
 | tepuwa | 夜明け | daybreak / dawn |  | ok |
 | tumisa | 小雨 | drizzle / sprinkle |  | ok |
 | kilesa | 三日月 | crescent |  | ok |
-| pejuna | 肥料 | fertilizer / manure / compost |  | ok |
+| pejuna | 肥料/肥やし | fertilizer / manure / compost |  | ok |
 | misela | 漁業 | fishery |  | ok |
 | ponena | 林業 | forestry |  | ok |
 | sepiwa | 紡績 | spinning / textiles |  | ok |
 | tekeka | 通信 | telecommunication / correspondence / communication |  | ok |
 | tuwaja | 輸送 | transportation / transport / transit |  | ok |
-| pamesa | 小包 | parcel / package |  | ok |
+| pamesa | 小包/包み | parcel / package |  | ok |
 | nonisa | 領事館 | consulate |  | ok |
 | lusuwa | 税関 | customs |  | ok |
 | sinana | 財政 | finance / finances |  | ok |
@@ -1555,10 +1555,10 @@
 | malota | 鸚鵡 | parrot |  | ok |
 | wolika | 狼 | wolf |  | ok |
 | tatesa | お玉杓子 | tadpole |  | ok |
-| katipa | 青虫 | caterpillar |  | ok |
+| katipa | 青虫/毛虫 | caterpillar |  | ok |
 | lalipa | 雲雀 | lark |  | ok |
 | nitika | 鴬 | nightingale |  | ok |
-| mepona | メロン | melon |  | ok |
+| mepona | メロン/瓜 | melon |  | ok |
 | tunika | チューリップ | tulip |  | ok |
 | ketala | 杉 | cedar |  | ok |
 | tojuna | 刺 | thorn |  | ok |
@@ -1595,7 +1595,7 @@
 | tawia | ダリア | dahlia |  | ok |
 | akola | 団栗 | acorn |  | ok |
 | menua | ペンギン | penguin |  | ok |
-| mawula | 楓 | maple |  | ok |
+| mawula | 楓/もみじ | maple |  | ok |
 | piwuja | 甲虫 | beetle |  | ok |
 | mujuta | 芥子 | mustard |  | ok |
 | saneka | 鮫 | shark |  | ok |
@@ -1627,7 +1627,7 @@
 | makona | 磁石 | magnet |  | ok |
 | ujepa | 制服 | uniform |  | ok |
 | leweta | 梃子 | lever |  | ok |
-| sanina | サンダル | sandal |  | ok |
+| sanina | サンダル/草履 | sandal |  | ok |
 | wotula | 担架 | stretcher |  | ok |
 | litoka | ライター | lighter |  | ok |
 | sapoka | 炭 | charcoal |  | ok |
@@ -1637,7 +1637,7 @@
 | kawona | 大砲 | cannon |  | ok |
 | sopema | シャベル | shovel |  | ok |
 | pepama | ベランダ/ポーチ | veranda / balcony |  | ok |
-| kakopa | 絨毯 | carpet |  | ok |
+| kakopa | 絨毯/カーペット/じゅうたん | carpet |  | ok |
 | memapa | 膜 | membrane |  | ok |
 | pawusa | パスポート | passport |  | ok |
 | loketa | ロッカー | locker |  | ok |
@@ -1648,7 +1648,7 @@
 | kepea | クレヨン | crayon |  | ok |
 | tetola | 洗剤 | detergent |  | ok |
 | nusama | 枠 | frame |  | ok |
-| naloka | チョーク | chalk |  | ok |
+| naloka | チョーク/白墨 | chalk |  | ok |
 | wupima | スピーカー | speaker |  | ok |
 | jalena | 毛糸 | yarn |  | ok |
 | satoma | ストーブ | stove |  | ok |
@@ -1703,19 +1703,19 @@
 | sawapa | 沼 | swamp |  | ok |
 | manowa | 屋敷 | mansion |  | ok |
 | wiwupa | 渦 | whirlpool |  | ok |
-| misita | 霞 | mist |  | ok Claude【任意】霞 は haze が近い（mist は 霧 powa=fog との区別が薄い）。現状維持でもよい |
+| misita | 霞/もや/靄 | mist |  | ok Claude【任意】霞 は haze が近い（mist は 霧 powa=fog との区別が薄い）。現状維持でもよい |
 | sanosa | 砂場 | sandbox |  | ok |
 | tetaja | 寄り道 | detour |  | ok |
 | nuwuna | 保育園 | nursery |  | ok |
 | jupema | スーパー | supermarket |  | ok |
 | telija | 領土 | territory |  | ok |
 | wowuka | 職場 | workplace |  | ok |
-| ojema | 故郷 | homeland / hometown |  | ok Claude【任意】故郷 は hometown が自然（未使用）。homeland は 祖国 |
+| ojema | 故郷/ふるさと | homeland / hometown |  | ok Claude【任意】故郷 は hometown が自然（未使用）。homeland は 祖国 |
 | kawawa | 運河 | canal |  | ok |
 | tejeja | 地形 | terrain |  | ok |
 | sejita | 霙 | sleet |  | ok |
 | mupisa | 微風 | breeze |  | ok |
-| walaja | 宮殿 | palace |  | ok |
+| walaja | 宮殿/御殿 | palace |  | ok |
 | jakua | 真空 | vacuum |  | ok |
 | womusa | 星座 | constellation |  | ok |
 | tolowa | 竜巻 | tornado |  | ok |
@@ -1723,7 +1723,7 @@
 | mepia | 流れ星 | meteor |  | ok |
 | napuma | 農地 | farmland |  | ok |
 | waputa | 病室 | ward |  | ok |
-| monina | 坊さん | monk |  | ok |
+| monina | 坊さん/坊主 | monk |  | ok |
 | tapula | 船長 | captain |  | ok |
 | kekoa | 天才 | genius |  | ok |
 | selowa | 議長 | chairperson / chairman |  | ok |
@@ -1786,7 +1786,7 @@
 | temina | 気質 | temperament |  | ok |
 | sakawa | 犠牲 | sacrifice |  | ok |
 | kipisa | 結晶 | crystal |  | ok |
-| jujapa | 工芸 | craft |  | ok |
+| jujapa | 工芸/工作 | craft |  | ok |
 | samota | 章 | chapter |  | ok |
 | tajita | 条約 | treaty |  | ok |
 | jutota | 地位 | status |  | ok |
@@ -1880,7 +1880,7 @@
 | sepoja | スポットライト | spotlight |  | ok |
 | pamowa | パンフレット | pamphlet |  | ok |
 | naleja | パレット | palette |  | ok |
-| jukewa | スケッチ | sketch |  | ok |
+| jukewa | スケッチ/写生 | sketch |  | ok |
 | noseka | モザイク | mosaic |  | ok |
 | tamuna | ニス | varnish |  | ok |
 | mumasa | 石膏 | plaster |  | ok |
@@ -1921,7 +1921,7 @@
 | ninipa | パイナップル | pineapple |  | ok |
 | jasea | バザー | bazaar |  | ok |
 | watusa | バドミントン | badminton |  | ok |
-| wanita | バンド | band |  | ok Claude【任意】バンド は band が近いが、英語の band は 楽団・帯・ゴム輪 の複数の意味（ベルト・紐 とも近い）。文脈で決まる |
+| wanita | バンド/楽隊 | band |  | ok Claude【任意】バンド は band が近いが、英語の band は 楽団・帯・ゴム輪 の複数の意味（ベルト・紐 とも近い）。文脈で決まる |
 | miketa | ビーカー | beaker |  | ok |
 | ninuwa | ピーナッツ | peanut |  | ok |
 | nanepa | ファンファーレ | fanfare |  | ok |
@@ -1968,7 +1968,7 @@
 | ojawa | オーケストラ | orchestra |  | ok |
 | juteja | スタジオ | studio |  | ok |
 | jekata | 浴衣 | yukata |  | ok |
-| tamepa | テンプラ | tempura |  | ok |
+| tamepa | テンプラ/天ぷら/てんぷら | tempura |  | ok |
 | wukina | すき焼き | sukiyaki |  | ok |
 | ijea | 赤道 | equator |  | ok |
 | wajuka | 皮肉 | sarcasm |  | ok |
@@ -1978,7 +1978,7 @@
 | kokima | 子音 | consonant |  | ok |
 | pewoka | 動詞 | verb |  | ok |
 | kokawa | 接続詞 | conjunction |  | ok |
-| junina | ほうれんそう | spinach |  | ok |
+| junina | ほうれんそう/ほうれん草 | spinach |  | ok |
 | jajupa | 大工 | carpenter |  | ok |
 | tawuwa | 短歌 | tanka |  | ok |
 | jalila | カーディガン | cardigan |  | ok |
@@ -1998,7 +1998,7 @@
 | lamena | ラーメン | ramen |  | ok |
 | sasola | ランドセル | satchel |  | ok |
 | limota | リンパ | lymph |  | ok |
-| tonona | 稲妻 | lightning / thunderbolt |  | ok |
+| tonona | 稲妻/稲光 | lightning / thunderbolt |  | ok |
 | pojowa | 桐 | paulownia |  | ok |
 | notaka | 炬燵 | kotatsu |  | ok |
 | piwata | 勝利 | victory |  | ok Claude【任意】削除済みの語形 piwata（peasant）の再利用（別の意味） |
@@ -2050,7 +2050,7 @@
 | lunepa | 鋳造所 | foundry |  | ok |
 | eapa | 眉 | eyebrow |  | ok |
 | nina | 顎 | chin |  | ok |
-| kika | 頬 | cheek | 語幹が同じ: kiko | ok |
+| kika | 頬/ほっぺた | cheek | 語幹が同じ: kiko | ok |
 | elupa | 肘 | elbow | 語幹が同じ: elupo | ok |
 | apula | 前掛け/エプロン | apron |  | ok |
 | tupoja | ちりとり | dustpan |  | ok |
@@ -2059,9 +2059,9 @@
 | wisama | 泡立て器 | whisk |  | ok |
 | wimuja | 指ぬき | thimble |  | ok |
 | luwuma | 水たまり | puddle |  | ok |
-| wuwika | 小川 | creek / stream |  | ok Claude確認: 残す。lipa（川）の小さいもの（小川）として区別できる |
+| wuwika | 小川/流れ | creek / stream |  | ok Claude確認: 残す。lipa（川）の小さいもの（小川）として区別できる |
 | tuma | 露 | dew |  | ok |
-| oma | 雹 | hail | 語幹が同じ: omo | ok |
+| oma | 雹/あられ | hail | 語幹が同じ: omo | ok |
 | anupa | 錨 | anchor |  | ok |
 | lujewa | 舵 | rudder |  | ok |
 | ona | 櫂 | oar | 語幹が同じ: one, ono | ok |
@@ -2087,7 +2087,7 @@
 | niseja | 水差し | pitcher |  | ok |
 | jawuma | 手の平 | palm |  | ok |
 | niwuta | 握り拳 | fist |  | ok |
-| wesika | 胴回り | waist |  | ok Claude【任意】日本語はウエストのほうが一般的 |
+| wesika | 胴回り/腰 | waist |  | ok Claude【任意】日本語はウエストのほうが一般的 |
 | napina | 背骨 | spine |  | ok |
 | ninena | 松ぼっくり | pinecone |  | ok |
 | welisa | 漂白剤 | bleach |  | ok |
@@ -2095,7 +2095,7 @@
 | lolaja | 靴紐 | shoelace |  | ok |
 | kekeja | 鍵ホルダー | keychain |  | ok Claude【任意】日本語はキーホルダーのほうが一般的 |
 | tilopa | ドアノブ | doorknob |  | ok |
-| mejata | 郵便受け | mailbox |  | ok |
+| mejata | 郵便受け/ポスト | mailbox |  | ok |
 | josema | 片手鍋 | saucepan |  | ok |
 | jujuja | 卓上調味差し | cruet |  | ok Claude【任意】日本語の見出しがあまり一般的でない（調味料入れが一般的）。辞書では未確認 |
 | josuja | コップ敷き | coaster |  | ok Claude【任意】日本語はコースターのほうが一般的 |
@@ -2106,14 +2106,14 @@
 | kitima | 爪切り | clipper |  | ok |
 | lamaka | 電灯笠 | lampshade |  | ok Claude【任意】日本語はランプシェードのほうが一般的。辞書では未確認 |
 | juwola | 物語 | story |  | ok |
-| poa | 少年/男の子 | boy |  | ok |
+| poa | 少年/男の子/小僧 | boy |  | ok |
 | keka | ケーキ | cake |  | ok |
 | seta | 席/座席 | seat |  | ok |
 | joka | 冗談 | joke |  | ok |
 | tiwa | チーム | team | 語幹が同じ: tiwo | ok |
-| nala | ボール | ball |  | ok |
+| nala | ボール/毬 | ball |  | ok |
 | loia | 弁護士 | lawyer |  | ok |
-| sawisa | 演説/スピーチ | speech |  | ok |
+| sawisa | 演説/スピーチ/講演 | speech |  | ok |
 | elepa | 電気 | electricity |  | ok |
 | jiluwa | カード/トランプ | card |  | ok |
 | miwua | 状況/事態 | situation |  | ok Claude: nonuta は体や物の具合 |
@@ -2121,14 +2121,14 @@
 | neisa | 騒音/雑音 | noise |  | ok |
 | nusija | 事業 | business |  | ok |
 | inuka | 収入/所得 | income | 語幹が同じ: inuki | ok |
-| tuna | 義務 | duty |  | ok Claude: lemuka は責任 |
-| kuja | 銃 | gun |  | ok |
+| tuna | 義務/務め | duty |  | ok Claude: lemuka は責任 |
+| kuja | 銃/鉄砲 | gun |  | ok |
 | wisisa | 病気 | disease / illness / sickness |  | ok Claude: はじめの形 ilupa は ilupe（健康的な）・ilapa（健康）と紛れるため、disease から作り直した |
-| sesa | 横/側 | side | 語幹が同じ: sese, seso | ok |
+| sesa | 横/側/脇 | side | 語幹が同じ: sese, seso | ok |
 | epena | 出来事 | event |  | ok |
 | kijepa | グループ/集団 | group |  | ok |
 | ina | 丘 | hill |  | ok |
-| ekusa | 例 | example | 語幹が同じ: ekuse, ekuso | ok |
+| ekusa | 例/例え | example | 語幹が同じ: ekuse, ekuso | ok |
 | jilita | 自由 | freedom / liberty |  | ok |
 | wuwepa | クラブ | club |  | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | wopa | 詩人 | poet |  | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
@@ -2138,7 +2138,7 @@
 | osupa | 幽霊/お化け | ghost |  | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | enupa | 環境 | environment |  | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | wilaka | 富/財産 | wealth / riches |  | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
-| suwa | 魂 | soul |  | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| suwa | 魂 | soul | 語幹が同じ: suwo | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | aluma | 軍隊 | army |  | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | muka | ねずみ/ネズミ/鼠 | mouse / rat |  | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | lasa | 花瓶 | vase | 語幹が同じ: lase, lasi, laso | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
@@ -2153,27 +2153,60 @@
 | numima | 囚人 | prisoner |  | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | ekupa | 専門家 | expert / specialist |  | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | inuma | 産業 | industry |  | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
-| alupa | 収穫 | harvest |  | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| alupa | 収穫/実り | harvest |  | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | lujota | 布 | cloth |  | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | nenita | 中心 | center / centre |  | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | aluka | 記事 | article | 語幹が同じ: aluke, aluki | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | inuna | 通訳 | interpreter |  | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| juepa | スーツケース | suitcase |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| kisa | 大きさ/サイズ | size | 語幹が同じ: kiso | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| jouma | 硬貨/コイン | coin |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| aluna | アルバム | album |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| jotola | オートバイ/バイク | motorcycle / motorbike |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| jopa | ソファー/ソファ | sofa / couch |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| jipuka | 輪/丸/円形 | circle |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| likema | 革 | leather |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| kesa | 現金 | cash | 語幹が同じ: keso | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| tijila | 手品 | trick |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| leleja | 関係 | relationship / relation |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| easa | 視力 | eyesight |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| losima | 可能性 | possibility |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| enuta | 権利 | entitlement / rights | 語幹が同じ: enuti | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| milasa | 奇跡 | miracle |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| nemipa | 誘惑 | temptation |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| nama | 名声 | fame |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| toja | 塔/タワー | tower | 語幹が同じ: toji | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| una | 地獄 | hell |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| atuma | 雰囲気 | atmosphere |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| kijia | 好奇心 | curiosity |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| suja | 宝石 | jewel / gem |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| jujima | 王子/皇太子 | prince |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| titija | 期限/締め切り | deadline |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| wetema | 詳細/細部 | detail |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| muma | 泥 | mud | 語幹が同じ: mume | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| akuta | 活動 | activity |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| jejuta | 冒険 | venture / adventure |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| nipa | 料金 | fee | 語幹が同じ: nipe, nipi, nipo | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| juwana | 破片/かけら | fragment |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| luwa | 肺 | lung | 語幹が同じ: luwi | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| nisa | ピザ | pizza |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| sewa | チェス | chess |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 
-### verb（405語）
+### verb（415語）
 
 | Logi | 日本語 | 英語 | 手がかり | 状況 |
 |---|---|---|---|---|
 | sunito | 嗅ぐ | sniff |  | ok |
 | komipo | 争う | compete / contend |  | ok |
-| simelo | 煮る | simmer |  | ok |
+| simelo | 煮る/煮える | simmer |  | ok |
 | tumupo | 転ぶ | tumble |  | ok |
 | kukamo | 騒ぐ | clamor |  | ok |
 | pukulo | 茂る | flourish |  | ok |
-| pateno | 太る | fatten |  | ok |
+| pateno | 太る/肥える | fatten |  | ok |
 | sulemo | 痩せる | slim |  | ok |
 | tisepo | 困る | distress |  | ok |
 | oajo | 覚める | awaken |  | ok |
-| tisolo | 溶ける | dissolve / melt |  | ok |
+| tisolo | 溶ける/溶かす/溶く | dissolve / melt |  | ok |
 | paluno | 乾く | parch |  | ok |
 | lulumo | 隠れる | lurk |  | ok |
 | emepo | 現れる | appear |  | ok |
@@ -2186,9 +2219,9 @@
 | iwuto | 示す | indicate |  | ok |
 | teposo | 預ける | deposit |  | ok |
 | limito | 限る | limit |  | ok |
-| sunupo | 頑張る | strive |  | ok |
+| sunupo | 頑張る/努める | strive |  | ok |
 | atijo | 慣れる | adapt |  | ok Claude: 英語の見出し語は get used to に近く adapt は適応するに寄る（任意） |
-| otumo | 感心する | admire |  | ok |
+| otumo | 感心する/見とれる | admire |  | ok |
 | suwuno | 揺れる | swing |  | ok Claude: 英語の見出し語は sway か shake のほうが近い（任意） |
 | kunano | 与える | grant / bestow / provide |  | ok Claude【任意】既存の kipo（give/keep。保つ与える）と近い。与える = give/grant の整理は M1ko の判断 |
 | tukano | 移す | transfer / shift |  | ok |
@@ -2227,14 +2260,14 @@
 | ukupo | 追い出す | expel / oust / evict |  | ok |
 | setuto | 落ち着く | settle |  | ok |
 | tupono | 溺れる | drown |  | ok |
-| alowo | 固まる | harden / solidify / congeal |  | ok |
+| alowo | 固まる/固める | harden / solidify / congeal |  | ok |
 | minapo | 刻む | mince / chop / carve |  | ok |
 | temopo | 崩す | demolish |  | ok |
 | sumuwo | 砕く | smash / pulverize |  | ok |
 | aseto | 組み立てる | assemble |  | ok |
 | sakupo | 汲む/すくい取る | scoop / ladle / dip |  | ok |
 | sunolo | 焦げる | scorch / char |  | ok Claude【任意】焦げる（自動詞）に対し scorch は他動詞が主。burn が自然だが使用中の可能性 |
-| sipilo | 零す | spill / slop |  | ok |
+| sipilo | 零す/こぼす/こぼれる | spill / slop |  | ok |
 | lusuto | 錆びる | rust / corrode / tarnish |  | ok |
 | sujuo | 絞る | squeeze / wring |  | ok |
 | pelamo | 染みる | permeate / seep |  | ok |
@@ -2243,27 +2276,27 @@
 | imuso | 迫る | impend / loom |  | ok Claude【任意】impend はまれ。迫る は approach/loom が近い |
 | epeo | 備える | equip / furnish |  | ok |
 | kuwuto | 耕す | cultivate / plow / till |  | ok |
-| salino | 縮む | shrink |  | ok |
+| salino | 縮む/縮まる | shrink |  | ok |
 | komano | 通じる | communicate |  | ok Claude【任意】通じる は「意味が伝わる・つながる」。communicate は他動詞でもあり、ずれる |
 | tetoto | 尽くす | devote / dedicate |  | ok |
 | sususo | 躓く | stumble |  | ok |
 | anepo | 釣る | angle |  | ok Claude【任意】見出し語 angle は幾何の角度と混同しやすい。fish（動詞）が自然だが tosa（魚）が使用中のため、現状維持でもよい |
 | pinato | 綴じる | bind / staple |  | ok |
-| koluso | 慰める | console / comfort / soothe |  | ok |
+| koluso | 慰める/いたわる | console / comfort / soothe |  | ok |
 | susalo | 怠ける | slack / shirk / laze |  | ok |
 | kupolo | 這う | crawl / creep |  | ok |
 | pomito | 吐く | vomit / exhale |  | ok |
 | enomo | 励ます | encourage |  | ok |
-| sewelo | 膨れる | swell / bulge / inflate |  | ok |
-| paloko | 塞ぐ | block / obstruct |  | ok |
+| sewelo | 膨れる/腫れる/膨らます/膨らむ | swell / bulge / inflate |  | ok |
+| paloko | 塞ぐ/塞がる | block / obstruct |  | ok |
 | mululo | 殖やす | multiply |  | ok |
-| tuleto | 震える | tremble / shiver / shudder / quiver |  | ok |
+| tuleto | 震える/震わす | tremble / shiver / shudder / quiver |  | ok |
 | eneno | 任せる | entrust / delegate |  | ok |
 | imipo | 真似る | imitate / mimic |  | ok |
-| lipeno | 実る | ripen / fructify |  | ok |
-| waluto | 歪む | warp / distort |  | ok |
+| lipeno | 実る/熟れる | ripen / fructify |  | ok |
+| waluto | 歪む/反る | warp / distort |  | ok |
 | jilato | 譲る | yield / cede |  | ok |
-| luseko | 緩む | loosen / slacken |  | ok |
+| luseko | 緩む/緩める | loosen / slacken |  | ok |
 | lamumo | 暴れる | rampage |  | ok Claude【任意】rampage はまれ。暴れる は run wild/rage が近い |
 | tetaso | 荒らす | devastate / ravage |  | ok |
 | putilo | 炒める | stirfry / saute |  | ok Claude【任意】stirfry は英語の綴りでは stir-fry（ハイフン）。saute を見出し語にするほうが自然 |
@@ -2276,13 +2309,13 @@
 | sujiwo | 掻き回す/引っかき回す | stir / churn |  | ok |
 | siluso | 囀る | chirp / tweet / warble |  | ok |
 | numuto | 痺れる | numb / tingle |  | ok |
-| kukuko | しゃがむ | crouch / squat |  | ok |
+| kukuko | しゃがむ/うずくまる/かがむ | crouch / squat |  | ok |
 | menupo | 保つ | maintain / preserve |  | ok |
 | sujeto | 千切る | shred |  | ok |
 | pikalo | 漬ける | pickle / marinate |  | ok |
 | mulamo | 呟く | murmur / mutter |  | ok |
-| sotupo | 強める | strengthen / intensify / reinforce |  | ok |
-| salumo | 研ぐ | sharpen / whet / grind / polish |  | ok |
+| sotupo | 強める/強まる | strengthen / intensify / reinforce |  | ok |
+| salumo | 研ぐ/尖る | sharpen / whet / grind / polish |  | ok |
 | pumolo | 長引く | prolong / linger |  | ok Claude【任意】prolong は他動詞。長引く（自動詞）は linger が近い |
 | mutupo | 撫でる | stroke / pat / caress |  | ok |
 | pujupo | 滲む | blur / ooze / smudge |  | ok Claude【任意】滲む は seep/blur の2つの意味。blur は他動詞が主 |
@@ -2290,19 +2323,19 @@
 | suwawo | 飲み込む | swallow / gulp |  | ok |
 | papuko | 吠える | bark / howl |  | ok |
 | onuno | 祭る | enshrine / deify |  | ok |
-| wututo | 跨ぐ | straddle |  | ok |
+| wututo | 跨ぐ/またがる | straddle |  | ok |
 | sotalo | 見詰める/見つめる | stare |  | ok |
 | seluno | 見渡す | survey / overlook / scan |  | ok Claude【任意】overlook は「見落とす」の意味もあり逆。別名から外す |
 | pumipo | 捲る | flip |  | ok |
-| ileno | 儲ける/稼ぐ | earn / profiteer |  | ok Claude【任意】儲ける は make a profit。profiteer は不当な利益で否定的。別名から外す |
-| wikeno | 弱める | weaken / attenuate |  | ok |
+| ileno | 儲ける/稼ぐ/儲かる | earn / profiteer |  | ok Claude【任意】儲ける は make a profit。profiteer は不当な利益で否定的。別名から外す |
+| wikeno | 弱める/弱る | weaken / attenuate |  | ok |
 | sileto | 庇う | shield / defend |  | ok |
 | okapo | 占める | occupy |  | ok |
 | lepano | 弾む | rebound |  | ok Claude【任意】弾む は bounce が近い。rebound は跳ね返る |
 | omimo | 省く | omit / exclude / abbreviate |  | ok |
 | unono | 引き受ける | undertake |  | ok |
 | pelilo | 滅びる | perish |  | ok |
-| tipupo | 乱す | disturb / disrupt |  | ok |
+| tipupo | 乱す/乱れる | disturb / disrupt |  | ok |
 | awalo | 申し込む | apply / subscribe |  | ok |
 | talano | 訳す | translate |  | ok |
 | wolumo | 拝む | worship |  | ok Claude【任意】拝む は pray/worship。worship は 崇拝する の含み |
@@ -2310,7 +2343,7 @@
 | punujo | 跳ねる | bounce |  | ok Claude【任意】跳ねる は bounce と jump の両方に近い。bounce は 弾む と重なる可能性がある（弾む = lepano、見出し語 rebound） |
 | leteko | 減らす | reduce |  | ok |
 | nesuto | 戻す | restore |  | ok Claude【任意】戻す は put back/return が近い。restore は 復元する |
-| ejeto | 堪える/耐える | endure |  | ok |
+| ejeto | 堪える/耐える/踏ん張る | endure |  | ok |
 | tilulo | 傾ける | tilt |  | ok |
 | punoso | 殴る | punch |  | ok |
 | nutuno | もがく | struggle |  | ok |
@@ -2321,8 +2354,8 @@
 | sopio | 甘やかす | spoil |  | ok |
 | kotuno | 打ち明ける | confess |  | ok |
 | nalato | 物語る | narrate |  | ok |
-| iwelo | 受け継ぐ | inherit |  | ok |
-| niolo | 犯す | violate |  | ok |
+| iwelo | 受け継ぐ/継ぐ | inherit |  | ok |
+| niolo | 犯す | violate / commit |  | ok |
 | ponuso | 集中する | concentrate |  | ok |
 | wuluwo | 生存する/生きる | survive |  | ok |
 | titopo | 背く | disobey |  | ok |
@@ -2342,10 +2375,10 @@
 | tesimo | 指定する | designate |  | ok |
 | nulito | 出血する | bleed |  | ok |
 | emoso | 探検する | explore |  | ok |
-| uwito | 団結する | unite |  | ok |
+| uwito | 団結する/まとまる | unite |  | ok |
 | uwuso | 陳列する | exhibit |  | ok |
 | notipo | 告げる | notify |  | ok |
-| akeno | 遂げる | accomplish |  | ok |
+| akeno | 遂げる/達成する | accomplish / achieve |  | ok |
 | ewiko | 同封する | enclose |  | ok |
 | tukito | 繁盛する | thrive |  | ok |
 | kokuwo | 反する | contradict |  | ok |
@@ -2363,7 +2396,7 @@
 | umulo | 鑑賞する | appreciate |  | ok Claude【任意】鑑賞する の appreciate は 感謝する・評価する の意味もある。見出し語は enjoy/view に近い |
 | tutamo | 脚色する | dramatize |  | ok |
 | emawo | 強調する | emphasize |  | ok |
-| talito | 脅迫する/威嚇する | threaten |  | ok |
+| talito | 脅迫する/威嚇する/脅かす | threaten |  | ok |
 | peseko | 拒否する | reject |  | ok |
 | waleno | 警告する | warn |  | ok |
 | putoto | 抗議する | protest |  | ok |
@@ -2383,13 +2416,13 @@
 | tisino | 派遣する | dispatch |  | ok |
 | lapulo | 反映する | reflect |  | ok |
 | letamo | 反撃する | retaliate |  | ok Claude【任意】反撃する は counterattack が近い。retaliate は 報復する |
-| kelito | 非難する | criticize |  | ok |
+| kelito | 非難する/批判する | criticize |  | ok |
 | epowo | 評価する | evaluate |  | ok |
 | tepino | 描写する | depict |  | ok |
 | anajo | 分析する | analyze |  | ok |
 | anino | 予期する/予想する | anticipate / expect |  | ok |
 | ososo | 連想する | associate |  | ok |
-| tumiko | 垂れる | drip |  | ok Claude【任意】垂れる は hang down/drip の2つの意味。drip は しずくが落ちる のみ |
+| tumiko | 垂れる/垂らす | drip |  | ok Claude【任意】垂れる は hang down/drip の2つの意味。drip は しずくが落ちる のみ |
 | linuso | 濯ぐ | rinse |  | ok |
 | tikumo | 擽る | tickle |  | ok |
 | kilino | しがみつく | cling |  | ok |
@@ -2499,7 +2532,7 @@
 | siniso | 同調する | synchronize |  | ok |
 | kotemo | 記念する | commemorate |  | ok |
 | ipojo | 拍手する/手を叩く | applaud |  | ok |
-| suneso | 鼾をかく | snore |  | ok |
+| suneso | 鼾をかく/いびきをかく | snore |  | ok |
 | saloto | 敬礼する | salute |  | ok |
 | ewejo | 避難する | evacuate |  | ok |
 | monopo | 独占する | monopolize |  | ok |
@@ -2511,12 +2544,12 @@
 | pinulo | つねる/抓る | pinch |  | ok |
 | peko | 覗く | peek | 語幹が同じ: peka | ok |
 | julujo | 肩をすくめる/竦める | shrug |  | ok |
-| nipo | 跪く | kneel | 語幹が同じ: nipe, nipi | ok |
-| jono | 欠伸する | yawn |  | ok |
+| nipo | 跪く | kneel | 語幹が同じ: nipa, nipe, nipi | ok |
+| jono | 欠伸する/あくびする/あくびをする | yawn |  | ok |
 | salo | 溜息をつく | sigh | 語幹が同じ: sala, sale | ok |
-| tupo | 染める | dye | 語幹が同じ: tupa | ok |
-| sopo | 浸す | soak | 語幹が同じ: sopa | ok |
-| pato | 色褪せる | fade | 語幹が同じ: pata, pati | ok |
+| tupo | 染める/染まる | dye | 語幹が同じ: tupa | ok |
+| sopo | 浸す/浸かる/濡らす/浸る | soak | 語幹が同じ: sopa, sope | ok |
+| pato | 色褪せる/薄れる | fade | 語幹が同じ: pata, pati | ok |
 | ilo | 癒える/治る | heal | 語幹が同じ: ila, ile, ili | ok |
 | saleko | 降伏する | surrender |  | ok |
 | pemumo | 発酵する | ferment |  | ok |
@@ -2544,7 +2577,7 @@
 | kelumo | 発芽する | germinate |  | ok Claude【任意】既存の supamo（生える）に近い |
 | neilo | 下稽古する | rehearse |  | ok Claude【任意】既存の putako（練習する）に近い。日本語は「リハーサルする」のほうが一般的 |
 | mukuto | 成功する | succeed |  | ok |
-| suewo | 似合う | suit | 語幹が同じ: suewa | ok Claude: pimo は寸法・条件が合う |
+| suewo | 似合う/適う | suit | 語幹が同じ: suewa | ok Claude: pimo は寸法・条件が合う |
 | ukewo | 受け入れる | accept |  | ok Claude: leso は物をもらう |
 | imejo | 想像する | imagine |  | ok |
 | kimulo | 不平を言う | complain |  | ok Claude: 出典は近い基本語（不平） |
@@ -2564,12 +2597,22 @@
 | tiso | からかう | tease | 語幹が同じ: tisa, tise | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | luloko | 証明する | prove |  | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | lemilo | 引退する | retire |  | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
-| emo | 目指す | aim | 語幹が同じ: ema, eme; 同じ英語の語: puwupa | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| emo | 目指す/狙う | aim | 語幹が同じ: ema, eme; 同じ英語の語: puwupa | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | temito | 要求する | demand | 同じ英語の語: temawa | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | puweto | ふりをする | pretend |  | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認。出典の見出し語は、近い基本語の「ふり」 |
 | powo | 投票する | vote | 語幹が同じ: powa | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| ojopo | 得る/手に入れる | obtain / gain / acquire | 同じ英語の語: peloma | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| likulo | 後悔する | regret | 同じ英語の語: lekupa | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| suwo | 訴える | sue / accuse | 語幹が同じ: suwa | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| tasumo | 解雇する | dismiss |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| pojo | お辞儀をする/うつむく | bow | 語幹が同じ: poja; 同じ英語の語: poma | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認。出典の見出し語は、近い基本語の「お辞儀」 |
+| itowo | 侮辱する | insult |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| nonulo | 貢献する | contribute |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| kolilo | 衝突する/ぶつかる | collide |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| ojalo | 承認する | approve |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| toselo | 値する | deserve |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 
-### adj（205語）
+### adj（212語）
 
 | Logi | 日本語 | 英語 | 手がかり | 状況 |
 |---|---|---|---|---|
@@ -2582,7 +2625,7 @@
 | sulane | 細い | slender |  | ok |
 | kumute | 曇った | cloudy |  | ok |
 | pelume | 縦の | vertical |  | ok |
-| tisape | がっかりした | disappointed |  | ok |
+| tisape | がっかりした/落胆した/落ち込んだ | disappointed / depressed |  | ok |
 | elie | 勇ましい | heroic / gallant / valiant |  | ok Claude【任意】勇敢な pulepe と意味が近い（勇ましい≒勇敢） |
 | atome | 偉い | admirable / noble / distinguished |  | ok |
 | lekule | 惜しい | regrettable |  | ok Claude【任意】残念 wita（pity）と意味が近い |
@@ -2597,7 +2640,7 @@
 | pukane | 率直な | frank / candid / straightforward |  | ok |
 | kalote | 暢気な | carefree / easygoing |  | ok |
 | silune | 朗らかな | cheerful / merry / sunny |  | ok |
-| tasule | 眩しい | dazzling / glaring |  | ok |
+| tasule | 眩しい/まぶしい | dazzling / glaring |  | ok |
 | ukune | 醜い | ugly / unsightly / hideous |  | ok |
 | wasuke | 勿体ない | wasteful |  | ok Claude【任意】勿体ない は「無駄で惜しい」。wasteful は無駄遣いをする性質を指し、ずれる |
 | pukite | 脆い | brittle / fragile / frail |  | ok |
@@ -2611,13 +2654,13 @@
 | lopete | 可愛らしい | lovely / adorable |  | ok |
 | katue | 気軽な | casual / lighthearted |  | ok |
 | kutame | 窮屈な | cramped |  | ok |
-| putuke | 下品な | vulgar / coarse / indecent |  | ok |
+| putuke | 下品な/いやらしい | vulgar / coarse / indecent |  | ok |
 | samoke | 煙い | smoky |  | ok |
 | sutine | 険しい | steep / rugged / grim |  | ok |
 | salape | 塩辛い | salty / briny |  | ok |
 | pelase | しつこい | persistent / insistent / tenacious |  | ok |
 | lenone | 名高い | renowned / celebrated |  | ok |
-| tutane | 長閑な | tranquil / idyllic / peaceful |  | ok |
+| tutane | 長閑な/のどかな | tranquil / idyllic / peaceful |  | ok |
 | imule | 待ち遠しい | impatient |  | ok Claude【任意】待ち遠しい は eagerly awaited。impatient は「いらいらして待てない」で、否定的な響き |
 | tuleme | 物凄い | tremendous / terrific / horrendous |  | ok |
 | ekoe | 等しい | equal |  | ok |
@@ -2688,7 +2731,7 @@
 | nekume | 疎かな | negligent |  | ok |
 | koluke | 強引な | forceful / pushy / coercive |  | ok |
 | tesile | 好ましい | desirable |  | ok |
-| kelute | 粗末な | shabby |  | ok |
+| kelute | 粗末な/みすぼらしい | shabby |  | ok |
 | imope | 図図しい | impudent |  | ok |
 | lekite | 正当な | legitimate |  | ok |
 | lelue | 頼もしい | reliable |  | ok |
@@ -2723,7 +2766,7 @@
 | umuse | 不公平な | unfair |  | ok |
 | isase | 不十分な | insufficient |  | ok |
 | utuje | 不親切な | unkind |  | ok |
-| uwape | 不愉快な | unpleasant |  | ok |
+| uwape | 不愉快な/嫌な | unpleasant |  | ok |
 | minine | 無意味な | meaningless |  | ok |
 | iwipe | 無限の | infinite |  | ok |
 | lekape | 無茶な | reckless |  | ok |
@@ -2778,6 +2821,13 @@
 | imike | 独立した | independent |  | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認。出典の見出し語は、近い基本語の「独立」 |
 | anowe | 心配な/不安な | anxious |  | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | potete | 退屈した | bored |  | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認。出典の見出し語は、近い基本語の「退屈」 |
+| oke | 大丈夫な | okay / ok / all right | 語幹が同じ: oka, oko | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| mepike | 医学の/医療の | medical |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| tonupe | 有罪の | convicted |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| ename | 婚約した | engaged |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認。出典の見出し語は、近い基本語の「婚約」 |
+| sope | 唯一の | sole | 語幹が同じ: sopa, sopo | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| pupeke | 妊娠した | pregnant |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認。出典の見出し語は、近い基本語の「妊娠」 |
+| ilome | 違法な | illegal |  | ok 第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 
 ### adv（45語）
 
@@ -2822,7 +2872,7 @@
 | kuloti | 時計回りに | clockwise |  | ok Claude【任意】まれな副詞 |
 | kulesi | 十文字に | crosswise |  | ok Claude【任意】まれな副詞 |
 | upi | 上へ/上に | up | 語幹が同じ: upa, upo | ok |
-| toji | 下へ/下に | down |  | ok |
+| toji | 下へ/下に | down | 語幹が同じ: toja | ok |
 | motei | さらに/その上 | moreover |  | ok Claude: 出典は近い基本語（さらに）。puluni（なお）は補足 |
 | mutui | 互いに/お互いに | mutually |  | ok |
 | opupi | もちろん/勿論 | of course |  | ok |

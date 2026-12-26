@@ -692,7 +692,7 @@ test('提案015: 変化（〜になる・だんだん・ますます・〜にす
     ['Make the room big.', 'koso luma lase!'],
     ['He made me happy.', 'li pasu koso mi ape.'],
     ['I get cold water.', 'mi leso kole jeta.'],
-    ['Turn left.', 'tuluno [left?]!'],
+    ['Turn left.', 'tuluno tote lope sesa!'],
   ];
   en.forEach(([src, logi]) => {
     assert.strictEqual(translator.translate(src, 'en').logi, logi, src);
@@ -1167,7 +1167,7 @@ test('人名・地名（docs/proposals/029）', () => {
     ['Mr. Smith is a teacher.', 'Sumisu pio titusa.'],
     ['The capital of Japan is Tokyo.', 'Sapanu kapita pio Tokio.'],
     ['Pay the bill.', 'pako pila!'],                // 請求書。Bill と読まない
-    ['Tom gave Mary a book.', 'Tomu pasu kipo Meali pupa.'],
+    ['Tom gave Mary a book.', 'Tomu pasu kipo pupa tote Meali.'],
     ['The school bus came.', 'sukula puwa pasu komo.'],
   ];
   ja.forEach(([src, logi]) => { const r = translator.translate(src, 'ja'); assert.strictEqual(r.logi, logi, src); assert.deepStrictEqual(r.notes, [], src); });
@@ -1439,4 +1439,80 @@ test('提案033: 残りの前置詞・数の範囲・譲歩', () => {
     assert.strictEqual(r.logi, want, src);
     assert.deepStrictEqual(r.unknown, [], src);
   }
+});
+
+test('提案034: 日常文の並べ方・問いの語順・時間のかかり方', () => {
+  const ja = [
+    ['ここに名前を書いてください。', 'pilisu, kako nema atute ili!'],
+    ['朝ご飯を食べた。', 'pasu ito putika.'],
+    ['彼は背が高い。', 'li pio wawe.'],
+    ['友達と映画を見た。', 'pasu sio mupa witute pulena.'],
+    ['椅子に座った。', 'pasu sito onute sila.'],
+    ['壁に絵を掛けた。', 'pasu awo pika onute wala.'],
+    ['お水を一杯ください。', 'pilisu, eno pa kapa jeta tote mi!'],
+    ['明日までに終わらせてください。', 'pilisu, pino pipolu moloa!'],
+    ['今度は一緒に行きましょう。', 'misu tuki iko nete taima!'],
+    ['私には理解できない。', 'mi kani no keto.'],
+    ['ゲームばかりするな。', 'onuli no topo kema!'],
+    ['お茶を飲みませんか。', 'misu liko tia!'],
+    ['誕生日おめでとう。', 'ape liluta!'],
+    ['あけましておめでとう。', 'ape nue ila!'],
+    ['パンや卵を買った。', 'pasu puo pana e eka.'],
+    ['りんご、バナナ、オレンジを買った。', 'pasu puo apa e panama e olana.'],
+    ['電話番号を教えてください。', 'pilisu, juo tela numa!'],
+    ['木の下で寝た。', 'pasu neo unate tulia.'],
+    ['仕事が終わったら電話して。', 'ipu soja pino, pono!'],
+    ['結婚して十年になる。', 'malo pa pulu ila.'],
+    ['日曜日は仕事が休みです。', 'lesuno soja onute sunuta.'],
+    ['何か飲み物が欲しい。', 'wonuto some talina.'],
+    ['家族で旅行に行った。', 'tuki pasu iko witute pamipa tote tupipa.'],
+    ['みんなで歌を歌った。', 'tuki pasu sino soma witute ewa.'],
+    ['財布からお金を取り出した。', 'pasu teko mopa pulomute waleka.'],
+    ['もう少しゆっくり話してください。', 'pilisu, sumoli moli suloi toko!'],
+    ['駅まで十分かかります。', 'teko pote ikona tote sutea pa pulu minuta.'],
+    ['駅までどのくらいかかりますか。', 'teko aua lote taima pote ikona tote sutea ka?'],
+    ['昨日は一日中寝ていた。', 'pasu konu neo jesutea epule teia.'],
+    ['仕事が終わった後、飲みに行きましょう。', 'aputi soja pasu pino, misu iko pote likona!'],
+    ['この道をまっすぐ行ってください。', 'pilisu, sutuli iko iliu loka!'],
+    ['汚れた服を洗った。', 'pasu waso tute kulosa.'],
+    ['冷蔵庫から卵と牛乳を取る。', 'teko eka e miluka pulomute lepula.'],
+    ['彼は野菜が嫌いなの？', 'li amo weja ka?'],
+  ];
+  const en = [
+    ['I bought apples, bananas, and oranges.', 'mi pasu puo mene apa e mene panama e mene olana.'],
+    ['In summer, we eat ice cream, watermelon, and corn.', 'misu ito aisa kuwisa e watila e kotina inute sumela.'],
+    ['Tom, John, and Mary are friends.', 'Tomu e Sonu e Meali pio mene pulena.'],
+    ['He is tall, dark, and handsome.', 'li pio wawe e take e piete.'],
+    ['She has a small, cute dog.', 'li oto sumole kupe tuka.'],
+    ['He came home, ate dinner, and went to bed.', 'li pasu letulo, e li pasu ito tinepa, e li pasu neo.'],
+    ['I cleaned my room, washed my clothes, and cooked dinner.', 'mi pasu kuleno mi luma, e mi pasu waso mi kulosa, e mi pasu kuko tinepa.'],
+    ['He reads the newspaper and then drinks coffee.', 'li loto nusupa, e li liko kupa.'],
+    ['However, he came.', 'patu li pasu komo.'],
+    ['It was raining, so let\'s stay home.', 'lena pasu konu pao, sonu misu suteo atute usa!'],
+    ['Is everything ready?', 'eja pio lipe ka?'],
+    ['Is something wrong?', 'sema pio lone ka?'],
+    ['Tom gave Mary some flowers.', 'Tomu pasu kipo some pulaua tote Meali.'],
+    ['She teaches children English.', 'li tituso emula tote mene silupa.'],
+    ['He told me that he was tired.', 'li pasu juo li pasu pio tilete tote mi.'],
+    ['She told her mother that she was hungry.', 'li pasu juo li pasu pio unupe tote li mama.'],
+    ['Which club do you belong to?', 'tu pelono tote wata wuwepa ka?'],
+    ['Who is the man standing over there?', 'mata ta li teli tato pio kua ka?'],
+    ['I want something to drink.', 'mi wonuto sema pote likona.'],
+    ['Give me a glass of water, please.', 'pilisu, kipo pa kalasa jeta tote mi!'],
+    ['She bought two bottles of milk.', 'li pasu puo to tuta miluka.'],
+    ['You should have come earlier.', 'tu sati moli ewi pasu komo.'],
+    ['I have to finish it by tomorrow.', 'mi masi pino li pipolu moloa.'],
+    ['I\'d like to see the picture.', 'mi wonuto siona pika.'],
+    ['Thanks to you, I was saved.', 'somena pasu sepo mi pikosu tu.'],
+    ['How long does it take to get to the station?', 'li teko pote alimona atute sutea aua lote taima ka?'],
+    ['The post office is near the station.', 'posa alo nilute sutea.'],
+    ['Turn over the page.', 'pumipo laka!'],
+    ['Happy birthday!', 'ape liluta!'],
+    ['Which book do you like?', 'tu laiko wata pupa ka?'],
+  ];
+  ja.concat(en).forEach(([text, logi]) => {
+    const r = translator.translate(text);
+    assert.strictEqual(r.logi, logi, text);
+    assert.ok(!r.notes.some((n) => /入れられなかった|未対応|辞書にない/.test(n)), text + ': ' + r.notes.join(' / '));
+  });
 });
