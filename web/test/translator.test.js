@@ -1647,7 +1647,7 @@ test('提案036: は が目的語の文・目的語の疑問詞・させる・�
     ['Please tell me.', 'pilisu, juo tote mi!'],
     ['I think Tom saw the movie.', 'mi omo Tomu pasu sio mupa.'],
     ['Your brother read books.', 'tu pulata pasu loto mene pupa.'],
-    ['He gets up at six every morning and takes a walk.', 'li oko atute so epule mola, e li wako.'],
+    ['He gets up at six every morning and takes a walk.', 'li oko atute ula so epule mola, e li wako.'],
     ['I have a headache and can\'t sleep.', 'mi oto itasa, e mi kani no neo.'],
     ['It\'s late, so go to bed.', 'pikosu li pio jame, neo!'],
     ['If he comes, please tell me.', 'pilisu, juo tote mi, ipu li komo!'],
@@ -1829,6 +1829,96 @@ test('提案038: 前の節の主語・AかB・比べ方・知りたい など', 
     ["この川は深いので、泳いではいけない。", "pikosu iliu lipa pio time, tu masi no suwimo."],
     ["この服は高いから買わない。", "pikosu iliu kulosa pio ile, no puo iliu kulosa."],
     ["I don't know what to give her.", "mi no mo sati kipo wata tote li ka."],
+  ];
+  rows.forEach(([text, logi]) => {
+    const r = translator.translate(text);
+    assert.strictEqual(r.logi, logi, text);
+    assert.ok(!r.notes.some((n) => /入れられなかった|未対応|辞書にない/.test(n)), text + ': ' + r.notes.join(' / '));
+  });
+});
+
+test('提案039: 節のつなぎと主語・名詞の述語の時と場所', () => {
+  const rows = [
+    ["彼女が結婚すると聞いて、驚いた。", "pikosu pasu oo li malo, pio sulupe."],
+    ["彼は誰かが自分の部屋に入ったことに気づいた。", "li pasu noto somena pasu enato selu luma."],
+    ["私たちは、道が狭いので、ゆっくり歩いた。", "pikosu loka pio naloe, misu suloi pasu wako."],
+    ["彼は昨日静かだった。", "li pasu pio kue jesutea."],
+    ["三年前、彼は学生だった。", "li pasu pio sutua te ila pipolu."],
+    ["彼は東京で医者だ。", "li pio toka atute Tokio."],
+    ["彼は十年間先生だった。", "li pasu pio titusa pa pulu ila."],
+    ["この寺は五百年前に建てられた。", "somena pasu puimo iliu temeta pe kupulu ila pipolu."],
+    ["静かなとき、勉強する。", "wenute pio kue, sutuko."],
+    ["道が分からないときは、警官に聞いてください。", "pilisu, wenute no weko loka, oo tote kopa!"],
+    ["あなたが知りたいことは何ですか。", "sina ta tu wonuto mona ta pio wata ka?"],
+    ["この町で一番おいしいパン屋はどこですか。", "iliu tona mosi telise pakela pio wela ka?"],
+    ["先生は私たちに、もっと本を読みなさいと言った。", "titusa pasu juo misu sati moli loto pupa."],
+    ["私は父に似ていると言われる。", "ewa juo mi pio sime tote pama."],
+    ["私は父に車を洗わされた。", "pama pasu koso mi tote wasona kala."],
+    ["彼は父が医者だ。", "li pama pio toka."],
+    ["トムはメアリーが先生でも、寝た。", "oluto Meali pio titusa, Tomu pasu neo."],
+    ["トムはメアリーが来るたびに、泣いた。", "wenute Meali komo, Tomu aloi pasu kulaio."],
+    ["息子が熱を出したため、仕事を休んだ。", "pikosu sona pasu alo ika, pasu lesuno soja."],
+    ["もし道が混んでいなければ、十時に着くだろう。", "ipu loka no pio kuloke, putu alimo atute ula pa pulu."],
+    ["彼女が着ているドレスはとてもきれいだ。", "tulesa ta li kio ta peli pio kulene."],
+    ["彼は怒っているのではなく、悲しいのだ。", "li no pio ane, patu li pio sae."],
+    ["私が部屋に入ると、みんなが話すのをやめた。", "wenute mi enato luma, ewa pasu alujo tokona."],
+    ["彼はしばしば話した。", "li opi pasu toko."],
+    ["彼は子供のとき本を読んだ。", "wenute li pasu pio silupa, li pasu loto pupa."],
+    ["He became a doctor three years ago.", "li pasu pekomo toka te ila pipolu."],
+    ["He will come on Sunday.", "li putu komo onute sunuta."],
+    ["He works on a rainy day.", "li woko onute lena teia."],
+    ["He had to work.", "li masi pasu woko."],
+    ["Because Mary came, Tom had to work.", "pikosu Meali pasu komo, Tomu masi pasu woko."],
+    ["Tom slept as long as Mary was reading a book.", "Tomu pasu neo, wailu Meali pasu konu loto pupa."],
+    ["By the time Mary came home, Tom was asleep.", "pipolu Meali pasu letulo, Tomu pasu konu neo."],
+    ["The book I want to read is here.", "pupa ta mi wonuto lotona ta ili alo."],
+    ["This is what I want to buy.", "iliu pio sina ta mi wonuto puona ta."],
+    ["Last Sunday, I climbed a mountain with my friend.", "mi pasu kimo mota witute mi pulena sese sunuta."],
+    ["He promised to come, but he didn't.", "li pasu pulomiso komona, patu li pasu no komo."],
+    ["A king once lived here.", "kina poluli ili pasu lipo."],
+    ["He lived here a long time ago.", "li ili poluli pasu lipo."],
+    ["My mother gets up at five every morning.", "mi mama oko atute ula pe epule mola."],
+    ["She was crying but didn't say why.", "li pasu konu kulaio, patu li pasu no juo lisa."],
+  ];
+  rows.forEach(([text, logi]) => {
+    const r = translator.translate(text);
+    assert.strictEqual(r.logi, logi, text);
+    assert.ok(!r.notes.some((n) => /入れられなかった|未対応|辞書にない/.test(n)), text + ': ' + r.notes.join(' / '));
+  });
+});
+
+test('提案039: 受け身・使役・授受の続き', () => {
+  const rows = [
+    ["メアリーはトムに褒められたくない。", "Meali no wonuto Tomu tote pelesona li."],
+    ["先生に褒められたい。", "wonuto titusa tote pelesona mi."],
+    ["私は彼に叱られたことがある。", "li pinu sukoto mi."],
+    ["トムはメアリーに行かせたい。", "Tomu wonuto kosona Meali tote ikona."],
+    ["子供を泣かせてはいけない。", "masi no koso silupa tote kulaiona."],
+    ["私は歌を歌わされた。", "somena pasu koso mi tote sinona soma."],
+    ["私は部屋を掃除させられた。", "somena pasu koso mi tote kulenona luma."],
+    ["この本はまだ読まれていない。", "somena jeti no loto iliu pupa."],
+    ["母に手伝ってもらって、宿題を終わらせた。", "mama pasu elupo mi, e pasu pino omua."],
+    ["友達に本を貸してもらったことがある。", "pulena pinu lenuto pupa pote mi."],
+    ["彼に見てもらうつもりだ。", "pulao li tote siona."],
+    ["母が手伝ってくれたら、行く。", "ipu mama elupo, iko."],
+    ["友達が来てくれなかった。", "pulena pasu no komo."],
+    ["窓を開けてくれませんか。", "tu kani apelo winuta ka?"],
+    ["私は知らない人に道を聞かれた。", "mana ta li no mo pasu oo mi loka."],
+    ["今日は昨日ほど暑くない。", "tuteia no pio seme ote tote jesutea."],
+    ["前より元気だ。", "pio moli miwe tanute pasa."],
+    ["今から行けば、まだ間に合うよ。", "ipu naui iko, jeti alimo taima tote sutala."],
+    ["The book Tom bought is expensive.", "pupa ta Tomu pasu puo ta pio ekepe."],
+    ["The house built by my father is big.", "usa ta mi pama pasu puimo ta pio lase."],
+    ["I gave the book he bought to my friend.", "mi pasu kipo pupa ta li pasu puo ta tote mi pulena."],
+    ["Mary wants to be praised by Tom.", "Meali wonuto Tomu tote pelesona li."],
+    ["Tom got scolded by his mother.", "li mama pasu sukoto Tomu."],
+    ["I had my brother fix the car.", "mi pasu koso mi pulata tote pikusona kala."],
+    ["Tom made Mary work.", "Tomu pasu koso Meali tote wokona."],
+    ["The first thing I did was open the window.", "mi pusi pasu apelo winuta."],
+    ["The first time I saw him, he was crying.", "wenute mi pasu sio li pusi, li pasu konu kulaio."],
+    ["This is better than before.", "iliu pio moli kute tanute pasa."],
+    ["He said he would come, but he didn't.", "li pasu juo li putu komo, patu li pasu no komo."],
+    ["I was bitten by a dog when I was five.", "tuka pasu piwo mi, wenute mi pasu oto pe ila."],
   ];
   rows.forEach(([text, logi]) => {
     const r = translator.translate(text);
