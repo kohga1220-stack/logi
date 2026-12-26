@@ -78,6 +78,122 @@
       if (surface.length > jaMax) jaMax = surface.length;
     }
 
+    // ---------------------------------------------------------------- 人名・地名（docs/proposals/029。dictionary/names.csv）
+    var NAME_JA = {}, NAME_EN = {}, ADJ_EN = {}, NAME_BY_KEY = {}, nameMaxJa = 0;
+    function nameKey(en) { return 'xnm' + en.toLowerCase().replace(/^the /, '').replace(/[^a-z]/g, ''); }
+    function nameEntry(w, ja, en, kind) { return { w: w, pos: 'noun', ja: [ja], jaNote: ja, en: [en], name: kind }; }
+    (lexicon.names || []).forEach(function (r) {
+      var e = nameEntry(r.w, r.ja[0], r.en[0], r.kind);
+      byW[r.w] = byW[r.w] || e;
+      r.ja.forEach(function (j) { NAME_JA[j] = { e: e, guard: /ja/.test(r.guard) }; nameMaxJa = Math.max(nameMaxJa, j.length); });
+      r.en.forEach(function (n) { NAME_EN[n] = { e: e, guard: /en/.test(r.guard) }; NAME_BY_KEY[nameKey(n)] = e; });
+      if (r.adj) ADJ_EN[r.adj] = nameKey(r.en[0]);
+    });
+    // カタカナの音 → Logi の音（tools/names.py の kana_to_logi と同じ規則）
+    var KANA_LOGI = {};
+    [['', 'アイウエオ'], ['', 'ハヒフヘホ'], ['k', 'カキクケコ'], ['k', 'ガギグゲゴ'], ['s', 'サシスセソ'], ['s', 'ザジズゼゾ'], ['t', 'タチツテト'], ['t', 'ダヂヅデド'],
+      ['n', 'ナニヌネノ'], ['p', 'バビブベボ'], ['p', 'パピプペポ'], ['m', 'マミムメモ'], ['l', 'ラリルレロ']].forEach(function (r) {
+      r[1].split('').forEach(function (ch, k) { KANA_LOGI[ch] = r[0] + 'aiueo'.charAt(k); });
+    });
+    Object.assign(KANA_LOGI, { 'チ': 'si', 'ヂ': 'si', 'フ': 'pu', 'ヴ': 'pu', 'ヤ': 'ja', 'ユ': 'ju', 'ヨ': 'jo', 'ワ': 'wa', 'ヲ': 'o', 'ン': 'nu', 'ッ': '', 'ー': '' });
+    var KANA_SMALL = { 'ァ': 'a', 'ィ': 'i', 'ゥ': 'u', 'ェ': 'e', 'ォ': 'o', 'ャ': 'a', 'ュ': 'u', 'ョ': 'o' };
+    function kanaToLogi(kana) {
+      var out = [];
+      kana.replace(/ン(?=[ナニヌネノ])/g, '').split('').forEach(function (ch) {
+        var prev = out[out.length - 1];
+        if (KANA_SMALL[ch] && prev) {
+          if ('ャュョ'.indexOf(ch) >= 0 && prev.charAt(0) !== 's') out.push(KANA_SMALL[ch]);
+          else if (prev === 'u' && 'ァィェォ'.indexOf(ch) >= 0) out[out.length - 1] = 'w' + KANA_SMALL[ch];
+          else out[out.length - 1] = prev.slice(0, -1) + KANA_SMALL[ch];
+        } else if (KANA_SMALL[ch]) out.push(KANA_SMALL[ch]);
+        else if (KANA_LOGI[ch] !== undefined) out.push(KANA_LOGI[ch]);
+      });
+      return capitalName(out.join(''));
+    }
+    function capitalName(x) { x = x.replace(/([aiueo])\1+/g, '$1'); return x.charAt(0).toUpperCase() + x.slice(1); }
+    // 表にない英語の名前: つづり → 音（tools/coin_words.py の sound とほぼ同じ規則）→ 子音の連続と語末の子音に u
+    function spellToLogi(en) {
+      var x = en.toLowerCase();
+      if (x.length > 3 && /[^aiueo]e$/.test(x)) x = x.slice(0, -1);
+      x = x.replace(/c([eiy])/g, 's$1');
+      [['tch', 's'], ['sh', 's'], ['ch', 's'], ['ph', 'p'], ['th', 't'], ['ck', 'k'], ['wh', 'w'], ['kn', 'n'], ['wr', 'l'], ['gh', ''], ['qu', 'ku'], ['x', 'ks'],
+        ['ee', 'i'], ['ea', 'i'], ['ie', 'i'], ['oo', 'u'], ['ou', 'u'], ['ew', 'u'], ['ue', 'u'], ['ay', 'e'], ['ey', 'e'], ['oa', 'o'], ['ow', 'o'], ['aw', 'o']].forEach(function (r) { x = x.split(r[0]).join(r[1]); });
+      x = x.replace(/^y|y(?=[aiueo])/g, 'J').replace(/y/g, 'i').replace(/[bfvdgcqzjrh]/g, function (c) { return { b: 'p', f: 'p', v: 'p', d: 't', g: 'k', c: 'k', q: 'k', z: 's', j: 's', r: 'l', h: '' }[c]; }).toLowerCase();
+      x = x.replace(/([^aiueo])\1+/g, '$1').replace(/([ptkmnslwj])(?![aiueo])/g, '$1u');
+      return capitalName(x);
+    }
+    var HONORIFIC = /^(さん|さま|様|くん|君|ちゃん|氏)(?![一-鿿])/;
+    // 位置 i から始まる名前。カタカナの名前は、前後がカタカナでないときだけ（トムソン の トム を拾わない）
+    function nameAt(text, i) {
+      var KATA = /[ァ-ヶー]/;
+      if (KATA.test(text.charAt(i)) && i > 0 && KATA.test(text.charAt(i - 1))) return null;
+      for (var len = Math.min(nameMaxJa, text.length - i); len >= 1; len--) {
+        var sub = text.substr(i, len);
+        if (!own(NAME_JA, sub)) continue;
+        var nx = text.charAt(i + len);
+        if (KATA.test(sub.charAt(len - 1)) && KATA.test(nx)) continue;
+        var hon = HONORIFIC.test(text.slice(i + len));
+        if ((NAME_JA[sub].guard || NAME_JA[sub].e.name === 'person' && /^[一-鿿]{1,2}$/.test(sub) && jaMap[sub]) && !hon) continue;
+        return { e: NAME_JA[sub].e, len: len };
+      }
+      // 表にないカタカナの語に さん・くん などが付けば、音から名前を作る
+      var m = /^([ァ-ヶ][ァ-ヶー・]+)(?=さん|さま|様|くん|君|ちゃん|氏)/.exec(text.slice(i));
+      if (m && !own(jaMap, m[1])) return { e: soundName(kanaToLogi(m[1]), m[1], ''), len: m[1].length, made: true };
+      return null;
+    }
+    function soundName(w, ja, en) {
+      if (!byW[w]) byW[w] = nameEntry(w, ja || en, en, 'sound');
+      return byW[w];
+    }
+    // 英語の文の中の名前を、xnm で始まる1語に置きかえる（小文字にしても、ふつうの語と混ざらない）
+    var nameRe = Object.keys(NAME_EN).concat(Object.keys(ADJ_EN)).sort(function (a, b) { return b.length - a.length; }).map(function (n) { return n.replace(/^the /, '[Tt]he '); }).join('|');
+    nameRe = nameRe ? new RegExp("\\b(?:" + nameRe + ")(s?)\\b", 'g') : null;
+    var LANG_BEFORE = /\b(speaks?|spoke|spoken|speaking|learns?|learned|learnt|learning|stud(?:y|ies|ied|ying)|teach(?:es|ing)?|taught|understands?|understood|knows?|know|in|into|from|write|read|your|my|his|her|their|our|is|of|good|fluent|some|and|to)\s+$/;
+    function markNames(text, made) {
+      if (!nameRe) return text;
+      var initialAt = function (src, at) { return !src.slice(0, at).replace(/[\s"'(]+$/, '') || /[.!?:;]\s*["'(]*$/.test(src.slice(0, at)); };
+      text = text.replace(/\b(Mr|Mrs|Ms|Dr|Miss|Prof)\.?\s+(?=[A-Z][a-z])/g, '');
+      var CAPS_AFTER = /^\s+(is|was|has|had|will|can|could|would|must|should|may|and|does|did|says|said|likes|[a-z]+ed|[a-z]+s)\b/;
+      text = text.replace(nameRe, function (m, pl, at, src) {
+        if (typeof at !== 'number') return m;
+        var base = m.replace(/^The /, 'the ');
+        var hit = own(NAME_EN, base) ? base : own(ADJ_EN, base) ? base : own(NAME_EN, base.replace(/s$/, '')) ? base.replace(/s$/, '') : own(ADJ_EN, base.replace(/s$/, '')) ? base.replace(/s$/, '') : null;
+        if (!hit) return m;
+        var after = src.slice(at + m.length);
+        if (own(NAME_EN, hit)) {
+          var vAfter = findVerb((/^\s+([a-z]+)/.exec(after) || [])[1] || '');
+          if (NAME_EN[hit].guard && initialAt(src, at) && !CAPS_AFTER.test(after) && !(vAfter && vAfter.form === 'past')) return m;
+          return nameKey(hit);
+        }
+        // French: 名詞の前 → 国の名前で修飾、a French・the French・複数形・be のあとの文末 → 人、ほか → 言葉
+        var nextW = (/^\s+([a-z]+)/.exec(after) || [])[1];
+        var key = ADJ_EN[hit];
+        if (pl) return key + ' people';
+        if (nextW && !BE[nextW] && !PREPS[nextW] && !AUX_START[nextW] && nextW !== 'and' && nextW !== 'or' && (findNoun(nextW) || findAdj(nextW)) && !findAdv(nextW)) return key;
+        var before = src.slice(0, at);
+        if (/\b(an?|the|am|are|was|were)\s+$/i.test(before) || (/\b(he|she|who|i|not)\s+(is|am|was)?\s*(not\s+)?$/i.test(before) || /xnm[a-z]+\s+(is|was)\s+$/.test(before)) || /\bis\s+$/.test(before) && !/\b(this|that|it|language)\s+is\s+$/i.test(before)) return key + ' person';
+        return key + ' language';
+      });
+      // in Japan（場所の名前）は、日本語の「日本で」と同じ atute（docs/proposals/029）
+      text = text.replace(/\b([Ii])n (xnm[a-z]+)(?! (?:language|people|person)\b)/g, function (m, i0, k) {
+        return NAME_BY_KEY[k] && /^(country|place)$/.test(NAME_BY_KEY[k].name) ? (i0 === 'I' ? 'At ' : 'at ') + k : m;
+      });
+      // 表にない、文の途中の大文字の語（辞書にもない）→ つづりから音を作る
+      return text.replace(/\b[A-Z][a-z]+\b/g, function (m, at, src) {
+        var low = m.toLowerCase();
+        if (m.length < 2 || knownToTranslator(low) || own(MONTHS, low) || own(EN_ABSORBED, low)) return m;
+        if (initialAt(src, at) && !(/^(?:(?:[kgsztdnhbpmyrwjf]|sh|ch|ts|ky|ry)?[aiueo]n?){2,}$/i.test(m) && CAPS_AFTER.test(src.slice(at + m.length)))) return m;
+        var w = spellToLogi(m);
+        var key = nameKey(m);
+        if (!NAME_BY_KEY[key]) NAME_BY_KEY[key] = soundName(w, '', m);
+        made.push(m + ' → ' + NAME_BY_KEY[key].w);
+        return key;
+      });
+    }
+    function unmarkNames(x) {
+      return x.replace(/xnm[a-z]+/g, function (k) { return NAME_BY_KEY[k] ? NAME_BY_KEY[k].en[0] : k; });
+    }
+
     var ICHIDAN_KANJI = { '見': 1, '着': 1, '寝': 1 };
     var GODAN = {
       'う': { i: 'い', a: 'わ', ta: 'っ' }, 'く': { i: 'き', a: 'か', ta: 'い' },
@@ -630,6 +746,7 @@
       return out;
     }
 
+    var nameNotes = null;   // 音から作った名前（注意に出す）
     function tokenizeJa(text) {
       text = normalizeNumbers(toHalfWidth(text.replace(/\s+/g, '')));
       var tokens = [];
@@ -744,6 +861,20 @@
           i += m[0].length;
           continue;
         }
+        // 人名・地名（docs/proposals/029）。辞書に、もっと長い語があればそちらを先に。日本人・フランス語 は 国 + 人・言語
+        var nm = nameAt(text, i);
+        if (nm) for (var nl = Math.min(jaMax, text.length - i); nl > nm.len; nl--) if (jaMap[text.substr(i, nl)]) { nm = null; break; }
+        if (nm) {
+          flush();
+          tokens.push({ k: 'N', e: nm.e, s: text.substr(i, nm.len), name: true });
+          if (nm.made && nameNotes) nameNotes.push(text.substr(i, nm.len) + ' → ' + nm.e.w);
+          i += nm.len;
+          var hn = HONORIFIC.exec(text.slice(i));
+          if (hn) i += hn[0].length;
+          else if (nm.e.name === 'country' && /^人(?![一-鿿])/.test(text.slice(i))) { tokens[tokens.length - 1].mod = true; tokens.push({ k: 'N', e: byW.mana, s: '人', name: true }); i++; }
+          else if (nm.e.name === 'country' && text.charAt(i) === '語' && byW.lanua) { tokens[tokens.length - 1].mod = true; tokens.push({ k: 'N', e: byW.lanua, s: '語', name: true }); i++; }
+          continue;
+        }
         var found = null;
         for (var len = Math.min(jaMax, text.length - i); len >= 1; len--) {
           var cand = jaMap[text.substr(i, len)];
@@ -793,7 +924,7 @@
     function joinKanji(tokens) {
       var KANJI = /^[一-鿿々]+$/;
       function kanjiText(t) {
-        if (!t || (t.k !== 'N' && t.k !== 'UNK')) return null;
+        if (!t || t.name || (t.k !== 'N' && t.k !== 'UNK')) return null;
         var x = t.k === 'UNK' ? t.text : t.s;
         return x && KANJI.test(x) ? x : null;
       }
@@ -1047,7 +1178,7 @@
             prefix = prefix.concat(mods, head); mods = []; i++; continue;
           }
           // 名詞 + 名詞（ミステリー小説・テニスクラブ）: 「の」と同じく、前の名詞が後ろの名詞にかかる
-          if (isCompoundPart(t) && isCompoundPart(nxt) && !timeNounKind(head) && !WEEKDAYS[head[0].w]) {
+          if (isCompoundPart(t) && (t.mod || isCompoundPart(nxt)) && !timeNounKind(head) && !WEEKDAYS[head[0].w]) {
             prefix = prefix.concat(mods, head); mods = []; continue;
           }
           if (nxt && nxt.k === 'P' && nxt.p === 'と' && isNpStart(tokens[i + 1])) {
@@ -1074,6 +1205,7 @@
 
     function isCompoundPart(t) {
       if (!t || (t.k !== 'N' && t.k !== 'UNK')) return false;
+      if (t.mod) return true;   // 日本 + 人、フランス + 語
       var x = t.k === 'UNK' ? t.text : t.s;
       return !!x && x.length > 1 && !/[ぁ-ん]/.test(x) && !(t.e && (t.e.w === 'ili' || t.e.w === 'teli'));
     }
@@ -1836,6 +1968,7 @@
 
     function translateJa(text) {
       var notes = [];
+      nameNotes = [];
       var parts = [];
       // 文の全体があいさつなら、決まった語列にする（疑問の「？」が付く文は対象外）
       var sentenceList = [];
@@ -1939,6 +2072,7 @@
           parts.push(irs);
         }
       });
+      if (nameNotes.length) notes.push('表にない名前を、カタカナから Logi の音にしました: ' + dedupe(nameNotes).join('、'));
       return finalize(parts, notes, 'ja');
     }
 
@@ -1976,6 +2110,7 @@
     function glossOf(it) {
       if (it.unknown) return '未登録語 / unknown';
       var pe = byW[it.w];
+      if (pe && pe.name) return '名前 / name: ' + pe.jaNote + (pe.en[0] && pe.en[0] !== pe.jaNote ? ' / ' + pe.en[0] : '');
       if (pe && pe.pending) return '仮の語 / provisional: ' + pe.token + '（' + (POS_JA[pe.pos] || pe.pos) + '・品詞は推定。辞書の語ではない）';
       if (it.gerund) {
         var g = byW[it.gerund];
@@ -2164,6 +2299,7 @@
       return null;
     }
     function findNoun(tok) {
+      if (own(NAME_BY_KEY, tok)) return { e: NAME_BY_KEY[tok], plural: false, name: true };
       var cands = [{ lemma: tok, plural: false }];
       if (IRREGULAR_NOUN[tok]) cands.unshift({ lemma: IRREGULAR_NOUN[tok], plural: true });
       if (/ies$/.test(tok)) cands.push({ lemma: tok.slice(0, -3) + 'y', plural: true });
@@ -2216,7 +2352,11 @@
         .replace(/\b(\w+)n't\b/gi, '$1 not')
         .replace(/\bI'm\b/gi, 'I am').replace(/\b(\w+)'re\b/gi, '$1 are').replace(/\b(\w+)'ll\b/gi, '$1 will')
         .replace(/\b(\w+)'ve\b/gi, '$1 have').replace(/\b(he|she|it|that|there)'s\b/gi, '$1 is')
-        .replace(/\bdo not\b/gi, 'do not');
+        .replace(/\bdo not\b/gi, 'do not')
+        // Tom's car → 持ち主（xposs）。Tom's a student・Tom's coming は is（docs/proposals/029）
+        .replace(/\b(let|what|who|where|how|here|when)'s\b/gi, function (m, w) { return /^let$/i.test(w) ? 'let us' : w + ' is'; })
+        .replace(/\b(\w+)'s\s+(?=(?:an?|the|not|very|so|too|just|always|in|on|at|been|gone|going|[a-z]+ing)\b)/gi, '$1 is ')
+        .replace(/\b(\w+)'s\b/gi, '$1 xposs').replace(/\b(\w+s)'(?=\s)/gi, '$1 xposs');
     }
 
     function Cursor(tokens) { this.t = tokens; this.i = 0; }
@@ -2243,6 +2383,11 @@
         WH[tok] === 'wata' || tok === 'many' || tok === 'some' || findNoun(tok) || findAdj(tok) || tok === 'most');
     }
 
+    // give Tom a book のように、物の名詞句がもう1つ続く動詞のすぐあとでは、名詞どうしをつながない
+    function DITRANS_BEFORE(cur, start) {
+      var v = start > 0 ? findVerb(cur.t[start - 1]) : null;
+      return !!v && /^(give|show|tell|teach|send|buy|bring|make|lend|write|read|sell|ask|pay|offer|pass|cook|find|get|call)$/.test(v.lemma);
+    }
     // 名詞句。返り値 { items, plain } か null
     function parseNP(cur, ctx) {
       var start = cur.i;
@@ -2318,6 +2463,11 @@
         if (noun) {
           cur.next();
           items.push(item(noun.e.w));
+          // Tom's car・the school bus: 持ち主や修飾する名詞は、前に置いたまま続ける
+          if (cur.peek() === 'xposs') { cur.next(); if (startsNP(cur.peek()) || (cur.more() && !BE[cur.peek()] && !AUX_START[cur.peek()] && !PREPS[cur.peek()])) { sawDet = true; continue; } }
+          var nn1 = cur.peek();
+          if (nn1 && !noun.plural && !ctx.noCompound && noun.e.w !== 'mana' && !BE[nn1] && !PREPS[nn1] && !AUX_START[nn1] && !findAdv(nn1) && !PRONOUNS[nn1] && !DETERMINERS[nn1] && !WH[nn1] && nn1 !== 'and' && nn1 !== 'or' &&
+            findNoun(nn1) && (!findVerb(nn1) || noun.name && !/s$/.test(nn1) || /^(an?|the)$/.test(cur.t[cur.i - 2]) && BE[cur.peek(1)]) && !(noun.name && noun.e.name !== 'country' && noun.e.name !== 'place') && !DITRANS_BEFORE(cur, start)) continue;
           plural = noun.plural;
           sawHead = true;
           if (ordinalNum !== null) items = items.concat([item('semuna')], words(numberToLogi(ordinalNum)));
@@ -2337,6 +2487,19 @@
           items.push(unknown(tok)); cur.next(); sawHead = true; break;
         }
         break;
+      }
+      // the capital of Japan → Sapanu kapitala（持ち主・修飾する名詞は前）。one of my friends → pa mi pulena
+      if (cur.peek() === 'of' && (sawHead || hasQuant) && cur.i > start) {
+        var saveOf = cur.i;
+        cur.next();
+        var ofPart = parseNP(cur, ctx);
+        if (ofPart) {
+          if (plural && !hasQuant && sawHead) { items.unshift(item('mene')); ctx.notes.push('複数形は mene（多くの）で表しています。'); }
+          if (sawHead) items = ofPart.items.concat(items);
+          else { items = items.concat(ofPart.items.filter(function (it, k) { return !(k === 0 && it.w === 'mene'); })); }
+          return { items: items };
+        }
+        cur.i = saveOf;
       }
       if (!sawHead && !items.length) { cur.i = start; return null; }
       if (!sawHead && sawFrac) sawHead = true;
@@ -3403,7 +3566,8 @@
         });
       });
       return tokens.filter(function (t) {
-        if (own(EN_ABSORBED, t) || !/^[a-z]+$/.test(t) || seen['?' + t]) return false;
+        if (own(NAME_BY_KEY, t)) return !seen[NAME_BY_KEY[t].w];
+        if (t === 'xposs' || own(EN_ABSORBED, t) || !/^[a-z]+$/.test(t) || seen['?' + t]) return false;
         if (own(EN_ALSO, t) && EN_ALSO[t].some(function (w) { return seen[w]; })) return false;
         if (NUMWORDS[t] !== undefined || ORDINALS[t] || MONTHS[t] || FRAC_DEN[t] || FRAC_DEN[t.replace(/s$/, '')]) return false;
         var direct = [PRONOUNS[t], POSSESSIVES[t], DEMONSTRATIVES[t], PREPS[t], WH[t], MODALS[t], SUB_EN[t], EN_INTERJ[t]];
@@ -3421,6 +3585,9 @@
 
     function translateEn(text) {
       var notes = [];
+      var made = [];
+      text = markNames(text, made);
+      if (made.length) notes.push('表にない名前を、つづりから Logi の音にしました: ' + dedupe(made).join('、'));
       var parts = [];
       var sentences = text.replace(/\s+/g, ' ').match(/[^.!?]+[.!?]?/g) || [];
       sentences.forEach(function (s) {
@@ -3514,7 +3681,12 @@
         if (lost.length) notes.push(dropNote(dedupe(lost)));
         parts.push(irs);
       });
-      return finalize(parts, notes, 'en');
+      for (var nn = 0; nn < notes.length; nn++) notes[nn] = unmarkNames(notes[nn]);
+      var res = finalize(parts, notes, 'en');
+      res.logi = unmarkNames(res.logi);
+      res.notes = res.notes.map(unmarkNames);
+      res.unknown = res.unknown.map(unmarkNames);
+      return res;
     }
 
     function detectLanguage(text) {
@@ -3659,7 +3831,7 @@
       return translateJa(text);
     }
 
-    return { translate: translate, detectLanguage: detectLanguage, numberToLogi: numberToLogi };
+    return { translate: translate, detectLanguage: detectLanguage, numberToLogi: numberToLogi, kanaToLogi: kanaToLogi };
   }
 
   return { createTranslator: createTranslator, numberToLogi: numberToLogi, PENDING_MARK: PENDING_MARK };

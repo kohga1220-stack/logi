@@ -2,7 +2,7 @@
 
 作業を始めるときに読み、終えるときに更新します。ルールは [docs/WORKFLOW.md](WORKFLOW.md)。
 
-現在のバージョン: v0.34
+現在のバージョン: v0.35
 
 ## 決定してほしいこと（M1ko）
 
@@ -17,7 +17,7 @@
 
 | PR | 担当 | 内容 | 状態 |
 |---|---|---|---|
-| 提案028（`claude/no-silent-drops`）| Claude | 回数・期間・どこか・A も B も（v0.34）。訳に入れられなかった語に必ず注意を出す | CI 確認後に Claude がマージ（M1ko の一任）|
+| 提案029（`claude/proposal-029`）| Claude | 人名・地名・国の人と言葉（v0.35）。名前の表 `dictionary/names.csv` | CI 確認後に Claude がマージ（M1ko の一任）|
 
 ## 文法への依頼（Antigravity → Claude）
 
