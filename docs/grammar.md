@@ -587,6 +587,15 @@ SVO + 前置詞句で代替。
 - **A か B** = `A o B`、**A ではなく B** = `no pio A, patu … pio B`。**〜か知りたい** = `wonuto mona … ka`。**N のように V** = V + `kasolu N`。
 - **二日に一回・一日おきに** = `pa taima epule to teia`。**もう一杯** = `aki … pa kapa …`。**〜してから今まで（since + 節）** = `aputi` + 過去の節。
 
+### 節のつなぎと、述語に付く語（v0.45 確定、提案039）
+- **名詞の述語にも、時・場所・期間を付ける**。置き場所は、動詞の文と同じ文の最後: `li pasu pio sutua te ila pipolu.`（三年前、彼は学生だった）、`li pio toka atute Tokio.`（彼は東京で医者だ）。
+- **〜たため** = `pikosu`、**〜限り・as long as + 節** = `wailu`、**〜たびに** = `wenute …, … aloi`、**〜と聞く** = `oo` + 節。
+- **〜たい + 名詞・what I want to V** = 動名詞のあとに空いた所の `ta`: `sina ta mi wonuto puona ta`（私が買いたいもの）。
+- **X は（X の家族）が N だ** = 彼の父 のようにつなぐ: 彼は父が医者だ → `li pama pio toka.`。
+- **〜に褒められたい・want to be praised by X** = する人に頼む形: `Meali wonuto Tomu tote pelesona li.`。使役に たい・つもり が付くときは `wonuto kosona …`: `Tomu wonuto kosona Meali tote ikona.`。
+- **行かされた・食べさせられた** = させた人を主語にした `koso`（いなければ `somena`）: `somena pasu koso mi tote sinona soma.`。
+- **〜なさいと言う** = 間接命令（`sati`）: `titusa pasu juo misu sati moli loto pupa.`。
+
 ### 仮定法
 接続詞 ipu（もし）+ 仮定マーカー wutu
 - ipu mi wutu pio pata, mi wutu pulaio.（もし鳥なら、飛ぶのに）
@@ -840,5 +849,6 @@ v0.5 で po を **tulimo**（英 dream の音訳: d→t, r→l, 子音連続を 
 | v0.42 | は が目的語の文（この本は母が書いた）、て形の節の時、目的語を問う who・whose、動名詞の させる、〜になるために を決めた（提案036、§7）。文法の語も辞書の語も増やしていない。辞書の全部の語と文型を掛け合わせる `tools/grid_check.js` を足した |
 | v0.43 | 〜ないと思う（否定の引用）、私は誰も〜ない の語順、〜たら + 過去、受け手のある関係節、〜しようと思う・〜しようとする、一日中 を決めた（提案037、§7）。文法の語も辞書の語も増やしていない。`tools/grid_check.js` に形容詞の点検を足した |
 | v0.44 | X は Y が 〜するまで・ので の主語、物を引き継がない、A か B、A ではなく B、〜か知りたい、N のように、二日に一回 を決めた（提案038、§7）。文法の語は増やしていない |
+| v0.45 | 名詞の述語に付く時・場所・期間、〜たため・〜限り・〜たびに、〜と聞く、〜たいもの、彼は父が医者だ、〜なさいと言う、受け身や使役に続く たい・つもり を決めた（提案039、§7）。文法の語は増やしていない。`tools/grid_check.js` に、節のつなぎ・時や場所・関係節・受け身と使役・授受の点検を足した |
 | v0.4 | 疑問詞はその場置き、法副詞は副詞の位置（マーカーの前）と §7 に追記 |
 | v0.4 | 同義語33語を deprecated にし（status / replaced_by 列を追加）、正本の選び方を §10.6 に記載 |
