@@ -1926,3 +1926,75 @@ test('提案039: 受け身・使役・授受の続き', () => {
     assert.ok(!r.notes.some((n) => /入れられなかった|未対応|辞書にない/.test(n)), text + ': ' + r.notes.join(' / '));
   });
 });
+
+test('提案040: 持ち主のかかる節・入れ子の疑問・比べる文', () => {
+  const rows = [
+    ["目が青い猫を見た。", "pasu sio kata ta li aia pio pulue."],
+    ["屋根が赤い家に住んでいる。", "lipo atute usa ta li luka pio lete."],
+    ["髪が長い女の人は有名だ。", "woma ta li upa pio lote pio pamuse."],
+    ["父が医者の友達がいる。", "pulena ta li pama pio toka alo."],
+    ["友達が多い人がうらやましい。", "elojo mana ta li oto mene pulena."],
+    ["人が多い所は苦手だ。", "amo pupaka ta mana pio mene atute ta."],
+    ["天気がいい日は散歩する。", "topo waka atute teia ta weta pio kute atute ta."],
+    ["雨の日は本を読む。", "loto pupa atute lena teia."],
+    ["彼女が来るかどうか、まだ分からない。", "mi jeti no weko li komo ka."],
+    ["彼が何を買ったかは秘密だ。", "li pasu puo wata ka pio sekala."],
+    ["彼が何を買ったか彼に聞いてみて。", "asuko li pasu puo wata ka tote li!"],
+    ["彼は私の倍くらい食べる。", "li ito to taima seme tote mi."],
+    ["彼は遅刻することが多い。", "li opi telo."],
+    ["私が思ったより高い。", "pio moli ile tanute sina ta mi pasu omo ta."],
+    ["彼が結婚しているとは知らなかった。", "pasu no mo li malo."],
+    ["トムが好きな本がある。", "pupa ta Tomu laiko ta alo."],
+    ["The man whose car is red is my uncle.", "mata ta li kala pio lete pio mi unuka."],
+    ["What do you think he read?", "tu omo li pasu loto wata ka?"],
+    ["Which book do you think he read?", "tu omo li pasu loto wata pupa ka?"],
+    ["Who do you think is right?", "tu omo kua pio kolete ka?"],
+    ["What time did he read the book?", "li pasu loto pupa wata ula ka?"],
+    ["Which book does he want to read?", "li wonuto lotona wata pupa ka?"],
+    ["Who didn't read the book?", "kua pasu no loto pupa ka?"],
+    ["Tell me when he will come.", "juo li putu komo atute wena ka tote mi!"],
+    ["I don't know how old he is.", "mi no mo li oto wata ila ka."],
+    ["I know who he met.", "mi mo li pasu mito kua ka."],
+    ["I know how he did it.", "mi mo li aua pasu topo li ka."],
+    ["It depends on what he bought.", "li tepepo onute li pasu puo wata ka."],
+    ["I want to know whose bag it is.", "mi wonuto mona li pio kua teka ka."],
+    ["My room is half as big as yours.", "mi luma pio alema seme lase tote tu."],
+    ["She looks younger than her age.", "li simo moli jowe tanute li aka."],
+    ["I met someone yesterday.", "mi pasu mito somena jesutea."],
+    ["She is young but kind.", "li pio jowe, patu li pio kaie."],
+  ];
+  rows.forEach(([text, logi]) => {
+    const r = translator.translate(text);
+    assert.strictEqual(r.logi, logi, text);
+    assert.ok(!r.notes.some((n) => /入れられなかった|未対応|辞書にない/.test(n)), text + ': ' + r.notes.join(' / '));
+  });
+});
+
+test('提案041: 敬語と、だけ・さえ', () => {
+  const rows = [
+    ["部長はもうお帰りになりましたか。", "pusa oleti pasu letulo ka?"],
+    ["先生がお書きになった本を読みました。", "pasu loto pupa ta titusa pasu kako ta."],
+    ["お荷物をお持ちしましょうか。", "mi sati oto lukapa ka?"],
+    ["先生はお待ちになっています。", "titusa konu mato."],
+    ["ご家族はお元気ですか。", "pamipa pio miwe ka?"],
+    ["どうぞお入りください。", "pilisu, enato!"],
+    ["先生は本をくださいました。", "titusa pasu kipo pupa."],
+    ["あとでこちらからお電話します。", "moli leti pono pulomute ili."],
+    ["わざわざ来ていただいて、ありがとうございます。", "mi tanako pote komona tote tu."],
+    ["トムだけが来た。", "Tomu onuli pasu komo."],
+    ["彼だけが英語を話せる。", "li kani onuli toko emula."],
+    ["子供でさえその答えを知っている。", "silupa olusi mo teliu anusa."],
+    ["トムはメアリーにばかり会った。", "Tomu onuli pasu mito Meali."],
+    ["Only Tom came.", "Tomu onuli pasu komo."],
+    ["Even a child can do it.", "silupa kani olusi topo li."],
+    ["Nobody but Tom came.", "Tomu onuli pasu komo."],
+    ["He even forgot my name.", "li olusi pasu poko mi nema."],
+    ["This is better than you think.", "iliu pio moli kute tanute sina ta tu omo ta."],
+    ["Where is the nearest bank?", "mosi kulose puka alo atute wela ka?"],
+  ];
+  rows.forEach(([text, logi]) => {
+    const r = translator.translate(text);
+    assert.strictEqual(r.logi, logi, text);
+    assert.ok(!r.notes.some((n) => /入れられなかった|未対応|辞書にない/.test(n)), text + ': ' + r.notes.join(' / '));
+  });
+});
