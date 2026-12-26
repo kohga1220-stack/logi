@@ -287,6 +287,16 @@ misu iko tote ili!        （ここへ行きましょう）
 - **割合**: 数 + `pepuka`（パーセント）。`to pulu pepuka`（20パーセント。20%）。日本語の「%」「パーセント」、英語の percent・% を同じ形にする。
 - 小数（0.5）、計算の言い方、「倍額」「倍増」などの慣用は含めない。
 
+### 回数・期間・大きい数（v0.34 確定、提案028）
+新しい語は造らない。
+- **回数**: 数量の語 + `taima` を、前置詞なしで文の最後に置く。`mi pasu iko te taima.`（3回行った）。何回も `mene taima`、数回 `sepele taima`、何回・How many times `aua mene taima`。もう一度・once more は `aki`。N回目は `taima semuna N`。
+- **割合の回数**: 回数 + `epule` + 単位。`to taima epule wika`（週に2回。twice a week）。
+- **期間**: 数 + 単位を、前置詞なしで文の最後に置く。`mi pasu mato te ula.`（3時間待った。I waited for three hours.）。`pote` は付けない。
+- **〜前・〜後**: 期間 + `pipolu` / `aputi`。`te ila pipolu`（3年前）、`te teia aputi`（3日後）。`pipolu`・`aputi`・`utilu` のあとには、節だけでなく名詞も置ける（`pipolu tinepa` = 夕食の前に）。
+- **時刻の続き**: 何時 `wata ula`、7時半 `ula se alema`、何日（日付）`wata teia`、3日に `onute teia te`。
+- **1万以上**: 「千がいくつ」で数える。5万 = `pe pulu mipulu`、12,050 = `pa pulu to mipulu ni kupulu pe pulu`。999,999 まで。
+- 朝・午後・夜・季節・週末 + に は `inute`（`inute mola`）。昨日・今日・明日 は前置詞なしで文の最後（`li pasu pio kole jesutea.` = 昨日は寒かった）。
+
 ### 暦と時刻（v0.17 確定、提案008）
 「単位の語 + 数」は暦の番号・時刻、「数 + 単位の語」は数量（期間）。大きい単位から小さい単位の順に並べる。
 
@@ -480,6 +490,12 @@ SVO + 前置詞句で代替。
 - 一度も〜ない・決して〜ない・never: `nepi` を副詞の位置に置き、`no` は付けない。`mi nepi pasu ito mita.`（一度も肉を食べなかった）。二度と〜ない は `nepi aki`（`mi nepi aki iko.`）。
 - だけを〜するわけではない・do not … only: `no onuli`（`mi no onuli ito mita.` = 肉だけを食べるわけではない）。
 - この規則に含めないもの: 回数（一度・三回）、不定の場所（どこか・somewhere）、A も B も。
+
+### どのくらい・どこか・A も B も（v0.34 確定、提案028）
+- **程度の疑問**: `aua` + 形容詞・副詞。`li pio aua wawe ka?`（How tall is he?）、`tu aua opi iko ka?`（How often do you go?）、`tu pasu mato aua lote taima ka?`（How long did you wait?）。
+- **どこか**: `some pupaka` + 前置詞。`mi pasu iko tote some pupaka.`（どこかに行った。somewhere）。疑問の anyone・anything・anywhere は `somena`・`sema`・`some pupaka`（どれでもよい、の `awa`・`aja` ではない）。
+- **A も B も**: `pope` A `e` B。`pope li e mi pasu komo.`（彼も私も来た）。ない が付くと「どちらも〜ない」（`pope li e mi pasu no komo.`。neither A nor B）。
+- この規則に含めないもの: 人名・国名、話しことばの文末（〜よ・〜ね）。
 
 ### 仮定法
 接続詞 ipu（もし）+ 仮定マーカー wutu
@@ -714,5 +730,6 @@ v0.5 で po を **tulimo**（英 dream の音訳: d→t, r→l, 子音連続を 
 | v0.31 | 数量・程度の言い方を決めた（たくさん = `meni`、全部 = `epuli`、ほとんどの N = `elumi epule` + N、あまり〜ない = `peli`／`meni` + `no`、少し = `sumoli`。提案024、§7）。翻訳機が日本語と英語に対応した。新語なし。M1ko は「全て許可」と返事をし、Claude がおすすめの A を採った。3,171語 |
 | v0.32 | 否定の範囲を決めた（部分否定は数量の語・副詞の直前に `no`、全否定は `awa`／`aja` + `no`、〜わけではない・〜とは限らないは前の節の否定。提案025、§7）。翻訳機が日本語と英語に対応した。新語なし。M1ko は「全て許可」と返事をし、Claude がおすすめの A を採った。3,251語 |
 | v0.33 | 〜だけではなく〜も（2つの節 `no onuli` / `patu … olusi`）、どこにも〜ない（`epule pupaka` + `no`）、一度も・決して・二度と〜ない（`nepi`、`nepi aki`）を決めた（提案027、§7）。新しい語は作らない。翻訳機が日本語と英語に対応し、水がない・There is N（`alo`）の取りこぼしも直した |
+| v0.34 | 回数（`te taima`・週に2回 `to taima epule wika`）、期間（前置詞なし `te ula`）、〜前・〜後（`te ila pipolu`）、程度の疑問（`aua` + 形容詞）、どこか（`some pupaka`）、A も B も（`pope A e B`）、1万以上の数を決めた（提案028、§5・§7）。新しい語は作らない。翻訳機は、訳に入れられなかった語があれば必ず注意を出すようにし、漢数字、文頭の副詞・前置詞句（英語）などに対応した |
 | v0.4 | 疑問詞はその場置き、法副詞は副詞の位置（マーカーの前）と §7 に追記 |
 | v0.4 | 同義語33語を deprecated にし（status / replaced_by 列を追加）、正本の選び方を §10.6 に記載 |
