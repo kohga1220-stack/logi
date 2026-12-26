@@ -1377,3 +1377,66 @@ test('提案032: 日常の言い回し', () => {
   // 合う動詞が辞書にないときは、可能形と読まずに未登録として見せる（旗を立てた ≠ 立つことができた）
   assert.ok(translator.translate('旗を立てた。', 'ja').unknown.length > 0);
 });
+
+test('提案033: 残りの前置詞・数の範囲・譲歩', () => {
+  const ja = [
+    ['トム以外の人が来た。', 'mana etete Tomu pasu komo.'],
+    ['トム以外はみんな来た。', 'ewa etete Tomu pasu komo.'],
+    ['日曜日以外は毎日働く。', 'woko etete sunuta epule teia.'],
+    ['家の前に木がある。', 'tulia alo atute usa pukona.'],
+    ['夕食の前に手を洗う。', 'waso ena pipolu tinepa.'],
+    ['父の代わりに行った。', 'pasu iko kasolu pama suwuka.'],
+    ['川に沿って歩いた。', 'pasu wako pesate lipa.'],
+    ['学校の隣に店がある。', 'sopa alo pesate sukula.'],
+    ['約3時間待った。', 'pasu mato luwi te ula.'],
+    ['十人以上が来た。', 'pa pulu o moli mana pasu komo.'],
+    ['少なくとも3回見た。', 'pasu sio te o moli taima.'],
+    ['100人を超える人が来た。', 'moli tanute pa kupulu mana pasu komo.'],
+    ['誰が来ても会わない。', 'oluto awa komo, no mito.'],
+    ['どんなに忙しくても休まない。', 'oluto peli pio wuje, no lesuno.'],
+    ['食べれば食べるほど太る。', 'ipu moli ito, moli pateno.'],
+    ['東京と大阪ではどちらが大きいですか。', 'wata Tokio o Osaka pio lase ka?'],
+    ['犬と猫とどちらが好きですか。', 'laiko wata tuka o kata ka?'],
+    ['食べたり飲んだりした。', 'ito, e pasu liko.'],
+    ['泣いても仕方がない。', 'kulaiona pio usule.'],
+    ['お茶をください。', 'pilisu, eno tia tote mi!'],
+    ['少しお待ちください。', 'pilisu, sumoli mato!'],
+    ['ニュースによると彼は死んだ。', 'nota juo li pasu taio.'],
+    ['まだ食べていない。', 'jeti pinu no ito.'],
+    ['彼は寝ていなかった。', 'li pasu konu no neo.'],
+    ['雨が降り始めた。', 'lena pasu sutato paona.'],
+    ['約束を守れ。', 'kipo pulomisa!'],
+    ['アメリカってとても広い国なのよ。', 'Amelika pio peli wite kanuta.'],
+  ];
+  const en = [
+    ['Everyone except Tom came.', 'ewa etete Tomu pasu komo.'],
+    ['There is a tree in front of the house.', 'tulia alo atute usa pukona.'],
+    ['He read a book instead of watching TV.', 'li pasu loto pupa kasolu siona tipia suwuka.'],
+    ['I waited for about three hours.', 'mi pasu mato luwi te ula.'],
+    ['I waited for at least three hours.', 'mi pasu mato te o moli ula.'],
+    ['More than ten people came.', 'moli tanute pa pulu mana pasu komo.'],
+    ['He is about ten years old.', 'li oto luwi pa pulu ila.'],
+    ['They talked about two boys.', 'lisu pasu toko paute to poa.'],
+    ["Whatever he says, I don't believe him.", 'oluto li juo aja, mi no pipo li.'],
+    ["Whoever comes, I won't go.", 'oluto awa komo, mi putu no iko.'],
+    ['You can do whatever you like.', 'tu kani topo aja ta tu laiko ta.'],
+    ['The more you eat, the more you want.', 'ipu tu moli ito, tu moli wonuto.'],
+    ['Which is larger, Tokyo or Osaka?', 'wata Tokio o Osaka pio moli lase ka?'],
+    ['Which book is larger?', 'wata pupa pio moli lase ka?'],
+    ['If it rains tomorrow, will you stay at home?', 'ipu lena pao moloa, tu putu suteo atute usa ka?'],
+    ['Has he come yet?', 'li oleti pinu komo ka?'],
+    ['He pretended to be sick.', 'li pasu puweto selu pio sike.'],
+    ['I had my hair cut.', 'somena pasu kato mi upa pote mi.'],
+    ['He was made to go.', 'somena pasu koso li tote ikona.'],
+    ['Neither of them came.', 'pope lisu pasu no komo.'],
+    ['Nice to meet you.', 'mi pio kulate, pikosu mi mito tu.'],
+    ['According to the news, he died.', 'nota juo li pasu taio.'],
+    ['I met her an hour ago.', 'mi pasu mito li pa ula pipolu.'],
+    ['Tell me the truth.', 'juo tuluta tote mi!'],
+  ];
+  for (const [src, want] of ja.concat(en)) {
+    const r = translator.translate(src);
+    assert.strictEqual(r.logi, want, src);
+    assert.deepStrictEqual(r.unknown, [], src);
+  }
+});

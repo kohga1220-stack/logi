@@ -538,7 +538,18 @@ SVO + 前置詞句で代替。
 - **「に」の目的語**: 会う・乗る・入る・触る・参加する などは、前置詞なしの目的語（`mito li`、`laio puwa`）。
 - **多義の動詞・熟語**は、意味の動詞1つに直す（電話をかける = `pono`、give up = `ajato`）。合う動詞が辞書にないときは、訳さずに見せる。
 - **世紀** = 単位 + 数（`senuka pa pulu ja` = 19世紀）。**2:30** = `ula to minuta te pulu`。**長い間** = `lote taima`（前置詞なし）。
-- この規則に含めないもの: 〜たり〜たり、疑問詞 + ても、名詞だけの文、instead of・in front of。
+- この規則に含めないもの: 名詞だけの文（〜たり〜たり、疑問詞 + ても、instead of・in front of は提案033で決めた）。
+
+### 前置詞の残り・数の範囲・譲歩（v0.39 確定、提案033）
+- **〜以外・except** = 前置詞 `etete`: `ewa etete Tomu pasu komo.`（トム以外はみんな来た）。
+- **〜の前に（場所）** = `atute N pukona`（`atute usa pukona` = 家の前に）。時間の「前」は `pipolu` のまま。**〜の代わりに** = `kasolu N suwuka`（動名詞も置ける: `kasolu siona tipia suwuka`）。**〜に沿って・〜の隣に** = `pesate`。
+- **数の範囲**: 約 = `luwi` + 数、ほぼ = `elumi` + 数、より多い = `moli tanute` + 数、未満 = `lese tanute` + 数（どれも数の前）。以上・少なくとも = 数 + `o moli`、以下・多くても = 数 + `o lese`（その数を含む。`te o moli mana` = 3人以上、`te o moli ula` = 3時間以上）。
+- **〜ても（疑問詞つき）** = `oluto` + 節。疑問詞は `awa`（誰）・`aja`（何）・`epule pupaka`（どこ）・`peli`（どんなに）にする: `oluto awa komo, mi putu no iko.`（誰が来ても行かない）。whenever = `wenute … aloi …`。
+- **〜ば〜ほど** = `ipu` + `moli` の節、`moli` の節（`ipu tu moli ito, tu moli wonuto.`）。
+- **AとBのどちら** = `wata A o B` を1つの名詞として置く（`wata Tokio o Osaka pio moli lase ka?`）。
+- **〜たり〜たり** = `e` でつなぐ。**〜てもむだだ・It's no use 〜ing** = 動名詞 + `pio usule`。**〜によると** = N + `juo` + 節。**まるで〜のように・as if** = `kasolu` + 節。**〜をください** = `pilisu, eno N tote mi!`。
+- **否定と、進行・完了の順** = 時制 → 相 → `no` → 動詞（`li pasu konu no neo.` = 寝ていなかった）。**まだ〜ていない・not … yet** = `jeti pinu no`（`jeti pinu no ito.`）。
+- この規則に含めないもの: 〜たまま、名詞だけの文、数のあと以外の「〜くらい」。
 
 ### 仮定法
 接続詞 ipu（もし）+ 仮定マーカー wutu
@@ -787,5 +798,6 @@ v0.5 で po を **tulimo**（英 dream の音訳: d→t, r→l, 子音連続を 
 | v0.36 | 話しことばの文末（訳さない）、受け身の直し方（した人を主語に、いなければ `somena`）、義務・推量（`masi`・`sati`・`mei`）、人に〜してほしい（`wonuto` + 人 + `tote` + 動名詞）、〜ても（`oluto`）、〜ないで（`wipate` + 動名詞）、雨が降る（`lena pao`）を決めた（提案030、§7）。新しい語は作らない。翻訳機が日本語と英語に対応した |
 | v0.37 | 関係節で、名詞が節の目的語・場所のとき、空いた場所に `ta` を置く（`pupa ta Tomu pasu meko ta`）。〜したこと（節をそのまま目的語に）、言ったこと（`sina ta … ta`）、泳ぎ方・what to do（主語のない間接疑問）、〜ばいい（`sati`）、〜たらいいな（`opo`）を決めた（提案031、§7）。新しい語は作らない |
 | v0.38 | 日常の言い回し（〜ようだ `simo`、伝聞 `lisu juo`、机の上の本 `pupa onute tesuka`、二重の主語、比べ方の量、〜しか・もう〜ない、could、I wish `weso`、呼びかけ、感嘆文 `peli`、会う・乗る の「に」は目的語）を決めた（提案032、§7）。日常語50語を追加し、既存の語に日本語224・英語134の言い方を併記した |
+| v0.39 | 残りの前置詞（〜以外 `etete`、〜の前に `atute N pukona`、〜の代わりに `kasolu N suwuka`）、数の範囲（約 `luwi`、以上 数 + `o moli`、以下 数 + `o lese`）、疑問詞 + ても（`oluto` + `awa`／`aja`）、〜ば〜ほど、AとBのどちら（`wata A o B`）、否定と相の順を決めた（提案033、§7）。機能語1語（`etete`）と日常語50語を追加した |
 | v0.4 | 疑問詞はその場置き、法副詞は副詞の位置（マーカーの前）と §7 に追記 |
 | v0.4 | 同義語33語を deprecated にし（status / replaced_by 列を追加）、正本の選び方を §10.6 に記載 |
