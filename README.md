@@ -185,6 +185,7 @@ logi/
 | v0.41 | Basic words, places and greetings — decided in `docs/proposals/035` (M1ko delegated the choice), no new function words: shops and schools as two existing words (`pupa sopa` *bookstore*, `ile sukula` *high school*), colours, *every 15 minutes* `epule pa pulu pe minuta`, *outside the house* `atute usa utuwa`, more fixed greetings. 150 everyday words added |
 | v0.42 | Topic objects and silent mistranslations — decided in `docs/proposals/036` (M1ko delegated the choice), no new words: *この本は母が書いた* is `mama pasu kako iliu pupa` (the topic is the object), tense on every te-clause, object *who* / *whose*, causative gerunds, *to become* `pote pekomona`. `tools/grid_check.js` crosses every word with common sentence patterns and counts dropped words |
 | v0.43 | Relative clauses, negative quotes and adjective patterns — decided in `docs/proposals/037` (M1ko delegated the choice), no new words: *彼は来ないと思う* is `omo li no komo` (not a condition), *私は誰も知らない* is `mi no mo awa`, *the book you gave me* is `pupa ta tu pasu kipo ta tote mi`, *two hundred* is `to kupulu`. `tools/grid_check.js` now crosses every adjective with common sentence patterns |
+| v0.44 | Inner subjects and everyday phrases — decided in `docs/proposals/038` (M1ko delegated the choice), no new words: *私は彼が来るまで待つ* is `utilu li komo, mi mato` (he comes, I wait), a thing is no longer carried over as the one who reads or buys, *犬か猫* is `tuka o kata`, *want to know why …* is `wonuto mona … ka` |
 
 ---
 
