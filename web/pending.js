@@ -303,6 +303,13 @@
       posOf[e.w] = e.pos;
       meanings[e.w] = e.jaNote;
     });
+    // 保存した仮の語（lexicon.pending）: 形を避け、同じ英語・品詞には、その形を返す
+    var saved = new Map();
+    (lexicon.pending || []).forEach(function (e) {
+      state.taken.add(e.w);
+      if (e.pos === 'verb') state.verbs.add(e.w);
+      saved.set(key(e.en, e.pos), e.w);
+    });
     // (英語, 品詞) → 語。同じ組は辞書（final.csv）の順で最初の語。pending_words.load_state と同じ
     var e2w = new Map();
     var index = new Map();   // 英語 → [[品詞, 語]]（機能語の品詞も含む）
@@ -364,6 +371,9 @@
         row.note = '語形変化かもしれない（原形を確かめる）';
       }
       row.lemma = lemma;
+      // 保存した仮の語は、その形を返す（再計算しない）。品詞を推定したときは、保存した品詞を使う
+      var spos = [pos].concat(estimated ? POS_NAMES : []).filter(function (q) { return saved.has(key(lemma, q)); })[0];
+      if (spos) { row.pos = spos; row.form = saved.get(key(lemma, spos)); row.status = 'OK'; row.note = '保存済みの仮の語'; row.coined = true; return row; }
       var baseWord = null;
       if (pos === 'adv') {
         baseWord = adjBaseOfLy(lemma, e2w);

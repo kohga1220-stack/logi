@@ -3257,4 +3257,6 @@ LOGI_LEXICON.retired = [
 {"w":"sutue","pos":"adj","jaNote":"愚かな"},
 {"w":"kuti","pos":"adv","jaNote":"良く"}
 ];
+// 保存した仮の語（dictionary/pending_words.csv。辞書の語ではない。web/pending.js が、この形をそのまま使う）
+LOGI_LEXICON.pending = [];
 if (typeof module !== 'undefined') { module.exports = LOGI_LEXICON; }

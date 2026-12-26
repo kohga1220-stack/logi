@@ -1,4 +1,4 @@
-"""辞書にない英語の語に、仮の Logi の形をつけて、一覧にする（提案026の段階0。助言だけ。何も保存しない）。
+"""辞書にない英語の語に、仮の Logi の形をつけて、一覧にする（提案026。--save のときだけ保存する）。
 
 `tools/coin_words.py` と同じ規則（音訳 → 語尾 → 既存語と編集距離2以上）で、仮の形を出す。LLM は使わない。
 辞書（`final.csv`）・`glossary_en.csv`・追加リストは、読むだけで、書き換えない。
@@ -8,6 +8,15 @@
 使い方:
   python tools/pending_words.py walrus lantern:noun hurry:verb   # 語（:品詞 を省くと、語尾が -ly なら adv、それ以外は noun）
   python tools/pending_words.py --from-sentences sentences.txt   # 文の一覧の、未登録の英語の語（多い順）に仮の形をつける
+  python tools/pending_words.py walrus:noun --save "確認: 近い既存語なし。例文…"   # 仮の語を dictionary/pending_words.csv に保存する（段階1）
+  python tools/pending_words.py --model M.gguf --ja 浴びる "カーテンを開けて朝日を浴びる。"   # 日本語の語から（段階3。PLaMo 3 Translate を手元で動かす）
+
+保存した語（段階1）:
+  - 次からは、保存した形をそのまま返す（辞書が変わっても、形は変わらない）。ほかの語は、その形を避けて造語する。辞書に登録するときも、coin_words.py が同じ形を使う。
+  - 保存できるのは、検査が OK で、品詞を指定した、新しく造語した語だけ。--save には、WORKFLOW §2 手順1（近い既存語と、使い分けの例文）で確かめたことを書く。取り消すときは、行を消して build_web.py を走らせる。
+日本語の語から（段階3）:
+  - 出た英語が辞書にあれば、新しい語にせず「その語の日本語に足す案」を出す。モデルの英語は、測定で約3割が辞書の英語と違い、別の語に当たることもあった（提案026 §4）。案は、必ず人が意味を確かめる。
+  - モデルの生の出力は、リポジトリに入れない（提案026 §6）。
 
 出力の見方:
   - 「品詞」は仮（語に :品詞 を付けないとき、または --from-sentences のとき）。語の意味で決まるので、必ず確かめる。品詞を推定したときは、どの品詞でも既存の語を先に探し、あれば「品詞は要確認」と出す。形容詞・動詞も、既定では noun になる。
@@ -19,6 +28,7 @@
 
 import argparse
 import csv
+import datetime
 import re
 import sys
 from pathlib import Path
@@ -75,6 +85,10 @@ def load_state():
     for g in sorted(gloss, key=lambda g: order[g[0]]):
         for e in g[1].split("|"):
             english_to_word.setdefault((e.strip().lower(), pos_of.get(g[0])), g[0])
+    # 保存した仮の語の形も避ける
+    saved = coin_words.load_pending(english_to_word)
+    taken |= set(saved.values())
+    verbs |= {form for (_, pos), form in saved.items() if pos == "verb"}
     return taken, verbs, pos_of, english_to_word
 
 
@@ -115,11 +129,12 @@ def plural_base(word):
     return None
 
 
-def propose(items, taken, verbs, pos_of, english_to_word, meanings=None):
+def propose(items, taken, verbs, pos_of, english_to_word, meanings=None, saved=None):
     """items: [(語, 品詞, 回数, 例文)] または [(語, 品詞, 回数, 例文, 品詞は推定か)]。仮の形の行を返す。
     形は、語・品詞・辞書だけで決まる（他の語の提案には左右されない）。提案どうしで同形になったときは、注意を付ける"""
     out = []
     meanings = meanings or {}
+    saved = coin_words.load_pending(english_to_word) if saved is None else saved
     # 英語 → [(品詞, 語)]（機能語の品詞も含む）
     index = {}
     for (e, q), w in english_to_word.items():
@@ -175,6 +190,11 @@ def propose(items, taken, verbs, pos_of, english_to_word, meanings=None):
                 continue
         elif re.search(r"(ing|ed)$", word):
             row["note"] = "語形変化かもしれない（原形を確かめる）"
+        # 保存した仮の語は、その形を返す（再計算しない）。品詞を推定したときは、保存した品詞を使う
+        spos = next((q for q in ([pos] + (list(POS_NAMES) if estimated else [])) if (lemma, q) in saved), None)
+        if spos:
+            row.update(pos=spos, form=saved[(lemma, spos)], status="OK", note="保存済みの仮の語")
+            continue
         # -ly 副詞で、元の形容詞が辞書にあれば、派生の副詞（-e → -i）。辞書には登録しない（grammar.md §3）
         base_word = None
         if pos == "adv":
@@ -224,14 +244,53 @@ def items_from_sentences(path):
     return items
 
 
-def render(results):
+def save(results, check, path=None, today=None):
+    """造語した結果を pending_words.csv に足す。保存できない行があれば、何も書かずに ValueError"""
+    path = path or coin_words.PENDING
+    if not check.strip():
+        raise ValueError("--save には、近い既存語と使い分けを確かめた結果を書いてください（WORKFLOW §2 手順1）")
+    bad = [f"{r['word']}（{r['status']}{'・' + r['note'] if r['note'] else ''}）" for r in results if r["status"] != "OK" or r["note"].startswith(("保存済み", "複数形", "語形変化"))]
+    if bad:
+        raise ValueError("保存できない語があります: " + "、".join(bad))
+    date = today or datetime.date.today().isoformat()
+    with path.open("a", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=coin_words.PENDING_FIELDS, lineterminator="\n")
+        if f.tell() == 0:
+            w.writeheader()
+        for r in results:
+            w.writerow({"english": r["word"], "pos": r["pos"], "form": r["form"], "method": "coin_words", "model": "", "date": date, "check": check.strip()})
+
+
+def guess_pos_ja(ja):
+    """日本語の見出しの形から品詞を推定する（人が確かめる）"""
+    if ja.endswith("する") or ja[-1] in "うくぐすつぬぶむる":
+        return "verb"
+    return "adj" if len(ja) > 1 and ja[-1] in "いな" else "noun"
+
+
+def suggest_from_ja(ja, answer, state, meanings):
+    """段b: モデルの英語 answer を辞書で引く。あれば既存語に足す案、なければ仮の形"""
+    from measure_stage_a import forms
+    taken, verbs, pos_of, e2w = state
+    pos = guess_pos_ja(ja)
+    fs = forms(answer)
+    hit = next(((f, q, e2w[(f, q)]) for q in [pos] + [p for p in POS_NAMES if p != pos] for f in fs if (f, q) in e2w), None)
+    if hit:
+        return f"{ja} → {hit[0]}: 既存の語 `{hit[2]}`（{meanings.get(hit[2], '?')}、{hit[1]}）に「{ja}」を足す案。意味が同じか確かめる"
+    if not re.fullmatch("[a-z]{2,}", fs[0]):
+        return f"{ja} → {fs[0] or '（出力なし）'}: 英語が1語でないので、造語しない。既存の語の組み合わせで言えるか確かめる"
+    row = propose([(fs[0], pos, 0, "")], taken, verbs, pos_of, e2w, meanings)[0]
+    return f"{ja} → {fs[0]}（{pos}・推定）: 仮の形 `{row['form']}`（{row['status']}{'。' + row['note'] if row['note'] else ''}）"
+
+
+def render(results, saved=False):
     lines = ["| 英語 | 品詞（仮） | 仮の Logi の形 | 検査 | 注意 | 回数 | 例文 |", "|---|---|---|---|---|---|---|"]
     for r in results:
         form = f"`{r['form']}`" if r["form"] != "-" else "-"
         if r["form"] != "-":
             form += "（既存の語）" if r["status"].startswith("既存") else "（派生）" if r["status"].startswith("派生") else ""
         lines.append(f"| {r['word']} | {r['pos']} | {form} | {r['status']} | {r['note'] or '-'} | {r['count'] or '-'} | {r['example'] or '-'} |")
-    lines += ["", "仮の形です（何も保存していません）。品詞は語の意味で確かめ、辞書に入れるときは WORKFLOW §2 の手順を通してください。"]
+    lines += ["", ("仮の形です（dictionary/pending_words.csv に保存しました）。" if saved else "仮の形です（何も保存していません）。") + "品詞は語の意味で確かめ、辞書に入れるときは WORKFLOW §2 の手順を通してください。"]
     return "\n".join(lines)
 
 
@@ -239,7 +298,18 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("words", nargs="*", help="英語の語（語:品詞）")
     parser.add_argument("--from-sentences", metavar="FILE", help="1行に1文のテキストファイル。未登録の英語の語を拾う")
+    parser.add_argument("--save", metavar="確認", help="仮の語を dictionary/pending_words.csv に保存する。確かめたことを書く")
+    parser.add_argument("--ja", nargs="+", metavar=("語", "文"), help="日本語の語（と、その語が出てきた文）から、英語の見出し語を出して引く。--model が要る")
+    parser.add_argument("--model", help="PLaMo 3 Translate の GGUF ファイル（llama-cpp-python が要る）")
     args = parser.parse_args(argv)
+    if args.ja:
+        if not args.model or len(args.ja) > 2:
+            parser.error("--ja は「語」か「語 文」で、--model も指定してください")
+        from measure_stage_a import answer_all
+        item = {"ja": args.ja[0], "context": args.ja[1] if len(args.ja) > 1 else ""}
+        answer_all([item], args.model)
+        print(suggest_from_ja(args.ja[0], item["answer"], load_state(), load_meanings()))
+        return 0
     if not args.words and not args.from_sentences:
         parser.error("語か --from-sentences を指定してください")
     items = []
@@ -250,17 +320,27 @@ def main(argv=None):
     except ValueError as e:
         print(e, file=sys.stderr)
         return 1
+    if args.save is not None and (args.from_sentences or any(i[4] for i in items)):
+        print("--save は、品詞を付けた語（walrus:noun）だけに使えます", file=sys.stderr)
+        return 1
     if args.from_sentences:
         items += items_from_sentences(args.from_sentences)
     taken, verbs, pos_of, english_to_word = load_state()
     results = propose(items, taken, verbs, pos_of, english_to_word, load_meanings())
+    if args.save is not None:
+        try:
+            save(results, args.save)
+        except ValueError as e:
+            print(e, file=sys.stderr)
+            return 1
+        print(f"{len(results)}語を保存しました。python tools/build_web.py で、翻訳機にも反映してください\n")
     omitted = 0
     if args.from_sentences:
         # 文から拾った語のうち、機能語・数詞（対象外、または機能語として既存）は、一覧に出さない（数だけ書く）
         keep = [r for r in results if not (r["count"] and (r["status"].startswith("対象外") or r["status"].startswith("既存（機能語")))]
         omitted = len(results) - len(keep)
         results = keep
-    print(render(results))
+    print(render(results, args.save is not None))
     if omitted:
         print(f"\n機能語・数詞として省いた語: {omitted} 語（既存の機能語、または M1ko が決めてから Claude が入れる語）。")
     return 0

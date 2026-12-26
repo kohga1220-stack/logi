@@ -95,7 +95,7 @@ T3（日本語の未登録語）は、次の2段にする。
 |---|---|---|
 | 0 | T1 を手元で動かし、`coverage_check.py` の未登録語（#120 の `docs/review/coverage_daily_life.md`）に仮の語をつけて、結果を眺めるだけ。何も保存しない | なし |
 | 1 | `pending_words.csv` に保存する。`validate.py` と同じ検査を通った案だけ。**保存した語は、その形を返し、再計算しない**。新しい語の衝突判定には、保存した形も含める（道具は、他の語に左右されずに形を出し、提案どうしの同形を注意するところまで、#126 でできている）。保存の前に、Q2 = A のため、`docs/WORKFLOW.md` §2 の手順1（`overlap_check.py` と、例文での使い分け）を、人が行い、結果を「確認」の列に書く | なし |
-| 2 | サイトに「仮の語」の表示を足す（`[walrus?]` の代わりに `wakesa（仮）`）。**#129 で入った（M1ko がマージ、2026-12）**。`web/pending.js` に、`coin_words.py` の造語と `pending_words.py` の「既存の語を先に探す」手順を JavaScript で写した。通信せず、入力は外に出ない。保存（段階1 の `pending_words.csv`）は、まだ入っていない | なし |
+| 2 | サイトに「仮の語」の表示を足す（`[walrus?]` の代わりに `wakesa（仮）`）。**#129 で入った（M1ko がマージ、2026-12）**。`web/pending.js` に、`coin_words.py` の造語と `pending_words.py` の「既存の語を先に探す」手順を JavaScript で写した。通信せず、入力は外に出ない。保存（段階1 の `pending_words.csv`）も、2026-12-26 に入った | なし |
 | 3 | T3 の段a に PLaMo の小型モデルを足す（手元の道具から。無料）。T2 の助言も、手元から | 助言だけ |
 
 段階0〜2 は、LLM を使わずにできる。段階3 だけが LLM を使い、提案012（保留）と同じく、**助言だけ・辞書には自動で書かない・無料だけ**。
@@ -192,9 +192,9 @@ T3（日本語の未登録語）は、次の2段にする。
 
 ## 9. 決まったあとにやること
 
-1. 段階0 の道具 `tools/pending_words.py` は、#125・#126 で入った（テストつき）。出力は `docs/review/pending_words_stage0.md`。 段階2（サイトの仮の語の表示）は #129 で、M1ko がマージして入った。段階1（保存）と段階3（LLM の助言）は、まだ。
+1. 段階0 の道具 `tools/pending_words.py` は、#125・#126 で入った（テストつき）。出力は `docs/review/pending_words_stage0.md`。 段階2（サイトの仮の語の表示）は #129 で、M1ko がマージして入った。段階1（保存）と段階3（LLM の助言）は、2026-12-26 に入った: `pending_words.py 語:品詞 --save "確認"` と `pending_words.py --model M.gguf --ja 語 "文"`。段階3 は助言を表示するだけで、保存しない。`pending_words.csv` は、いまは空（語を選んで保存するのは、確認をした人）。
 2. `docs/grammar.md` に仮の語の扱いを足す（決まりを変えるので、M1ko の確認後）。
-3. 段階1 で `dictionary/pending_words.csv` を作るときは、`docs/WORKFLOW.md` §2 の表に行を足し（Claude と Antigravity のどちらが変更してよいか）、`tools/check_scope.py` の許可リストも決める。これは決まりの変更で、`docs/WORKFLOW.md` §9 の「自動マージしないPR」に当たり、M1ko のマージになる。
+3. 段階1 で `dictionary/pending_words.csv` を作るときは、`docs/WORKFLOW.md` §2 の表に行を足し（Claude と Antigravity のどちらが変更してよいか）、`tools/check_scope.py` の許可リストも決める。**2026-12-26 の時点では、`docs/WORKFLOW.md` も `tools/check_scope.py` も変えていない。** 許可リストに書いていないファイルは、`anti/*` のブランチでは変更できないので、いまは Claude だけが書ける。Antigravity にも書かせるときは、決まりの変更になるので、M1ko が決めてマージする。
 
 ## 出典（2026-11〜12 に読んだ公開ページ）
 
