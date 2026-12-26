@@ -550,7 +550,11 @@ class Reader:
     def sum(self):
         left = self.product()
         while self.at("+", "-"):
-            left = s.Binary(self.next().text, left, self.product(), P)
+            op, right = self.next().text, self.product()
+            if op == "+" and isinstance(left, s.Contents) and isinstance(right, s.Contents):          # 内容の和は、つないだ配列の内容
+                left = s.Contents(s.Binary("+", values_of(left.array), values_of(right.array), P), P)
+            else:
+                left = s.Binary(op, left, right, P)
         return left
 
     def product(self):
@@ -1332,6 +1336,11 @@ def _e(self, x, env=None, contract=False):
 
 
 Method.e = _e
+
+
+def values_of(e):
+    """配列（参照）かもしれないものを、値にする。"""
+    return e if isinstance(e, (s.Slice, s.Array, s.Binary)) else s.Slice(e, None, None, P)
 
 
 def bare(e):

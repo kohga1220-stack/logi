@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
 
 import dafny_import                                          # noqa: E402
-from logilang import keywords, to_dafny                      # noqa: E402
+from logilang import invariants, keywords, to_dafny                      # noqa: E402
 from logilang import syntax as s                             # noqa: E402
 from logilang.errors import LogiError                        # noqa: E402
 from logilang.parser import parse                            # noqa: E402
@@ -94,7 +94,7 @@ def stripped(source):
 def faithful(made, source):
     """できたプログラムに元の結果の条件を足し、前提条件が同じことを見て、もう一度検証する。"""
     before, after = parse(source, TABLE), parse(made, TABLE)
-    show = lambda m, kind: [unparse(c.expr, TABLE) for c in m.clauses if c.kind == kind]      # noqa: E731
+    show = lambda m, kind: [unparse(x, TABLE) for c in m.clauses if c.kind == kind for x in invariants.parts(c.expr)]      # noqa: E731
     lines = []
     for m in [i for i in before.items if isinstance(i, s.Method)]:
         now = next(i for i in after.items if i.name == m.name)
