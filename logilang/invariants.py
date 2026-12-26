@@ -965,8 +965,10 @@ def search(program, method, types, table, loops, states, strict=False):
     ideas = typed(program, method, ideas, table)
     ideas.sort(key=lambda i: i.rank)                                    # 範囲を言うものを先に
     whole, usual, needed = len(ideas), sum(i.rank < 3 for i in ideas), sum(i.rank < 2 for i in ideas)
-    for size in dict.fromkeys((whole, usual, needed, whole // 2, whole // 4)):          # 多すぎて証明器が時間切れになったら、簡単なものだけで
-        ok, some = proven_part(program, method, ideas[:size], table)
+    short = sorted(ideas, key=lambda i: len(unparse(i.expr)))                    # 優先順位が外れたときのために、短い順でも試す
+    tries = [ideas[:n] for n in dict.fromkeys((whole, usual, needed, whole // 2, whole // 4))] + [short[:whole // n] for n in (2, 4) if not strict]
+    for some in tries:                                                           # 多すぎて証明器が時間切れになったら、簡単なものだけで
+        ok, some = proven_part(program, method, some, table)
         if not ok:
             some = shrinking(program, method, some, loops, states, table)
         if some is not None:
