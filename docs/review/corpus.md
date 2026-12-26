@@ -467,7 +467,7 @@
 - **130** `li pekomo moli kole.`  
   li=彼/彼女/それ(pronoun) pekomo=成る(verb) moli=もっと(adv) kole=寒い/冷たい(adj)
 - **131** `li pieti sino.`  
-  li=彼/彼女/それ(pronoun) pieti=美しい/奇麗な(adj)+i(派生の副詞) sino=歌う(verb)
+  li=彼/彼女/それ(pronoun) pieti=美しい/奇麗な/綺麗な(adj)+i(派生の副詞) sino=歌う(verb)
 - **132** `li api pasu lapo.`  
   li=彼/彼女/それ(pronoun) api=幸せな(adj)+i(派生の副詞) pasu=過去(marker) lapo=笑う(verb)
 - **133** `li poli toko.`  

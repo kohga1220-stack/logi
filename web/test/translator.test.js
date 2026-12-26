@@ -1998,3 +1998,43 @@ test('提案041: 敬語と、だけ・さえ', () => {
     assert.ok(!r.notes.some((n) => /入れられなかった|未対応|辞書にない/.test(n)), text + ': ' + r.notes.join(' / '));
   });
 });
+
+test('提案042: 助動詞は並んだ動詞の全部にかかる', () => {
+  const rows = [
+    ["彼は読んだり書いたりできる。", "li kani loto, e li kani kako."],
+    ["京都に行ってお寺を見たい。", "wonuto ikona tote Kioto e siona temeta."],
+    ["家に帰って寝なければならない。", "masi letulo tote usa, e masi neo."],
+    ["お酒を飲んで車を運転するな。", "no tulao kala aputi likona kikua!"],
+    ["食べたり飲んだりしてはいけません。", "tu masi no ito, e tu masi no liko."],
+    ["本を読むか、音楽を聞く。", "loto pupa, o oo musa."],
+    ["駅まで歩くか、自転車で行くか決めよう。", "misu poso wako tote sutea o iko atute pisika ka!"],
+    ["子供が野菜を食べなくなった。", "silupa naui no ito weja."],
+    ["お金がなくなった。", "mopa oleti no alo."],
+    ["彼女はピアノを弾いたり歌を歌ったりするのが得意だ。", "li pio sukile atute puleona niana e sinona soma."],
+    ["風邪をひいて休みたい。", "leso kolata, e wonuto lesunona."],
+    ["彼女は泣いたり笑ったりしなかった。", "li pasu no kulaio, e li pasu no lapo."],
+    ["台所はどこですか。", "kisena pio wela ka?"],
+    ["体育館で走る。", "lano atute jima."],
+    ["Tom can read and work.", "Tomu kani loto, e Tomu kani woko."],
+    ["I want to eat and sleep.", "mi wonuto itona e neona."],
+    ["You should not drink and drive.", "tu sati no liko, e tu sati no tulao."],
+    ["I can't read or write.", "mi kani no loto, e mi kani no kako."],
+    ["He is reading and writing.", "li konu loto, e li konu kako."],
+    ["I went there to swim and relax.", "mi teli pasu iko pote suwimona e lelakona."],
+    ["The shirt was washed and dried.", "somena pasu waso sota, e somena pasu tulaio sota."],
+    ["I will wash, cook and clean.", "mi putu waso, e mi putu kuko, e mi putu kuleno."],
+    ["Do you want to eat or sleep?", "tu wonuto itona o neona ka?"],
+    ["He was surprised and laughed.", "li pasu pio sulupe, e li pasu lapo."],
+    ["I went home and slept.", "mi pasu letulo, e mi pasu neo."],
+    ["After reading, Tom works.", "Tomu woko aputi lotona."],
+    ["I don't feel like eating.", "mi no wonuto itona."],
+    ["I overslept this morning and couldn't eat breakfast.", "mi tui pasu neo iliu mola, e mi kani pasu no ito putika."],
+    ["He left the lights on.", "li pasu no elalo mene laita."],
+    ["My girlfriend works at a pub.", "mi luwita woko atute kikua sopa."],
+  ];
+  rows.forEach(([text, logi]) => {
+    const r = translator.translate(text);
+    assert.strictEqual(r.logi, logi, text);
+    assert.ok(!r.notes.some((n) => /入れられなかった|未対応|辞書にない/.test(n)), text + ': ' + r.notes.join(' / '));
+  });
+});
