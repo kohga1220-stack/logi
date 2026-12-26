@@ -33,7 +33,7 @@ def test_candidates_come_from_the_goal_and_survive_running():
     [states] = invariants.watch(program, method, [loop]).values()
     assert "koto" not in states[0] and set(states[0]) == {"sa", "ka", "posipa"}
     found = invariants.candidates(program, method, loop, ["sa", "ka", "posipa"], types)
-    kept = invariants.sift(program, found, states, ["posipa"], types)
+    kept = [e for e, _ in invariants.sift(program, found, states, ["posipa"], types)]
     texts = [unparse(e) for e in kept]
     assert "posipa <= |sa|" in texts and "epule i: 0..posipa { sa[i] != ka }" in texts
     assert "posipa == 0" in [unparse(e) for e in found] and "posipa == 0" not in texts
@@ -112,8 +112,8 @@ def test_the_made_example_runs(capfd):
 def test_hints_about_slices_are_found():
     lines = (LOOPS / "totala_pona.logi").read_text(encoding="utf-8").split("\n")
     program, method, types, _ = pieces("\n".join(line for line in lines if "jejo" not in line))
-    assert [invariants.line(i, TABLE) for i in invariants.suggest(program, method, types, TABLE)] == [
-        "aloi koto <= |sa|", "jejo sa[..koto + 1][..koto] == sa[..koto];", "jejo sa[..koto] == sa;", "aloi leta_numa == totala(sa[..koto])"]
+    assert {invariants.line(i, TABLE) for i in invariants.suggest(program, method, types, TABLE)} == {
+        "aloi koto <= |sa|", "jejo sa[..koto + 1][..koto] == sa[..koto];", "jejo sa[..koto] == sa;", "aloi leta_numa == totala(sa[..koto])"}
 
 
 @real

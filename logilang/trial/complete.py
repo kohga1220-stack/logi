@@ -52,6 +52,8 @@ def complete(source, prose, table, words):
             first = min((c.pos for c in m.clauses), key=lambda p: (p.line, p.col), default=m.start)
             lines.append((first, needs, False))
     source = insert(source, lines)
+    ends = invariants.ending(parse(source, table), table)            # 自分を呼び出す関数が止まる理由
+    source = insert(source, clause_lines(source, ends, table, "decreases"))
     source, spoken = told(source, prose, table, words)
     if any(stuck(x) for x in spoken):                                # 関数の性質（帰納法が要る）が足りないのかもしれない
         proven = facts.suggest(parse(source, table), table)
@@ -64,11 +66,16 @@ def complete(source, prose, table, words):
         program = parse(source, table)
         result = to_dafny.translate(program, table)
         failed = {d.line for d in outcome.verdict.diagnostics}
-        for m in [i for i in program.items if isinstance(i, s.Method) and failed & set(range(*result.spans[i.name]))]:
+        uses = check.reachable(program)
+        # 呼ばれる側から先に。呼ぶ側の案は、呼ばれる側が検証を通るときにしか出ない
+        for n in sorted([i.name for i in program.items if isinstance(i, s.Method) and failed & set(range(*result.spans[i.name]))], key=lambda n: len(uses[n])):
+            program = parse(source, table)
+            m = next(i for i in program.items if i.name == n)
             if any(isinstance(x, s.While) for x in invariants.inside(m.body)):
-                needed += loop_lines(invariants.suggest(program, m, result.types[m.name], table) or [], table)
+                lines = loop_lines(invariants.suggest(program, m, result.types[n], table) or [], table)
+                needed += lines
+                source = insert(source, lines)
     if needed:
-        source = insert(source, needed)
         outcome = checked(source, table)
     return source, spoken, outcome
 
@@ -95,14 +102,19 @@ def stuck(x):
 
 
 def fact_lines(source, proven, table):
-    """関数の性質を足す行。[(位置, 行の一覧, 後ろか)]。本体の「{」の前（もうある条件の後ろ）に足す。"""
+    """関数の性質を足す行。"""
+    return clause_lines(source, proven, table, "ensures")
+
+
+def clause_lines(source, proven, table, kind):
+    """関数や手順の条件を足す行。[(位置, 行の一覧, 後ろか)]。本体の「{」の前（もうある条件の後ろ）に足す。"""
     lines, text = [], source.split("\n")
     for f in [f for f in parse(source, table).items if proven.get(f.name)]:
         first = min((x.pos for x in invariants.inside(f.body) if getattr(x, "pos", None)), key=lambda p: (p.line, p.col))
         n, cut = first.line, first.col - 1                                                  # 本体の最初の語から、前へ「{」を探す
         while "{" not in text[n - 1][:cut]:
             n, cut = n - 1, None
-        lines.append((Pos(n, text[n - 1][:cut].rindex("{") + 1), [fact_line(e, table) for e in proven[f.name]], False))
+        lines.append((Pos(n, text[n - 1][:cut].rindex("{") + 1), [f"{table[kind]} {unparse(e, table)}" for e in proven[f.name]], False))
     return lines
 
 
