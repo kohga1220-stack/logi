@@ -4,7 +4,7 @@ dictionary/final.csv の active な語と dictionary/glossary_en.csv（英語訳
 ブラウザでも Node でも読める classic script として書き出す。
 active でない語（廃止した語）は、形と品詞だけを LOGI_LEXICON.retired に入れる。翻訳には使わず、
 web/pending.js が仮の語を作るときに、同じ形・1文字違いの形を避けるためだけに使う（coin_words.py と同じ）。
-保存した仮の語（dictionary/pending_words.csv）は LOGI_LEXICON.pending に入れる。
+保存した仮の語（dictionary/pending_words.csv）は LOGI_LEXICON.pending に、人名・地名（dictionary/names.csv）は LOGI_LEXICON.names に入れる。
 
 使い方: python tools/build_web.py
 """
@@ -17,6 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import coin_words
+import names
 from validate import DEFAULT_DICTIONARY, load_rows
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -69,6 +70,12 @@ def build_pending(entries):
     return [{"w": form, "pos": pos, "en": english} for (english, pos), form in coin_words.load_pending(known).items()]
 
 
+def build_names():
+    """人名・地名（dictionary/names.csv。辞書の語ではない。docs/proposals/029）"""
+    return [{"w": r["logi"], "kind": r["kind"], "ja": r["ja"].split("|"), "en": r["en"].split("|"),
+             "adj": r["adj"], "guard": r["guard"]} for r in names.load()]
+
+
 def render(entries, retired=(), pending=()):
     def dump(items):
         return ",\n".join(json.dumps(e, ensure_ascii=False, separators=(",", ":")) for e in items)
@@ -79,6 +86,8 @@ def render(entries, retired=(), pending=()):
         "LOGI_LEXICON.retired = [\n" + dump(retired) + "\n];\n"
         "// 保存した仮の語（dictionary/pending_words.csv。辞書の語ではない。web/pending.js が、この形をそのまま使う）\n"
         "LOGI_LEXICON.pending = [" + dump(pending) + "];\n"
+        "// 人名・地名（dictionary/names.csv。辞書の語ではない）\n"
+        "LOGI_LEXICON.names = [\n" + dump(build_names()) + "\n];\n"
         "if (typeof module !== 'undefined') { module.exports = LOGI_LEXICON; }\n"
     )
 

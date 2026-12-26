@@ -94,7 +94,8 @@ test('翻訳機: 動詞の位置の未登録語は動詞として仮の語にす
 
 test('翻訳機: 文の途中の大文字の語（人名・地名）と、日本語の入力には、仮の語をつけない', () => {
   const r = withPending.translate('I see a walrus in Kyoto.', 'en');
-  assert.deepStrictEqual(r.unknown, ['kyoto']);
+  assert.deepStrictEqual(r.unknown, []);
+  assert.ok(r.logi.includes('Kioto'));   // 名前は、提案029 の書き方
   assert.deepStrictEqual(r.pending.map((p) => p.word), ['walrus']);
   assert.ok(r.logi.includes(coiner.propose('walrus').form + PENDING_MARK));
   const ja = withPending.translate('私はシマウマを食べる。', 'ja');
