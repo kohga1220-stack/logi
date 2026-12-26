@@ -163,6 +163,23 @@ $ python -m logilang.trial complete 中身.logi 文章.txt > できた.logi
 | 7回目の8個（中央の値、3段の成績、順位、平均からのずれなど、点の集計） | 6 | 8 |
 | 8回目の6個（手順が2つ以上つながるもの、選択ソートなど、少し長めのもの） | 5 | 6 |
 
+**ほかの人が書いた題材でも測りました**（2026-12-26）。上の題材は、道具と同じ作り手が書いたので、成績が甘く出ます。そこで、公開されている Dafny のプログラムの集まり DafnyBench（Loughridge ら, 2024）の782件から、この言語で書ける347件を機械で直し、2組に分けました。一方を見て道具を直し、もう一方は最後まで開かず、1度だけ測りました。
+
+| 開かずに取り分けた170件で、通った数 | 直す前の道具 | 直したあと |
+|---|---|---|
+| 証明の手がかりを消して、Dafny だけ | — | 39（23%） |
+| 手がかりを道具が探す | 125（74%） | **143（84%）** |
+| 条件も消して、文章から作り直す | 118（69%） | **141（83%）** |
+| 元の人が書いた手がかりつき（目安） | — | 160（94%） |
+
+「通った」は、元の条件を1つも変えずに、全体が検証を通ったものだけです。10分で時間切れにしました。気をつけることが3つあります。
+
+- 782件のうち292件は、文字列・クラス・小数など、この言語にない書き方があるので除きました。「世の中のプログラムの8割が通る」という意味ではありません。
+- 文章は、条件の式から機械で作りました。人が書いた文章で同じように通るかは、確かめていません。
+- 元のプログラムのライセンスがまちまちなので、プログラムはこのリポジトリに入れていません。入れたのは、直す道具と、番号ごとの結果（[`tests/outside_results.csv`](../../tests/outside_results.csv)）だけです。
+
+規則、除いた数と理由、悪くなったもの、通らなかったものは [`LOG.md`](LOG.md) の21巡目にあります。
+
 **関数の性質も探します。** 「いちばん高い点を取った人の数」のような題材では、「表に無い数は、数えると0個」という性質が要ります。これは関数の定義をたどる帰納法でしか出てこないので、くり返しの条件をいくら探しても通りません。文が証明できずに残ったときだけ、関数（`lunaja`）の結果の条件の候補を決まった形で作り、小さい値で試し、Dafny が証明できたものを足します。要らなかったものは消します。
 
 ```
@@ -239,7 +256,7 @@ lunaja totala(i: numa): numa nijo i >= 0
 ## 限界
 
 - [最小版の限界](../README.md#限界何が証明され何が証明されないか)は、すべてここにも当てはまります。
-- 例題は小さなものが15本です。大きなプログラムでどうなるかは分かりません。
+- 確かめたのは、例題も外の題材も、1つの手順が数十行までの小さなプログラムです。大きなプログラムでどうなるかは分かりません。
 - 式と文のどちらが読みやすいかは、人で確かめていません。比べたのは、長さ・書ける範囲・判定です。
 
 ## 出典
@@ -256,6 +273,7 @@ Li, Z., & Song, C. (2026). *Natural Language based Specification and Verificatio
 - Doré, M., & Broda, K. (2018). *The Elfe System: Verifying mathematical proofs of undergraduate students*. arXiv. https://arxiv.org/abs/1801.10513
 - Gordon, C. S., & Matskevich, S. (2023). *Trustworthy Formal Natural Language Specifications*. arXiv. https://arxiv.org/abs/2310.03885
 - Kuhn, T., & Bergel, A. (2014). *Verifiable Source Code Documentation in Controlled Natural Language*. arXiv. https://arxiv.org/abs/1311.2702
+- Loughridge, C., Sun, Q., Ahrenbach, S., Cassano, F., Sun, C., Sheng, Y., Mudide, A., Misu, M. R. H., Amin, N., & Tegmark, M. (2024). *DafnyBench: A Benchmark for Formal Software Verification*. arXiv. https://arxiv.org/abs/2406.08467
 - Silva, Á., Amaral, I., Martins, R., & Mendes, A. (n.d.). *DafnyCert: Certifying Specification Strength in Dafny*. arXiv. https://arxiv.org/pdf/2611.15548
 - The Logical Language Group. (n.d.). *The Complete Lojban Language* (v1.1), 13.11 Evidentials. https://lojban.org/publications/cll/cll_v1.1_xhtml-section-chunks/section-evidentials.html
 - Wenzel, M. (2019). *Interaction with Formal Mathematical Documents in Isabelle/PIDE*. arXiv. https://arxiv.org/abs/1905.01735
