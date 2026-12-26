@@ -217,7 +217,7 @@
 - **5** `li putu iko tote sukula.`  
   li=彼/彼女/それ(pronoun) putu=未来(marker) iko=行く(verb) tote=へ(prep) sukula=学校(noun)
 - **6** `tuka konu lano.`  
-  tuka=犬(noun) konu=進行(marker) lano=走る(verb)
+  tuka=犬(noun) konu=進行(marker) lano=走る/駆ける(verb)
 - **7** `li pinu ito apa.`  
   li=彼/彼女/それ(pronoun) pinu=完了(marker) ito=食べる/食う(verb) apa=リンゴ/りんご/林檎(noun)
 - **8** `mi no ito pana.`  
@@ -241,7 +241,7 @@
 - **17** `li pio seme tote mi.`  
   li=彼/彼女/それ(pronoun) pio=です(verb) seme=同じ(adj) tote=へ(prep) mi=私(pronoun)
 - **18** `mi sio mana ta li lano.`  
-  mi=私(pronoun) sio=見る/見かける(verb) mana=人/人々/国民/人物(noun) ta=関係(marker) li=彼/彼女/それ(pronoun) lano=走る(verb)
+  mi=私(pronoun) sio=見る/見かける(verb) mana=人/人々/国民/人物(noun) ta=関係(marker) li=彼/彼女/それ(pronoun) lano=走る/駆ける(verb)
 - **19** `mi sio mana ta li pasu kipo apa tote mi.`  
   mi=私(pronoun) sio=見る/見かける(verb) mana=人/人々/国民/人物(noun) ta=関係(marker) li=彼/彼女/それ(pronoun) pasu=過去(marker) kipo=保つ与える(verb) apa=リンゴ/りんご/林檎(noun) tote=へ(prep) mi=私(pronoun)
 - **20** `mi laiko lotona.`  
@@ -251,7 +251,7 @@
 - **22** `mi koso li tote komona.`  
   mi=私(pronoun) koso=させる(verb) li=彼/彼女/それ(pronoun) tote=へ(prep) komona=来る(verb)+na(動名詞)
 - **23** `ipu mi wutu pio pata, mi wutu pulaio.`  
-  ipu=もし(conj) mi=私(pronoun) wutu=仮定(marker) pio=です(verb) pata=鳥(noun) mi=私(pronoun) wutu=仮定(marker) pulaio=飛ぶ(verb)
+  ipu=もし(conj) mi=私(pronoun) wutu=仮定(marker) pio=です(verb) pata=鳥(noun) mi=私(pronoun) wutu=仮定(marker) pulaio=飛ぶ/飛ばす(verb)
 - **24** `mi ito pana e apa.`  
   mi=私(pronoun) ito=食べる/食う(verb) pana=パン(noun) e=と(conj) apa=リンゴ/りんご/林檎(noun)
 - **25** `tu laiko tuka o kata ka?`  
@@ -277,11 +277,11 @@
 - **35** `mi pasu kipo apa tote tu.`  
   mi=私(pronoun) pasu=過去(marker) kipo=保つ与える(verb) apa=リンゴ/りんご/林檎(noun) tote=へ(prep) tu=あなた(pronoun)
 - **36** `li pasuti lano.`  
-  li=彼/彼女/それ(pronoun) pasuti=速く(adv) lano=走る(verb)
+  li=彼/彼女/それ(pronoun) pasuti=速く(adv) lano=走る/駆ける(verb)
 - **37** `li peli pasuti lano.`  
-  li=彼/彼女/それ(pronoun) peli=とても/大変(adv) pasuti=速く(adv) lano=走る(verb)
+  li=彼/彼女/それ(pronoun) peli=とても/大変(adv) pasuti=速く(adv) lano=走る/駆ける(verb)
 - **38** `mi kani lano.`  
-  mi=私(pronoun) kani=できる(adv) lano=走る(verb)
+  mi=私(pronoun) kani=できる(adv) lano=走る/駆ける(verb)
 - **39** `mene tuka alo inute sukula.`  
   mene=多くの/多い(adj) tuka=犬(noun) alo=ある(verb) inute=の中に(prep) sukula=学校(noun)
 - **40** `tu tuka pio lase.`  
@@ -305,7 +305,7 @@
 - **49** `tu aua pasu komo ka?`  
   tu=あなた(pronoun) aua=どうやって(wh) pasu=過去(marker) komo=来る(verb) ka=疑問(marker)
 - **50** `mi kani no lano.`  
-  mi=私(pronoun) kani=できる(adv) no=否定(marker) lano=走る(verb)
+  mi=私(pronoun) kani=できる(adv) no=否定(marker) lano=走る/駆ける(verb)
 - **51** `mi masi pasu ito apa.`  
   mi=私(pronoun) masi=ねばならない(adv) pasu=過去(marker) ito=食べる/食う(verb) apa=リンゴ/りんご/林檎(noun)
 - **52** `pikosu li pio titusa, mi laiko li.`  
@@ -395,11 +395,11 @@
 - **94** `mi iko inute monata te.`  
   mi=私(pronoun) iko=行く(verb) inute=の中に(prep) monata=月（暦）(noun) te=3(num)
 - **95** `mi lano epule wika.`  
-  mi=私(pronoun) lano=走る(verb) epule=すべての/あらゆる(adj) wika=週(noun)
+  mi=私(pronoun) lano=走る/駆ける(verb) epule=すべての/あらゆる(adj) wika=週(noun)
 - **96** `mi iko nete ila.`  
   mi=私(pronoun) iko=行く(verb) nete=次の(adj) ila=年(noun)
 - **97** `li pasu asuko mi pasu ito wata ka.`  
-  li=彼/彼女/それ(pronoun) pasu=過去(marker) asuko=尋ねる(verb) mi=私(pronoun) pasu=過去(marker) ito=食べる/食う(verb) wata=何(wh) ka=疑問(marker)
+  li=彼/彼女/それ(pronoun) pasu=過去(marker) asuko=尋ねる/問う(verb) mi=私(pronoun) pasu=過去(marker) ito=食べる/食う(verb) wata=何(wh) ka=疑問(marker)
 - **98** `mi no mo li komo ka.`  
   mi=私(pronoun) no=否定(marker) mo=知る(verb) li=彼/彼女/それ(pronoun) komo=来る(verb) ka=疑問(marker)
 - **99** `li pasu juo mi sati ito apa.`  
@@ -467,13 +467,13 @@
 - **130** `li pekomo moli kole.`  
   li=彼/彼女/それ(pronoun) pekomo=成る(verb) moli=もっと(adv) kole=寒い/冷たい(adj)
 - **131** `li pieti sino.`  
-  li=彼/彼女/それ(pronoun) pieti=美しい(adj)+i(派生の副詞) sino=歌う(verb)
+  li=彼/彼女/それ(pronoun) pieti=美しい/奇麗な(adj)+i(派生の副詞) sino=歌う(verb)
 - **132** `li api pasu lapo.`  
   li=彼/彼女/それ(pronoun) api=幸せな(adj)+i(派生の副詞) pasu=過去(marker) lapo=笑う(verb)
 - **133** `li poli toko.`  
   li=彼/彼女/それ(pronoun) poli=礼儀正しい(adj)+i(派生の副詞) toko=話す/しゃべる/話しかける(verb)
 - **134** `li pasuti lano.`  
-  li=彼/彼女/それ(pronoun) pasuti=速く(adv) lano=走る(verb)
+  li=彼/彼女/それ(pronoun) pasuti=速く(adv) lano=走る/駆ける(verb)
 - **135** `iliu pio to taima seme lase tote teliu.`  
   iliu=これ（この）(pronoun) pio=です(verb) to=2(num) taima=時間(noun) seme=同じ(adj) lase=大きい/大きな(adj) tote=へ(prep) teliu=あれ（あの・その）(pronoun)
 - **136** `li pio te taima seme pasute tote mi.`  
@@ -511,7 +511,7 @@
 - **152** `mi pasu leso pupa pulomute li.`  
   mi=私(pronoun) pasu=過去(marker) leso=受け取る/受ける(verb) pupa=本(noun) pulomute=から(prep) li=彼/彼女/それ(pronoun)
 - **153** `mama pasu puo kulosa pote mi.`  
-  mama=母/母親/ママ(noun) pasu=過去(marker) puo=買う(verb) kulosa=服(noun) pote=のために(prep) mi=私(pronoun)
+  mama=母/母親/ママ/お母さん(noun) pasu=過去(marker) puo=買う(verb) kulosa=服/洋服(noun) pote=のために(prep) mi=私(pronoun)
 - **154** `pulena pasu elupo mi.`  
   pulena=友達/友人/親友(noun) pasu=過去(marker) elupo=助ける/手伝う(verb) mi=私(pronoun)
 - **155** `pulena pasu loto pupa pote mi.`  
@@ -519,11 +519,11 @@
 - **156** `mi pasu elupo li.`  
   mi=私(pronoun) pasu=過去(marker) elupo=助ける/手伝う(verb) li=彼/彼女/それ(pronoun)
 - **157** `li pasu no puo kulosa pote mi.`  
-  li=彼/彼女/それ(pronoun) pasu=過去(marker) no=否定(marker) puo=買う(verb) kulosa=服(noun) pote=のために(prep) mi=私(pronoun)
+  li=彼/彼女/それ(pronoun) pasu=過去(marker) no=否定(marker) puo=買う(verb) kulosa=服/洋服(noun) pote=のために(prep) mi=私(pronoun)
 - **158** `mi pinu loto pupa.`  
   mi=私(pronoun) pinu=完了(marker) loto=読む(verb) pupa=本(noun)
 - **159** `mi nepi pinu ito tosa.`  
-  mi=私(pronoun) nepi=決してない(adv) pinu=完了(marker) ito=食べる/食う(verb) tosa=魚(noun)
+  mi=私(pronoun) nepi=決してない(adv) pinu=完了(marker) ito=食べる/食う(verb) tosa=魚/さかな(noun)
 - **160** `tu epepi pinu loto pupa ka?`  
   tu=あなた(pronoun) epepi=これまでに(adv) pinu=完了(marker) loto=読む(verb) pupa=本(noun) ka=疑問(marker)
 - **161** `mi pulao lotona pupa.`  
@@ -557,7 +557,7 @@
 - **175** `mi pasu koso li titusa.`  
   mi=私(pronoun) pasu=過去(marker) koso=させる(verb) li=彼/彼女/それ(pronoun) titusa=先生/教師(noun)
 - **176** `li pasu meko lunusa pote mi.`  
-  li=彼/彼女/それ(pronoun) pasu=過去(marker) meko=作る(verb) lunusa=昼食/昼ご飯/ランチ(noun) pote=のために(prep) mi=私(pronoun)
+  li=彼/彼女/それ(pronoun) pasu=過去(marker) meko=作る(verb) lunusa=昼食/昼ご飯/ランチ/給食(noun) pote=のために(prep) mi=私(pronoun)
 - **177** `mi meni pasu ito.`  
   mi=私(pronoun) meni=多くの/多い(adj)+i(派生の副詞) pasu=過去(marker) ito=食べる/食う(verb)
 - **178** `mi epuli pasu ito li.`  

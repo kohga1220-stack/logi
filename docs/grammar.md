@@ -551,6 +551,15 @@ SVO + 前置詞句で代替。
 - **否定と、進行・完了の順** = 時制 → 相 → `no` → 動詞（`li pasu konu no neo.` = 寝ていなかった）。**まだ〜ていない・not … yet** = `jeti pinu no`（`jeti pinu no ito.`）。
 - この規則に含めないもの: 〜たまま、名詞だけの文、数のあと以外の「〜くらい」。
 
+### 並べ方・問いの語順・時間のかかり方（v0.40 確定、提案034）
+- **A, B, and C** = 全部を `e` でつなぐ（`mene apa e mene panama e mene olana`）。形容詞の並び（`wawe e take e piete`）、節の並びも同じ。「または」は `o`。
+- **目的語が2つの動詞**（give Tom a book）= 動詞 + 物 + `tote` + 受け手（`Tomu pasu kipo some pulaua tote Meali.`）。**told 人 that 節** = `juo` + 節 + `tote` + 人。
+- **〜までに・by** = `pipolu`（`pipolu moloa`）。**今度・次に** = `nete taima`。**〜するべきだった・should have** = `sati pasu`。
+- **入れ物で数える** = 数 + 入れ物 + 中身（`pa kalasa jeta` = コップ一杯の水）。
+- **時間がかかる・take** = `teko` + 時間（+ `pote` + 動名詞）: `teko pa pulu minuta.`、どのくらい = `aua lote taima`。
+- **座る・立つ・掛ける・置く・書く の「に」** = 面に触れるもの（椅子・床・壁・紙など）は `onute`、それ以外は `atute`。**人と一緒の「と・で」** = `witute`（`witute pamipa` = 家族で）。
+- **〜ませんか（誘い）** = `misu … !`。**おめでとう** = `ape` + 名詞（`ape liluta!`）。
+
 ### 仮定法
 接続詞 ipu（もし）+ 仮定マーカー wutu
 - ipu mi wutu pio pata, mi wutu pulaio.（もし鳥なら、飛ぶのに）
@@ -799,5 +808,6 @@ v0.5 で po を **tulimo**（英 dream の音訳: d→t, r→l, 子音連続を 
 | v0.37 | 関係節で、名詞が節の目的語・場所のとき、空いた場所に `ta` を置く（`pupa ta Tomu pasu meko ta`）。〜したこと（節をそのまま目的語に）、言ったこと（`sina ta … ta`）、泳ぎ方・what to do（主語のない間接疑問）、〜ばいい（`sati`）、〜たらいいな（`opo`）を決めた（提案031、§7）。新しい語は作らない |
 | v0.38 | 日常の言い回し（〜ようだ `simo`、伝聞 `lisu juo`、机の上の本 `pupa onute tesuka`、二重の主語、比べ方の量、〜しか・もう〜ない、could、I wish `weso`、呼びかけ、感嘆文 `peli`、会う・乗る の「に」は目的語）を決めた（提案032、§7）。日常語50語を追加し、既存の語に日本語224・英語134の言い方を併記した |
 | v0.39 | 残りの前置詞（〜以外 `etete`、〜の前に `atute N pukona`、〜の代わりに `kasolu N suwuka`）、数の範囲（約 `luwi`、以上 数 + `o moli`、以下 数 + `o lese`）、疑問詞 + ても（`oluto` + `awa`／`aja`）、〜ば〜ほど、AとBのどちら（`wata A o B`）、否定と相の順を決めた（提案033、§7）。機能語1語（`etete`）と日常語50語を追加した |
+| v0.40 | 並べ方（A, B, and C = すべて `e`）、目的語が2つの動詞（物 + `tote` + 受け手）、〜までに `pipolu`、時間がかかる `teko` + 時間、座る・掛ける の「に」 `onute`、一緒の「で」 `witute` など、既存の形の使い分けを決めた（提案034、§7）。文法の語は増やしていない。日常語50語を追加し、教育基本語彙をもとに既存の語へ日本語の言い方を併記した |
 | v0.4 | 疑問詞はその場置き、法副詞は副詞の位置（マーカーの前）と §7 に追記 |
 | v0.4 | 同義語33語を deprecated にし（status / replaced_by 列を追加）、正本の選び方を §10.6 に記載 |
