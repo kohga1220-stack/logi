@@ -2,7 +2,7 @@
 
 作業を始めるときに読み、終えるときに更新します。ルールは [docs/WORKFLOW.md](WORKFLOW.md)。
 
-現在のバージョン: v0.40
+現在のバージョン: v0.41
 
 ## 決定してほしいこと（M1ko）
 
@@ -10,6 +10,8 @@
 |---|---|---|
 | いまはなし | - | （決定済み）日常語17語を既存語に併記: M1ko の「おすすめで」（2026-12-26）。`final.csv` の日本語だけを足し、語の形・品詞・英語は変えていない。併記した語は `kio` `tutasa` `koma` `kapa` `nota` `kulupo` `lepaka` `letulo` `potata` `kuloso` `sutato` `ipa` `pumo` `naipa` `mela` `kaie` `wome` |
 | （決定済み）提案026の残り・logilang の仮の語 | - | 提案026の残りの6点と logilang の仮の語は、M1ko の「全てお任せで」（2026-12-26）により Claude が決めた。6点は提案026 §8。`lunaja`（関数）・`pemija`（真偽値）は同じ形で辞書に登録。確かさの印（`pulonu`・`asumu`・`unusu`）は辞書に入れず、logilang の中だけで使う |
+
+（決定済み: 第34〜36弾（150語、Claude が追加）→ `ok`。出典の見出し語が近い基本語のものがある（`check_sources.py --last 150`）。M1ko の一任（2026-12-26）による。）
 
 （決定済み: 第33弾（50語、Claude が追加）→ `ok`。3語（婚約・妊娠・お辞儀）は出典の見出し語が近い基本語。M1ko の一任（2026-12-26）による。）
 
@@ -19,7 +21,7 @@
 
 | PR | 担当 | 内容 | 状態 |
 |---|---|---|---|
-| 提案034（`claude/project-thread-xncc80`）| Claude（Duet が引き継ぎ。M1ko の「claude codeの作業をあなたが引き継いで」、2026-12-26）| 並べ方・問いの語順・時間のかかり方（v0.40）、第33弾の50語（Log1 の未提出分を記録から復元）、教育基本語彙による既存語への併記 | CI 確認後に Claude がマージ（M1ko の一任）|
+| 提案035（`claude/project-thread-xncc80`）| Claude（Duet が引き継ぎ。M1ko の「claude codeの作業をあなたが引き継いで」、2026-12-26）| 基本語・場所の言い方・あいさつ（v0.41）、第34〜36弾の150語 | CI 確認後に Claude がマージ（M1ko の一任）|
 | 提案033 #157（`claude/everyday-words-2`）| Claude（Log1）| 同じ中身を #158 でマージ済み。#157 は要らない | 閉じてよい |
 
 ## 文法への依頼（Antigravity → Claude）
