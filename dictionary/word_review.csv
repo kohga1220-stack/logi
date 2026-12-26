@@ -372,7 +372,7 @@ lonele,adj,寂しい,lonely,v0.7追加,ok,
 mume,adj,幸運な,lucky,v0.7追加,ok,
 sulite,adj,眠い,sleepy,v0.7追加,ok,
 moke,adj,申し訳ない,sorry,v0.7追加,ok,
-sulupe,adj,驚いた,surprised,v0.7追加,ok,
+sulupe,adj,驚いた/びっくりした,surprised,v0.7追加,ok,
 tiluse,adj,喉が渇いた,thirsty,v0.7追加,ok,
 tilete,adj,疲れた,tired|exhausted,v0.7追加,ok,
 wuje,adj,忙しい,busy,v0.7追加,ok,
@@ -438,8 +438,8 @@ pope,adj,両方の,both,v0.7追加,ok,
 ewi,adv,早く,early,v0.7追加,ok,
 isi,adv,簡単に,easily,v0.7追加,ok,
 kalepi,adv,注意深く,carefully,v0.7追加,ok,
-pinali,adv,ついに/とうとう/やっと,finally,v0.7追加,ok,
-usui,adv,たいてい,usually,v0.7追加,ok,
+pinali,adv,ついに/とうとう/やっと/結局,finally,v0.7追加,ok,
+usui,adv,たいてい/普段,usually,v0.7追加,ok,
 oi,adv,離れて,away,v0.7追加,ok,
 leai,adv,本当に,really,v0.7追加,ok,
 akupi,adv,実際に,actually,v0.7追加,ok,
@@ -572,7 +572,7 @@ imuka,noun,感想,impression,v0.8追加,ok,
 patina,noun,我慢/忍耐,patience,v0.8追加,ok,
 nola,noun,岸,shore,v0.8追加,ok,
 wununa,noun,傷,wound,v0.8追加,ok,
-muta,noun,気分,mood,v0.8追加,ok,
+muta,noun,気分/機嫌,mood,v0.8追加,ok,
 pilipa,noun,気持ち/感じ/思い,feeling,v0.8追加,ok,
 momupa,noun,競争,competition|race,v0.8追加,ok,
 powa,noun,霧,fog,v0.8追加,ok,
@@ -611,7 +611,7 @@ poja,noun,詩,poem|poetry,v0.8追加,ok,
 selema,noun,式,ceremony,v0.8追加,ok,
 towa,noun,舌,tongue,v0.8追加,ok,
 unama,noun,下着,underwear,v0.8追加,ok,
-pupepa,noun,支度,preparation,v0.8追加,ok,
+pupepa,noun,支度/用意,preparation,v0.8追加,ok,
 kutusa,noun,品物,goods,v0.8追加,ok,
 tupama,noun,芝居,drama,v0.8追加,ok,
 masuta,noun,主人,master,v0.8追加,ok,
@@ -732,7 +732,7 @@ mela,noun,郵便/メール,mail,v0.8追加,ok,
 pineta,noun,指,finger,v0.8追加,ok,
 tulima,noun,夢,dream,v0.8追加,ok,
 ejana,noun,用事,errand,v0.8追加,ok,
-ajiwa,noun,様子,appearance,v0.8追加,ok,
+ajiwa,noun,様子/姿,appearance,v0.8追加,ok,
 mipuna,noun,夜中,midnight,v0.8追加,ok,
 papena,noun,両親,parents,v0.8追加,ok,
 kolisa,noun,廊下,corridor|hallway,v0.8追加,ok,
@@ -814,12 +814,12 @@ puwupa,noun,目的,purpose|aim,v0.8追加,ok,
 ewasa,noun,予想,expectation,v0.8追加,ok,
 pasopa,noun,流行,fashion,v0.8追加,ok,
 amaja,noun,量,amount|quantity,v0.8追加,ok,
-manela,noun,礼儀,manners,v0.8追加,ok,
+manela,noun,礼儀/行儀,manners,v0.8追加,ok,
 kenuna,noun,連絡,contact,v0.8追加,ok,
 lakola,noun,録音,recording,v0.8追加,ok,
 nekuta,noun,ネクタイ,necktie,v0.8追加,ok,
 pumuka,noun,基礎,foundation,v0.8追加,ok,
-inuta,noun,興味,interest,v0.8追加,ok,
+inuta,noun,興味/関心,interest,v0.8追加,ok,
 lana,noun,範囲,range,v0.8追加,ok,
 poleno,verb,生まれる,born|be born,v0.8追加,ok,
 topo,verb,する,do,v0.8追加,ok,
@@ -1019,7 +1019,7 @@ seluti,adv,きっと,certainly,v0.8追加,ok,
 pilumi,adv,しっかり,firmly,v0.8追加,ok,
 komuti,adv,すっかり/まったく,completely|altogether|fully|thoroughly,v0.8追加,ok,
 puloki,adv,多分/たぶん/おそらく,probably|perhaps,v0.8追加,ok,
-luwi,adv,だいたい,roughly,v0.8追加,ok,
+luwi,adv,だいたい/およそ/約,roughly|approximately,v0.8追加,ok,
 kulapi,adv,だんだん,gradually,v0.8追加,ok,
 pulipi,adv,ちゃんと,properly,v0.8追加,ok,
 mituwi,adv,途中,midway,v0.8追加,ok,
@@ -1037,7 +1037,7 @@ tilepi,adv,直接,directly,v0.8追加,ok,
 natupi,adv,当然,naturally,v0.8追加,ok,
 alutipa,noun,人工知能,ai|artificial intelligence,v0.9追加,ok,
 netuwa,noun,ネットワーク,network|net,v0.9追加,ok,
-sumawa,noun,スマートフォン,smartphone|smart phone|phone,v0.9追加,ok,
+sumawa,noun,スマートフォン/携帯電話/携帯,smartphone|smart phone|phone,v0.9追加,ok,
 pasiwa,noun,パスワード,password,v0.9追加,ok,
 senasa,noun,センサー,sensor,v0.9追加,ok,
 puwoja,noun,プログラム/番組,program,v0.9追加,ok,
@@ -1217,7 +1217,7 @@ tipola,noun,外交,diplomacy,ANTI追加,ok,
 utapa,noun,外出,outing|excursion,ANTI追加,ok,
 kokepa,noun,会話,conversation|dialogue,ANTI追加,ok,
 ajapa,noun,学問,academics,ANTI追加,ok,Claude【任意】academics（複数形）は学業・学界。学問 は learning か scholarship が近い
-woleta,noun,価値,worth|merit|value,ANTI追加,ok,
+woleta,noun,価値/値打ち,worth|merit|value,ANTI追加,ok,
 solala,noun,給料,salary|wage,ANTI追加,ok,
 nupoa,noun,禁止,prohibition|ban,ANTI追加,ok,
 tenama,noun,傾向,tendency|trend|inclination,ANTI追加,ok,
@@ -1233,7 +1233,7 @@ uwema,noun,失業,unemployment,ANTI追加,ok,
 lilika,noun,宗教,religion|faith,ANTI追加,ok,
 tokuka,noun,主義,doctrine|principle,ANTI追加,ok,
 nupuka,noun,出版,publishing|publication,ANTI追加,ok,
-jukupa,noun,証明,proof|certification|evidence,ANTI追加,ok,
+jukupa,noun,証明/証拠,proof|certification|evidence,ANTI追加,ok,
 lelana,noun,親戚,relative|kin|kinsfolk,ANTI追加,ok,
 lekama,noun,推薦,recommendation|endorsement,ANTI追加,ok,
 nolita,noun,政治,politics,ANTI追加,ok,
@@ -2038,6 +2038,34 @@ kijepa,noun,グループ/集団,group,ANTI追加,ok,
 ina,noun,丘,hill,ANTI追加,ok,
 ekusa,noun,例,example,ANTI追加,ok,
 jilita,noun,自由,freedom|liberty,ANTI追加,ok,
+wuwepa,noun,クラブ,club,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+wopa,noun,詩人,poet,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+mima,noun,マイル,mile,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+jepusa,noun,借金,debt,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+tapa,noun,運命,fate|destiny,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+osupa,noun,幽霊/お化け,ghost,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+enupa,noun,環境,environment,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+wilaka,noun,富/財産,wealth|riches,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+suwa,noun,魂,soul,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+aluma,noun,軍隊,army,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+muka,noun,ねずみ/ネズミ/鼠,mouse|rat,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+lasa,noun,花瓶,vase,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+olisa,noun,地平線/水平線,horizon,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+mipika,noun,困難,difficulty,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+siweja,noun,沈黙,silence,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+mujema,noun,殺人,murder,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+wopeka,noun,予報,forecast,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+inupa,noun,保険,insurance,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+kemima,noun,委員会,committee,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+ninota,noun,科学者,scientist,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+numima,noun,囚人,prisoner,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+ekupa,noun,専門家,expert|specialist,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+inuma,noun,産業,industry,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+alupa,noun,収穫,harvest,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+lujota,noun,布,cloth,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+nenita,noun,中心,center|centre,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+aluka,noun,記事,article,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+inuna,noun,通訳,interpreter,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
 sunito,verb,嗅ぐ,sniff,ANTI追加,ok,
 komipo,verb,争う,compete|contend,ANTI追加,ok,
 simelo,verb,煮る,simmer,ANTI追加,ok,
@@ -2431,6 +2459,18 @@ puajo,verb,注意する/気をつける,beware,ANTI追加,ok,Claude: kelo は気
 loso,verb,施錠する,lock,ANTI追加,ok,Claude: 出典は近い基本語（錠）。kuloso は閉めるだけ
 lemupo,verb,尊敬する/敬う,respect,ANTI追加,ok,
 emijo,verb,経験する,experience,ANTI追加,ok,
+pupalo,verb,出版する,publish,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+isano,verb,主張する,insist,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+pewuso,verb,説得する,persuade,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+iwono,verb,発明する,invent,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+pusijo,verb,呼吸する/息をする,breathe,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+tiso,verb,からかう,tease,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+luloko,verb,証明する,prove,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+lemilo,verb,引退する,retire,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+emo,verb,目指す,aim,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+temito,verb,要求する,demand,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+puweto,verb,ふりをする,pretend,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認。出典の見出し語は、近い基本語の「ふり」
+powo,verb,投票する,vote,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
 tenuse,adj,濃い,dense,ANTI追加,ok,
 ipume,adj,親しい,intimate,ANTI追加,ok,
 sukate,adj,少ない,scarce,ANTI追加,ok,
@@ -2627,6 +2667,15 @@ satase,adj,満足した,satisfied,ANTI追加,ok,Claude: 出典は近い基本語
 lesute,adj,責任がある/責任のある,responsible,ANTI追加,ok,Claude: 出典は近い基本語（責任）
 konape,adj,便利な,convenient,ANTI追加,ok,
 peline,adj,完全な/完璧な,perfect,ANTI追加,ok,
+pame,adj,青白い,pale,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+pumine,adj,目の見えない/盲目の,blind,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+wiluke,adj,野生の,wild,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+maluse,adj,偽の/嘘の,false|fake,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+uke,adj,巨大な,huge|enormous|gigantic,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+walue,adj,貴重な,valuable,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+imike,adj,独立した,independent,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認。出典の見出し語は、近い基本語の「独立」
+anowe,adj,心配な/不安な,anxious,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+potete,adj,退屈した,bored,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認。出典の見出し語は、近い基本語の「退屈」
 lepipi,adv,たびたび,repeatedly,ANTI追加,ok,
 initi,adv,ますます,increasingly,ANTI追加,ok,
 ituti,adv,なるほど,indeed,ANTI追加,ok,
@@ -2653,7 +2702,7 @@ sopei,adv,何とかして,somehow,ANTI追加,ok,
 minupi,adv,その間に,meanwhile,ANTI追加,ok,
 opili,adv,頭上に,overhead,ANTI追加,ok,
 asopi,adv,岸に,ashore,ANTI追加,ok,
-aimi,adv,前方に,ahead,ANTI追加,ok,
+aimi,adv,前方に/前へ,ahead|forward|forwards,ANTI追加,ok,
 otepi,adv,さもなければ/さもないと,otherwise,ANTI追加,ok,
 unumi,adv,水中に,underwater,ANTI追加,ok,
 uneti,adv,地下に,underground,ANTI追加,ok,
@@ -2671,6 +2720,8 @@ motei,adv,さらに/その上,moreover,ANTI追加,ok,Claude: 出典は近い基�
 mutui,adv,互いに/お互いに,mutually,ANTI追加,ok,
 opupi,adv,もちろん/勿論,of course,ANTI追加,ok,
 poluli,adv,昔/以前,formerly,ANTI追加,ok,
+inowi,adv,わざと,intentionally|purposely,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+etete,prep,を除いて/以外の,except|but for,v0.10追加,draft,
 iliu,pronoun,これ（この）,this|these,v0.10追加,ok,
 teliu,pronoun,あれ（あの・その）,that|those,v0.10追加,ok,
 jesu,interj,はい,yes,v0.10追加,ok,

@@ -89,7 +89,7 @@ def test_anti_branch_may_not_change_function_word_list():
 
 
 def test_function_words_use_the_fixed_form_and_keep_distance(monkeypatch):
-    # 形を指定した機能語（iliu・teliu・jesu）が、規則を満たしている
+    # 形を指定した機能語（iliu・teliu・jesu・etete）が、規則を満たしている
     import csv
     import coin_words
 
@@ -98,7 +98,7 @@ def test_function_words_use_the_fixed_form_and_keep_distance(monkeypatch):
     path = check_consistency.ROOT / "dictionary" / "function_additions.csv"
     with path.open(newline="", encoding="utf-8") as f:
         additions = list(csv.DictReader(f))
-    assert {a["word"] for a in additions} == {"iliu", "teliu", "jesu"}
+    assert {a["word"] for a in additions} == {"iliu", "teliu", "jesu", "etete"}
     for a in additions:
         others = taken - {a["word"]}
         assert coin_words.fixed_word_problem(a["word"], a, others) is None, a["word"]
