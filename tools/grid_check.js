@@ -1,6 +1,6 @@
 // 辞書の語と、よく使う文型を機械で掛け合わせて訳し、語や印（pasu・no・ka など）が落ちた文を数える。
-// 使い方: node tools/grid_check.js [words-en|words-ja|verbs-en|verbs-ja|patterns-en|patterns-ja|adj-en|adj-ja|adjunct-en|adjunct-ja|clause-en|clause-ja|rel-en|rel-ja|voice-en|voice-ja|benefit-ja|ask-en|ask-ja|whose-en|whose-ja|wh-en|wh-ja|polite-en|polite-ja|coord-en|coord-ja] [表示する件数]
-//   引数なしなら27個全部を数だけ出す。型ごとに、落ちた文の例を件数ぶん出せる。
+// 使い方: node tools/grid_check.js [words-en|words-ja|verbs-en|verbs-ja|patterns-en|patterns-ja|adj-en|adj-ja|adjunct-en|adjunct-ja|clause-en|clause-ja|rel-en|rel-ja|voice-en|voice-ja|benefit-ja|ask-en|ask-ja|whose-en|whose-ja|wh-en|wh-ja|polite-en|polite-ja|coord-en|coord-ja|question-en|question-ja|time-en|time-ja|short-en|short-ja] [表示する件数]
+//   引数なしなら33個全部を数だけ出す。型ごとに、落ちた文の例を件数ぶん出せる。
 // 数えているのは「あるはずの語が訳に出ない文」「注意の出た文」で、意味の正しさではない。
 // 活用を機械で作るので、存在しない形（太る → 太た など）も少し混ざる。
 'use strict';
@@ -294,8 +294,46 @@ function coordVerbs(lang) {
   for(const [k,f,m] of PE)for(const a of E)go('E '+k,f(a),a[1]+'|'+a[1]+'na'+(a[1]==='suwimo'?'|suwama':'')+' '+m+(/Tom/.test(f(a))?' Tomu':''));
   return out;
 }
+// 疑問: 〔疑問詞の節〕×〔主な動詞〕と、数・量・種類のたずね方
+function asking(lang) {
+  const out = [];
+  const Q = [['what he said','li juo wata|sina'],['where she lives','li lipo wela|atute'],['why he left','li lepo waia'],['how he did it','li topo aua'],['who did it','kua topo'],['who that man is','mata pio kua'],['when the train leaves','tulena lepo wena|wenute'],['how much it costs','aua'],['how many people came','aua mana komo pasu'],['which book he bought','wata pupa puo'],['if he is right','li kolete'],['whether to go','iko'],['what to do','topo wata'],['how old she is','li'],['whose car this is','kala']];
+  const M = [["I can't remember {}.",'lekalo no mi'],['I need to know {}.','nijo mona mi'],['She wanted to know {}.','wonuto mona pasu'],['He asked {}.','asuko pasu'],['Did you find out {}?','ka tu'],["I'm not sure {}.",'no mi'],['We discussed {}.','elo misu'],["I have no idea {}.",'no mi'],['Can you tell me {}?','juo|tituso mi ka'],['He explained {}.','esupo'],["I don't care {}.",'no'],['Nobody knows {}.','awa no mo'],['I wonder {}.','mi'],['Guess {}.',''],['She told us {}.','misu juo'],['He forgot {}.','poko']];
+  const J = [['何人来ましたか。','aua mana komo ka pasu'],['何人来るか分からない。','aua mana komo no weko ka'],['何冊本を読みましたか。','aua pupa loto ka'],['本を何冊読んだか覚えていない。','aua pupa loto no ka'],['何回行きましたか。','aua taima iko ka'],['何時間寝ましたか。','aua ula neo ka'],['何時間かかるか教えて。','aua ula teko ka'],['何歳ですか。','wata ila ka'],['彼が何歳か知らない。','wata ila li no mo ka'],['猫を何匹飼っていますか。','aua kata ka'],['何階に住んでいますか。','lipo ka'],['いくら払いましたか。','aua pako ka'],['いくらかかるか聞いた。','aua asuko ka'],['どのくらい待ちましたか。','aua mato ka'],['どのくらい遠いか知らない。','aua no mo ka'],['学生は何人いますか。','aua sutua ka'],['子供が何人いるか聞いた。','aua silupa asuko ka'],['一日に何回食べますか。','aua ito ka'],['水を何杯飲んだの？','aua jeta liko ka'],['何日休みましたか。','aua teia lesuno ka'],['何年日本に住んでいますか。','aua ila lipo ka'],['何年前に来ましたか。','aua ila komo ka'],['何時から始まりますか。','wata ula sutato ka'],['何時まで開いていますか。','utilu ula ka'],['何曜日に行きますか。','iko ka teia'],['何色が好きですか。','wata kolola ka'],['何語を話しますか。','wata lanua toko ka'],['何枚写真を撮った？','aua popa ka'],['りんごをいくつ買いましたか。','aua puo ka'],['いくつありますか。','aua ka'],['何人で行きましたか。','aua mana iko ka'],['誰が何を買いましたか。','kua wata puo ka']];
+  const E = [['How many books did you read?','aua pupa loto ka'],['How many times did you go?','aua taima iko ka'],['How many hours did you sleep?','aua ula neo ka'],['How long did you wait?','aua mato ka'],['How far is it?','aua ka'],['How much did you pay?','aua pako ka'],['How much money do you have?','aua mopa oto ka'],['How many children does he have?','aua silupa oto ka li'],['How often do you eat out?','aua opi ito ka'],['How old is your sister?','wata ila sula ka'],['How tall is he?','aua li ka'],['How big is the house?','aua usa ka'],['How soon can you come?','aua kani komo ka'],['How many people live here?','aua mana lipo ka'],['How much water do you drink a day?','aua jeta liko ka'],['How many of them came?','aua komo ka'],['How well does she sing?','aua poni sino ka'],['How fast can he run?','aua lano ka kani'],['How heavy is this bag?','aua teka ka'],['How long have you lived here?','aua lipo ka'],['How many days are you going to stay?','aua teia suteo ka putu'],['How late is the store open?','sopa ka'],['How did you come here?','aua komo ka'],['How was the movie?','aua mupa ka'],['How do you like Japan?','ka'],['How come you are late?','waia ka'],['What kind of food do you like?','wata puta laiko ka'],['What size do you want?','wata kisa wonuto ka'],['What else did he say?','wata juo ka'],['Who else came?','wata otese mana komo ka'],['Where else did you go?','iko ka'],['Which one is yours?','ka'],['Whose is this?','ka'],['Which do you prefer, tea or coffee?','tia kupa o ka'],['What are you looking for?','wata satuso ka'],['Who are you talking to?','kua toko ka'],['Where are you from?','ka tu'],['What is it like?','wata ka'],['What does it mean?','wata ka'],['Why not?','waia ka']];
+  if (lang === 'en') {
+    for (const [q, w] of Q) { for (const [m, x] of M) out.push([m, m.replace('{}', q), w + ' ' + x, '']); out.push(['know', 'I know ' + q + '.', w + ' mo', '']); }
+    for (const [t, w] of E) out.push(['数・量・種類', t, w, '']);
+  } else for (const [t, w] of J) out.push(['数・量・種類', t, w, '']);
+  return out;
+}
+// 時の語 ×（から・まで・までに・前・あと）、疑問詞 × 助詞
+function timeWords(lang) {
+  const out = [];
+  if (lang === 'en') {
+    for (const [w, l] of [['morning','mola'],['noon','nona|nuna|teia'],['tomorrow','moloa'],['yesterday','jesutea'],['next week','wika'],['last month','monata'],['Monday','moputa'],['March','monata|'],['nine','ja'],['nine o\'clock','ja'],['2020',''],['the weekend','wika|'],['summer','sumela'],['midnight',''],['last night','naita'],['this morning','mola']]) for (const [p, m] of [['I work from {}.','woko pulomute'],['I will wait until {}.','mato utilu'],['I will finish by {}.','pino pipolu'],['I have worked since {}.','woko pulomute'],['I left before {}.','lepo pipolu'],['I left after {}.','lepo aputi'],['I work from {} to Friday.','woko pulomute']]) out.push([p, p.replace('{}', w), l + ' ' + m, '']);
+    return out;
+  }
+  for (const [w, l] of [['朝','mola'],['昼','teia|nona|nuna|apuja'],['夜','naita'],['夕方','ipa'],['明日','moloa'],['昨日','jesutea'],['今日','tuteia'],['来週','wika'],['先月','monata'],['去年','ila'],['月曜日','moputa'],['三月','monata'],['九時','ula ja'],['春','sulina|sepuli|'],['夏休み','olima|lesuno'],['週末','wika|'],['三時半',''],['五日',''],['今朝','mola'],['今夜','tonita']]) for (const [p, m] of [['{}から働く。','pulomute woko'],['{}まで待つ。','utilu mato'],['{}までに終わる。','pipolu pino'],['{}に会う。','mito'],['{}は忙しい。','wuje'],['{}の前に行く。','pipolu iko'],['{}のあとで行く。','aputi iko'],['{}からずっと雨だ。','pulomute lena'],['{}までには帰る。','pipolu letulo'],['{}も働く。','woko olusi']]) if (!/のあと|の前/.test(p) || !/今日|昨日|明日/.test(w)) out.push([p, p.replace('{}', w), l + ' ' + m, '']);
+  for (const [q, w] of [['どこ','wela'],['いつ','wena'],['誰','kua'],['何時','ula'],['何','wata']]) for (const [p, m] of [['から来ましたか。','pulomute'],['まで行きますか。','utilu|tote'],['に行きますか。',''],['が好きですか。',''],['を見ましたか。',''],['と話しましたか。','witute'],['の本ですか。','']]) {
+    if (/いつ|何時/.test(q) && /^[がをとの]/.test(p) || q === '何' && /に行/.test(p)) continue;
+    out.push(['疑問詞', q + p, w + ' ' + m + ' ka', '']);
+  }
+  return out;
+}
+// 動詞のない短い返事（In the kitchen. / 台所で。）。名詞は辞書の全部、形容詞・副詞も全部
+function shortAnswers(lang) {
+  const out = [], one = (e, pos) => e.pos === pos && ((lang === 'en' ? e.en : e.ja) || []).filter(x => lang === 'en' ? /^[a-z]+$/.test(x) : /^[一-鿿ァ-ヶー]+[いな]?$/.test(x))[0];
+  ents.forEach(e => {
+    const n = one(e, 'noun'), a = one(e, 'adj');
+    if (n && lang === 'en') { out.push(['my N', 'My ' + n + '.', 'mi', e.w]); out.push(['with the N', 'With the ' + n + '.', 'witute', e.w]); out.push(['about the N?', 'About the ' + n + '?', 'paute ka', e.w]); }
+    if (n && lang === 'ja') { out.push(['Nも', n + 'も。', 'olusi', e.w]); out.push(['Nから', n + 'から。', 'pulomute', e.w]); }
+    if (a && lang === 'en') { out.push(['A!', a[0].toUpperCase() + a.slice(1) + '!', 'pio', e.w]); out.push(['Very A.', 'Very ' + a + '.', 'peli', e.w]); }
+  });
+  return out;
+}
 const ALL = { 'words-en': () => wordList('en'), 'words-ja': () => wordList('ja'), 'verbs-en': verbsEn, 'verbs-ja': verbsJa, 'patterns-en': () => PE, 'patterns-ja': () => PJ, 'adj-en': () => adjList('en'), 'adj-ja': () => adjList('ja'),
-  'adjunct-en': adjunctEn, 'adjunct-ja': adjunctJa, 'clause-en': clauseEn, 'clause-ja': clauseJa, 'rel-en': relEn, 'rel-ja': relJa, 'voice-en': voiceEn, 'voice-ja': voiceJa, 'benefit-ja': benefitJa, 'ask-en': () => askCompare('en'), 'ask-ja': () => askCompare('ja'), 'whose-en': () => partOf('en'), 'whose-ja': () => partOf('ja'), 'wh-en': () => whInside('en'), 'wh-ja': () => whInside('ja'), 'polite-en': () => politeFocus('en'), 'polite-ja': () => politeFocus('ja'), 'coord-en': () => coordVerbs('en'), 'coord-ja': () => coordVerbs('ja') };
+  'adjunct-en': adjunctEn, 'adjunct-ja': adjunctJa, 'clause-en': clauseEn, 'clause-ja': clauseJa, 'rel-en': relEn, 'rel-ja': relJa, 'voice-en': voiceEn, 'voice-ja': voiceJa, 'benefit-ja': benefitJa, 'ask-en': () => askCompare('en'), 'ask-ja': () => askCompare('ja'), 'whose-en': () => partOf('en'), 'whose-ja': () => partOf('ja'), 'wh-en': () => whInside('en'), 'wh-ja': () => whInside('ja'), 'polite-en': () => politeFocus('en'), 'polite-ja': () => politeFocus('ja'), 'coord-en': () => coordVerbs('en'), 'coord-ja': () => coordVerbs('ja'), 'question-en': () => asking('en'), 'question-ja': () => asking('ja'), 'time-en': () => timeWords('en'), 'time-ja': () => timeWords('ja'), 'short-en': () => shortAnswers('en'), 'short-ja': () => shortAnswers('ja') };
 const pick = process.argv[2];
 if (pick && !ALL[pick]) { console.error('使い方: node tools/grid_check.js [' + Object.keys(ALL).join('|') + '] [件数]'); process.exit(1); }
 (pick ? [pick] : Object.keys(ALL)).forEach(k => run(k, ALL[k](), pick ? parseInt(process.argv[3] || '3', 10) : 0));
