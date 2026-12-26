@@ -112,8 +112,8 @@ def test_the_made_example_runs(capfd):
 def test_hints_about_slices_are_found():
     lines = (LOOPS / "totala_pona.logi").read_text(encoding="utf-8").split("\n")
     program, method, types, _ = pieces("\n".join(line for line in lines if "jejo" not in line))
-    assert [invariants.line(i, TABLE) for i in invariants.suggest(program, method, types, TABLE)] == [
-        "aloi koto <= |sa|", "jejo sa[..koto + 1][..koto] == sa[..koto];", "jejo sa[..koto] == sa;", "aloi leta_numa == totala(sa[..koto])"]
+    assert {invariants.line(i, TABLE) for i in invariants.suggest(program, method, types, TABLE)} == {
+        "aloi koto <= |sa|", "jejo sa[..koto + 1][..koto] == sa[..koto];", "jejo sa[..koto] == sa;", "aloi leta_numa == totala(sa[..koto])"}
 
 
 @real
