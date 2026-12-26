@@ -225,9 +225,10 @@ def audit(rows, english, synsets=None):
 
 def new_candidates(additions=ADDITIONS, rows=()):
     """追加リストのうち、まだ辞書に入っていない行（英語 + 品詞 + 日本語の意味が辞書の見出しにない）。"""
-    taken = {(r["original"].lower(), r["pos"], r["meaning_ja"]) for r in rows}
+    # あとから日本語を併記した語（切符 → 切符/チケット）も、追加済みとして扱う
+    taken = {(r["original"].lower(), r["pos"], ja) for r in rows for ja in surfaces(r["meaning_ja"])}
     with Path(additions).open(newline="", encoding="utf-8") as f:
-        return [r for r in csv.DictReader(f) if (r["english"].lower(), r["pos"], r["meaning_ja"]) not in taken]
+        return [r for r in csv.DictReader(f) if not all((r["english"].lower(), r["pos"], ja) in taken for ja in surfaces(r["meaning_ja"]))]
 
 
 def render(report):
