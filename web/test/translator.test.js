@@ -2106,3 +2106,61 @@ test('提案043: 短い返事・時の語・疑問の基本の形', () => {
     assert.ok(!r.notes.some((n) => /入れられなかった|未対応|辞書にない/.test(n)), text + ': ' + r.notes.join(' / '));
   });
 });
+
+test('提案044: 命令・番号と順番・会話の決まった形', () => {
+  const rows = [
+    ["Drink water.", "liko jeta!"],
+    ["Drink lots of water.", "liko mene jeta!"],
+    ["Change trains at the next station.", "taso mene tulena atute nete sutea!"],
+    ["Work hard.", "aluki woko!"],
+    ["Dance with me.", "tanuso witute mi!"],
+    ["Sleep is important.", "neona pio ime."],
+    ["Open page 20.", "apelo laka semuna to pulu!"],
+    ["I live in room 12.", "mi lipo inute luma semuna pa pulu to."],
+    ["We took bus number five.", "misu pasu teko puwa semuna pe."],
+    ["The test is next week.", "tesa pio nete wika."],
+    ["Too many people came.", "tui mene mana pasu komo."],
+    ["Sure, I'd love to.", "mi opupi wonuto teliu."],
+    ["What time shall we meet?", "misu sati mito wata ula ka?"],
+    ["I got there around noon.", "mi teli pasu alimo atute luwi ula pa pulu to."],
+    ["How many do you want?", "tu wonuto aua mene sina ka?"],
+    ["What time are you open until?", "tu pio apele utilu wata ula ka?"],
+    ["It's a bit too big.", "li suleki tui pio lase."],
+    ["I'm almost done.", "mi elumi pinu pino."],
+    ["They're so cute.", "lisu peli pio kupe."],
+    ["No, go ahead.", "no, pilisu."],
+    ["Anything is fine.", "aja pio oke."],
+    ["Sorry to keep you waiting.", "moke, mi pasu koso tu tote matona."],
+    ["二十ページを開いてください。", "pilisu, apelo laka semuna to pulu!"],
+    ["本を二十ページ読んだ。", "pasu loto pupa to pulu laka."],
+    ["三番のバスに乗る。", "laio puwa semuna te."],
+    ["答えは三番だ。", "anusa pio semuna te."],
+    ["カフェに行かない？", "misu iko tote kupa sopa!"],
+    ["少し遅れるかも。", "mei sumoli telo."],
+    ["そろそろ帰らないと。", "masi naui letulo."],
+    ["私も今来たところ。", "mi onuli naui olusi pasu komo."],
+    ["私はコーヒーだけでいい。", "mi onuli wonuto kupa."],
+    ["何でもいいよ。", "aja pio kute."],
+    ["袋はいりません。", "saja no pio nese."],
+    ["会議は何時から？", "kopuka sutato atute wata ula ka?"],
+    ["二時からだよ。", "pulomute ula to."],
+    ["資料はできてる？", "tokema pio lipe ka?"],
+    ["もうすぐ終わる。", "suni pino."],
+    ["少し足を痛めただけ。", "onuli sumoli pasu ato teta."],
+    ["どちらからいらっしゃいましたか。", "pasu komo pulomute wela ka?"],
+    ["ここは初めてですか。", "pusi pasu komo tote ili ka?"],
+    ["助かった、ありがとう。", "somena pasu elupo. mi tanako tu."],
+    ["この漢字、何て読むの？", "aua loto iliu kanesa ka?"],
+    ["先に帰ってていいよ。", "tu kani pusi letulo."],
+    ["掃除当番は誰？", "kulenona tulunona kua ka?"],
+    ["テレビがつかない。", "tipia no mujo."],
+    ["お大事に。", "pilisu, ewi pekomo kute!"],
+    ["冬は寒いから嫌いだ。", "pikosu pio kole, amo winapa."],
+    ["私は将来、医者になりたい。", "mi wonuto pekomona toka inute tata."],
+  ];
+  rows.forEach(([text, logi]) => {
+    const r = translator.translate(text);
+    assert.strictEqual(r.logi, logi, text);
+    assert.ok(!r.notes.some((n) => /入れられなかった|未対応|辞書にない/.test(n)), text + ': ' + r.notes.join(' / '));
+  });
+});

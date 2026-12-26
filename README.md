@@ -190,6 +190,7 @@ logi/
 | v0.46 | Possessor clauses and questions inside sentences — decided in `docs/proposals/040` (M1ko delegated the choice), no new words: *目が青い猫 / a cat whose eyes are blue* is `kata ta li aia pio pulue`, *What do you think he read?* is `tu omo li pasu loto wata ka?`, and a clause + `ka` can be a subject. Polite forms (*お待ちになる*, *お持ちします*) are read as their plain verbs (`docs/proposals/041`). Eight more crossings in `tools/grid_check.js` |
 | v0.47 | Auxiliaries over joined verbs — decided in `docs/proposals/042` (M1ko delegated the choice), no new headwords: *You should not drink and drive* is `tu sati no liko, e tu sati no tulao`, *I want to eat and sleep* is `mi wonuto itona e neona`, and *A か B* joins clauses with `o`. 80 Japanese and 119 English everyday synonyms were added to existing words |
 | v0.48 | Short answers and time words — decided in `docs/proposals/043` (M1ko delegated the choice), no new headwords: *In the kitchen.* is `inute kisena.`, *Why not?* is `waia no ka?`, *明日まで待つ* is `mato utilu moloa`, *高くない店* is `sopa ta li no pio ile`, *どのくらい遠いですか* is `pio aua jale ka?` |
+| v0.49 | Imperatives and numbered things — decided in `docs/proposals/044` (M1ko delegated the choice), no new headwords: *Drink water.* is `liko jeta!`, *page 20* / *三番のバス* is `laka semuna to pulu` / `puwa semuna te`, *Too many people came* is `tui mene mana pasu komo`, *カフェに行かない？* is `misu iko tote kupa sopa!` |
 
 ---
 
