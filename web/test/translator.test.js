@@ -907,7 +907,7 @@ test('提案023: 可能形 + ようになる・結果の状態の〜ている・
     ['She made me a cup.', 'li pasu meko kapa pote mi.'],
     ['The news made her happy.', 'nota pasu koso li ape.'],
     ['I made tea.', 'mi pasu meko tia.'],
-    ['I made him come.', 'mi pasu koso li [come?].'],       // 代名詞が続く make は、これまでどおり
+    ['I made him come.', 'mi pasu koso li tote komona.'],   // 使役の並び（提案030・031）
   ];
   en.forEach(([src, logi]) => {
     assert.strictEqual(translator.translate(src, 'en').logi, logi, src);
@@ -1238,4 +1238,45 @@ test('提案030: 話しことばの文末・受け身・義務と推量', () => 
   assert.ok(translator.translate('友達ができた。', 'ja').unknown.length > 0);
   // 「雨が降ったら行かない」の主語に、雨を引き継がない
   assert.strictEqual(translator.translate('雨が降ったら行かない。', 'ja').logi, 'ipu lena pao, no iko.');
+});
+
+test('提案031: 関係節と内容の節', () => {
+  const ja = [
+    ['これはトムが作った本です。', 'iliu pio pupa ta Tomu pasu meko ta.'],
+    ['彼が住んでいる家は大きい。', 'usa ta li lipo atute ta pio lase.'],
+    ['彼が生まれた日は寒かった。', 'teia ta li pasu poleno atute ta pasu pio kole.'],
+    ['財布を盗まれた人がいる。', 'mana ta somena pasu satilo ta waleka alo.'],
+    ['庭がある家が欲しい。', 'wonuto usa ta li oto kaloma.'],
+    ['彼が来たことを知っている。', 'mo li pasu komo.'],
+    ['トムが走るのを見た。', 'pasu sio Tomu lano.'],
+    ['彼が来ることは確かだ。', 'li komona pio sule.'],
+    ['彼が言ったことは本だ。', 'sina ta li pasu juo ta pio pupa.'],
+    ['何か食べるものが欲しい。', 'wonuto sema ta ito ta.'],
+    ['泳ぎ方を知っている。', 'mi mo aua suwimo ka.'],
+    ['何をすればいいか分からない。', 'mi no weko sati topo wata ka.'],
+    ['どこに行くべきか教えてください。', 'pilisu, tituso sati iko tote wela ka!'],
+    ['もっと早く来ればよかった。', 'sati moli ewi pasu komo.'],
+    ['雨が降ったらいいな。', 'opo lena pao.'],
+    ['君に会いたいという手紙が来た。', 'sita ta wonuto mitona tote tu pasu komo.'],
+    ['これは骨。', 'iliu pio puna.'],
+    ['本を何冊か買った。', 'pasu puo some pupa.'],
+  ];
+  const en = [
+    ['The house he lives in is big.', 'usa ta li lipo inute ta pio lase.'],
+    ['This is the house where he lives.', 'iliu pio usa ta li lipo atute ta.'],
+    ['The book that I bought is good.', 'pupa ta mi pasu puo ta pio kute.'],
+    ['What he said is true.', 'sina ta li pasu juo ta pio tulue.'],
+    ['Everything he says is true.', 'eja ta li juo ta pio tulue.'],
+    ['Is there anything I can do?', 'sema ta mi kani topo ta alo ka?'],
+    ['I don\'t know what to do.', 'mi no mo sati topo wata ka.'],
+    ['I know how to swim.', 'mi mo aua suwimo ka.'],
+    ['Tell me where to go.', 'juo sati iko tote wela ka tote mi!'],
+    ['What should I do?', 'mi sati topo wata ka?'],
+    ['Who are you?', 'tu pio kua ka?'],
+    ['This book is mine.', 'iliu pupa pio mi.'],
+  ];
+  ja.forEach(([src, logi]) => { const r = translator.translate(src, 'ja'); assert.strictEqual(r.logi, logi, src); assert.deepStrictEqual(r.unknown, [], src); });
+  en.forEach(([src, logi]) => { const r = translator.translate(src, 'en'); assert.strictEqual(r.logi, logi, src); assert.deepStrictEqual(r.unknown, [], src); });
+  // 名詞が主語の関係節は、これまでどおり ta li（空きの ta は置かない）
+  assert.strictEqual(translator.translate('私は走っている人を見る。', 'ja').logi, 'mi sio mana ta li lano.');
 });
