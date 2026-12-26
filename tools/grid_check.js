@@ -1,6 +1,6 @@
 // 辞書の語と、よく使う文型を機械で掛け合わせて訳し、語や印（pasu・no・ka など）が落ちた文を数える。
-// 使い方: node tools/grid_check.js [words-en|words-ja|verbs-en|verbs-ja|patterns-en|patterns-ja|adj-en|adj-ja|adjunct-en|adjunct-ja|clause-en|clause-ja|rel-en|rel-ja|voice-en|voice-ja|benefit-ja|ask-en|ask-ja|whose-en|whose-ja|wh-en|wh-ja|polite-en|polite-ja|coord-en|coord-ja|question-en|question-ja|time-en|time-ja|short-en|short-ja|imp-en|number-en|number-ja] [表示する件数]
-//   引数なしなら36個全部を数だけ出す。型ごとに、落ちた文の例を件数ぶん出せる。
+// 使い方: node tools/grid_check.js [words-en|words-ja|verbs-en|verbs-ja|patterns-en|patterns-ja|adj-en|adj-ja|adjunct-en|adjunct-ja|clause-en|clause-ja|rel-en|rel-ja|voice-en|voice-ja|benefit-ja|ask-en|ask-ja|whose-en|whose-ja|wh-en|wh-ja|polite-en|polite-ja|coord-en|coord-ja|question-en|question-ja|time-en|time-ja|short-en|short-ja|imp-en|number-en|number-ja|than-en|than-ja|fact-en|fact-ja|share-en|share-ja] [表示する件数]
+//   引数なしなら42個全部を数だけ出す。型ごとに、落ちた文の例を件数ぶん出せる。
 // 数えているのは「あるはずの語が訳に出ない文」「注意の出た文」で、意味の正しさではない。
 // 活用を機械で作るので、存在しない形（太る → 太た など）も少し混ざる。
 'use strict';
@@ -364,8 +364,43 @@ function numbered(lang) {
   }
   return out;
 }
+// 比べる文・事実を言う文・並んだ動詞（使役・受け身・手伝う）（docs/proposals/045）
+function compared(lang) {
+  const out = [], go = (k, f, need) => { if (/^[ -~]+$/.test(f) === (lang === 'en')) out.push([k, f, need, '']); };
+  for (const [a, c, w, est] of [['tall', 'taller', 'wawe', 'tallest'], ['old', 'older', 'ole|oto', 'oldest'], ['big', 'bigger', 'lase', 'biggest'], ['expensive', 'more expensive', 'ekepe|ile', 'most expensive'], ['good', 'better', 'kute', 'best'], ['kind', 'kinder', 'kaie', 'kindest']])
+    for (const [k, f, x] of [['than NP', `Tom is ${c} than my brother.`, 'moli tanute pulata Tomu'], ['than S V', `Tom is ${c} than I thought.`, 'moli tanute omo'], ['than it looks', `The house is ${c} than it looks.`, 'moli tanute usa'], ['than last year', `The house is ${c} than last year.`, 'moli tanute ila'], ['as as', `Tom is as ${a} as my brother.`, 'seme pulata'], ['not as as', `Tom isn't as ${a} as my brother.`, 'no seme pulata'], ['as it looks', `The house is not as ${a} as it looks.`, 'no seme ajiwa'], ['much', `Tom is much ${c} than my brother.`, 'suti moli tanute'], ['Which', `Which is ${c}, this or that?`, 'wata moli iliu teliu ka'], ['a N than', `I want a ${c} house than this.`, 'moli tanute usa wonuto'], ['the most', `This is the ${est} house in the town.`, 'mosi usa'], ['how much', `How much ${c} is this house?`, 'moli usa ka aua'], ['at school', `Tom is ${c} at school than my brother.`, 'moli tanute pulata sukula']]) go(k, f, w + ' ' + x);
+  for (const [a, w] of [['大きい', 'lase'], ['高い', 'ile|ekepe'], ['新しい', 'nue'], ['静かだ', 'kue'], ['便利だ', 'konape'], ['古い', 'ole|ote']]) {
+    const na = a.endsWith('だ'), st = a.replace(/だ$/, ''), q = na ? st : a, at = na ? st + 'な' : a;
+    for (const [k, f, x] of [['より', `この家はあの家より${a}。`, 'moli tanute'], ['思ったより', `この家は思ったより${a}。`, 'moli tanute omo'], ['見た目より', `この家は見た目より${a}。`, 'moli tanute ajiwa'], ['いつもより', `この町はいつもより${a}。`, 'moli tanute'], ['ほど〜ない', `この家はあの家ほど${na ? st + 'ではない' : a.replace(/い$/, 'くない')}。`, 'no seme'], ['同じくらい', `この家はあの家と同じくらい${a}。`, 'seme'], ['一番', `この家が一番${a}。`, 'mosi'], ['どちらが', `この家とあの家とどちらが${q}ですか。`, 'wata ka usa'], ['もっと', `もっと${at}家がほしい。`, 'moli usa wonuto'], ['ずっと', `この家はあの家よりずっと${a}。`, 'suti moli tanute'], ['より〜N', `あの家より${at}家を買った。`, 'moli tanute puo']]) go(k, f, w + ' ' + x);
+  }
+  return out;
+}
+function factual(lang) {
+  const out = [], go = (k, f, need) => { if (/^[ -~]+$/.test(f) === (lang === 'en')) out.push([k, f, need, '']); };
+  const S = [['he came', 'li komo pasu'], ['Tom is late', 'Tomu jame'], ['you should rest', 'tu sati lesuno'], ["they didn't know", 'lisu no mo pasu'], ['the train will stop', 'tulena putu sutopo'], ['she can swim', 'li kani suwimo']];
+  for (const [a, x] of [['true', 'tulue'], ['strange', 'sutape'], ['important', 'ime'], ['possible', 'pose'], ['clear', 'kile'], ['sad', 'sae'], ['good', 'kute'], ['natural', 'natupe'], ['necessary', 'nese']]) for (const [q, w] of S) { go('It is', `It is ${a} that ${q}.`, x + ' ' + w); go('Is it?', `Is it ${a} that ${q}?`, x + ' ' + w + ' ka'); go('It was', `It was ${a} that ${q}.`, x + ' ' + w + ' pasu'); go("isn't", `It isn't ${a} that ${q}.`, x + ' ' + w + ' no'); }
+  for (const [v, x] of [['think', 'omo'], ['know', 'mo'], ['hope', 'opo'], ['believe', 'pipo'], ['hear', 'oo'], ['feel', 'pilo'], ['remember', 'upo']]) for (const [q, w] of S) { go('I V that', `I ${v} that ${q}.`, x + ' ' + w + ' mi'); go('I V', `I ${v} ${q}.`, x + ' ' + w + ' mi'); go("don't V", `I don't ${v} that ${q}.`, x + ' ' + w + ' mi no'); go('Do you V', `Do you ${v} that ${q}?`, x + ' ' + w + ' tu ka'); }
+  for (const [a, x] of [['honest', 'one'], ['kind', 'kaie'], ['busy', 'wuje'], ['late', 'jame'], ['sick', 'sike'], ['tired', 'tilete'], ['rich', 'lise']]) { go('Being A', `Being ${a} is good.`, 'piona kute ' + x); go('of being A', `He is afraid of being ${a}.`, 'piona apupe ' + x); go('for being A', `Thank you for being ${a}.`, 'piona tanako ' + x); go('hate being A', `I hate being ${a}.`, 'piona amo ' + x); }
+  for (const [a, x] of [['本当だ', 'tulue'], ['残念だ', 'wita'], ['確かだ', 'sule'], ['明らかだ', 'kile'], ['本当ですか', 'tulue ka']]) for (const [q, w] of [['彼が来た', 'li komo pasu'], ['トムが遅れた', 'Tomu pasu'], ['彼らが知らなかった', 'lisu mo no pasu'], ['妹が本を読んだ', 'sula pupa loto'], ['先生が来ない', 'titusa no komo'], ['彼が親切な', 'li kaie']]) go('のは', `${q}のは${a}。`, x + ' ' + w);
+  for (const [a, na, x] of [['正直', 1, 'one'], ['親切', 1, 'kaie'], ['静か', 1, 'kue'], ['忙しい', 0, 'wuje'], ['早い', 0, 'ike'], ['新しい', 0, 'nue']]) { go('こと', `${na ? a + 'である' : a}ことは大切だ。`, 'piona palese ' + x); go('Aの', `${na ? a + 'な' : a}のは良い。`, 'kute ' + x); go('良いこと', `それは${na ? a + 'な' : a}ことだ。`, 'sina ' + x); }
+  return out;
+}
+function sharing(lang) {
+  const out = [], go = (k, f, need) => { if (/^[ -~]+$/.test(f) === (lang === 'en')) out.push([k, f, need, '']); };
+  for (const [s, x] of [['He', 'li'], ['Tom', 'Tomu'], ['The boy', 'poa']]) {
+    for (const [v, g] of [['made', 'koso'], ['let', 'koso'], ['helped', 'elupo'], ['saw', 'sio'], ['heard', 'oo']]) for (const [o, y] of [['me', 'mi'], ['her', 'li'], ['the children', 'silupa'], ['his mother', 'mama']]) for (const [a, b, w] of [['run', 'jump', 'lano|lanona jupo|jupona'], ['cook', 'clean the room', 'kuko|kukona kuleno|kulenona luma'], ['read the book', 'write a letter', 'loto|lotona pupa kako|kakona sita']]) go(v + ' O V and V', `${s} ${v} ${o} ${a} and ${b}.`, x + ' pasu e ' + g + ' ' + y + ' ' + w);
+    for (const [p, w] of [['praised', 'peleso'], ['scolded', 'sukoto'], ['invited', 'inupo'], ['arrested', 'aleo'], ['helped', 'elupo']]) { go('PP and past', `${s} was ${p} and smiled.`, 'somena pasu e sumilo ' + w + ' ' + x); go('want to be PP', `${s} wanted to be ${p}.`, 'wonuto somena ' + w + 'na ' + x); }
+    for (const [a, b, w] of [['sings', 'dances', 'sino tanuso'], ['reads', 'writes', 'loto kako'], ['called', 'came', 'kolo komo']]) { go('neither V', `${s} neither ${a} nor ${b}.`, 'no e ' + w + ' ' + x); go('both V', `${s} both ${a} and ${b}.`, 'e ' + w + ' ' + x); }
+  }
+  for (const [s, x] of [['彼', 'li'], ['トム', 'Tomu'], ['先生', 'titusa']]) {
+    for (const [a, w] of [['遊ばせ', 'puleona'], ['笑わせ', 'lapona'], ['歌わせ', 'sinona'], ['泳がせ', 'suwimona|suwama'], ['走らせ', 'lanona'], ['休ませ', 'lesunona']]) { go('〜せて、', `${s}は子供を${a}て、帰った。`, 'koso silupa pasu e letulo ' + w + ' ' + x); go('〜せた', `${s}は子供を${a}た。`, 'koso silupa pasu ' + w + ' ' + x); }
+    for (const [a, w] of [['褒められ', 'peleso'], ['叱られ', 'sukoto'], ['招待され', 'inupo'], ['助けられ', 'elupo'], ['選ばれ', 'tuso']]) { go('〜られて、', `${s}は${a}て、笑った。`, 'somena e lapo pasu ' + w + ' ' + x); go('〜られた', `${s}は${a}た。`, 'somena pasu ' + w + ' ' + x); }
+    for (const [a, w] of [['皿を洗わせ', 'pula wasona'], ['部屋を掃除させ', 'luma kulenona'], ['本を読ませ', 'pupa lotona']]) go('人のない使役', `${s}は${a}た。`, 'koso somena pasu ' + w + ' ' + x);
+  }
+  return out;
+}
 const ALL = { 'words-en': () => wordList('en'), 'words-ja': () => wordList('ja'), 'verbs-en': verbsEn, 'verbs-ja': verbsJa, 'patterns-en': () => PE, 'patterns-ja': () => PJ, 'adj-en': () => adjList('en'), 'adj-ja': () => adjList('ja'),
-  'adjunct-en': adjunctEn, 'adjunct-ja': adjunctJa, 'clause-en': clauseEn, 'clause-ja': clauseJa, 'rel-en': relEn, 'rel-ja': relJa, 'voice-en': voiceEn, 'voice-ja': voiceJa, 'benefit-ja': benefitJa, 'ask-en': () => askCompare('en'), 'ask-ja': () => askCompare('ja'), 'whose-en': () => partOf('en'), 'whose-ja': () => partOf('ja'), 'wh-en': () => whInside('en'), 'wh-ja': () => whInside('ja'), 'polite-en': () => politeFocus('en'), 'polite-ja': () => politeFocus('ja'), 'coord-en': () => coordVerbs('en'), 'coord-ja': () => coordVerbs('ja'), 'question-en': () => asking('en'), 'question-ja': () => asking('ja'), 'time-en': () => timeWords('en'), 'time-ja': () => timeWords('ja'), 'short-en': () => shortAnswers('en'), 'short-ja': () => shortAnswers('ja'), 'imp-en': imperatives, 'number-en': () => numbered('en'), 'number-ja': () => numbered('ja') };
+  'adjunct-en': adjunctEn, 'adjunct-ja': adjunctJa, 'clause-en': clauseEn, 'clause-ja': clauseJa, 'rel-en': relEn, 'rel-ja': relJa, 'voice-en': voiceEn, 'voice-ja': voiceJa, 'benefit-ja': benefitJa, 'ask-en': () => askCompare('en'), 'ask-ja': () => askCompare('ja'), 'whose-en': () => partOf('en'), 'whose-ja': () => partOf('ja'), 'wh-en': () => whInside('en'), 'wh-ja': () => whInside('ja'), 'polite-en': () => politeFocus('en'), 'polite-ja': () => politeFocus('ja'), 'coord-en': () => coordVerbs('en'), 'coord-ja': () => coordVerbs('ja'), 'question-en': () => asking('en'), 'question-ja': () => asking('ja'), 'time-en': () => timeWords('en'), 'time-ja': () => timeWords('ja'), 'short-en': () => shortAnswers('en'), 'short-ja': () => shortAnswers('ja'), 'imp-en': imperatives, 'number-en': () => numbered('en'), 'number-ja': () => numbered('ja'), 'than-en': () => compared('en'), 'than-ja': () => compared('ja'), 'fact-en': () => factual('en'), 'fact-ja': () => factual('ja'), 'share-en': () => sharing('en'), 'share-ja': () => sharing('ja') };
 const pick = process.argv[2];
 if (pick && !ALL[pick]) { console.error('使い方: node tools/grid_check.js [' + Object.keys(ALL).join('|') + '] [件数]'); process.exit(1); }
 (pick ? [pick] : Object.keys(ALL)).forEach(k => run(k, ALL[k](), pick ? parseInt(process.argv[3] || '3', 10) : 0));
