@@ -574,7 +574,7 @@ test('提案010: 敬語は意味だけ訳す', () => {
     ['いらっしゃいませ。', 'weluko!'],
     ['ごちそうさまでした。', 'mi tanako tu.'],
     ['お願いします。', 'pilisu.'],
-    ['ジョンさんが来ます。', '[ジョン?] komo.'],
+    ['ジョンさんが来ます。', 'Sonu komo.'],
   ];
   cases.forEach(([src, logi]) => {
     assert.strictEqual(translator.translate(src, 'ja').logi, logi, src);
@@ -1139,8 +1139,52 @@ test('訳に入れられなかった語は、必ず注意に出す', () => {
   assert.ok(lost('私は食べないのが好きです。', 'ja'));
   assert.ok(!lost('彼は私にリンゴを食べるように言った。', 'ja'));
   assert.ok(!lost('リンゴを食べてもいいですか？', 'ja'));
-  // 熟語を1字ずつの名詞に割らない（日 + 本）
-  assert.deepStrictEqual(translator.translate('日本に行く。', 'ja').unknown, ['日本']);
+  // 熟語を1字ずつの名詞に割らない（月 + 光）
+  assert.deepStrictEqual(translator.translate('月光を見る。', 'ja').unknown, ['月光']);
   // 数式のような文でも落ちない
   assert.doesNotThrow(() => translator.translate('10引く6はいくつですか。', 'ja'));
+});
+
+test('人名・地名（docs/proposals/029）', () => {
+  const ja = [
+    ['トムは学生だ。', 'Tomu pio sutua.'],
+    ['トムさんは日本人です。', 'Tomu pio Sapanu mana.'],
+    ['彼女はフランス語を話す。', 'li toko Pulanusu lanua.'],
+    ['日本の車は高い。', 'Sapanu kala pio ile.'],
+    ['田中さんは東京に住んでいる。', 'Tanaka lipo atute Tokio.'],
+    ['私は英語を話す。', 'mi toko emula.'],
+    ['彼は明るい。', 'li pio pulaite.'],           // 明（あきら）と読まない
+    ['森に行く。', 'iko tote molia.'],              // 森（もり）さんと読まない
+    ['森さんに会う。', 'mito tote Moli.'],
+  ];
+  const en = [
+    ['Tom is a student.', 'Tomu pio sutua.'],
+    ["Tom's car is red.", 'Tomu kala pio lete.'],
+    ['He is French.', 'li pio Pulanusu mana.'],
+    ['She speaks French.', 'li toko Pulanusu lanua.'],
+    ['I like Japanese food.', 'mi laiko Sapanu puta.'],
+    ['I live in New York.', 'mi lipo atute Niujoku.'],
+    ['Mr. Smith is a teacher.', 'Sumisu pio titusa.'],
+    ['The capital of Japan is Tokyo.', 'Sapanu kapita pio Tokio.'],
+    ['Pay the bill.', 'pako pila!'],                // 請求書。Bill と読まない
+    ['Tom gave Mary a book.', 'Tomu pasu kipo Meali pupa.'],
+    ['The school bus came.', 'sukula puwa pasu komo.'],
+  ];
+  ja.forEach(([src, logi]) => { const r = translator.translate(src, 'ja'); assert.strictEqual(r.logi, logi, src); assert.deepStrictEqual(r.notes, [], src); });
+  en.forEach(([src, logi]) => { const r = translator.translate(src, 'en'); assert.strictEqual(r.logi, logi, src); assert.deepStrictEqual(r.notes, [], src); });
+  // 表にない名前は、音から作って、注意に出す。xnm の目印は外に出さない
+  const z = translator.translate('I saw Zelda there.', 'en');
+  assert.ok(z.logi.includes('Seluta') && z.notes.some((n) => n.includes('Zelda → Seluta')));
+  const m = translator.translate('ムハンマドさんが来た。', 'ja');
+  assert.ok(m.logi.startsWith('Muanumato') && m.notes.some((n) => n.includes('ムハンマド')));
+  assert.ok(!/xnm|xposs/.test(JSON.stringify(translator.translate('Merry Christmas to Tom and his of!', 'en'))));
+  // 長いカタカナ語の一部を、名前と読まない
+  assert.deepStrictEqual(translator.translate('アンテナを買う。', 'ja').unknown, ['アンテナ']);
+});
+
+test('名前の音の規則は、tools/names.py（dictionary/names.csv の logi 列）と同じ', () => {
+  const fs = require('fs'), path = require('path');
+  const rows = fs.readFileSync(path.join(__dirname, '../../dictionary/names.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.split(','));
+  assert.ok(rows.length > 100);
+  rows.forEach((r) => assert.strictEqual(translator.kanaToLogi(r[5]), r[0], r[5]));
 });
