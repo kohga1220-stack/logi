@@ -3,9 +3,12 @@
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
+import coin_words  # noqa: E402
 import pending_words  # noqa: E402
 
 FILES = [ROOT / "dictionary" / n for n in ("final.csv", "glossary_en.csv", "anti_additions.csv", "word_review.csv")]
@@ -172,3 +175,66 @@ def test_sentence_output_hides_function_words_and_says_how_many(tmp_path, capsys
     assert pending_words.main(["--from-sentences", str(path)]) == 0
     out = capsys.readouterr().out
     assert "| hearty |" in out and "| the |" not in out and "| and |" not in out and "機能語・数詞として省いた語" in out
+
+
+# --- 保存した仮の語（提案026 の段階1）---
+
+SAVED_HEAD = ",".join(coin_words.PENDING_FIELDS) + "\n"
+
+
+def test_pending_file_is_valid():
+    """dictionary/pending_words.csv の形は、規則を満たし、辞書の語とも、たがいにも重ならない。確認の欄は空でない"""
+    _, rows = coin_words.load_dictionary()
+    taken = {r["regenerated"] for r in rows}
+    saved = coin_words.load_additions(coin_words.PENDING)
+    assert coin_words.PENDING.read_text(encoding="utf-8").startswith(SAVED_HEAD)
+    assert len({r["form"] for r in saved}) == len(saved) == len({(r["english"], r["pos"]) for r in saved})
+    in_dictionary = pending_words.load_state()[3]
+    for r in saved:
+        assert not pending_words.check_word(r["form"], r["pos"]), r
+        assert r["check"].strip(), r
+        assert (r["english"], r["pos"]) in in_dictionary or r["form"] not in taken, r
+
+
+def test_saved_form_is_returned_and_avoided(tmp_path, monkeypatch):
+    path = tmp_path / "pending_words.csv"
+    monkeypatch.setattr(coin_words, "PENDING", path)
+    path.write_text(SAVED_HEAD, encoding="utf-8")
+    before = pending_words.propose([("narwhal", "noun", 0, "")], *pending_words.load_state())[0]
+    # ふつうの造語とは違う形を保存して、再計算していないことを確かめる
+    path.write_text(SAVED_HEAD + f"narwhal,noun,wakina,coin_words,,2026-12-26,確認\nhustle,verb,{before['form'][:-1]}o,coin_words,,2026-12-26,確認\n", encoding="utf-8")
+    state = pending_words.load_state()
+    narwhal, hustle = pending_words.propose([("narwhal", "noun", 0, ""), ("hustle", "noun", 0, "", True)], *state)
+    plural = pending_words.propose([("narwhals", "noun", 0, "", True)], *state)[0]
+    assert (narwhal["form"], narwhal["status"], narwhal["note"]) == ("wakina", "OK", "保存済みの仮の語")
+    assert plural["form"] == "wakina"
+    assert hustle["pos"] == "verb"          # 品詞を推定したときは、保存した品詞
+    assert "wakina" in state[0]             # ほかの語は、この形を避ける
+
+
+def test_save_writes_only_new_checked_words(tmp_path):
+    path = tmp_path / "p.csv"
+    state = pending_words.load_state()
+    ok = pending_words.propose([("walrus", "noun", 0, "")], *state)
+    pending_words.save(ok, "近い既存語なし", path, "2026-12-26")
+    assert path.read_text(encoding="utf-8") == SAVED_HEAD + f"walrus,noun,{ok[0]['form']},coin_words,,2026-12-26,近い既存語なし\n"
+    text = path.read_text(encoding="utf-8")
+    for words, check in [([("walrus", "noun", 0, "")], " "), ([("dog", "noun", 0, "")], "確認"), ([("the", "noun", 0, "")], "確認"), ([("narwhals", "noun", 0, "")], "確認")]:
+        with pytest.raises(ValueError):
+            pending_words.save(pending_words.propose(words, *state), check, path)
+    assert path.read_text(encoding="utf-8") == text
+
+
+def test_save_needs_an_explicit_pos(capsys):
+    assert pending_words.main(["walrus", "--save", "確認"]) == 1
+    assert "品詞" in capsys.readouterr().err
+
+
+# --- 日本語の語から（段階3。モデルは使わず、出力を与えて確かめる）---
+
+def test_suggestion_prefers_an_existing_word():
+    state, meanings = pending_words.load_state(), pending_words.load_meanings()
+    out = pending_words.suggest_from_ja("わんこ", "The dog.", state, meanings)
+    assert "既存の語 `tuka`" in out and "確かめる" in out
+    assert "造語しない" in pending_words.suggest_from_ja("定期券", "commuter pass", state, meanings)
+    assert "仮の形" in pending_words.suggest_from_ja("セイウチ", "Walrus", state, meanings)

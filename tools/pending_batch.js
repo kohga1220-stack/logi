@@ -7,6 +7,7 @@ const lexicon = require(path.join(__dirname, '..', 'web', 'lexicon.js'));
 const { createPendingCoiner } = require(path.join(__dirname, '..', 'web', 'pending.js'));
 
 const input = JSON.parse(fs.readFileSync(0, 'utf8'));
+if (input.pending) lexicon.pending = input.pending;   // テスト用: 保存した仮の語を差し替える
 const coiner = createPendingCoiner(lexicon);
 let out;
 if (input.mode === 'coin') out = input.items.map(([en, pos]) => coiner.coin(en, pos));

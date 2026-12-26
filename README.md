@@ -115,6 +115,7 @@ logi/
 │   ├── eiken3_additions.csv  Eiken grade-3 level word list added in v0.7 / 英検3級レベルの追加語リスト
 │   ├── word_review.csv     Review status of the added words (draft / ok / fix) / 追加語の確認状況
 │   ├── core_additions.csv  Everyday Japanese word list added in v0.8 / 日本語の基本語彙の追加語リスト
+│   ├── pending_words.csv     Saved provisional words, not part of the dictionary / 保存した仮の語（辞書の語ではない）
 │   ├── modern_tech_additions.csv Modern tech & digital word list added in v0.9 / 現代・IT語彙の追加語リスト
 │   ├── sources/            Source word lists (NINJAL, CC BY 4.0) / 語彙の出典データ
 │   └── glossary_en.csv     English meanings for the translator (unreviewed) / 翻訳機用の英語の意味（未確認）

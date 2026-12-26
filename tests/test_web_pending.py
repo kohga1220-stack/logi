@@ -83,3 +83,16 @@ def test_pending_node_tests_pass():
     result = subprocess.run(["node", "--test", "web/test/pending.test.js"], cwd=ROOT,
                             capture_output=True, text=True, timeout=120)
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_saved_words_match_python():
+    """保存した仮の語があるときも、JavaScript 版と Python 版は同じ結果を返す"""
+    taken, verbs, pos_of, e2w = state()
+    saved = {("narwhal", "noun"): "wakina", ("ponder", "verb"): "ponulo"}
+    taken, verbs = taken | set(saved.values()), verbs | {"ponulo"}
+    items = [(w, pending_words.default_pos(w), 0, "", True) for w in WORDS + ["narwhals"]] + [("narwhal", "noun", 0, "", False), ("ponder", "noun", 0, "", False)]
+    expected = pending_words.propose(items, taken, verbs, pos_of, e2w, pending_words.load_meanings(), saved)
+    pending = [{"w": w, "pos": p, "en": e} for (e, p), w in saved.items()]
+    got = [{k: r[k] for k in KEYS} for r in run_js({"mode": "propose", "items": items, "pending": pending})]
+    assert got == expected
+    assert [r["form"] for r in expected if r["word"] == "narwhals"] == ["wakina"]

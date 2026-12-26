@@ -39,6 +39,9 @@ SOURCES = [
     (ROOT / "dictionary" / "connective_additions.csv", "v0.16追加: 接続語 "),
 ]
 
+PENDING = ROOT / "dictionary" / "pending_words.csv"   # 保存した仮の語（tools/pending_words.py --save。提案026 の段階1）
+PENDING_FIELDS = ["english", "pos", "form", "method", "model", "date", "check"]
+
 CONTENT_POS = {"noun", "verb", "adj", "adv"}   # Antigravity が足してよい品詞
 ENDING = {"noun": "a", "verb": "o", "adj": "e", "adv": "i", "pronoun": "a", "prep": "te"}
 VOWELS = "aeiou"
@@ -244,6 +247,11 @@ def load_additions(path):
         return list(csv.DictReader(f))
 
 
+def load_pending(english_to_word):
+    """保存した仮の語 {(英語, 品詞): 形}。辞書に登録された語（同じ英語・品詞がある）は、もう仮ではないので除く"""
+    return {(r["english"], r["pos"]): r["form"] for r in load_additions(PENDING) if (r["english"], r["pos"]) not in english_to_word}
+
+
 def duplicate_problems(rows, english_to_word):
     """これから追加する行のうち、すでにある語と同じ意味になるものを探す。
 
@@ -323,6 +331,10 @@ def main(argv=None):
             for e in g["en"].split("|"):
                 english_to_word.setdefault((e.lower(), pos_of.get(g["word"])), g["word"])
 
+    pending = load_pending(english_to_word)
+    taken |= set(pending.values())   # 保存した仮の語の形は、ほかの語に使わない
+    verbs |= {form for (_, pos), form in pending.items() if pos == "verb"}
+
     problems = duplicate_problems(rows, english_to_word)
     if problems:
         print("すでにある語と重なる行があるため、何も追加しませんでした:", file=sys.stderr)
@@ -350,6 +362,8 @@ def main(argv=None):
                     print(f"{a['english']} → {fixed}: {problem}", file=sys.stderr)
                     return 1
                 word = fixed
+            elif (lemma, a["pos"]) in pending:
+                word = pending[(lemma, a["pos"])]   # 仮の語を登録するときは、保存した形のまま
             else:
                 base_word = None
                 if a["pos"] == "adv" and lemma.endswith("ly"):
