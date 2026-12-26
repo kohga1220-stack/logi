@@ -497,6 +497,19 @@ SVO + 前置詞句で代替。
 - **A も B も**: `pope` A `e` B。`pope li e mi pasu komo.`（彼も私も来た）。ない が付くと「どちらも〜ない」（`pope li e mi pasu no komo.`。neither A nor B）。
 - この規則に含めないもの: 人名・国名、話しことばの文末（〜よ・〜ね）。
 
+### 話しことば・受け身の直し方・義務と推量（v0.36 確定、提案030）
+新しい語は作らない。
+- **文末の気持ち**（〜よ・〜ね・〜な・〜わ・〜んだ・〜の）は訳さない。〜の？・〜かな・〜かしら は疑問（`ka?`）。僕・俺 = `mi`、君・お前 = `tu`、子供たち = `mene silupa`。
+- **受け身は能動文に直す**: した人（人に・〜によって・by）を主語にする。`tuka pasu piwo li.`（彼は犬に噛まれた。He was bitten by a dog）。いなければ `somena`。`somena pasu puimo temeta inute ila …`（寺は…年に建てられた）。
+  持ち主の受け身は、持ち主を目的語の前に置く: `somena pasu satilo mi waleka.`（私は財布を盗まれた）。「に」が物や事なら `atute`: `somena tilo li atute pulomisa.`（彼は約束に縛られている）。〜てある は `somena pinu apelo tola.`（ドアが開けてある）。
+- **義務・助言・推量**: 〜なければならない・〜必要がある・〜に違いない = `masi`、〜べきだ・〜方がいい・〜はずだ = `sati`、〜かもしれない = `mei`、〜する必要はない・〜はずがない = `kani no`。どれも副詞の位置（法の副詞）。
+- **人に〜してほしい**: `wonuto` + 人 + `tote` + 動名詞（使役と同じ並び）。`mi wonuto tu tote komona.`（君に来てほしい。I want you to come）。let は `koso`、allow・help・force も同じ並び。
+- **〜ても・even if**: `oluto`（〜のに と同じ）。`oluto lena pao, mi iko.`（雨が降っても行く）。
+- **〜ないで・〜ずに・without ~ing**: `wipate` + 動名詞。`mi pasu iko wipate itona putika.`（朝食を食べないで行った）。
+- **雨が降る・It rains**: `lena pao.`、雪が降る = `sunoa pao.`。英語の it は訳さない。
+- **〜と**（春になると）は `wenute`。
+- この規則に含めないもの: 〜そうだ・〜らしい・〜ようだ、もう〜ない、疑問詞 + ても（どこに行っても）。
+
 ### 仮定法
 接続詞 ipu（もし）+ 仮定マーカー wutu
 - ipu mi wutu pio pata, mi wutu pulaio.（もし鳥なら、飛ぶのに）
@@ -741,5 +754,6 @@ v0.5 で po を **tulimo**（英 dream の音訳: d→t, r→l, 子音連続を 
 | v0.33 | 〜だけではなく〜も（2つの節 `no onuli` / `patu … olusi`）、どこにも〜ない（`epule pupaka` + `no`）、一度も・決して・二度と〜ない（`nepi`、`nepi aki`）を決めた（提案027、§7）。新しい語は作らない。翻訳機が日本語と英語に対応し、水がない・There is N（`alo`）の取りこぼしも直した |
 | v0.34 | 回数（`te taima`・週に2回 `to taima epule wika`）、期間（前置詞なし `te ula`）、〜前・〜後（`te ila pipolu`）、程度の疑問（`aua` + 形容詞）、どこか（`some pupaka`）、A も B も（`pope A e B`）、1万以上の数を決めた（提案028、§5・§7）。新しい語は作らない。翻訳機は、訳に入れられなかった語があれば必ず注意を出すようにし、漢数字、文頭の副詞・前置詞句（英語）などに対応した |
 | v0.35 | 人名・地名を決めた（音を直して頭文字を大文字に。`Tomu`・`Sapanu`。国の人 `Sapanu mana`、言葉 `Pulanusu lanua`、場所の前は `atute`。提案029、§8.3）。名前の表 `dictionary/names.csv`（154件。辞書の語には数えない）。翻訳機は、英語の持ち主 `'s`・of・名詞の修飾（school bus）にも対応した |
+| v0.36 | 話しことばの文末（訳さない）、受け身の直し方（した人を主語に、いなければ `somena`）、義務・推量（`masi`・`sati`・`mei`）、人に〜してほしい（`wonuto` + 人 + `tote` + 動名詞）、〜ても（`oluto`）、〜ないで（`wipate` + 動名詞）、雨が降る（`lena pao`）を決めた（提案030、§7）。新しい語は作らない。翻訳機が日本語と英語に対応した |
 | v0.4 | 疑問詞はその場置き、法副詞は副詞の位置（マーカーの前）と §7 に追記 |
 | v0.4 | 同義語33語を deprecated にし（status / replaced_by 列を追加）、正本の選び方を §10.6 に記載 |
