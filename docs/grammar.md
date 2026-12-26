@@ -574,6 +574,13 @@ SVO + 前置詞句で代替。
 - **〜させること** = `kosona` + 人 + 形容詞、または `tote` + 動名詞（`mi wonuto kosona li ape.`、`mi wonuto kosona li tote ikona.`）。
 - **〜になるために・〜になること** = `pote pekomona …`・`pekomona …`（`li konu sutuko pote pekomona toka.`）。
 
+### 関係節の補い・否定の と・誰も〜ない（v0.43 確定、提案037）
+- **〜ないと思う・〜ないと言う**は、否定の文が中身になる: 彼は来ないと思う → `omo li no komo.`。思う・言う などが続かない「〜ないと」は条件（`ipu ewi no iko, telo.`）。
+- **私は誰も〜ない・誰にも・誰とも** = `awa` を目的語や前置詞の後ろに置く: `mi no mo awa.`、`li pasu no toko witute awa.`。
+- **〜たら + 過去の文** = `wenute`: 起きたら雪が積もっていた → `wenute pasu oko, sunoa pasu konu akamo.`。
+- **受け手のある関係節** = 空いた所に `ta`、受け手は `tote`: the book you gave me → `pupa ta tu pasu kipo ta tote mi`。名詞のあとの -ing（the man standing …）は who is を補って `mata ta li tato …`。
+- **〜しようと思う** = `pulao` + 動名詞、**〜しようとする** = `tolo` + 動名詞。**一日中・一晩中** = `ose teia`・`ose naita`。
+
 ### 仮定法
 接続詞 ipu（もし）+ 仮定マーカー wutu
 - ipu mi wutu pio pata, mi wutu pulaio.（もし鳥なら、飛ぶのに）
@@ -825,5 +832,6 @@ v0.5 で po を **tulimo**（英 dream の音訳: d→t, r→l, 子音連続を 
 | v0.40 | 並べ方（A, B, and C = すべて `e`）、目的語が2つの動詞（物 + `tote` + 受け手）、〜までに `pipolu`、時間がかかる `teko` + 時間、座る・掛ける の「に」 `onute`、一緒の「で」 `witute` など、既存の形の使い分けを決めた（提案034、§7）。文法の語は増やしていない。日常語50語を追加し、教育基本語彙をもとに既存の語へ日本語の言い方を併記した |
 | v0.41 | 店・学校・機械などの名（ある語を並べる `pupa sopa`）、色の名、〜おきに `epule` + 数 + 単位、〜の外で、すすめる言い方、あいさつの決まった形を決めた（提案035、§7）。文法の語は増やしていない。日常語150語（第34〜36弾）を追加し、既存の語に日本語の言い方を併記した |
 | v0.42 | は が目的語の文（この本は母が書いた）、て形の節の時、目的語を問う who・whose、動名詞の させる、〜になるために を決めた（提案036、§7）。文法の語も辞書の語も増やしていない。辞書の全部の語と文型を掛け合わせる `tools/grid_check.js` を足した |
+| v0.43 | 〜ないと思う（否定の引用）、私は誰も〜ない の語順、〜たら + 過去、受け手のある関係節、〜しようと思う・〜しようとする、一日中 を決めた（提案037、§7）。文法の語も辞書の語も増やしていない。`tools/grid_check.js` に形容詞の点検を足した |
 | v0.4 | 疑問詞はその場置き、法副詞は副詞の位置（マーカーの前）と §7 に追記 |
 | v0.4 | 同義語33語を deprecated にし（status / replaced_by 列を追加）、正本の選び方を §10.6 に記載 |

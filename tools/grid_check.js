@@ -1,6 +1,6 @@
 // 辞書の語と、よく使う文型を機械で掛け合わせて訳し、語や印（pasu・no・ka など）が落ちた文を数える。
-// 使い方: node tools/grid_check.js [words-en|words-ja|verbs-en|verbs-ja|patterns-en|patterns-ja] [表示する件数]
-//   引数なしなら6つ全部を数だけ出す。型ごとに、落ちた文の例を件数ぶん出せる。
+// 使い方: node tools/grid_check.js [words-en|words-ja|verbs-en|verbs-ja|patterns-en|patterns-ja|adj-en|adj-ja] [表示する件数]
+//   引数なしなら8つ全部を数だけ出す。型ごとに、落ちた文の例を件数ぶん出せる。
 // 数えているのは「あるはずの語が訳に出ない文」「注意の出た文」で、意味の正しさではない。
 // 活用を機械で作るので、存在しない形（太る → 太た など）も少し混ざる。
 'use strict';
@@ -99,7 +99,22 @@ const P=[['いつ','{d}のですか','ka',1],['どうして','{ta}の？','pasu 
   }
   return l;
 })();
-const ALL = { 'words-en': () => wordList('en'), 'words-ja': () => wordList('ja'), 'verbs-en': verbsEn, 'verbs-ja': verbsJa, 'patterns-en': () => PE, 'patterns-ja': () => PJ };
+// 形容詞の全部 × よく使う文型
+const AI=[['この部屋は{s}い。','pio'],['この部屋は{s}くない。','no pio'],['この部屋は{s}かった。','pasu'],['この部屋は{s}くなかった。','pasu no'],['この部屋は{s}すぎる。','tui'],['この部屋は{s}くなった。','pekomo pasu'],['この部屋はとても{s}い。','peli'],['この部屋はあまり{s}くない。','no'],['この部屋はあの部屋より{s}い。','moli tanute'],['これが一番{s}い部屋だ。','mosi'],['{s}い部屋を見た。','pasu sio'],['この部屋は{s}いですか。','ka'],['この部屋は{s}そうだ。','simo'],['この部屋は{s}いと思う。','omo'],['部屋が{s}ければ買う。','ipu'],['この部屋は{s}いけど好きだ。','patu'],['この部屋は{s}くて、きれいだ。','e'],['この部屋は{s}いから好きだ。','pikosu'],['もっと{s}い部屋が欲しい。','moli wonuto'],['{s}いのは誰ですか。','kua'],['この部屋は{s}いかもしれない。','mei'],['この部屋を{s}くしてください。','koso|pilisu'],['この部屋はあの部屋ほど{s}くない。','no']];
+const AN=[['この部屋は{s}だ。','pio'],['この部屋は{s}ではない。','no pio'],['この部屋は{s}だった。','pasu'],['この部屋は{s}じゃなかった。','pasu no'],['この部屋は{s}すぎる。','tui'],['この部屋は{s}になった。','pekomo pasu'],['この部屋はとても{s}だ。','peli'],['この部屋はあの部屋より{s}だ。','moli tanute'],['これが一番{s}な部屋だ。','mosi'],['{s}な部屋を見た。','pasu sio'],['この部屋は{s}ですか。','ka'],['この部屋は{s}そうだ。','simo'],['この部屋は{s}だと思う。','omo'],['部屋が{s}なら買う。','ipu'],['この部屋は{s}だけど好きだ。','patu'],['この部屋は{s}で、大きい。','e'],['この部屋は{s}だから好きだ。','pikosu'],['もっと{s}な部屋が欲しい。','moli wonuto'],['この部屋は{s}かもしれない。','mei'],['この部屋を{s}にしてください。','koso|pilisu']];
+const AE=[['The room is @.','pio'],['The room is not @.','no'],['The room was @.','pasu'],['The room is too @.','tui'],['The room became @.','pekomo pasu'],['The room is very @.','peli'],['The room is @ and big.','e lase'],['I saw a @ room.','pasu sio'],['Is the room @?','ka'],['The room looks @.','simo'],['I think the room is @.','omo'],['If the room is @, I will buy it.','ipu putu'],['How @ is the room?','aua ka'],['It is @ to go there.',''],['This room is more @ than that one.','moli tanute'],['This is the most @ room.','mosi'],['The room is not as @ as mine.','no'],['He made the room @.','koso|meko'],['I like @ rooms.','laiko'],['The room that is @ is mine.','ta'],['The room was so @ that I left.','sonu'],['The room may be @.','mei'],['What a @ room!',''],['The room is @, but I like it.','patu'],['The room is getting @.','pekomo']];
+function adjList(lang) {
+  const l = [];
+  ents.forEach(x => {
+    if (x.pos !== 'adj') return;
+    const j = (x.ja || [])[0] || '', e = (x.en || [])[0];
+    if (lang === 'ja' && /い$/.test(j) && !/(きれい|嫌い)$/.test(j)) AI.forEach(p => l.push([p[0], p[0].replace('{s}い', j).replace('{s}', j.slice(0, -1)), p[1], x.w]));
+    else if (lang === 'ja' && /な$/.test(j)) AN.forEach(p => l.push([p[0], p[0].replace('{s}', j.slice(0, -1)), p[1], x.w]));
+    if (lang === 'en' && e && /^[a-z]+$/.test(e)) AE.forEach(p => l.push([p[0], p[0].replace('a @', /^[aeiou]/.test(e) ? 'an @' : 'a @').replace('@', e), p[1], x.w]));
+  });
+  return l;
+}
+const ALL = { 'words-en': () => wordList('en'), 'words-ja': () => wordList('ja'), 'verbs-en': verbsEn, 'verbs-ja': verbsJa, 'patterns-en': () => PE, 'patterns-ja': () => PJ, 'adj-en': () => adjList('en'), 'adj-ja': () => adjList('ja') };
 const pick = process.argv[2];
 if (pick && !ALL[pick]) { console.error('使い方: node tools/grid_check.js [' + Object.keys(ALL).join('|') + '] [件数]'); process.exit(1); }
 (pick ? [pick] : Object.keys(ALL)).forEach(k => run(k, ALL[k](), pick ? parseInt(process.argv[3] || '3', 10) : 0));
