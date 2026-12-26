@@ -195,6 +195,14 @@
 | 188 | negative-pronoun | awa pasu no komo. | 誰も来なかった。 |
 | 189 | negative-pronoun-object | mi pasu no ito aja. | 私は何も食べなかった。 |
 | 190 | negative-pronoun-know | awa no mo. | 誰も知らない。 |
+| 191 | not-only-object | mi no onuli ito apa, patu mi olusi ito panama. | 私はリンゴだけではなくバナナも食べる。 |
+| 192 | not-only-subject | li no onuli pasu komo, patu li olusi pasu komo. | 彼だけではなく彼女も来た。 |
+| 193 | not-only-predicate | li no onuli pio sumae, patu li olusi pio kue. | 彼は賢いだけではなく静かだ。 |
+| 194 | nowhere | mi pasu no iko tote epule pupaka. | 私はどこにも行かなかった。 |
+| 195 | everywhere | mi ito atute epule pupaka. | 私はどこでも食べる。 |
+| 196 | never-once | mi nepi pasu ito mita. | 私は一度も肉を食べなかった。 |
+| 197 | never-again | mi nepi aki iko. | 私は二度と行かない。 |
+| 198 | no-existence | jeta no alo. | 水がない。 |
 
 ## 語注（辞書から機械的に生成）
 
@@ -578,3 +586,19 @@
   mi=私(pronoun) pasu=過去(marker) no=否定(marker) ito=食べる(verb) aja=何でも(pronoun)
 - **190** `awa no mo.`  
   awa=誰でも(pronoun) no=否定(marker) mo=知る(verb)
+- **191** `mi no onuli ito apa, patu mi olusi ito panama.`  
+  mi=私(pronoun) no=否定(marker) onuli=だけ(adv) ito=食べる(verb) apa=リンゴ(noun) patu=しかし(conj) mi=私(pronoun) olusi=もまた(adv) ito=食べる(verb) panama=バナナ(noun)
+- **192** `li no onuli pasu komo, patu li olusi pasu komo.`  
+  li=彼/彼女/それ(pronoun) no=否定(marker) onuli=だけ(adv) pasu=過去(marker) komo=来る(verb) patu=しかし(conj) li=彼/彼女/それ(pronoun) olusi=もまた(adv) pasu=過去(marker) komo=来る(verb)
+- **193** `li no onuli pio sumae, patu li olusi pio kue.`  
+  li=彼/彼女/それ(pronoun) no=否定(marker) onuli=だけ(adv) pio=です(verb) sumae=賢い(adj) patu=しかし(conj) li=彼/彼女/それ(pronoun) olusi=もまた(adv) pio=です(verb) kue=静かな(adj)
+- **194** `mi pasu no iko tote epule pupaka.`  
+  mi=私(pronoun) pasu=過去(marker) no=否定(marker) iko=行く(verb) tote=へ(prep) epule=すべての(adj) pupaka=場所(noun)
+- **195** `mi ito atute epule pupaka.`  
+  mi=私(pronoun) ito=食べる(verb) atute=で(prep) epule=すべての(adj) pupaka=場所(noun)
+- **196** `mi nepi pasu ito mita.`  
+  mi=私(pronoun) nepi=決してない(adv) pasu=過去(marker) ito=食べる(verb) mita=肉(noun)
+- **197** `mi nepi aki iko.`  
+  mi=私(pronoun) nepi=決してない(adv) aki=再び(adv) iko=行く(verb)
+- **198** `jeta no alo.`  
+  jeta=水(noun) no=否定(marker) alo=ある(verb)

@@ -996,3 +996,61 @@ test('日本語の入力の取りこぼし: 関係節の中の目的語・使役
     assert.strictEqual(translator.translate(src, 'ja').logi, logi, src);
   });
 });
+
+test('〜だけではなく〜も・どこにも・一度も（docs/proposals/027）', () => {
+  const ja = [
+    ['私はリンゴだけではなくバナナも食べる。', 'mi no onuli ito apa, patu mi olusi ito panama.'],
+    ['私はリンゴだけでなく、バナナも食べる。', 'mi no onuli ito apa, patu mi olusi ito panama.'],
+    ['彼だけではなく彼女も来た。', 'li no onuli pasu komo, patu li olusi pasu komo.'],
+    ['彼だけではなく彼女も学生だ。', 'li no onuli pio sutua, patu li olusi pio sutua.'],
+    ['私は学校だけではなく図書館にも行く。', 'mi no onuli iko tote sukula, patu mi olusi iko tote kipa.'],
+    ['彼は賢いだけではなく静かだ。', 'li no onuli pio sumae, patu li olusi pio kue.'],
+    ['彼は賢いだけでなく強かった。', 'li no onuli pasu pio sumae, patu li olusi pasu pio tulone.'],
+    ['彼は歌うだけではなく踊る。', 'li no onuli sino, patu li olusi tanuso.'],
+    ['私はどこにも行かなかった。', 'mi pasu no iko tote epule pupaka.'],
+    ['本はどこにもない。', 'pupa no alo atute epule pupaka.'],
+    ['私はどこでも食べる。', 'mi ito atute epule pupaka.'],
+    ['すべての場所に行くわけではない。', 'iko tote no epule pupaka.'],   // 部分否定
+    ['私は一度も肉を食べなかった。', 'mi nepi pasu ito mita.'],
+    ['私は一度も学校へ行ったことがない。', 'mi nepi pinu iko tote sukula.'],
+    ['私は決して行かない。', 'mi nepi iko.'],
+    ['私は二度と行かない。', 'mi nepi aki iko.'],
+  ];
+  ja.forEach(([src, logi]) => assert.strictEqual(translator.translate(src, 'ja').logi, logi, src));
+  const en = [
+    ['I eat not only an apple but also a banana.', 'mi no onuli ito apa, patu mi olusi ito panama.'],
+    ['Not only he but also she came.', 'li no onuli pasu komo, patu li olusi pasu komo.'],
+    ['Not only did he sing, but he also danced.', 'li no onuli pasu sino, patu li olusi pasu tanuso.'],
+    ['She not only sings but also dances.', 'li no onuli sino, patu li olusi tanuso.'],
+    ['I do not eat only meat.', 'mi no onuli ito mita.'],
+    ['I only eat meat.', 'mi onuli ito mita.'],
+    ['I went nowhere.', 'mi pasu no iko tote epule pupaka.'],
+    ['I did not go anywhere.', 'mi pasu no iko tote epule pupaka.'],
+    ['I will never go again.', 'mi nepi aki putu iko.'],
+  ];
+  en.forEach(([src, logi]) => assert.strictEqual(translator.translate(src, 'en').logi, logi, src));
+  // 疑問の anywhere と どこか（不定）は、まだ決めていないので、訳さずに示す
+  assert.ok(translator.translate('Did you go anywhere?', 'en').unknown.length > 0);
+  assert.ok(translator.translate('彼はどこかに行った。', 'ja').unknown.length > 0);
+});
+
+test('ある・ない・There is と、目的語や場所の「も」', () => {
+  const ja = [
+    ['水がない。', 'jeta no alo.'],
+    ['水はありません。', 'jeta no alo.'],
+    ['机の上に本がなかった。', 'pupa pasu no alo onute tesuka.'],
+    ['私はバナナも食べる。', 'mi olusi ito panama.'],
+    ['私もバナナを食べる。', 'mi olusi ito panama.'],
+    ['私は図書館にも行く。', 'mi olusi iko tote kipa.'],
+  ];
+  ja.forEach(([src, logi]) => assert.strictEqual(translator.translate(src, 'ja').logi, logi, src));
+  const en = [
+    ['There is water.', 'jeta alo.'],
+    ['There is no water.', 'jeta no alo.'],
+    ['There was no book on the desk.', 'pupa pasu no alo onute tesuka.'],
+    ['Is there a book on the desk?', 'pupa alo onute tesuka ka?'],
+    ['There are two dogs in the house.', 'to tuka alo inute usa.'],
+  ];
+  en.forEach(([src, logi]) => assert.strictEqual(translator.translate(src, 'en').logi, logi, src));
+  assert.ok(translator.translate('彼は優しくない。', 'ja').unknown.length > 0);   // 未登録の形容詞の「ない」を、ある の否定と読まない
+});

@@ -532,6 +532,17 @@
     // 誰も・何も + ない（全否定）: 誰でも（awa）・何でも（aja）+ no
     if (byW.awa) ['誰も', 'だれも'].forEach(function (a) { addJa(a, { k: 'NEGPRON', e: byW.awa, particle: 'が' }); });
     if (byW.aja) ['何も', 'なにも'].forEach(function (a) { addJa(a, { k: 'NEGPRON', e: byW.aja, particle: 'を' }); });
+    // 〜だけではなく〜も・一度も〜ない・どこにも〜ない（docs/proposals/027）
+    if (byW.onuli && byW.olusi) ['だけではなく', 'だけじゃなく', 'だけでなく', 'だけではなくて', 'だけじゃなくて', 'だけでなくて', 'ばかりではなく', 'ばかりでなく', 'のみならず'].forEach(function (a) { addJa(a, { k: 'NOTONLY' }); });
+    if (byW.nepi) {
+      ['一度も', 'いちども', '決して', 'けっして'].forEach(function (a) { addJa(a, { k: 'NEVER' }); });
+      ['二度と', 'にどと'].forEach(function (a) { addJa(a, { k: 'NEVER', again: true }); });
+    }
+    if (byW.pupaka && byW.epule) [['どこにも', 'に'], ['どこへも', 'へ'], ['どこでも', 'で'], ['どこにでも', 'に'], ['どこへでも', 'へ']].forEach(function (a) { addJa(a[0], { k: 'ANYPLACE', p: a[1] }); });
+    // 助詞のあとの「ない」（水がない）は、ある（alo）の否定。どこか（不定）は、疑問詞 wela では表せないので、訳さずに示す
+    ['ない', 'ありません'].forEach(function (a) { addJa(a, { k: 'NAI', text: a }); });
+    ['なかった', 'ありませんでした'].forEach(function (a) { addJa(a, { k: 'NAI', text: a, past: true }); });
+    addJa('どこか', { k: 'UNK', text: 'どこか' });
     var PARTIAL_W = { ewa: 1, epule: 1, epuli: 1, aloi: 1, suli: 1 };
     var DEG_ADV = { peli: 1, ekisi: 1, lateli: 1, sumoli: 1, tui: 1 };
 
@@ -651,6 +662,10 @@
             if (nx && !/[、，,。．.！？!?\s]/.test(nx) && !((cand.tags.hort || cand.tags.req) && nx === 'か')) cand = null;
           }
           if (cand && cand.k === 'CAUS' && !CAUS_END.test(text.slice(i + len))) cand = null;
+          if (cand && cand.k === 'NAI') {
+            var beforeNai = tokens[tokens.length - 1];
+            if (unk || !beforeNai || !(beforeNai.k === 'ANYPLACE' || (beforeNai.k === 'P' && beforeNai.p !== 'の'))) cand = null;
+          }
           if (cand && cand.k === 'PROHIB') {
             var lastTok = tokens[tokens.length - 1];
             if (unk || !lastTok || lastTok.k !== 'P' || lastTok.p !== 'は') cand = null;
@@ -1056,6 +1071,9 @@
       // あまり〜ない（docs/proposals/024）: 述語が形容詞なら peli、動詞なら meni を、副詞の位置に置く。否定のないあまりは訳さない
       var degNeg = toks.some(function (t) { return t.k === 'DEGNEG'; });
       if (degNeg) toks = toks.filter(function (t) { return t.k !== 'DEGNEG'; });
+      // 一度も・決して・二度と + ない は nepi（二度と は nepi aki）。ない は nepi に含める（docs/proposals/027）
+      var never = toks.filter(function (t) { return t.k === 'NEVER'; })[0];
+      if (never) toks = toks.filter(function (t) { return t.k !== 'NEVER'; });
       // 〜わけではない・〜とは限らない（docs/proposals/025）: 前の節を否定する。「わけ」は訳さない
       var wakeNeg = null;
       if (toks.length && toks[toks.length - 1].k === 'WAKENEG') wakeNeg = toks.pop();
@@ -1139,6 +1157,14 @@
       if (degNeg) {
         if (neg && pred && (pred.kind === 'adj' || pred.kind === 'verb')) advs.push(item(pred.kind === 'adj' ? 'peli' : 'meni'));
         else notes.push('否定のない「あまり」は訳しません。');
+      }
+      if (never) {
+        var hasNepi = advs.some(function (a) { return a.w === 'nepi'; });
+        if (neg || hasNepi) {
+          neg = false;
+          if (!hasNepi) advs.push(item('nepi'));
+          if (never.again && byW.aki) advs.push(item('aki'));
+        } else notes.push('否定のない「一度も・決して・二度と」は訳しません。');
       }
       if (negPron && pred && (pred.kind === 'verb' || pred.kind === 'adj')) neg = true;
       // 必ずしも〜ない: 「ない」は必ずしもの否定に含める（li no suli komo）
@@ -1405,6 +1431,69 @@
       return sentences;
     }
 
+    // 節に分ける前の、語の並びの読み替え（docs/proposals/027）
+    function prepareJa(tokens) {
+      var out = [];
+      tokens.forEach(function (t) {
+        var prev = out[out.length - 1];
+        // どこにも・どこでも → すべての場所（epule pupaka）+ 助詞
+        if (t.k === 'ANYPLACE') { out.push({ k: 'ADJ', e: byW.epule, tags: {}, attr: true }, { k: 'N', e: byW.pupaka }, { k: 'P', p: t.p }); return; }
+        if (t.k === 'NAI') { out.push({ k: 'V', e: byW.alo, tags: t.past ? { neg: true, past: true } : { neg: true } }); return; }
+        // にも・でも・へも など: も は olusi（副詞の位置）
+        if (t.k === 'P' && t.p === 'も' && prev && prev.k === 'P' && /^(に|へ|で|と|から|まで)$/.test(prev.p) && byW.olusi) { out.push({ k: 'ADV', e: byW.olusi }); return; }
+        out.push(t);
+      });
+      return out;
+    }
+    // 主語（〜は）のあとの「N も V」の も は、目的語（私はバナナも食べる）。いる・来る などの自動詞の前は、これまでどおり
+    var INTRANS_W = { alo: 1, komo: 1, iko: 1, lipo: 1, lano: 1, neo: 1 };
+    function objectMo(tokens) {
+      if (!byW.olusi) return tokens;
+      var last = tokens[tokens.length - 1];
+      if (!last || last.k !== 'V' || INTRANS_W[last.e.w] || (last.tags && last.tags.aux)) return tokens;
+      if (tokens.some(function (t) { return t.k === 'P' && t.p === 'を'; })) return tokens;
+      var mo = tokens.map(function (t) { return t.k === 'P' && t.p === 'も'; });
+      var at = mo.indexOf(true);
+      if (at < 0 || mo.indexOf(true, at + 1) >= 0) return tokens;
+      var ha = tokens.findIndex(function (t) { return t.k === 'P' && t.p === 'は'; });
+      if (ha < 1 || ha > at || tokens[ha - 1].k === 'TIME' || tokens[ha - 1].k === 'CAL') return tokens;
+      return tokens.slice(0, at).concat([{ k: 'P', p: 'を' }, { k: 'ADV', e: byW.olusi }], tokens.slice(at + 1));
+    }
+    // A だけではなく B も V → A V（no onuli）, patu B V（olusi）
+    function expandNotOnly(seg) {
+      var ts = seg.tokens;
+      var at = ts.findIndex(function (t) { return t.k === 'NOTONLY'; });
+      if (at < 1) return [Object.assign({}, seg, { tokens: objectMo(ts) })];
+      var before = ts.slice(0, at), after = ts.slice(at + 1);
+      var notOnly = { k: 'ADV', e: byW.onuli, negFirst: true }, also = { k: 'ADV', e: byW.olusi };
+      function two(a, b) {
+        return [Object.assign({}, seg, { tokens: [notOnly].concat(a) }), { tokens: [also].concat(b), conn: 'patu', sub: null }];
+      }
+      var x = before[before.length - 1];
+      var topic = before.findIndex(function (t) { return t.k === 'P' && (t.p === 'は' || t.p === 'が'); });
+      if (x.k === 'V' || x.k === 'ADJ' || x.k === 'ANA') {
+        // 述語どうし（賢いだけではなく優しい）。主語は両方の節に置く。前の述語の時制は、文末に合わせる
+        var end = after[after.length - 1];
+        var past = end && end.tags && end.tags.past;
+        if (x.k === 'ANA') before = before.concat([{ k: 'COP', tags: past ? { past: true } : {} }]);
+        else before = before.slice(0, -1).concat([Object.assign({}, x, { attr: false, tags: Object.assign({}, x.tags, past ? { past: true } : {}) })]);
+        return two(before, before.slice(0, topic + 1).concat(after));
+      }
+      var start = at;
+      while (start > 0 && !(ts[start - 1].k === 'P' && ts[start - 1].p !== 'の')) start--;
+      var pre = ts.slice(0, start), a = ts.slice(start, at);
+      var pi = after.findIndex(function (t) { return t.k === 'P' && t.p !== 'の'; });
+      if (pi < 1) return [seg];
+      var part = after[pi].p, rest = after.slice(pi + 1);
+      if (part === 'も') {
+        var v = rest[rest.length - 1];
+        part = topic >= 0 && topic < start && v && v.k === 'V' && !INTRANS_W[v.e.w] ? 'を' : 'が';
+      }
+      rest = rest.filter(function (t) { return !(t.k === 'ADV' && t.e.w === 'olusi'); });
+      var p = { k: 'P', p: part };
+      return two(pre.concat(a, [p], rest), pre.concat(after.slice(0, pi), [p], rest));
+    }
+
     // 文を節に分け、節どうしをつなぐ語（patu・sonu・e）と、節の頭に付く従属接続語（ipu・pikosu・wenute など）を決める
     function segmentJa(tokens) {
       var segs = [];
@@ -1455,7 +1544,7 @@
         cur.push(t);
       }
       push(null);
-      return { segs: segs, hyp: hyp };
+      return { segs: [].concat.apply([], segs.map(expandNotOnly)), hyp: hyp };
     }
     var COMMAND_VERBS = { juo: 1, tano: 1, olo: 1 };   // 言う・頼む・命じる
     var SUBC_TEXT = { kasolu: 'ように', pikosu: 'ので', wenute: 'とき', wailu: '間', pipolu: '前に', aputi: '後で', utilu: 'まで', oluto: 'のに' };
@@ -1550,7 +1639,7 @@
             defaultSubj = 'tu';
           }
         }
-        var seg = segmentJa(toks);
+        var seg = segmentJa(prepareJa(toks));
         var irs = seg.segs.map(function (c, idx, arr) {
           var ir = parseJaClause(c.tokens, q && idx === arr.length - 1, notes);
           ir.conn = c.conn;
@@ -2129,6 +2218,45 @@
       opts = opts || {};
       if (!tokens.length) return null;
       tokens = quantityPhrases(tokens);
+      // どこにも・どこでも（docs/proposals/027）: nowhere → every place + 否定、anywhere・everywhere → every place。疑問の anywhere（どこかに）は対象外
+      var pi = tokens.findIndex(function (t) { return t === 'nowhere' || t === 'everywhere' || (t === 'anywhere' && !question); });
+      if (pi > 0 && byW.pupaka) {
+        var goes = tokens.slice(0, pi).some(function (t) { var gv = findVerb(t); return gv && MOTION_VERB[gv.lemma]; });
+        var hasPrep = !!PREPS[tokens[pi - 1]] || tokens[pi - 1] === 'to';
+        var irE = translateEnTokens(tokens.slice(0, pi).concat(hasPrep ? [] : [goes ? 'to' : 'at'], ['every', 'place'], tokens.slice(pi + 1)), question, notes, opts);
+        if (irE && tokens[pi] === 'nowhere') irE.neg = true;
+        return irE;
+      }
+      // not only N（but がない）・do not V only N → no onuli（〜だけを〜するわけではない）。only が not より前なら、これまでどおり
+      var notAt = tokens.indexOf('not');
+      var onlyAt = notAt < 0 ? -1 : tokens.indexOf('only', notAt);
+      if (onlyAt > 0 && notAt > 0 && !question && byW.onuli) {
+        var irO = translateEnTokens(tokens.filter(function (t, k) { return k !== notAt && k !== onlyAt; }), question, notes, opts);
+        if (irO) irO.advs = [item('no'), item('onuli')].concat(irO.advs);
+        return irO;
+      }
+      // There is / are N（… ある・いる）: N alo。There is no N は否定
+      var thereAt = tokens[0] === 'there' && BE[tokens[1]] ? 0 : (question && BE[tokens[0]] && tokens[1] === 'there' ? 1 : -1);
+      if (thereAt >= 0 && tokens.length > 2 && byW.alo) {
+        var beT = tokens[1 - thereAt];
+        var thereTok = tokens.slice(2);
+        var thereNeg = thereTok[0] === 'no' || thereTok[0] === 'not';
+        if (thereNeg) thereTok = thereTok.slice(1);
+        if (thereTok[0] === 'any') thereTok = thereTok.slice(1);
+        var thereCur = new Cursor(thereTok);
+        var thereNP = parseNP(thereCur, { notes: notes });
+        var thereRest = thereTok.slice(thereCur.i);
+        var irT = null;
+        if (thereNP && !thereRest.length) irT = { subject: thereNP.items, advs: [], tense: null, aspect: null, neg: false, question: question, object: null, pps: [], notes: notes, verb: 'alo' };
+        else if (thereNP && PREPS[thereRest[0]]) irT = translateEnTokens(['it', beT].concat(thereRest), false, notes, opts);
+        if (irT) {
+          irT.subject = thereNP.items;
+          irT.question = question;
+          irT.neg = thereNeg;
+          if (beT === 'was' || beT === 'were') irT.tense = 'past';
+        }
+        return irT;
+      }
       // 否定の範囲（docs/proposals/025）: Not all / Not everyone → no + 数量語（部分否定）。Nobody / No one / Nothing が主語 → anyone / anything + no（全否定）
       var PARTIAL_EN = { all: 1, every: 1, everyone: 1, everybody: 1, everything: 1, both: 1 };
       if (tokens[0] === 'not' && PARTIAL_EN[tokens[1]] && !opts.partialDone) {
@@ -2622,6 +2750,38 @@
       return !!(v && (v.form === 'past' || v.form === 's' || v.form === 'base') && (!findNoun(nx) || pronounSubject));
     }
 
+    // not only A but also B（docs/proposals/027）→ 2つの節（no onuli / patu … olusi）。形が合わなければ null
+    function splitNotOnly(tokens) {
+      var i = tokens.findIndex(function (t, k) { return t === 'not' && tokens[k + 1] === 'only'; });
+      var j = i < 0 ? -1 : tokens.indexOf('but', i);
+      if (j < 0 || !byW.onuli || !byW.olusi) return null;
+      var pre = tokens.slice(0, i);
+      var a = tokens.slice(i + 2, tokens[j - 1] === ',' ? j - 1 : j);
+      var b = tokens.slice(j + 1);
+      if (b[b.length - 1] === 'too') b = b.slice(0, -1);
+      var alsoAt = b.indexOf('also');
+      if (alsoAt >= 0) b = b.slice(0, alsoAt).concat(b.slice(alsoAt + 1));
+      if (!a.length || !b.length || a.indexOf(',') >= 0) return null;
+      if (i === 0) {
+        var cur;
+        if (AUX_START[a[0]] || BE[a[0]]) {
+          // Not only did he sing, but he also danced
+          cur = new Cursor(a.slice(1));
+          if (!parseNP(cur, { notes: [] })) return null;
+          a = a.slice(1, 1 + cur.i).concat([a[0]], a.slice(1 + cur.i));
+        } else {
+          // Not only he but also she came
+          cur = new Cursor(b);
+          if (!parseNP(cur, { notes: [] }) || cur.i >= b.length) return null;
+          a = a.concat(b.slice(cur.i));
+        }
+      } else {
+        a = pre.concat(a);
+        if (!clauseStartsAt(b, 0)) b = pre.concat(b);
+      }
+      return [{ tokens: a, conn: null, sub: null, adv: ['no', 'onuli'] }, { tokens: b, conn: 'patu', sub: null, adv: ['olusi'] }];
+    }
+
     // 文を節に分け、つなぐ語（patu・sonu・e・o）と従属接続語（ipu・pikosu など）を決める
     function splitEn(tokens, question) {
       var segs = [];
@@ -2867,7 +3027,7 @@
         var notesBefore = notes.length;
         if (tokens[0] === 'let' && (tokens[1] === 'us' || tokens[1] === 's')) { hort = true; tokens = ['we'].concat(tokens.slice(2)); }
         else if (tokens[0] === 'thank' && tokens[1] === 'you') tokens = ['i'].concat(tokens);
-        var segs = splitEn(tokens, question);
+        var segs = (!question && splitNotOnly(tokens)) || splitEn(tokens, question);
         var multi = segs.length > 1;
         if (multi && question) notes.push('接続語を含む疑問文は、語順を倒置せずにそのまま訳しています。');
         var hyp = segs.some(function (sg) { return sg.hyp || sg.tokens.indexOf('would') >= 0; });
@@ -2879,6 +3039,7 @@
           if (!ir) { failed = true; return; }
           ir.conn = sg.conn;
           ir.sub = sg.sub;
+          if (sg.adv) ir.advs = sg.adv.map(function (w) { return item(w); }).concat(ir.advs);
           if (hyp) ir.hyp = true;
           if (multi && question && idx === segs.length - 1) ir.question = true;
           if (ir.subject) prevSubject = ir.subject;

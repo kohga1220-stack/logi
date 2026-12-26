@@ -27,7 +27,7 @@
 | 見る | verb | sio | mio, wato | 例文で使用中 |  |
 | 思う | verb | omo | siko | 辞書の並び順（機械的） | 要 |
 | 主な | adj | kape | pae | 辞書の並び順（機械的） | 要 |
-| 静かな | adj | kue | sile | 辞書の並び順（機械的） | 要 |
+| 静かな | adj | kue | sile | 例文で使用中 |  |
 | 現在の | adj | naue | kale | 例外（OVERRIDES） |  |
 | 大きい | adj | lase | pike | 例文で使用中 |  |
 | 悪い | adj | male | pate | 辞書の並び順（機械的） | 要 |
@@ -35,4 +35,4 @@
 | 愚かな | adj | sije | sutue | 音節数が少ない |  |
 | 良く | adv | poni | kuti | 例文で使用中 |  |
 
-機械的に決めたグループ（要確認）: 11
+機械的に決めたグループ（要確認）: 10
