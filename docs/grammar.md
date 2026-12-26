@@ -402,7 +402,7 @@ SVO + 前置詞句で代替。
 新しい語は作らない。
 - **〜したこと・〜するのを**（知る・見る・忘れる など）: 節をそのまま目的語にする。`mi mo li pasu komo.`（彼が来たことを知っている）、`mi pasu sio Tomu lano.`（トムが走るのを見た）。主節と主語が同じなら `selu`。主語になるときは動名詞: `li komona pio sule.`（彼が来ることは確かだ）。
 - **言ったこと・what he said**: `sina`（もの）+ 関係節。`sina ta li pasu juo ta pio tulue.`（彼が言ったことは本当だ）。何か食べるもの = `sema ta ito ta`。
-- **〜という手紙・〜という理由**: 名詞 + `ta` + 節（`ta` の空きは置かない）。`sita ta wonuto mitona tote tu`（君に会いたいという手紙）。トムという男 = `Tomu mata`。
+- **〜という手紙・〜という理由**: 名詞 + `ta` + 節（`ta` の空きは置かない）。`sita ta wonuto mitona tu`（君に会いたいという手紙）。トムという男 = `Tomu mata`。
 - **泳ぎ方・how to V**: 主語のない間接疑問。`mi mo aua suwimo ka.`（泳ぎ方を知っている）。何をすればいいか・what to do は `sati` を入れる: `mi no mo sati topo wata ka.`
 - **〜ばいい・〜たらいい** = `sati`、**〜ばよかった** = `sati pasu`、**〜たらいいな・〜といいな** = `opo` + 節（`opo lena pao.` = 雨が降ったらいいな）。
 
@@ -522,6 +522,23 @@ SVO + 前置詞句で代替。
 - **雨が降る・It rains**: `lena pao.`、雪が降る = `sunoa pao.`。英語の it は訳さない。
 - **〜と**（春になると）は `wenute`。
 - この規則に含めないもの: 〜そうだ・〜らしい・〜ようだ、もう〜ない、疑問詞 + ても（どこに行っても）。
+
+### 日常の言い回し（v0.38 確定、提案032）
+- **動作の名詞は動名詞**: 運転ができる = `kani tulao`、the smell = `sumeona`。名詞の語を別に作らない。
+- **〜ようだ・look・seem** = `simo` + 形容詞・名詞・動名詞（`li simo tilete.`）。**〜そうだ（伝え聞き）** = `lisu juo` + 節（`lisu juo lena pao.`）。
+- **変化と状態**: 怒った・got angry = `pekomo` + 形容詞、疲れている = `pio` + 形容詞。見つかった・決まった（する人を言わない自動詞）= `somena` を主語にする（`somena pasu paino kia.`）。
+- **名詞にかかる前置詞句**は、名詞の後ろに置く: `pupa onute tesuka`（机の上の本）、`sita pulomute li`（彼からの手紙）。
+- **〜が〜だ（二重の主語）**: 象は鼻が長い = `eleka nosa pio lote.`、友達が多い = `oto mene pulena`、歌が上手だ = `pio sukile atute soma`。
+- **比べる**: ずっと = `suti` を `moli` の前（`suti pio moli lase`）、差の量は文の最後（`sula pio moli ole tanute mi te ila.` = 三歳年上）、もっと多くの N = `moli` + N、より速く = `moli pasuti tanute …`。どちらが好き = `laiko wata ka`。
+- **限る・終わり**: 〜しか〜ない・nothing but = `onuli`、もう〜ない・no longer = `naui no`。
+- **立場・原因**: 〜として・like a N = `kasolu` + N、〜にとって = `pote`、〜のせいで・because of = `pikosu` + N、昔は〜した・used to = `poluli pasu`。
+- **too … to・enough to**: `pote` + 動名詞（`li tui pio jowe pote ikona.`）。**It is … to 〜・To 〜 is …** = 動名詞を主語にする（`sutukona pio ime.`）。
+- **could**: できた = `kani pasu`、could be（かもしれない）= `mei`、もし〜なら〜できる = `kani wutu`。**I wish** = `weso` + 節（節に `wutu`）: `mi weso mi wutu pio lise.`
+- **呼びかけ**は文の頭に置き、読点で切る（`Tomu, mi pio wuje.`）。謝ってから話す = `moke, …`。**感嘆文** = `peli` + 形容詞 + `!`（`tu peli pio kaie!`）。
+- **「に」の目的語**: 会う・乗る・入る・触る・参加する などは、前置詞なしの目的語（`mito li`、`laio puwa`）。
+- **多義の動詞・熟語**は、意味の動詞1つに直す（電話をかける = `pono`、give up = `ajato`）。合う動詞が辞書にないときは、訳さずに見せる。
+- **世紀** = 単位 + 数（`senuka pa pulu ja` = 19世紀）。**2:30** = `ula to minuta te pulu`。**長い間** = `lote taima`（前置詞なし）。
+- この規則に含めないもの: 〜たり〜たり、疑問詞 + ても、名詞だけの文、instead of・in front of。
 
 ### 仮定法
 接続詞 ipu（もし）+ 仮定マーカー wutu
@@ -769,5 +786,6 @@ v0.5 で po を **tulimo**（英 dream の音訳: d→t, r→l, 子音連続を 
 | v0.35 | 人名・地名を決めた（音を直して頭文字を大文字に。`Tomu`・`Sapanu`。国の人 `Sapanu mana`、言葉 `Pulanusu lanua`、場所の前は `atute`。提案029、§8.3）。名前の表 `dictionary/names.csv`（154件。辞書の語には数えない）。翻訳機は、英語の持ち主 `'s`・of・名詞の修飾（school bus）にも対応した |
 | v0.36 | 話しことばの文末（訳さない）、受け身の直し方（した人を主語に、いなければ `somena`）、義務・推量（`masi`・`sati`・`mei`）、人に〜してほしい（`wonuto` + 人 + `tote` + 動名詞）、〜ても（`oluto`）、〜ないで（`wipate` + 動名詞）、雨が降る（`lena pao`）を決めた（提案030、§7）。新しい語は作らない。翻訳機が日本語と英語に対応した |
 | v0.37 | 関係節で、名詞が節の目的語・場所のとき、空いた場所に `ta` を置く（`pupa ta Tomu pasu meko ta`）。〜したこと（節をそのまま目的語に）、言ったこと（`sina ta … ta`）、泳ぎ方・what to do（主語のない間接疑問）、〜ばいい（`sati`）、〜たらいいな（`opo`）を決めた（提案031、§7）。新しい語は作らない |
+| v0.38 | 日常の言い回し（〜ようだ `simo`、伝聞 `lisu juo`、机の上の本 `pupa onute tesuka`、二重の主語、比べ方の量、〜しか・もう〜ない、could、I wish `weso`、呼びかけ、感嘆文 `peli`、会う・乗る の「に」は目的語）を決めた（提案032、§7）。日常語50語を追加し、既存の語に日本語224・英語134の言い方を併記した |
 | v0.4 | 疑問詞はその場置き、法副詞は副詞の位置（マーカーの前）と §7 に追記 |
 | v0.4 | 同義語33語を deprecated にし（status / replaced_by 列を追加）、正本の選び方を §10.6 に記載 |

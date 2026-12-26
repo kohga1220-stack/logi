@@ -16,7 +16,7 @@
 - **Suffix-based part-of-speech** — noun `-a`, verb `-o`, adjective `-e`, adverb `-i`, preposition `-te`
 - **No passive voice** — always active SVO
 - **No plural suffix** — plurality expressed via `mene` (many)
-- **3,253-word core dictionary** — machine-validated; zero homophones
+- **3,303-word core dictionary** — machine-validated; zero homophones
 - **Function words take `-u`**: a final consonant gets `-u` (`pas`→`pasu`), a consonant cluster is split by `u` (`tante`→`tanute`)
 
 ---
@@ -111,7 +111,7 @@ logi/
 ├── corpus/
 │   └── examples.csv        198 example sentences by grammar feature / 機能別例文198文
 ├── dictionary/
-│   ├── final.csv           3,253-word validated dictionary / 検証済み辞書3,253語
+│   ├── final.csv           3,303-word validated dictionary / 検証済み辞書3,303語
 │   ├── eiken3_additions.csv  Eiken grade-3 level word list added in v0.7 / 英検3級レベルの追加語リスト
 │   ├── word_review.csv     Review status of the added words (draft / ok / fix) / 追加語の確認状況
 │   ├── core_additions.csv  Everyday Japanese word list added in v0.8 / 日本語の基本語彙の追加語リスト
@@ -179,6 +179,7 @@ logi/
 | v0.35 | Names — decided in `docs/proposals/029` (M1ko delegated the choice; option A): adapt the sound, capitalize the first letter (`Tomu`, `Kioto`, `Sapanu`), put the country before `mana` / `lanua` (`Sapanu mana` *Japanese person*). 154 common names in `dictionary/names.csv` (not counted as dictionary words) |
 | v0.36 | Spoken Japanese, passives, obligation and guesses — decided in `docs/proposals/030` (M1ko delegated the choice; option A): sentence-final particles are dropped, passives are rewritten as active sentences (`tuka pasu piwo li.` *He was bitten by a dog*, `somena` when the agent is unknown), `masi` / `sati` / `mei` cover *must be / should / may*, `wonuto tu tote komona` *want you to come*, `lena pao` *it rains*. No new words |
 | v0.37 | Relative and content clauses — decided in `docs/proposals/031` (M1ko delegated the choice; option C for relatives): `ta` also marks the gap (`pupa ta Tomu pasu meko ta` *the book Tom made*, `usa ta li lipo atute ta` *the house where he lives*), `mi mo li pasu komo` *I know that he came*, `sina ta li pasu juo ta` *what he said*, `aua suwimo ka` *how to swim*. No new words |
+| v0.38 | Everyday expressions — decided in `docs/proposals/032` (M1ko delegated the choice): `simo` *look / seem*, `lisu juo` *I hear that*, prepositional phrases after the noun (`pupa onute tesuka` *the book on the desk*), amounts in comparisons, `naui no` *no longer*, `weso … wutu` *I wish*, vocatives, exclamations with `peli`, *meet / get on / enter* take a bare object. 50 everyday words added; 224 Japanese and 134 English glosses added to existing words |
 
 ---
 

@@ -19,17 +19,17 @@
 | 寝る/眠る | verb | neo | sulipo | 音節数が少ない |  |
 | 覚える | verb | upo | memo | 辞書の並び順（機械的） | 要 |
 | 座る | verb | sito | suto, suo | 辞書の並び順（機械的） | 要 |
-| 話す | verb | toko | peto | 例文で使用中 |  |
+| 話す/しゃべる/話しかける | verb | toko | peto | 例文で使用中 |  |
 | 行く | verb | iko | ko | 動名詞の衝突回避 |  |
 | 立つ | verb | tato | sutano | 音節数が少ない |  |
-| 聞く | verb | oo | koko, lilo | 辞書の並び順（機械的） | 要 |
+| 聞く/聴く | verb | oo | koko, lilo | 辞書の並び順（機械的） | 要 |
 | 言う | verb | juo | seo | 例文で使用中 |  |
-| 見る | verb | sio | mio, wato | 例文で使用中 |  |
+| 見る/見かける | verb | sio | mio, wato | 例文で使用中 |  |
 | 思う | verb | omo | siko | 辞書の並び順（機械的） | 要 |
 | 主な | adj | kape | pae | 辞書の並び順（機械的） | 要 |
 | 静かな | adj | kue | sile | 例文で使用中 |  |
 | 現在の | adj | naue | kale | 例外（OVERRIDES） |  |
-| 大きい | adj | lase | pike | 例文で使用中 |  |
+| 大きい/大きな | adj | lase | pike | 例文で使用中 |  |
 | 悪い | adj | male | pate | 辞書の並び順（機械的） | 要 |
 | 悲しい | adj | sae | sate | 辞書の並び順（機械的） | 要 |
 | 愚かな | adj | sije | sutue | 音節数が少ない |  |
