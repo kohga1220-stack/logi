@@ -871,6 +871,7 @@ class Method:
             goal = [body]
         else:
             given, goal = given + conjuncts(body), []
+        outer = env
         left, ranges, env = list(given), [], dict(env)
         if q.kind == "forall" and len(q.vars) == 1:                            # (exists i :: P(i) && a[i] == x) ==> Q(x) は、P(i) ==> Q(a[i])
             x = q.vars[0][0]
@@ -918,7 +919,15 @@ class Method:
             low = self.through(name, "low", left, later) if low is None else low
             high = self.through(name, "high", left, later) if high is None else high
             if low is None or high is None:
-                raise Unsupported("範囲の決まらない「すべての」")
+                either = next((c for c in given if isinstance(c, s.Binary) and c.op == "||"), None)
+                if either is None:
+                    raise Unsupported("範囲の決まらない「すべての」")
+                rest = [c for c in given if c is not either]                     # (A || B) ==> P は、A ==> P と B ==> P に分ける
+                both = []
+                for x in (either.left, either.right):
+                    whole = join([*conjuncts(x), *rest])
+                    both.append(self.quant(Quant(q.kind, q.vars, None, whole if q.kind == "exists" else s.Binary("==>", whole, body, P)), outer, contract))
+                return simple("||" if q.kind == "exists" else "&&", *both)
             limits = self.e(low, env, contract), self.e(high, env, contract)
             env[name] = k = self.file.word()
             self.types[k] = "int"
@@ -1261,6 +1270,7 @@ class Method:
                 self.new[n] = new = self.fresh(n, t)
                 results.append(f"{new}: {self.spell(self.types[new])}")
                 start.append(f"{new} := {self.old[n]};")
+                ensures.append(f"{TABLE['ensures']} |{new}| == |{self.old[n]}|")      # Dafny の配列は、書きかえても長さが変わらない
         self.results = {n: self.new[n] for n, _ in d.results}
         post = [x for k, e in d.clauses if k == "ensures" for x in self.contract(k, e, self.new)]
         self.has_goal = bool(post)
