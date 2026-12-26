@@ -109,7 +109,7 @@ logi/
 ├── web/
 │   └── index.html          Translator page (Japanese/English → Logi) / 翻訳機（see web/README.md）
 ├── corpus/
-│   └── examples.csv        190 example sentences by grammar feature / 機能別例文190文
+│   └── examples.csv        198 example sentences by grammar feature / 機能別例文198文
 ├── dictionary/
 │   ├── final.csv           3,253-word validated dictionary / 検証済み辞書3,253語
 │   ├── eiken3_additions.csv  Eiken grade-3 level word list added in v0.7 / 英検3級レベルの追加語リスト
@@ -173,6 +173,7 @@ logi/
 | v0.30 | Ability, resulting states and *make* — decided in `docs/proposals/023` (M1ko left everything to Claude; option A): *became able to* = `pekomo kani V`, *-te iru* for a resulting state = `pio` + adjective (`winuta pio apele.`), *make him a teacher* = `koso` (role nouns) vs *make me lunch* = `meko` + `pote`; the translator handles Japanese and English; no new words |
 | v0.31 | Quantity and degree — decided in `docs/proposals/024` (M1ko said "全て許可"; option A): *a lot* = `meni`, *all of it* = `epuli`, *most N* = `elumi epule` N, *not very / not much* = `peli` / `meni` + `no`, *a little* = `sumoli`; the translator handles Japanese and English; no new words |
 | v0.32 | Scope of negation — decided in `docs/proposals/025` (M1ko said "全て許可"; option A): partial negation = `no` right before the quantifier/adverb (`no ewa pasu komo.` *Not everyone came*), total negation = `awa` / `aja` + `no` (*Nobody came*), *〜wake dewa nai* negates the preceding clause; the translator handles Japanese and English; no new words |
+| v0.33 | "Not only A but also B", "nowhere", "never" — decided in `docs/proposals/027` (M1ko said "全てお任せで"; option A): two clauses with `no onuli` / `patu … olusi` (`mi no onuli ito apa, patu mi olusi ito panama.`), `no` + verb + `epule pupaka` (*nowhere*), `nepi` (*never*), `nepi aki` (*never again*). No new words. The translator also handles *There is (no) N* / 水がない (`jeta no alo.`) |
 
 ---
 
