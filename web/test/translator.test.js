@@ -224,7 +224,7 @@ test('日本語の基本語彙（v0.8）: 夢・赤・する などが訳せる'
     ['私は夢を見る。', 'mi sio tulima.'],
     ['I have a dream.', 'mi oto tulima.'],
     ['人生は夢だ。', 'lipeta pio tulima.'],
-    ['私はテニスをする。', 'mi topo tenisa.'],
+    ['私はテニスをする。', 'mi puleo tenisa.'],
     ['The apple is red.', 'apa pio lete.'],
     ['I eat bread and you drink water.', 'mi ito pana, e tu liko jeta.'],
   ];
@@ -721,7 +721,7 @@ test('提案016: 形容詞から作る副詞（-e → -i）', () => {
     assert.strictEqual(translator.translate(src, 'en').logi, logi, src);
   });
   // 辞書にその形の語がある形容詞（lete 赤い の leti = 遅く）は、派生しない
-  assert.ok(translator.translate('赤く光る。', 'ja').unknown.indexOf('く') >= 0);
+  assert.ok(translator.translate('赤く光る。', 'ja').unknown.indexOf('赤く') >= 0);
   // ile（高い）の副詞は、派生ではなく辞書の別の語 uji（第26弾で追加）
   assert.strictEqual(translator.translate('高く飛ぶ。', 'ja').logi, 'uji pulaio.');
 });
@@ -1084,13 +1084,13 @@ test('回数・期間・どこか・A も B も（docs/proposals/028）', () => 
     ['週に二回泳ぐ。', 'suwimo to taima epule wika.'],
     ['一日に三回歯を磨く。', 'puluso tupa te taima epule teia.'],
     ['もう一度言ってください。', 'pilisu, aki juo!'],
-    ['彼に何度も会った。', 'pasu mito tote li mene taima.'],
+    ['彼に何度も会った。', 'pasu mito li mene taima.'],
     ['数回行った。', 'pasu iko sepele taima.'],
     ['何回行きましたか。', 'pasu iko aua mene taima ka?'],
     ['何人来ましたか。', 'aua mene mana pasu komo ka?'],
     ['生徒が三人いる。', 'te punila alo.'],
     ['3時間待った。', 'pasu mato te ula.'],
-    ['三年前に彼に会った。', 'pasu mito tote li te ila pipolu.'],
+    ['三年前に彼に会った。', 'pasu mito li te ila pipolu.'],
     ['三日後に行く。', 'iko te teia aputi.'],
     ['七時半に起きた。', 'pasu oko atute ula se alema.'],
     ['今何時ですか。', 'li naui pio wata ula ka?'],
@@ -1155,7 +1155,7 @@ test('人名・地名（docs/proposals/029）', () => {
     ['私は英語を話す。', 'mi toko emula.'],
     ['彼は明るい。', 'li pio pulaite.'],           // 明（あきら）と読まない
     ['森に行く。', 'iko tote molia.'],              // 森（もり）さんと読まない
-    ['森さんに会う。', 'mito tote Moli.'],
+    ['森さんに会う。', 'mito Moli.'],
   ];
   const en = [
     ['Tom is a student.', 'Tomu pio sutua.'],
@@ -1257,7 +1257,7 @@ test('提案031: 関係節と内容の節', () => {
     ['どこに行くべきか教えてください。', 'pilisu, tituso sati iko tote wela ka!'],
     ['もっと早く来ればよかった。', 'sati moli ewi pasu komo.'],
     ['雨が降ったらいいな。', 'opo lena pao.'],
-    ['君に会いたいという手紙が来た。', 'sita ta wonuto mitona tote tu pasu komo.'],
+    ['君に会いたいという手紙が来た。', 'sita ta wonuto mitona tu pasu komo.'],
     ['これは骨。', 'iliu pio puna.'],
     ['本を何冊か買った。', 'pasu puo some pupa.'],
   ];
@@ -1279,4 +1279,101 @@ test('提案031: 関係節と内容の節', () => {
   en.forEach(([src, logi]) => { const r = translator.translate(src, 'en'); assert.strictEqual(r.logi, logi, src); assert.deepStrictEqual(r.unknown, [], src); });
   // 名詞が主語の関係節は、これまでどおり ta li（空きの ta は置かない）
   assert.strictEqual(translator.translate('私は走っている人を見る。', 'ja').logi, 'mi sio mana ta li lano.');
+});
+
+test('提案032: 日常の言い回し', () => {
+  const ja = [
+    ['彼は運転ができる。', 'li kani tulao.'],
+    ['彼は病気のようだ。', 'li simo sike.'],
+    ['雨が降るそうだ。', 'lisu juo lena pao.'],
+    ['彼は疲れた。', 'li pio tilete.'],
+    ['鍵が見つかった。', 'somena pasu paino kia.'],
+    ['机の上の本は古い。', 'pupa onute tesuka pio ole.'],
+    ['川の近くの家は古い。', 'usa nilute lipa pio ole.'],
+    ['彼からの手紙を読んだ。', 'pasu loto sita pulomute li.'],
+    ['象は鼻が長い。', 'eleka nosa pio lote.'],
+    ['お金が必要だ。', 'mopa pio nese.'],
+    ['トム、こっちに来て。', 'Tomu, komo tote ili!'],
+    ['水しか飲まない。', 'onuli liko jeta.'],
+    ['もう若くない。', 'naui no pio jowe.'],
+    ['医者として働く。', 'woko kasolu toka.'],
+    ['私にとって大切だ。', 'pio palese pote mi.'],
+    ['雨のせいで行けなかった。', 'kani pasu no iko pikosu lena.'],
+    ['犬より猫が好きだ。', 'kata pio moli suke tanute tuka.'],
+    ['どちらが好きですか。', 'laiko wata ka?'],
+    ['彼は歌が上手だ。', 'li pio sukile atute soma.'],
+    ['彼に会った。', 'pasu mito li.'],
+    ['バスに乗った。', 'pasu laio puwa.'],
+    ['風呂に入った。', 'pasu waso selu.'],
+    ['音楽を聞くのは楽しい。', 'oona musa pio enuke.'],
+    ['お茶を入れた。', 'pasu meko tia.'],
+    ['電話をかけた。', 'pasu pono.'],
+    ['風邪をひいた。', 'pasu leso kolata.'],
+    ['眼鏡をかけている。', 'kio kumama.'],
+    ['傘をさした。', 'pasu olako umuta.'],
+    ['写真を撮った。', 'pasu teko popa.'],
+    ['部屋を暗くした。', 'pasu koso luma take.'],
+    ['静かにして。', 'pio kue!'],
+    ['姉は私より三歳年上だ。', 'sula pio moli ole tanute mi te ila.'],
+    ['長い間待った。', 'pasu mato lote taima.'],
+    ['19世紀に生まれた。', 'pasu poleno inute senuka pa pulu ja.'],
+    ['彼は親切だ。', 'li pio kaie.'],
+    ['箱に本を入れた。', 'pasu inaso pupa tote peka.'],
+    ['ドアを開けられた。', 'kani pasu apelo tola.'],
+    ['本を読める。', 'kani loto pupa.'],
+  ];
+  const en = [
+    ['He looks tired.', 'li simo tilete.'],
+    ['He got angry.', 'li pasu pekomo ane.'],
+    ['This flower smells sweet.', 'iliu pulaua suwiki sumeo.'],
+    ['It is important to study.', 'sutukona pio ime.'],
+    ['I saw him run.', 'mi pasu sio li lano.'],
+    ['He is too young to go.', 'li tui pio jowe pote ikona.'],
+    ['We stayed home because of the rain.', 'misu pasu suteo atute usa pikosu lena.'],
+    ['He sings like a bird.', 'li sino kasolu pata.'],
+    ['He no longer lives here.', 'li naui ili no lipo.'],
+    ['I have to go.', 'mi masi iko.'],
+    ['He used to smoke.', 'li poluli pasu sumoko.'],
+    ['I wonder if he will come.', 'mi omo li putu komo ka.'],
+    ["You like tea, don't you?", 'tu laiko tia ka?'],
+    ['He gave up smoking.', 'li pasu ajato sumokona.'],
+    ["I couldn't sleep.", 'mi kani pasu no neo.'],
+    ['He could be sick.', 'li mei pio sike.'],
+    ['If I were rich, I could buy it.', 'ipu mi wutu pio lise, mi kani wutu puo li.'],
+    ['I wish I were rich.', 'mi weso mi wutu pio lise.'],
+    ['I want more water.', 'mi wonuto moli jeta.'],
+    ['He has more books than me.', 'li oto moli pupa tanute mi.'],
+    ['He runs faster than me.', 'li lano moli pasuti tanute mi.'],
+    ['This is much larger than that.', 'iliu suti pio moli lase tanute teliu.'],
+    ['The book on the desk is old.', 'pupa onute tesuka pio ole.'],
+    ['The smell is bad.', 'sumeona pio male.'],
+    ['Open the door.', 'apelo tola!'],
+    ['I need to go.', 'mi nijo ikona.'],
+    ['There is nothing to eat.', 'aja no alo pote itona.'],
+    ['Fortunately, he came.', 'li polami pasu komo.'],
+    ['How kind you are!', 'tu peli pio kaie!'],
+    ['What a beautiful flower!', 'peli piete pulaua!'],
+    ['Never have I seen such a bird.', 'mi nepi pinu sio suse pata.'],
+    ['He is anything but kind.', 'li no pio kaie.'],
+    ['She is nothing but a singer.', 'li onuli pio sinela.'],
+    ['Whose book is this?', 'iliu pio kua pupa ka?'],
+    ['As a teacher, he is good.', 'li pio kute kasolu titusa.'],
+    ['The old are weak.', 'mene ole mana pio wike.'],
+    ['Any child can answer that.', 'epule silupa kani anuso teliu.'],
+    ["I'm busy, Tom.", 'Tomu, mi pio wuje.'],
+    ["Sorry, I'm late.", 'moke, mi pio jame.'],
+    ['It is 2:30.', 'li pio ula to minuta te pulu.'],
+    ['He was born in the 19th century.', 'li pasu poleno inute senuka pa pulu ja.'],
+    ['You are supposed to go.', 'tu sati iko.'],
+    ["We will go but he won't.", 'misu putu iko, patu li putu no iko.'],
+    ['What is the weather like?', 'weta aua pio ka?'],
+    ['They all came.', 'epule lisu pasu komo.'],
+    ['I have work to do.', 'mi oto woka pote topona.'],
+    ['It is pretty cold.', 'li lateli pio kole.'],
+    ['She is a pretty girl.', 'li pio kupe metana.'],
+  ];
+  ja.forEach(([src, logi]) => { const r = translator.translate(src, 'ja'); assert.strictEqual(r.logi, logi, src); assert.deepStrictEqual(r.unknown, [], src); });
+  en.forEach(([src, logi]) => { const r = translator.translate(src, 'en'); assert.strictEqual(r.logi, logi, src); assert.deepStrictEqual(r.unknown, [], src); });
+  // 合う動詞が辞書にないときは、可能形と読まずに未登録として見せる（旗を立てた ≠ 立つことができた）
+  assert.ok(translator.translate('旗を立てた。', 'ja').unknown.length > 0);
 });
