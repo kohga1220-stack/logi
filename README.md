@@ -16,7 +16,7 @@
 - **Suffix-based part-of-speech** — noun `-a`, verb `-o`, adjective `-e`, adverb `-i`, preposition `-te`
 - **No passive voice** — always active SVO
 - **No plural suffix** — plurality expressed via `mene` (many)
-- **3,404-word core dictionary** — machine-validated; zero homophones
+- **3,554-word core dictionary** — machine-validated; zero homophones
 - **Function words take `-u`**: a final consonant gets `-u` (`pas`→`pasu`), a consonant cluster is split by `u` (`tante`→`tanute`)
 
 ---
@@ -111,7 +111,7 @@ logi/
 ├── corpus/
 │   └── examples.csv        198 example sentences by grammar feature / 機能別例文198文
 ├── dictionary/
-│   ├── final.csv           3,404-word validated dictionary / 検証済み辞書3,404語
+│   ├── final.csv           3,554-word validated dictionary / 検証済み辞書3,554語
 │   ├── eiken3_additions.csv  Eiken grade-3 level word list added in v0.7 / 英検3級レベルの追加語リスト
 │   ├── word_review.csv     Review status of the added words (draft / ok / fix) / 追加語の確認状況
 │   ├── core_additions.csv  Everyday Japanese word list added in v0.8 / 日本語の基本語彙の追加語リスト
@@ -182,6 +182,7 @@ logi/
 | v0.38 | Everyday expressions — decided in `docs/proposals/032` (M1ko delegated the choice): `simo` *look / seem*, `lisu juo` *I hear that*, prepositional phrases after the noun (`pupa onute tesuka` *the book on the desk*), amounts in comparisons, `naui no` *no longer*, `weso … wutu` *I wish*, vocatives, exclamations with `peli`, *meet / get on / enter* take a bare object. 50 everyday words added; 224 Japanese and 134 English glosses added to existing words |
 | v0.39 | Remaining prepositions, number ranges, "no matter who" — decided in `docs/proposals/033` (M1ko delegated the choice): `etete` *except* (new function word), `atute usa pukona` *in front of the house*, `kasolu mi pama suwuka` *instead of my father*, `luwi te ula` *about three hours*, `te o moli mana` *at least three people*, `oluto awa komo` *whoever comes*, `ipu tu moli ito, tu moli wonuto` *the more you eat, the more you want*, `wata A o B` *which, A or B*, order tense → aspect → `no`. 50 everyday words added |
 | v0.40 | Everyday lists and word order — decided in `docs/proposals/034` (M1ko delegated the choice), no new function words: *A, B, and C* joined with `e`, *give Tom a book* → `kipo … tote Tomu`, *by tomorrow* `pipolu moloa`, *a glass of water* `pa kalasa jeta`, *it takes ten minutes* `teko pa pulu minuta`. 50 everyday words added, and Japanese spellings and synonyms added to existing words from the basic-vocabulary list |
+| v0.41 | Basic words, places and greetings — decided in `docs/proposals/035` (M1ko delegated the choice), no new function words: shops and schools as two existing words (`pupa sopa` *bookstore*, `ile sukula` *high school*), colours, *every 15 minutes* `epule pa pulu pe minuta`, *outside the house* `atute usa utuwa`, more fixed greetings. 150 everyday words added |
 
 ---
 

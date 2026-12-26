@@ -79,9 +79,9 @@ tomata,noun,トマト,tomato,v0.7追加,ok,
 piwa,noun,熊,bear,v0.7追加,ok,
 kola,noun,牛,cow|cattle,v0.7追加,ok,
 iluna,noun,地球,earth,v0.7追加,ok,
-eleka,noun,象,elephant,v0.7追加,ok,
+eleka,noun,象/ゾウ,elephant,v0.7追加,ok,
 oluwa,noun,馬,horse,v0.7追加,ok,
-lika,noun,葉,leaf,v0.7追加,ok,
+lika,noun,葉/葉っぱ,leaf,v0.7追加,ok,
 monuka,noun,猿,monkey,v0.7追加,ok,
 natula,noun,自然,nature,v0.7追加,ok,
 pija,noun,豚,pig,v0.7追加,ok,
@@ -106,7 +106,7 @@ tenisa,noun,テニス,tennis,v0.7追加,ok,
 tikata,noun,切符/チケット/券,ticket,v0.7追加,ok,
 toa,noun,おもちゃ/玩具,toy,v0.7追加,ok,
 tupipa,noun,旅行/旅,trip|journey,v0.7追加,ok,
-titea,noun,ビデオ,video,v0.7追加,ok,
+titea,noun,ビデオ/動画,video,v0.7追加,ok,
 pisika,noun,自転車,bicycle|bike,v0.7追加,ok,
 pumita,noun,橋/鉄橋,bridge,v0.7追加,ok,
 nuila,noun,建物/ビル,building,v0.7追加,ok,
@@ -169,7 +169,7 @@ kasuma,noun,城,castle,v0.7追加,ok,
 sowa,noun,シャワー,shower,v0.7追加,ok,
 kapita,noun,首都,capital,v0.7追加,ok,
 sasa,noun,日陰,shade,v0.7追加,ok,
-pesupa,noun,祭り,festival,v0.7追加,ok,
+pesupa,noun,祭り/お祭り,festival,v0.7追加,ok,
 pilusa,noun,野原,field,v0.7追加,ok,
 latepa,noun,はしご/梯子,ladder,v0.7追加,ok,
 anala,noun,アパート,apartment,v0.7追加,ok,
@@ -217,7 +217,7 @@ kosupa,noun,海岸/浜/浜辺/砂浜,coast|beach,v0.7追加,ok,
 sopusa,noun,はし/箸,chopsticks,v0.7追加,ok,
 tita,noun,ダイエット,diet,v0.7追加,ok,
 tepala,noun,部署,department,v0.7追加,ok,
-iwa,noun,幹線道路,highway,v0.7追加,ok,
+iwa,noun,幹線道路/高速道路,highway,v0.7追加,ok,
 talata,noun,伝統,tradition,v0.7追加,ok,
 pakota,noun,工場,factory,v0.7追加,ok,
 ika,noun,熱,heat,v0.7追加,ok,
@@ -271,7 +271,7 @@ kumoka,noun,作物,crop,v0.7追加,ok,
 konipa,noun,便利,convenience,v0.7追加,ok,
 nika,noun,めい,niece,v0.7追加,ok,
 puluso,verb,磨く,brush,v0.7追加,ok,
-kuko,verb,料理する,cook,v0.7追加,ok,
+kuko,verb,料理する/炊く,cook,v0.7追加,ok,
 pulino,verb,持ってくる/もたらす,bring,v0.7追加,ok,
 olako,verb,保持する/押さえる,hold,v0.7追加,ok,
 kuleno,verb,掃除する,clean,v0.7追加,ok,
@@ -288,16 +288,16 @@ suluto,verb,驚かせる/驚かす,surprise,v0.7追加,ok,
 sumilo,verb,微笑む,smile,v0.7追加,ok,
 anuso,verb,答える,answer|reply,v0.7追加,ok,
 inupo,verb,招待する,invite,v0.7追加,ok,
-mowo,verb,見せる,show,v0.7追加,ok,
+mowo,verb,見せる/現す,show,v0.7追加,ok,
 tanako,verb,感謝する,thank,v0.7追加,ok,
 pekomo,verb,成る,become,v0.7追加,ok,
 puimo,verb,建てる/建つ,build,v0.7追加,ok,
 alimo,verb,到着する/着く,arrive,v0.7追加,ok,
-mujo,verb,動く,move,v0.7追加,ok,
+mujo,verb,動く/移る,move,v0.7追加,ok,
 letulo,verb,戻る/帰る/返す/返る,return,v0.7追加,ok,
 sipo,verb,輝く/照る/光る,shine,v0.7追加,ok,
 konupo,verb,続ける/続く,continue,v0.7追加,ok,
-esako,verb,逃げる/抜け出す,escape,v0.7追加,ok,
+esako,verb,逃げる/抜け出す/抜け出る,escape,v0.7追加,ok,
 masuto,verb,習得する,master,v0.7追加,ok,
 unuto,verb,狩る,hunt,v0.7追加,ok,
 pupeso,verb,押しつける,press,v0.7追加,ok,
@@ -309,7 +309,7 @@ opepo,verb,提供する/供える,offer,v0.7追加,ok,
 kolepo,verb,集める,collect,v0.7追加,ok,
 ipo,verb,隠す,hide,v0.7追加,ok,
 tukuso,verb,信頼する,trust,v0.7追加,ok,
-ekuto,verb,交換する,exchange|replace,v0.7追加,ok,
+ekuto,verb,交換する/換える/取り替える,exchange|replace,v0.7追加,ok,
 soko,verb,ショックを与える,shock,v0.7追加,ok,
 ineto,verb,紹介する,introduce,v0.7追加,ok,
 sutiso,verb,述べる,state,v0.7追加,ok,
@@ -318,12 +318,12 @@ atemo,verb,出席する,attend,v0.7追加,ok,
 amo,verb,嫌う/憎む,hate|dislike,v0.7追加,ok,
 limo,verb,昇る/上がる/高まる,rise,v0.7追加,ok,
 akito,verb,行動する,act,v0.7追加,ok,
-jawo,verb,焼く,bake,v0.7追加,ok,
+jawo,verb,焼く/焼ける,bake,v0.7追加,ok,
 sumo,verb,撃つ,shoot,v0.7追加,ok,
 wasupo,verb,無駄にする,waste,v0.7追加,ok,
 tupapo,verb,旅行する,travel,v0.7追加,ok,
 peluto,verb,演じる,perform,v0.7追加,ok,
-tuwiso,verb,ひねる/ねじる/ねじれる,twist,v0.7追加,ok,
+tuwiso,verb,ひねる/ねじる/ねじれる/捩じる/捻る,twist,v0.7追加,ok,
 polupo,verb,乗り込む,board,v0.7追加,ok,
 kupato,verb,卒業する,graduate,v0.7追加,ok,
 souno,verb,聞こえる,sound,v0.7追加,ok,
@@ -377,7 +377,7 @@ tiluse,adj,喉が渇いた,thirsty,v0.7追加,ok,
 tilete,adj,疲れた,tired|exhausted,v0.7追加,ok,
 wuje,adj,忙しい,busy,v0.7追加,ok,
 site,adj,安い,cheap,v0.7追加,ok,
-kulene,adj,きれいな,clean,v0.7追加,ok,
+kulene,adj,きれいな/清潔な,clean,v0.7追加,ok,
 tite,adj,死んだ,dead,v0.7追加,ok,
 telise,adj,おいしい/美味しい,delicious|tasty,v0.7追加,ok,
 tipike,adj,難しい/困難な,difficult,v0.7追加,ok,
@@ -390,7 +390,7 @@ jame,adj,遅れた/遅刻した,late,v0.7追加,ok,
 apele,adj,開いた,open,v0.7追加,ok,
 popule,adj,人気のある,popular,v0.7追加,ok,
 sutape,adj,奇妙な/変な,strange|odd|weird,v0.7追加,ok,
-sule,adj,確かな,sure|certain,v0.7追加,ok,
+sule,adj,確かな/確実な,sure|certain,v0.7追加,ok,
 suwike,adj,甘い,sweet,v0.7追加,ok,
 telape,adj,ひどい,terrible|awful,v0.7追加,ok,
 jowe,adj,若い,young,v0.7追加,ok,
@@ -432,7 +432,7 @@ pepe,adj,公平な,fair,v0.7追加,ok,
 eleme,adj,電気の,electric,v0.7追加,ok,
 elune,adj,年配の,elderly,v0.7追加,ok,
 etupe,adj,助けになる,helpful,v0.7追加,ok,
-ilupe,adj,健康的な,healthy,v0.7追加,ok,
+ilupe,adj,健康的な/健康な,healthy,v0.7追加,ok,
 natupe,adj,自然な,natural,v0.7追加,ok,
 pope,adj,両方の,both,v0.7追加,ok,
 ewi,adv,早く,early,v0.7追加,ok,
@@ -553,7 +553,7 @@ nulina,noun,印刷,print,v0.8追加,ok,
 lija,noun,嘘/うそ,lie,v0.8追加,ok,
 alawa,noun,腕,arm,v0.8追加,ok,
 lepepa,noun,裏,reverse,v0.8追加,ok,
-sakepa,noun,上着,jacket,v0.8追加,ok,
+sakepa,noun,上着/ジャケット,jacket,v0.8追加,ok,
 lumola,noun,噂/うわさ,rumor|gossip,v0.8追加,ok,
 luna,noun,運,luck|fortune,v0.8追加,ok,
 ekima,noun,運動,exercise,v0.8追加,ok,
@@ -591,7 +591,7 @@ elama,noun,消しゴム,eraser,v0.8追加,ok,
 tetepa,noun,決心,determination,v0.8追加,ok,
 awuka,noun,欠席,absence,v0.8追加,ok,
 sumoka,noun,煙,smoke,v0.8追加,ok,
-juala,noun,喧嘩,quarrel,v0.8追加,ok,
+juala,noun,喧嘩/けんか,quarrel,v0.8追加,ok,
 sitesa,noun,見物,sightseeing,v0.8追加,ok,
 nula,noun,劇,play,v0.8追加,ok,
 lekupa,noun,後悔,regret,v0.8追加,ok,
@@ -611,7 +611,7 @@ poja,noun,詩,poem|poetry,v0.8追加,ok,
 selema,noun,式,ceremony,v0.8追加,ok,
 towa,noun,舌,tongue,v0.8追加,ok,
 unama,noun,下着,underwear,v0.8追加,ok,
-pupepa,noun,支度/用意,preparation,v0.8追加,ok,
+pupepa,noun,支度/用意/準備,preparation,v0.8追加,ok,
 kutusa,noun,品物,goods,v0.8追加,ok,
 tupama,noun,芝居,drama,v0.8追加,ok,
 masuta,noun,主人,master,v0.8追加,ok,
@@ -630,7 +630,7 @@ lipasa,noun,生活,lifestyle,v0.8追加,ok,
 awana,noun,整理,arrangement,v0.8追加,ok,
 kuma,noun,咳,cough,v0.8追加,ok,
 kela,noun,石炭,coal,v0.8追加,ok,
-lonuna,noun,洗濯,laundry,v0.8追加,ok,
+lonuna,noun,洗濯/洗濯物,laundry,v0.8追加,ok,
 lukuka,noun,贅沢,luxury,v0.8追加,ok,
 konoma,noun,相談,consultation,v0.8追加,ok,
 utuwa,noun,外,outside,v0.8追加,ok,
@@ -825,7 +825,7 @@ poleno,verb,生まれる,born|be born,v0.8追加,ok,
 topo,verb,する,do,v0.8追加,ok,
 enato,verb,入る,enter,v0.8追加,ok,
 lesuno,verb,休む,rest,v0.8追加,ok,
-womo,verb,暖める/温める/暖まる,warm,v0.8追加,ok,
+womo,verb,暖める/温める/暖まる/温まる,warm,v0.8追加,ok,
 amuto,verb,扱う,handle|treat,v0.8追加,ok,
 katelo,verb,集まる/集う/揃う,gather,v0.8追加,ok,
 apomo,verb,謝る/詫びる,apologize,v0.8追加,ok,
@@ -845,29 +845,29 @@ teseno,verb,降りる/下りる,descend|get off,v0.8追加,ok,
 awo,verb,掛ける/吊る/吊るす/ぶら下げる,hang,v0.8追加,ok,
 sulono,verb,囲む/囲う,surround,v0.8追加,ok,
 tito,verb,片付ける,tidy,v0.8追加,ok,
-lino,verb,傾く/もたれる,lean,v0.8追加,ok,
-piwo,verb,噛む/かじる/くわえる,bite,v0.8追加,ok,
+lino,verb,傾く/もたれる/凭れる,lean,v0.8追加,ok,
+piwo,verb,噛む/かじる/くわえる/齧る,bite,v0.8追加,ok,
 kometo,verb,通う,commute,v0.8追加,ok,
 witelo,verb,枯れる/しぼむ,wither,v0.8追加,ok,
 tulaio,verb,乾かす/干す,dry,v0.8追加,ok,
 panaso,verb,消える/無くなる,vanish|disappear,v0.8追加,ok,
 loko,verb,腐る,rot,v0.8追加,ok,
-kolamo,verb,崩れる/つぶれる,collapse,v0.8追加,ok,
+kolamo,verb,崩れる/つぶれる/潰れる,collapse,v0.8追加,ok,
 tisuto,verb,配る,distribute,v0.8追加,ok,
 lepito,verb,繰り返す,repeat,v0.8追加,ok,
 sukelo,verb,苦しむ,suffer,v0.8追加,ok,
 elalo,verb,消す,erase,v0.8追加,ok,
 pukiso,verb,凍る/凍える,freeze,v0.8追加,ok,
-lupo,verb,擦る/もむ,rub,v0.8追加,ok,
+lupo,verb,擦る/もむ/揉む/摩る,rub,v0.8追加,ok,
 lepuso,verb,断る,refuse,v0.8追加,ok,
 kilo,verb,殺す,kill,v0.8追加,ok,
 putumo,verb,咲く/開花する,bloom,v0.8追加,ok,
 suno,verb,叫ぶ/怒鳴る,shout|scream,v0.8追加,ok,
-lolo,verb,下げる,lower,v0.8追加,ok,
+lolo,verb,下げる/下ろす,lower,v0.8追加,ok,
 sukapo,verb,刺す/刺さる,stab,v0.8追加,ok,
 sukoto,verb,叱る,scold,v0.8追加,ok,
 sinuto,verb,沈む/沈める,sink,v0.8追加,ok,
-tilo,verb,縛る/くくる/結う/結わえる,tie,v0.8追加,ok,
+tilo,verb,縛る/くくる/結う/結わえる/括る,tie,v0.8追加,ok,
 titeno,verb,締める/締まる,tighten,v0.8追加,ok,
 sato,verb,喋る,chat,v0.8追加,ok,
 iniko,verb,知らせる,inform,v0.8追加,ok,
@@ -881,9 +881,9 @@ nuluko,verb,育てる,nurture,v0.8追加,ok,
 topulo,verb,倒す,topple,v0.8追加,ok,
 konato,verb,確かめる,confirm,v0.8追加,ok,
 noko,verb,叩く/たたく,knock,v0.8追加,ok,
-akamo,verb,溜まる/積もる/溜める,accumulate,v0.8追加,ok,
+akamo,verb,溜まる/積もる/溜める/貯める,accumulate,v0.8追加,ok,
 supiko,verb,足りる,suffice,v0.8追加,ok,
-tesapo,verb,騙す/だます/ごまかす,deceive,v0.8追加,ok,
+tesapo,verb,騙す/だます/ごまかす/騙かす,deceive,v0.8追加,ok,
 apuwo,verb,近付く/近づく,approach,v0.8追加,ok,
 tipelo,verb,違う,differ,v0.8追加,ok,
 sakato,verb,散る/散らかす/散らかる/散らす/散らばる,scatter,v0.8追加,ok,
@@ -910,11 +910,11 @@ suso,verb,縫う,sew,v0.8追加,ok,
 unapo,verb,脱ぐ,undress,v0.8追加,ok,
 penuko,verb,塗る,paint,v0.8追加,ok,
 lemeno,verb,残る/余る,remain,v0.8追加,ok,
-lomo,verb,乗せる,load,v0.8追加,ok,
+lomo,verb,乗せる/載せる,load,v0.8追加,ok,
 ekeko,verb,延ばす/伸ばす,extend,v0.8追加,ok,
-situlo,verb,延びる,stretch,v0.8追加,ok,
+situlo,verb,延びる/伸びる,stretch,v0.8追加,ok,
 supamo,verb,生える,sprout,v0.8追加,ok,
-misulo,verb,計る,measure,v0.8追加,ok,
+misulo,verb,計る/測る/量る,measure,v0.8追加,ok,
 suwepo,verb,掃く,sweep,v0.8追加,ok,
 lemoto,verb,外す,remove,v0.8追加,ok,
 sepalo,verb,離す,separate,v0.8追加,ok,
@@ -929,7 +929,7 @@ peleso,verb,褒める,praise,v0.8追加,ok,
 tiko,verb,掘る,dig,v0.8追加,ok,
 lono,verb,巻く/転がす/転がる/転げる/丸める,roll,v0.8追加,ok,
 peneto,verb,曲げる,bend,v0.8追加,ok,
-mikupo,verb,混ぜる/混ざる/交ざる,mix,v0.8追加,ok,
+mikupo,verb,混ぜる/混ざる/交ざる/交ぜる,mix,v0.8追加,ok,
 sumaso,verb,纏める,summarize,v0.8追加,ok,
 esiso,verb,迷う,hesitate,v0.8追加,ok,
 lotato,verb,回す,rotate,v0.8追加,ok,
@@ -947,7 +947,7 @@ ajio,verb,避ける,avoid,v0.8追加,ok,
 tuto,verb,汚す,dirty,v0.8追加,ok,
 lemao,verb,喜ぶ,rejoice,v0.8追加,ok,
 patalo,verb,別れる,part,v0.8追加,ok,
-tipito,verb,分ける,divide,v0.8追加,ok,
+tipito,verb,分ける/分かれる,divide,v0.8追加,ok,
 eno,verb,渡す,hand,v0.8追加,ok,
 suposo,verb,割る,split,v0.8追加,ok,
 kumako,verb,割れる,crack,v0.8追加,ok,
@@ -956,7 +956,7 @@ sako,verb,剃る,shave,v0.8追加,ok,
 lelo,verb,頼る,rely,v0.8追加,ok,
 awumo,verb,認める,admit,v0.8追加,ok,
 penupe,adj,痛い,painful|sore,v0.8追加,ok,
-pakie,adj,いろいろな,various,v0.8追加,ok,
+pakie,adj,いろいろな/色々な/様々な,various,v0.8追加,ok,
 inime,adj,面白い/おもしろい,interesting|funny|amusing,v0.8追加,ok,
 kupe,adj,かわいい/可愛い,cute|pretty,v0.8追加,ok,
 sukile,adj,上手な/上手い/うまい,skilled|good at,v0.8追加,ok,
@@ -968,9 +968,9 @@ kupape,adj,ありがたい,grateful,v0.8追加,ok,
 piete,adj,美しい/奇麗な,beautiful|handsome,v0.8追加,ok,
 enope,adj,羨ましい,envious,v0.8追加,ok,
 kenume,adj,おとなしい,gentle|docile,v0.8追加,ok,
-ite,adj,痒い,itchy,v0.8追加,ok,
+ite,adj,痒い/かゆい,itchy,v0.8追加,ok,
 supipe,adj,辛い,spicy,v0.8追加,ok,
-pitipe,adj,かわいそうな/可哀相な,pitiful|poor,v0.8追加,ok,
+pitipe,adj,かわいそうな/可哀相な/気の毒な,pitiful|poor,v0.8追加,ok,
 sutete,adj,厳しい/厳格な,strict|tough|severe,v0.8追加,ok,
 sumepe,adj,臭い,smelly,v0.8追加,ok,
 pupuse,adj,悔しい,frustrated,v0.8追加,ok,
@@ -996,7 +996,7 @@ kalume,adj,平気な,calm,v0.8追加,ok,
 umipe,adj,蒸し暑い,humid,v0.8追加,ok,
 asuse,adj,夢中な,absorbed,v0.8追加,ok,
 lale,adj,珍しい,rare,v0.8追加,ok,
-putise,adj,愉快な,pleasant,v0.8追加,ok,
+putise,adj,愉快な/気持ちいい,pleasant,v0.8追加,ok,
 luse,adj,緩い,loose,v0.8追加,ok,
 tupune,adj,酔った,drunk,v0.8追加,ok,
 lule,adj,乱暴な/荒い,rough,v0.8追加,ok,
@@ -1092,12 +1092,12 @@ milima,noun,ミリメートル,millimeter|millimetre,ANTI追加,ok,
 kikoka,noun,キログラム,kilogram|kilo,ANTI追加,ok,
 litapa,noun,リットル,liter|litre,ANTI追加,ok,
 pepuka,noun,パーセント,percent|percentage,ANTI追加,ok,
-pokuwa,noun,狐,fox,ANTI追加,ok,
-sunaka,noun,蛇,snake|serpent,ANTI追加,ok,
-muloma,noun,蛙,frog|toad,ANTI追加,ok,
+pokuwa,noun,狐/キツネ,fox,ANTI追加,ok,
+sunaka,noun,蛇/ヘビ,snake|serpent,ANTI追加,ok,
+muloma,noun,蛙/カエル,frog|toad,ANTI追加,ok,
 tujuka,noun,亀,turtle|tortoise,ANTI追加,ok,
-kusawa,noun,蟹,crab,ANTI追加,ok,
-salima,noun,蝦,shrimp|prawn|lobster,ANTI追加,ok,Claude【任意】lobster（伊勢海老）は別の語。別名から外す
+kusawa,noun,蟹/カニ,crab,ANTI追加,ok,
+salima,noun,蝦/海老/エビ,shrimp|prawn|lobster,ANTI追加,ok,Claude【任意】lobster（伊勢海老）は別の語。別名から外す
 okiwa,noun,蛸/タコ,octopus,ANTI追加,ok,
 sujia,noun,烏賊,squid|cuttlefish,ANTI追加,ok,
 selapa,noun,貝/ハマグリ,shellfish|clam|seashell,ANTI追加,ok,
@@ -1119,7 +1119,7 @@ katota,noun,人参/にんじん/ニンジン,carrot,ANTI追加,ok,
 latika,noun,大根,radish,ANTI追加,ok,
 kapama,noun,キャベツ,cabbage,ANTI追加,ok,
 tukala,noun,葱/玉ねぎ/ねぎ/タマネギ,scallion|leek|onion,ANTI追加,ok,Claude【任意】onion は 玉ねぎ（別の語）。別名から外す
-musula,noun,茸,mushroom|fungus,ANTI追加,ok,
+musula,noun,茸/キノコ/きのこ,mushroom|fungus,ANTI追加,ok,
 umona,noun,饂飩/うどん/麺,udon|noodle,ANTI追加,ok,Claude【任意】noodle は 麺 全般。別名から外す
 sokola,noun,チョコレート,chocolate,ANTI追加,ok,
 nisuka,noun,ビスケット/クッキー/煎餅,biscuit|cookie|cracker,ANTI追加,ok,
@@ -1271,7 +1271,7 @@ wakama,noun,若布,wakame,ANTI追加,ok,
 sawuta,noun,鮭,salmon,ANTI追加,ok,
 meawa,noun,マヨネーズ,mayonnaise,ANTI追加,ok,
 kuwisa,noun,クリーム,cream,ANTI追加,ok,
-nupita,noun,蜘蛛,spider,ANTI追加,ok,
+nupita,noun,蜘蛛/クモ,spider,ANTI追加,ok,
 milepa,noun,蛍,firefly|glowworm,ANTI追加,ok,
 musika,noun,筋肉,muscle,ANTI追加,ok,
 siloma,noun,絹,silk,ANTI追加,ok,
@@ -1300,7 +1300,7 @@ penima,noun,半島,peninsula,ANTI追加,ok,
 pitila,noun,麓,foothill|base,ANTI追加,ok,
 lanasa,noun,牧場,ranch|pasture,ANTI追加,ok,
 pepisa,noun,吹雪,blizzard|snowstorm,ANTI追加,ok,
-moija,noun,湿気,moisture|humidity|dampness,ANTI追加,ok,
+moija,noun,湿気/湿度,moisture|humidity|dampness,ANTI追加,ok,
 sipaka,noun,火花,spark,ANTI追加,ok,
 ponika,noun,摩擦,friction|chafing,ANTI追加,ok,Claude【任意】chafing は 擦れ。別名から外す
 penola,noun,現象,phenomenon,ANTI追加,ok,
@@ -1456,7 +1456,7 @@ tilawa,noun,蜻蛉,dragonfly,ANTI追加,ok,
 sikapa,noun,蝉,cicada,ANTI追加,ok,
 sajusa,noun,鰯,sardine,ANTI追加,ok,
 noima,noun,大豆,soybean,ANTI追加,ok,
-kimaka,noun,麒麟,giraffe,ANTI追加,ok,
+kimaka,noun,麒麟/キリン,giraffe,ANTI追加,ok,
 kamisa,noun,駱駝,camel,ANTI追加,ok,
 kasala,noun,カンガルー,kangaroo,ANTI追加,ok,
 laowa,noun,ライオン,lion,ANTI追加,ok,
@@ -1485,13 +1485,13 @@ kepuma,noun,黴菌,germ,ANTI追加,ok,
 sewana,noun,白鳥,swan,ANTI追加,ok,
 nuketa,noun,花束,bouquet,ANTI追加,ok,
 nupasa,noun,飛蝗,grasshopper,ANTI追加,ok,
-sonepa,noun,向日葵,sunflower,ANTI追加,ok,
+sonepa,noun,向日葵/ひまわり,sunflower,ANTI追加,ok,
 juwuta,noun,瓢箪,gourd,ANTI追加,ok,
 tanota,noun,蒲公英,dandelion,ANTI追加,ok,
 osuta,noun,駝鳥,ostrich,ANTI追加,ok,
 ujala,noun,躑躅,azalea,ANTI追加,ok,
 latosa,noun,天道虫,ladybug,ANTI追加,ok,
-kotina,noun,玉蜀黍,corn,ANTI追加,ok,
+kotina,noun,玉蜀黍/トウモロコシ/とうもろこし,corn,ANTI追加,ok,
 lisaka,noun,蜥蜴,lizard,ANTI追加,ok,
 wukea,noun,栗鼠,squirrel,ANTI追加,ok,
 titaka,noun,竜,dragon,ANTI追加,ok,
@@ -1506,7 +1506,7 @@ menua,noun,ペンギン,penguin,ANTI追加,ok,
 mawula,noun,楓/もみじ,maple,ANTI追加,ok,
 piwuja,noun,甲虫,beetle,ANTI追加,ok,
 mujuta,noun,芥子,mustard,ANTI追加,ok,
-saneka,noun,鮫,shark,ANTI追加,ok,
+saneka,noun,鮫/サメ,shark,ANTI追加,ok,
 kinema,noun,生薑,ginger,ANTI追加,ok,
 kawuja,noun,鯰,catfish,ANTI追加,ok,
 lisuja,noun,手首,wrist,ANTI追加,ok,
@@ -1591,7 +1591,7 @@ tanema,noun,タンク,tank,ANTI追加,ok,
 pawaja,noun,パラシュート,parachute,ANTI追加,ok,
 nukopa,noun,プロペラ,propeller,ANTI追加,ok,
 jasuka,noun,ヨット,yacht,ANTI追加,ok,
-lukesa,noun,リュックサック,rucksack|backpack,ANTI追加,ok,
+lukesa,noun,リュックサック/リュック,rucksack|backpack,ANTI追加,ok,
 lakima,noun,漆,lacquer,ANTI追加,ok,
 pesasa,noun,真鍮,brass,ANTI追加,ok,
 mewuka,noun,水銀,mercury,ANTI追加,ok,
@@ -1736,7 +1736,7 @@ lutina,noun,日課,routine,ANTI追加,ok,
 wojuta,noun,文脈,context,ANTI追加,ok,
 nuoja,noun,ニュアンス,nuance,ANTI追加,ok,
 jupia,noun,官僚,bureaucrat,ANTI追加,ok,
-topuja,noun,海豚,dolphin,ANTI追加,ok,
+topuja,noun,海豚/イルカ,dolphin,ANTI追加,ok,
 wiseka,noun,鼬,weasel,ANTI追加,ok,
 mesota,noun,農薬,pesticide,ANTI追加,ok,
 wolona,noun,花粉,pollen,ANTI追加,ok,
@@ -1803,7 +1803,7 @@ kikita,noun,グライダー,glider,ANTI追加,ok,
 junopa,noun,クローバー,clover,ANTI追加,ok,
 jupoka,noun,コロッケ,croquette,ANTI追加,ok,
 samewa,noun,シャンプー,shampoo,ANTI追加,ok,
-lukila,noun,スクリーン,screen,ANTI追加,ok,
+lukila,noun,スクリーン/画面,screen,ANTI追加,ok,
 mutiwa,noun,ステーキ,steak,ANTI追加,ok,
 sijika,noun,ステッカー,sticker,ANTI追加,ok,
 lutowa,noun,ストップウォッチ,stopwatch,ANTI追加,ok,
@@ -1855,7 +1855,7 @@ lowua,noun,ロープウェイ,ropeway,ANTI追加,ok,
 lokaka,noun,ロケット,rocket,ANTI追加,ok,
 wakoka,noun,ワゴン,wagon,ANTI追加,ok,
 kojona,noun,椰子,coconut,ANTI追加,ok,
-waliwa,noun,胡桃,walnut,ANTI追加,ok,
+waliwa,noun,胡桃/クルミ,walnut,ANTI追加,ok,
 sesama,noun,胡麻,sesame,ANTI追加,ok,
 tinowa,noun,恐竜,dinosaur,ANTI追加,ok,
 mewoa,noun,隕石,meteorite,ANTI追加,ok,
@@ -1891,7 +1891,7 @@ jajupa,noun,大工,carpenter,ANTI追加,ok,
 tawuwa,noun,短歌,tanka,ANTI追加,ok,
 jalila,noun,カーディガン,cardigan,ANTI追加,ok,
 sonama,noun,ジャングル,jungle,ANTI追加,ok,
-sewea,noun,スパゲッティー,spaghetti,ANTI追加,ok,
+sewea,noun,スパゲッティー/スパゲッティ,spaghetti,ANTI追加,ok,
 tuwewa,noun,ドーナツ,doughnut,ANTI追加,ok,
 jasita,noun,カスタネット,castanet,ANTI追加,ok,
 kisoja,noun,カステラ,castella,ANTI追加,ok,
@@ -1976,7 +1976,7 @@ ona,noun,櫂,oar,ANTI追加,ok,
 atika,noun,屋根裏,attic,ANTI追加,ok,
 sejaja,noun,地下室,cellar,ANTI追加,ok,
 tomipa,noun,画鋲,thumbtack,ANTI追加,ok,
-lemewa,noun,領収書,receipt,ANTI追加,ok,
+lemewa,noun,領収書/レシート,receipt,ANTI追加,ok,
 latuja,noun,湯船,bathtub,ANTI追加,ok,
 lunima,noun,調理台,countertop,ANTI追加,ok,Claude【修正】英語の見出しを counter（窓口・カウンター）から countertop に直した
 wuwota,noun,出汁,broth,ANTI追加,ok,
@@ -2068,7 +2068,7 @@ aluka,noun,記事,article,ANTI追加,ok,第32弾（Claude）。M1ko の一任（
 inuna,noun,通訳,interpreter,ANTI追加,ok,第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
 juepa,noun,スーツケース,suitcase,ANTI追加,ok,第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
 kisa,noun,大きさ/サイズ,size,ANTI追加,ok,第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
-jouma,noun,硬貨/コイン,coin,ANTI追加,ok,第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+jouma,noun,硬貨/コイン/小銭,coin,ANTI追加,ok,第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
 aluna,noun,アルバム,album,ANTI追加,ok,第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
 jotola,noun,オートバイ/バイク,motorcycle|motorbike,ANTI追加,ok,第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
 jopa,noun,ソファー/ソファ,sofa|couch,ANTI追加,ok,第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
@@ -2099,6 +2099,132 @@ juwana,noun,破片/かけら,fragment,ANTI追加,ok,第33弾（Claude）。M1ko 
 luwa,noun,肺,lung,ANTI追加,ok,第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
 nisa,noun,ピザ,pizza,ANTI追加,ok,第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
 sewa,noun,チェス,chess,ANTI追加,ok,第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+kepa,noun,カレー/カレーライス,curry,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+loliwa,noun,同僚,colleague|coworker|co-worker,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+tawa,noun,テープ,tape,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+mena,noun,メニュー/献立,menu,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+wumila,noun,小麦粉,flour,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+wama,noun,ジャム,jam,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+wisa,noun,桃,peach,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+jipa,noun,梨,pear,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+ekuta,noun,茄子/ナス,eggplant|aubergine,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+tusa,noun,寿司/すし/お寿司,sushi,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+tema,noun,豆腐,tofu|bean curd,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+itela,noun,暖房/ヒーター,heater|heating,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+eluka,noun,エアコン/クーラー/冷房,air conditioner|air conditioning,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+nana,noun,扇風機,fan|electric fan,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+tija,noun,缶/缶詰,tin,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+emupa,noun,社員/会社員/従業員,employee,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+jika,noun,蜂/ハチ/蜜蜂,bee|honeybee,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+kima,noun,烏/カラス,crow|raven,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+wana,noun,鯨/クジラ,whale,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+kena,noun,山羊/ヤギ,goat,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+tena,noun,鹿/シカ,deer,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+ikula,noun,鷲/ワシ,eagle,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+napa,noun,蝙蝠/コウモリ,bat,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+anuka,noun,蟻/アリ,ant,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+inula,noun,交差点/四つ角,intersection|crossroads,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+jasapa,noun,籠/バスケット,basket,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+joesa,noun,毒,poison|venom,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+owa,noun,矢,arrow,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+lona,noun,芝生/芝,lawn,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+seja,noun,鎖,chain,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+lowa,noun,薔薇/バラ,rose,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+anela,noun,天使,angel,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+wuema,noun,女王,queen,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+nuwiwa,noun,姫/お姫様/王女,princess,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+anuna,noun,先祖/祖先,ancestor|forefather,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+kewa,noun,粘土,clay,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+lusoka,noun,錆/サビ,rust,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+ija,noun,踵/かかと,heel,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+tuwa,noun,お盆/お膳/トレー,tray,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+jilala,noun,柱,pillar|column,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+juwesa,noun,スイッチ,switch,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+eala,noun,瞼/まぶた,eyelid,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+welela,noun,お祝い/祝い,celebration,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+jumea,noun,祈り/お祈り,prayer,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+mumija,noun,笑顔/微笑み,smile,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+wekola,noun,飾り/装飾,decoration|ornament,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+inuwa,noun,楽器,instrument|musical instrument,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+jujeta,noun,恨み,grudge,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+aloa,noun,小遣い/お小遣い,allowance|pocket money,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+nima,noun,嘴/くちばし,beak,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+jela,noun,殻,shell,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+upula,noun,騒ぎ/大騒ぎ,uproar|commotion|fuss,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+taja,noun,札/値札/タグ,tag,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+ulina,noun,小便/おしっこ/尿,urine|pee,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+anula,noun,手摺/手すり,handrail|railing,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+jisa,noun,溝/どぶ,ditch,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+wunija,noun,罰/お仕置き,punishment,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+sowona,noun,名字/苗字/姓,surname|family name|last name,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+wiwa,noun,鞭/ムチ,whip,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+wija,noun,柳,willow,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+takana,noun,闇/暗闇/暗がり,darkness,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+tejiwa,noun,欲/欲望,desire,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+wujena,noun,汚れ/染み,stain,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+tawala,noun,涎/よだれ,drool,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+lema,noun,レール,rail,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+loja,noun,丸太,log,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+lawa,noun,百合/ユリ,lily,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+uwa,noun,宿/宿屋,inn,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+moma,noun,餅/お餅,mochi|rice cake,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+wuma,noun,相撲,sumo,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+emuta,noun,天皇/皇帝,emperor,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+kiwa,noun,凧,kite,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+jola,noun,鋸/のこぎり,saw,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+akusa,noun,斧,axe,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+oja,noun,梟/フクロウ,owl,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+siwawa,noun,燕/ツバメ,swallow,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+jina,noun,蔓,vine,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+nisopa,noun,獣/けもの/野獣,beast,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+mowa,noun,苔/コケ,moss,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+moja,noun,モグラ/土竜,mole,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+opela,noun,残業,overtime,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+uja,noun,ハム,ham,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+tuja,noun,鮪/マグロ,tuna,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+mepa,noun,さくらんぼ/桜ん坊,cherry,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+nenaka,noun,おやつ/軽食,snack,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+juma,noun,ガム/チューインガム,gum|chewing gum,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+noma,noun,ソーダ/サイダー/炭酸,soda,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+nasawa,noun,パジャマ/寝巻き,pajamas|pyjamas,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+jotuwa,noun,長靴/ブーツ,boots|boot,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+nujana,noun,骨折,fracture,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+sawowa,noun,優勝/選手権,championship,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+nuka,noun,アヒル/家鴨/鴨,duck,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+nileta,noun,監督,director,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+onika,noun,おにぎり/握り飯,onigiri|rice ball,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+kija,noun,歯車,gear|cogwheel,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+lujija,noun,滑り台,slide,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+olika,noun,折り紙,origami,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+wujoka,noun,積み木,block|building block,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+alusa,noun,ハーモニカ,harmonica,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+jawina,noun,ブランコ,swing,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+alita,noun,算数,arithmetic,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+japima,noun,小屋,cabin|hut,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+japa,noun,岬,cape,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+jepa,noun,帆,sail,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+nupa,noun,獲物,prey,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+witola,noun,苗,seedling,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+jupa,noun,蚤/ノミ,flea,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+usepa,noun,蠅/ハエ/蝿,housefly,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+emuka,noun,裾,hemline|hem,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+otita,noun,講堂,auditorium,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+laja,noun,雑巾,rag,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+miwa,noun,雛/ひよこ/ヒヨコ,chick,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+meka,noun,餌/エサ,bait,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+unaka,noun,鰻/ウナギ/うなぎ,unagi|eel,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+jakaka,noun,鷹/タカ,falcon|hawk,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+niwa,noun,鰭/ひれ,fin,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+alula,noun,鎧/よろい,armor|armour,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+keja,noun,琴,koto,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+sakoja,noun,鞍,saddle,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+wosa,noun,障子,shoji,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+mowuna,noun,臼,mortar,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+juna,noun,糞/うんち/うんこ,dung|poop,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+inuja,noun,腸,intestine|bowel,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+tojopa,noun,夕立/にわか雨,downpour,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+kemosa,noun,踏切,crossing|railroad crossing,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+emuma,noun,土手/堤防,embankment|levee,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
 sunito,verb,嗅ぐ,sniff,ANTI追加,ok,
 komipo,verb,争う,compete|contend,ANTI追加,ok,
 simelo,verb,煮る/煮える,simmer,ANTI追加,ok,
@@ -2108,11 +2234,11 @@ pukulo,verb,茂る,flourish,ANTI追加,ok,
 pateno,verb,太る/肥える,fatten,ANTI追加,ok,
 sulemo,verb,痩せる,slim,ANTI追加,ok,
 tisepo,verb,困る,distress,ANTI追加,ok,
-oajo,verb,覚める,awaken,ANTI追加,ok,
+oajo,verb,覚める/覚ます/醒める,awaken,ANTI追加,ok,
 tisolo,verb,溶ける/溶かす/溶く,dissolve|melt,ANTI追加,ok,
 paluno,verb,乾く,parch,ANTI追加,ok,
 lulumo,verb,隠れる,lurk,ANTI追加,ok,
-emepo,verb,現れる,appear,ANTI追加,ok,
+emepo,verb,現れる/表れる,appear,ANTI追加,ok,
 ajato,verb,諦める/あきらめる,abandon,ANTI追加,ok,
 enipo,verb,誘う,entice,ANTI追加,ok,
 tutulo,verb,離れる,stray,ANTI追加,ok,
@@ -2142,7 +2268,7 @@ amiko,verb,揃える,align,ANTI追加,ok,
 kinumo,verb,焚く,kindle,ANTI追加,ok,
 tepato,verb,出掛ける/出かける/出発する,depart,ANTI追加,ok,
 piluko,verb,通す,pierce|penetrate,ANTI追加,ok,Claude【任意】通すの主な意味は let pass/see through。pierce（突き通す）は一部の意味だけ
-uneko,verb,解く,untie|unravel|unfasten,ANTI追加,ok,
+uneko,verb,解く/ほどく,untie|unravel|unfasten,ANTI追加,ok,
 alujo,verb,止める,halt|detain,ANTI追加,ok,
 pilito,verb,晴れる,brighten,ANTI追加,ok,Claude【任意】晴れる = clear up（天気）。brighten より clear（動詞は未使用）が近い
 tuwako,verb,引っ張る,drag|tug|haul,ANTI追加,ok,
@@ -2170,7 +2296,7 @@ sumuwo,verb,砕く,smash|pulverize,ANTI追加,ok,
 aseto,verb,組み立てる,assemble,ANTI追加,ok,
 sakupo,verb,汲む/すくい取る,scoop|ladle|dip,ANTI追加,ok,
 sunolo,verb,焦げる,scorch|char,ANTI追加,ok,Claude【任意】焦げる（自動詞）に対し scorch は他動詞が主。burn が自然だが使用中の可能性
-sipilo,verb,零す/こぼす/こぼれる,spill|slop,ANTI追加,ok,
+sipilo,verb,零す/こぼす/こぼれる/零れる,spill|slop,ANTI追加,ok,
 lusuto,verb,錆びる,rust|corrode|tarnish,ANTI追加,ok,
 sujuo,verb,絞る,squeeze|wring,ANTI追加,ok,
 pelamo,verb,染みる,permeate|seep,ANTI追加,ok,
@@ -2212,7 +2338,7 @@ asolo,verb,襲う,assault|raid|ambush,ANTI追加,ok,
 sujiwo,verb,掻き回す/引っかき回す,stir|churn,ANTI追加,ok,
 siluso,verb,囀る,chirp|tweet|warble,ANTI追加,ok,
 numuto,verb,痺れる,numb|tingle,ANTI追加,ok,
-kukuko,verb,しゃがむ/うずくまる/かがむ,crouch|squat,ANTI追加,ok,
+kukuko,verb,しゃがむ/うずくまる/かがむ/屈む/蹲る,crouch|squat,ANTI追加,ok,
 menupo,verb,保つ,maintain|preserve,ANTI追加,ok,
 sujeto,verb,千切る,shred,ANTI追加,ok,
 pikalo,verb,漬ける,pickle|marinate,ANTI追加,ok,
@@ -2226,7 +2352,7 @@ kuwalo,verb,睨む,glare|scowl,ANTI追加,ok,
 suwawo,verb,飲み込む,swallow|gulp,ANTI追加,ok,
 papuko,verb,吠える,bark|howl,ANTI追加,ok,
 onuno,verb,祭る,enshrine|deify,ANTI追加,ok,
-wututo,verb,跨ぐ/またがる,straddle,ANTI追加,ok,
+wututo,verb,跨ぐ/またがる/跨る,straddle,ANTI追加,ok,
 sotalo,verb,見詰める/見つめる,stare,ANTI追加,ok,
 seluno,verb,見渡す,survey|overlook|scan,ANTI追加,ok,Claude【任意】overlook は「見落とす」の意味もあり逆。別名から外す
 pumipo,verb,捲る,flip,ANTI追加,ok,
@@ -2278,7 +2404,7 @@ teloko,verb,仕立てる,tailor,ANTI追加,ok,
 tesimo,verb,指定する,designate,ANTI追加,ok,
 nulito,verb,出血する,bleed,ANTI追加,ok,
 emoso,verb,探検する,explore,ANTI追加,ok,
-uwito,verb,団結する/まとまる,unite,ANTI追加,ok,
+uwito,verb,団結する/まとまる/纏まる,unite,ANTI追加,ok,
 uwuso,verb,陳列する,exhibit,ANTI追加,ok,
 notipo,verb,告げる,notify,ANTI追加,ok,
 akeno,verb,遂げる/達成する,accomplish|achieve,ANTI追加,ok,
@@ -2317,7 +2443,7 @@ isopo,verb,捜査する,investigate,ANTI追加,ok,
 pukopo,verb,促進する,promote,ANTI追加,ok,
 pusono,verb,提案する,propose|suggest,ANTI追加,ok,
 tisino,verb,派遣する,dispatch,ANTI追加,ok,
-lapulo,verb,反映する,reflect,ANTI追加,ok,
+lapulo,verb,反映する/映る,reflect,ANTI追加,ok,
 letamo,verb,反撃する,retaliate,ANTI追加,ok,Claude【任意】反撃する は counterattack が近い。retaliate は 報復する
 kelito,verb,非難する/批判する,criticize,ANTI追加,ok,
 epowo,verb,評価する,evaluate,ANTI追加,ok,
@@ -2453,7 +2579,7 @@ salo,verb,溜息をつく,sigh,ANTI追加,ok,
 tupo,verb,染める/染まる,dye,ANTI追加,ok,
 sopo,verb,浸す/浸かる/濡らす/浸る,soak,ANTI追加,ok,
 pato,verb,色褪せる/薄れる,fade,ANTI追加,ok,
-ilo,verb,癒える/治る,heal,ANTI追加,ok,
+ilo,verb,癒える/治る/治す,heal,ANTI追加,ok,
 saleko,verb,降伏する,surrender,ANTI追加,ok,
 pemumo,verb,発酵する,ferment,ANTI追加,ok,
 poliko,verb,受粉する,pollinate,ANTI追加,ok,
@@ -2508,18 +2634,37 @@ ojopo,verb,得る/手に入れる,obtain|gain|acquire,ANTI追加,ok,第33弾（C
 likulo,verb,後悔する,regret,ANTI追加,ok,第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
 suwo,verb,訴える,sue|accuse,ANTI追加,ok,第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
 tasumo,verb,解雇する,dismiss,ANTI追加,ok,第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
-pojo,verb,お辞儀をする/うつむく,bow,ANTI追加,ok,第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認。出典の見出し語は、近い基本語の「お辞儀」
+pojo,verb,お辞儀をする/うつむく/俯く,bow,ANTI追加,ok,第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認。出典の見出し語は、近い基本語の「お辞儀」
 itowo,verb,侮辱する,insult,ANTI追加,ok,第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
 nonulo,verb,貢献する,contribute,ANTI追加,ok,第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
 kolilo,verb,衝突する/ぶつかる,collide,ANTI追加,ok,第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
 ojalo,verb,承認する,approve,ANTI追加,ok,第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
 toselo,verb,値する,deserve,ANTI追加,ok,第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+ikajo,verb,点ける/灯す,ignite|light up,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+tulo,verb,埋める/埋まる,bury,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+tino,verb,潜る/飛び込む,dive,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+wuliso,verb,印刷する/刷る,print,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+luko,verb,舐める/なめる,lick,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+tejiso,verb,負かす/やっつける/打ち負かす,defeat,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+elojo,verb,羨む/羨ましがる/妬む/妬く,envy,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+wito,verb,織る,weave,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+lowo,verb,漕ぐ,row|paddle,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+niko,verb,捏ねる/こねる,knead,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+solo,verb,蒔く,sow,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+sopeto,verb,和らげる/和らぐ,soften|ease,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+kujuno,verb,呪う,curse,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+sawuko,verb,充電する,charge|recharge,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+utejo,verb,くっつく/粘り付く,adhere,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+lipuwo,verb,持ち上げる,lift,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+mutalo,verb,飢える,starve,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+mutimo,verb,蒸す,steam,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+onamo,verb,苛める/いじめる,harass|bully,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
 tenuse,adj,濃い,dense,ANTI追加,ok,
 ipume,adj,親しい,intimate,ANTI追加,ok,
 sukate,adj,少ない,scarce,ANTI追加,ok,
 akane,adj,苦しい,agonizing,ANTI追加,ok,
 asepe,adj,渋い,astringent,ANTI追加,ok,
-lunute,adj,丸い,round,ANTI追加,ok,
+lunute,adj,丸い/真ん丸な,round,ANTI追加,ok,
 sulane,adj,細い,slender,ANTI追加,ok,
 kumute,adj,曇った,cloudy,ANTI追加,ok,
 pelume,adj,縦の,vertical,ANTI追加,ok,
@@ -2540,7 +2685,7 @@ kalote,adj,暢気な,carefree|easygoing,ANTI追加,ok,
 silune,adj,朗らかな,cheerful|merry|sunny,ANTI追加,ok,
 tasule,adj,眩しい/まぶしい,dazzling|glaring,ANTI追加,ok,
 ukune,adj,醜い,ugly|unsightly|hideous,ANTI追加,ok,
-wasuke,adj,勿体ない,wasteful,ANTI追加,ok,Claude【任意】勿体ない は「無駄で惜しい」。wasteful は無駄遣いをする性質を指し、ずれる
+wasuke,adj,勿体ない/もったいない,wasteful,ANTI追加,ok,Claude【任意】勿体ない は「無駄で惜しい」。wasteful は無駄遣いをする性質を指し、ずれる
 pukite,adj,脆い,brittle|fragile|frail,ANTI追加,ok,
 apone,adj,豊かな,abundant|plentiful|affluent,ANTI追加,ok,
 susume,adj,怪しい,suspicious|dubious|fishy,ANTI追加,ok,
@@ -2630,7 +2775,7 @@ nekume,adj,疎かな,negligent,ANTI追加,ok,
 koluke,adj,強引な,forceful|pushy|coercive,ANTI追加,ok,
 tesile,adj,好ましい,desirable,ANTI追加,ok,
 kelute,adj,粗末な/みすぼらしい,shabby,ANTI追加,ok,
-imope,adj,図図しい,impudent,ANTI追加,ok,
+imope,adj,図図しい/生意気な,impudent,ANTI追加,ok,
 lekite,adj,正当な,legitimate,ANTI追加,ok,
 lelue,adj,頼もしい,reliable,ANTI追加,ok,
 komone,adj,当たり前の,commonplace,ANTI追加,ok,Claude【任意】commonplace は「ありふれた」で、既存の nome（普通の / ordinary）に近い。当たり前の（当然の）とはずれる
@@ -2664,7 +2809,7 @@ awuwe,adj,馬鹿げた,absurd,ANTI追加,ok,
 umuse,adj,不公平な,unfair,ANTI追加,ok,
 isase,adj,不十分な,insufficient,ANTI追加,ok,
 utuje,adj,不親切な,unkind,ANTI追加,ok,
-uwape,adj,不愉快な/嫌な,unpleasant,ANTI追加,ok,
+uwape,adj,不愉快な/嫌な/気持ち悪い,unpleasant,ANTI追加,ok,
 minine,adj,無意味な,meaningless,ANTI追加,ok,
 iwipe,adj,無限の,infinite,ANTI追加,ok,
 lekape,adj,無茶な,reckless,ANTI追加,ok,
@@ -2706,7 +2851,7 @@ meteke,adj,几帳面な,meticulous,ANTI追加,ok,
 pumote,adj,霜の降りた,frosty,ANTI追加,ok,Claude【任意】日本語の見出しが句の形（注意3）
 otese,adj,他の/別の/ほかの,other|another,ANTI追加,ok,Claude: tipe は異なる（性質）
 suse,adj,そんな/あんな/こんな,such,ANTI追加,ok,Claude: 出典は近い基本語（そんな）
-satase,adj,満足した,satisfied,ANTI追加,ok,Claude: 出典は近い基本語（満足）
+satase,adj,満足した/満足な,satisfied,ANTI追加,ok,Claude: 出典は近い基本語（満足）
 lesute,adj,責任がある/責任のある,responsible,ANTI追加,ok,Claude: 出典は近い基本語（責任）
 konape,adj,便利な,convenient,ANTI追加,ok,
 peline,adj,完全な/完璧な,perfect,ANTI追加,ok,
@@ -2726,6 +2871,11 @@ ename,adj,婚約した,engaged,ANTI追加,ok,第33弾（Claude）。M1ko の一�
 sope,adj,唯一の,sole,ANTI追加,ok,第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
 pupeke,adj,妊娠した,pregnant,ANTI追加,ok,第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認。出典の見出し語は、近い基本語の「妊娠」
 ilome,adj,違法な,illegal,ANTI追加,ok,第33弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+kume,adj,灰色の,gray|grey,ANTI追加,ok,第34弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+ujase,adj,まずい/不味い,unsavory|tasteless,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+kuwake,adj,無料の/ただの,gratis|free of charge,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+ike,adj,早い,early,ANTI追加,ok,第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+awope,adj,大変な,arduous,ANTI追加,ok,第36弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
 lepipi,adv,たびたび,repeatedly,ANTI追加,ok,
 initi,adv,ますます,increasingly,ANTI追加,ok,
 ituti,adv,なるほど,indeed,ANTI追加,ok,

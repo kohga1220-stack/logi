@@ -1516,3 +1516,73 @@ test('提案034: 日常文の並べ方・問いの語順・時間のかかり方
     assert.ok(!r.notes.some((n) => /入れられなかった|未対応|辞書にない/.test(n)), text + ': ' + r.notes.join(' / '));
   });
 });
+
+test('提案035: 基本語と場所の言い方・あいさつ・色', () => {
+  const ja = [
+    ['電気をつけてください。', 'pilisu, ikajo laita!'],
+    ['本屋で本を買った。', 'pasu puo pupa atute pupa sopa.'],
+    ['映画館で映画を見た。', 'pasu sio mupa atute mupa kekisa.'],
+    ['私は高校生だ。', 'mi pio ile sukula sutua.'],
+    ['お正月に餅を食べた。', 'pasu ito moma inute nue ila.'],
+    ['あさって彼に会う。', 'mito li to teia aputi.'],
+    ['空は灰色です。', 'suka pio kume.'],
+    ['この服は無料です。', 'iliu kulosa pio kuwake.'],
+    ['白と黒の猫がいる。', 'waite pulake kata alo.'],
+    ['青が好きだ。', 'pulue kolola pio suke.'],
+    ['信号が青になった。', 'situna pasu pekomo pulue.'],
+    ['好きな色は青です。', 'suke kolola pio pulue.'],
+    ['音楽が好きな人が多い。', 'mana ta li laiko musa pio mene.'],
+    ['彼女が好きな歌を歌った。', 'li pasu sino soma ta li laiko.'],
+    ['最高の映画だった。', 'pasu pio mosi kute mupa.'],
+    ['会社に傘を忘れた。', 'pasu poko umuta atute komapa.'],
+    ['外は雨が降っている。', 'lena konu pao atute utuwa.'],
+    ['後で電話します。', 'moli leti pono.'],
+    ['足を怪我した。', 'pasu ato teta.'],
+    ['この近くに銀行はありますか。', 'puka alo nilute ili ka?'],
+    ['明日は雨が降ると思う。', 'mi omo lena pao moloa.'],
+    ['家にいる方がいい。', 'sati suteo atute usa.'],
+    ['バスに乗り遅れた。', 'pasu no katuso puwa.'],
+    ['もう帰らなければならない。', 'masi naui letulo.'],
+    ['バスは十五分おきに来る。', 'puwa komo epule pa pulu pe minuta.'],
+    ['彼女が私を好きかどうか分からない。', 'mi no weko li laiko mi ka.'],
+    ['遅れてごめんなさい。', 'pikosu pio jame, pio moke.'],
+    ['もう一杯お茶をいかがですか。', 'tu moli wonuto tia ka?'],
+    ['仕事に行くのに一時間かかる。', 'teko pote ikona tote soja pa ula.'],
+    ['彼がどこに行ったか誰も知らない。', 'awa no mo li pasu iko tote wela ka.'],
+    ['お腹がいっぱいだ。', 'pio pule.'],
+    ['すみません、トイレはどこですか。', 'mi pio moke. toiwa pio wela ka?'],
+    ['おはよう、元気ですか。', 'kute mola. tu pio miwe ka?'],
+    ['ただいま。', 'mi pinu letulo.'],
+    ['おめでとう。', 'mi selepo tu.'],
+    ['またね。', 'kupaju.'],
+  ];
+  const en = [
+    ['Turn on the light.', 'ikajo laita!'],
+    ['He put the book on the shelf.', 'li pasu puto pupa onute selula.'],
+    ['Take your shoes off.', 'unapo tu sua!'],
+    ['My father drives to work every day.', 'mi pama tulao tote soja epule teia.'],
+    ['Let me help you with your bags.', 'mi putu elupo tu witute mene tu teka.'],
+    ['Let me know your address.', 'juo tu atama tote mi!'],
+    ['It\'s raining outside.', 'lena konu pao atute utuwa.'],
+    ['He is waiting outside the house.', 'li konu mato atute usa utuwa.'],
+    ['How much does this cost?', 'iliu pio aua mene ka?'],
+    ['My sister got married last year.', 'mi sula pasu malo sese ila.'],
+    ['I go to high school.', 'mi iko tote ile sukula.'],
+    ['The movie theater is near the station.', 'mupa kekisa alo nilute sutea.'],
+    ['I\'m not sure if she likes me.', 'mi no mo li laiko mi ka.'],
+    ['What\'s the weather like today?', 'weta tuteia aua pio ka?'],
+    ['Would you like some more tea?', 'tu wonuto some moli tia ka?'],
+    ['Which is cheaper, this one or that one?', 'wata iliu o teliu pio moli site ka?'],
+    ['If you are tired, go to bed.', 'ipu tu pio tilete, neo!'],
+    ['Good morning, how are you?', 'kute mola. tu pio miwe ka?'],
+    ['Excuse me, where is the bathroom?', 'mi pio moke. patuta alo atute wela ka?'],
+    ['Congratulations!', 'mi selepo tu.'],
+    ['Long time no see.', 'misu pinu no mito lote taima.'],
+    ['The early train is crowded.', 'ike tulena pio kuloke.'],
+  ];
+  ja.concat(en).forEach(([text, logi]) => {
+    const r = translator.translate(text);
+    assert.strictEqual(r.logi, logi, text);
+    assert.ok(!r.notes.some((n) => /入れられなかった|未対応|辞書にない/.test(n)), text + ': ' + r.notes.join(' / '));
+  });
+});

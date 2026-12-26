@@ -471,7 +471,7 @@
 - **132** `li api pasu lapo.`  
   li=彼/彼女/それ(pronoun) api=幸せな(adj)+i(派生の副詞) pasu=過去(marker) lapo=笑う(verb)
 - **133** `li poli toko.`  
-  li=彼/彼女/それ(pronoun) poli=礼儀正しい(adj)+i(派生の副詞) toko=話す/しゃべる/話しかける(verb)
+  li=彼/彼女/それ(pronoun) poli=礼儀正しい/丁寧な(adj)+i(派生の副詞) toko=話す/しゃべる/話しかける(verb)
 - **134** `li pasuti lano.`  
   li=彼/彼女/それ(pronoun) pasuti=速く(adv) lano=走る/駆ける(verb)
 - **135** `iliu pio to taima seme lase tote teliu.`  
@@ -493,7 +493,7 @@
 - **143** `li pasu sutato itona.`  
   li=彼/彼女/それ(pronoun) pasu=過去(marker) sutato=始まる/始める(verb) itona=食べる/食う(verb)+na(動名詞)
 - **144** `mi pasu pino lotona pupa.`  
-  mi=私(pronoun) pasu=過去(marker) pino=終わる/終える(verb) lotona=読む(verb)+na(動名詞) pupa=本(noun)
+  mi=私(pronoun) pasu=過去(marker) pino=終わる/終える/済ます/済ませる(verb) lotona=読む(verb)+na(動名詞) pupa=本(noun)
 - **145** `li pasu konupo likona jeta.`  
   li=彼/彼女/それ(pronoun) pasu=過去(marker) konupo=続ける/続く(verb) likona=飲む(verb)+na(動名詞) jeta=水(noun)
 - **146** `mi tui pasu ito.`  
@@ -501,7 +501,7 @@
 - **147** `iliu tui pio lase.`  
   iliu=これ（この）(pronoun) tui=すぎる(adv) pio=です(verb) lase=大きい/大きな(adj)
 - **148** `iliu pupa pio ise lotona.`  
-  iliu=これ（この）(pronoun) pupa=本(noun) pio=です(verb) ise=簡単な/易しい(adj) lotona=読む(verb)+na(動名詞)
+  iliu=これ（この）(pronoun) pupa=本(noun) pio=です(verb) ise=簡単な/易しい/楽な(adj) lotona=読む(verb)+na(動名詞)
 - **149** `iliu pupa pio tipike lotona.`  
   iliu=これ（この）(pronoun) pupa=本(noun) pio=です(verb) tipike=難しい/困難な(adj) lotona=読む(verb)+na(動名詞)
 - **150** `li pasu kipo pupa tote mi.`  
@@ -591,7 +591,7 @@
 - **192** `li no onuli pasu komo, patu li olusi pasu komo.`  
   li=彼/彼女/それ(pronoun) no=否定(marker) onuli=だけ(adv) pasu=過去(marker) komo=来る(verb) patu=しかし(conj) li=彼/彼女/それ(pronoun) olusi=もまた(adv) pasu=過去(marker) komo=来る(verb)
 - **193** `li no onuli pio sumae, patu li olusi pio kue.`  
-  li=彼/彼女/それ(pronoun) no=否定(marker) onuli=だけ(adv) pio=です(verb) sumae=賢い(adj) patu=しかし(conj) li=彼/彼女/それ(pronoun) olusi=もまた(adv) pio=です(verb) kue=静かな(adj)
+  li=彼/彼女/それ(pronoun) no=否定(marker) onuli=だけ(adv) pio=です(verb) sumae=賢い/利口な(adj) patu=しかし(conj) li=彼/彼女/それ(pronoun) olusi=もまた(adv) pio=です(verb) kue=静かな(adj)
 - **194** `mi pasu no iko tote epule pupaka.`  
   mi=私(pronoun) pasu=過去(marker) no=否定(marker) iko=行く(verb) tote=へ(prep) epule=すべての/あらゆる(adj) pupaka=場所(noun)
 - **195** `mi ito atute epule pupaka.`  
