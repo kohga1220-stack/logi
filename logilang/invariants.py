@@ -131,6 +131,7 @@ def candidates(program, method, loop, scope, types, strict=False):
             out += [compare(s.Contents(name(a), NOWHERE), "==", s.Contents(name(b), NOWHERE))]
     goals = [p for c in method.clauses if c.kind == "ensures" for e in before_tail(program, method, loop, c.expr) for p in parts(e)]
     goals += [p.right for p in goals if isinstance(p, s.Binary) and p.op == "==>"]
+    goals += [e for g in goals for e in pointwise(g, types)]
     booleans = [name(n) for n in moving if types[n] == "bool"]
     steps = [x for c in counters for x in (c, s.Binary("+", c, number(1), NOWHERE), s.Binary("-", c, number(1), NOWHERE))]
     outer = [n for n in ints if n not in moving and n in assigned_anywhere(method)]            # 外側のくり返しで数えている変数
@@ -203,6 +204,7 @@ def candidates(program, method, loop, scope, types, strict=False):
         total = s.Binary("+", a, b, NOWHERE)
         out += [compare(total, "==", y) for x in limits[2:] if unparse(x) not in (a.name, b.name)
                 for y in (x, s.Binary("-", x, number(1), NOWHERE), s.Binary("+", x, number(1), NOWHERE))]
+    out += [e for e in written(loop, goals, moving, arrays, types, fresh)]
     for g in goals:
         if isinstance(g, s.Compare) and g.ops[0][0] == "==" and isinstance(g.operands[0], s.Name) and g.operands[0].name in moving:
             so_far, whole = g.operands                                                        # いまの値と残りを合わせると、いつも答え
@@ -226,6 +228,94 @@ def candidates(program, method, loop, scope, types, strict=False):
             if len(moving) and len(list(product(*choices))) <= 100:
                 out += [compare(s.Call(call.name, list(args), NOWHERE), "==", call) for args in product(*choices) if list(args) != call.args]
     return out
+
+
+def pointwise(goal, types):
+    """配列の等しさ（a == b + [x] など）を、長さと、要素ごとの等しさにしたもの。"""
+    if not (isinstance(goal, s.Compare) and len(goal.ops) == 1 and goal.ops[0][0] == "=="):
+        return []
+
+    def pieces(e):
+        return pieces(e.left) + pieces(e.right) if isinstance(e, s.Binary) and e.op == "+" else [e]
+    whole, other = goal.operands if isinstance(goal.operands[0], s.Name) else goal.operands[::-1]
+    each = pieces(other)
+    if not isinstance(whole, s.Name) or not types.get(whole.name, "").startswith("seq") \
+            or not all(isinstance(x, (s.Array, s.Slice)) or isinstance(x, s.Name) and types.get(x.name, "").startswith("seq") for x in each):
+        return []
+    free = next(n for n in ("u", "ju", "pusi", "nete", "u_pusi", "u_nete") if n not in types)
+    out, before = [], None
+    for x in each:
+        size = number(len(x.items)) if isinstance(x, s.Array) else s.Length(x, NOWHERE)
+        if isinstance(x, s.Array):
+            for k, item in enumerate(x.items):
+                at = number(k) if before is None else before if k == 0 else s.Binary("+", before, number(k), NOWHERE)
+                out.append(compare(s.Index(whole, at, NOWHERE), "==", item))
+        else:
+            at = name(free) if before is None else s.Binary("+", name(free), before, NOWHERE)
+            source, start = (x.array, x.low) if isinstance(x, s.Slice) else (x, None)
+            here = name(free) if start is None or isinstance(start, s.Num) and start.value == "0" else s.Binary("+", name(free), start, NOWHERE)
+            if isinstance(x, s.Slice):
+                high = x.high or s.Length(source, NOWHERE)
+                size = high if here == name(free) else s.Binary("-", high, start, NOWHERE)
+            out.append(s.Quantifier("forall", [s.Range(free, number(0), size, NOWHERE)],
+                                    compare(s.Index(whole, at, NOWHERE), "==", s.Index(source, here, NOWHERE)), NOWHERE))
+        before = size if before is None else s.Binary("+", before, size, NOWHERE)
+    return [compare(s.Length(whole, NOWHERE), "==", before), *out]
+
+
+def written(loop, goals, moving, arrays, types, fresh):
+    """配列の要素を1つずつ書いていくくり返し: 「もう書いたところ」では結果の条件が成り立ち、「まだのところ」はもとのまま。
+
+    どこがもう書いたところかは、代入の左側の番号が、くり返しで増えるか減るかから決める（a[i] と a[n - i - 1] の両方でも）。"""
+    out = []
+    for a in [n for n in moving if n in arrays]:
+        places = {}
+        for st in [x for x in inside(loop.body) if isinstance(x, s.Assign)]:
+            for t in st.targets:
+                if isinstance(t, s.Index) and isinstance(t.array, s.Name) and t.array.name == a:
+                    way = heading(t.index, loop, moving, types)
+                    if way:
+                        places[unparse(t.index)] = t.index, way
+        if not places:
+            continue
+
+        def past(e, places=tuple(places.values())):
+            """番号 e は、もう書いたところか。"""
+            found = [compare(e, "<" if way > 0 else ">", at) for at, way in places]
+            return found[0] if len(found) == 1 else s.Binary("||", *found[:2], NOWHERE)
+
+        def later(e, places=tuple(places.values())):
+            found = [compare(e, ">=" if way > 0 else "<=", at) for at, way in places]
+            return found[0] if len(found) == 1 else s.Binary("&&", *found[:2], NOWHERE)
+        for q in [q for g in goals for q in inside(g) if isinstance(q, s.Quantifier) and q.kind == "forall"]:
+            bound = {r.name for r in q.ranges}
+            for at in {unparse(x.index): x.index for x in inside(q.body) if isinstance(x, s.Index) and isinstance(x.array, s.Name) and x.array.name == a
+                       and any(isinstance(y, s.Name) and y.name in bound for y in inside(x.index))}.values():
+                if q in goals:
+                    out.append(replace(q, body=s.Binary("==>", past(at), q.body, NOWHERE)))
+        for b in [b for b in arrays if b != a and types[b] == types[a]]:
+            same = compare(s.Index(name(a), name(fresh), NOWHERE), "==", s.Index(name(b), name(fresh), NOWHERE))
+            out.append(s.Quantifier("forall", [s.Range(fresh, number(0), s.Length(name(a), NOWHERE), NOWHERE)],
+                                    s.Binary("==>", later(name(fresh)), same, NOWHERE), NOWHERE))
+    return out
+
+
+def heading(e, loop, moving, types):
+    """番号の式が、くり返しのたびに増えるなら 1、減るなら -1、分からなければ 0。"""
+    def signs(x, sign):
+        if isinstance(x, s.Name):
+            return [(x.name, sign)] if x.name in moving else []
+        if isinstance(x, s.Binary) and x.op in "+-":
+            return signs(x.left, sign) + signs(x.right, sign if x.op == "+" else -sign)
+        if isinstance(x, (s.Num, s.Length)):
+            return []
+        return [(None, 0)] if any(isinstance(y, s.Name) and y.name in moving for y in inside(x)) else []
+    found = signs(e, 1)
+    if len(found) != 1 or found[0][0] is None or types[found[0][0]] != "int":
+        return 0
+    n, sign = found[0]
+    by = climbs(loop.body, n)
+    return sign if by and all(k > 0 for k in by) else -sign if by and all(k < 0 for k in by) else 0
 
 
 def before_tail(program, method, loop, goal):
