@@ -1,6 +1,6 @@
 // 辞書の語と、よく使う文型を機械で掛け合わせて訳し、語や印（pasu・no・ka など）が落ちた文を数える。
-// 使い方: node tools/grid_check.js [words-en|words-ja|verbs-en|verbs-ja|patterns-en|patterns-ja|adj-en|adj-ja|adjunct-en|adjunct-ja|clause-en|clause-ja|rel-en|rel-ja|voice-en|voice-ja|benefit-ja|ask-en|ask-ja|whose-en|whose-ja|wh-en|wh-ja|polite-en|polite-ja|coord-en|coord-ja|question-en|question-ja|time-en|time-ja|short-en|short-ja|imp-en|number-en|number-ja|than-en|than-ja|fact-en|fact-ja|share-en|share-ja] [表示する件数]
-//   引数なしなら42個全部を数だけ出す。型ごとに、落ちた文の例を件数ぶん出せる。
+// 使い方: node tools/grid_check.js [words-en|words-ja|verbs-en|verbs-ja|patterns-en|patterns-ja|adj-en|adj-ja|adjunct-en|adjunct-ja|clause-en|clause-ja|rel-en|rel-ja|voice-en|voice-ja|benefit-ja|ask-en|ask-ja|whose-en|whose-ja|wh-en|wh-ja|polite-en|polite-ja|coord-en|coord-ja|question-en|question-ja|time-en|time-ja|short-en|short-ja|imp-en|number-en|number-ja|than-en|than-ja|fact-en|fact-ja|share-en|share-ja|grant-ja|amount-en|amount-ja] [表示する件数]
+//   引数なしなら45個全部を数だけ出す。型ごとに、落ちた文の例を件数ぶん出せる。
 // 数えているのは「あるはずの語が訳に出ない文」「注意の出た文」で、意味の正しさではない。
 // 活用を機械で作るので、存在しない形（太る → 太た など）も少し混ざる。
 'use strict';
@@ -399,8 +399,26 @@ function sharing(lang) {
   }
   return out;
 }
+// 使役 + 授受（使わせてくれる）、節を目的語にする動詞、数の比べ方（docs/proposals/046）
+function granting() {
+  const out = [];
+  for (const [a, w] of [['車を使わせて', 'kala jusona'], ['早く帰らせて', 'letulona'], ['本を読ませて', 'pupa lotona'], ['休ませて', 'lesunona'], ['部屋で寝させて', 'luma neona']])
+    for (const [k, f, x] of [['くれる', '父は日曜日にXくれる。', 'sunuta mi pama koso'], ['くれた', '父は昨日Xくれた。', 'mi pama koso pasu'], ['くれない', '父は私にXくれない。', 'mi pama no koso'], ['もらった', '私は父にXもらった。', 'pama mi koso pasu'], ['ください', '私にXください。', 'mi koso pilisu'], ['もらえますか', 'Xもらえますか。', 'mi koso pilisu'], ['あげた', '私は妹にXあげた。', 'sula koso mi pasu'], ['てくれてありがとう', 'Xくれてありがとう。', 'tanako mi tu kosona']]) out.push(['使役+' + k, f.replace('X', a), w + ' ' + x, '']);
+  for (const [a, te, w] of [['妹が歌う', '妹が歌っている', 'sula sino|sinona'], ['子供たちが公園で遊ぶ', '子供たちが公園で遊んでいる', 'silupa puleo|puleona paka'], ['彼が車を洗う', '彼が車を洗っている', 'li waso|wasona kala'], ['母が夕食を作る', '母が夕食を作っている', 'mama meko|mekona tinepa'], ['鳥が飛ぶ', '鳥が飛んでいる', 'pata pulaio|pulaiona']])
+    for (const [k, f, x] of [['のを見た', '私はXのを見た。', 'mi pasu sio'], ['ているのを見た', 'Yのを見た。', 'pasu sio'], ['のを聞いた', '私はXのを聞いた。', 'mi pasu oo'], ['のを手伝った', '私はXのを手伝った。', 'mi pasu elupo'], ['のを待つ', '私はXのを待っている。', 'mi mato'], ['のを知っている', '私はXのを知っている。', 'mi mo'], ['のが好き', '私はXのが好きだ。', 'mi laiko'], ['のを忘れた', '私はXのを忘れた。', 'mi pasu poko'], ['のは嬉しい', 'Xのは嬉しい。', 'kulate'], ['のを止めた', '私はXのを止めた。', 'mi pasu alujo']]) out.push([k, f.replace('X', a).replace('Y', te), w + ' ' + x, '']);
+  return out;
+}
+function amounts(lang) {
+  const out = [], go = (k, f, need) => { if (/^[ -~]+$/.test(f) === (lang === 'en')) out.push([k, f, need, '']); };
+  for (const [e, j, l] of [['books', '本', 'pupa'], ['friends', '友達', 'pulena'], ['cats', '猫', 'kata']]) {
+    for (const [q, m] of [['twice', 'to'], ['three times', 'te']]) for (const y of ['me', 'I do', 'my brother']) go('times', `Tom has ${q} as many ${e} as ${y}.`, m + ' taima seme Tomu mi ' + l);
+    for (const [k, f, x] of [['as many', `Tom has as many ${e} as me.`, 'seme Tomu mi'], ['as many', `Tom has as many ${e} as my brother.`, 'seme pulata'], ['not as many', `Tom doesn't have as many ${e} as I do.`, 'no seme mi'], ['more', `Tom has more ${e} than I do.`, 'moli tanute mi'], ['fewer', `Tom has fewer ${e} than me.`, 'lese tanute mi'], ['the most', `Tom has the most ${e}.`, 'mosi'],
+      ['倍', `トムは私の二倍の${j}を持っている。`, 'to taima mi Tomu'], ['同じくらい', `トムは私と同じくらい${j}を持っている。`, 'seme mi Tomu'], ['より多く', `トムは私より多くの${j}を持っている。`, 'moli tanute mi Tomu'], ['より多い', `トムは私より${j}が多い。`, 'moli tanute mi Tomu'], ['ほど', `トムは私ほど${j}を持っていない。`, 'no mi seme Tomu'], ['一番', `トムが一番${j}を持っている。`, 'mosi Tomu']]) go(k, f, l + ' ' + x);
+  }
+  return out;
+}
 const ALL = { 'words-en': () => wordList('en'), 'words-ja': () => wordList('ja'), 'verbs-en': verbsEn, 'verbs-ja': verbsJa, 'patterns-en': () => PE, 'patterns-ja': () => PJ, 'adj-en': () => adjList('en'), 'adj-ja': () => adjList('ja'),
-  'adjunct-en': adjunctEn, 'adjunct-ja': adjunctJa, 'clause-en': clauseEn, 'clause-ja': clauseJa, 'rel-en': relEn, 'rel-ja': relJa, 'voice-en': voiceEn, 'voice-ja': voiceJa, 'benefit-ja': benefitJa, 'ask-en': () => askCompare('en'), 'ask-ja': () => askCompare('ja'), 'whose-en': () => partOf('en'), 'whose-ja': () => partOf('ja'), 'wh-en': () => whInside('en'), 'wh-ja': () => whInside('ja'), 'polite-en': () => politeFocus('en'), 'polite-ja': () => politeFocus('ja'), 'coord-en': () => coordVerbs('en'), 'coord-ja': () => coordVerbs('ja'), 'question-en': () => asking('en'), 'question-ja': () => asking('ja'), 'time-en': () => timeWords('en'), 'time-ja': () => timeWords('ja'), 'short-en': () => shortAnswers('en'), 'short-ja': () => shortAnswers('ja'), 'imp-en': imperatives, 'number-en': () => numbered('en'), 'number-ja': () => numbered('ja'), 'than-en': () => compared('en'), 'than-ja': () => compared('ja'), 'fact-en': () => factual('en'), 'fact-ja': () => factual('ja'), 'share-en': () => sharing('en'), 'share-ja': () => sharing('ja') };
+  'adjunct-en': adjunctEn, 'adjunct-ja': adjunctJa, 'clause-en': clauseEn, 'clause-ja': clauseJa, 'rel-en': relEn, 'rel-ja': relJa, 'voice-en': voiceEn, 'voice-ja': voiceJa, 'benefit-ja': benefitJa, 'ask-en': () => askCompare('en'), 'ask-ja': () => askCompare('ja'), 'whose-en': () => partOf('en'), 'whose-ja': () => partOf('ja'), 'wh-en': () => whInside('en'), 'wh-ja': () => whInside('ja'), 'polite-en': () => politeFocus('en'), 'polite-ja': () => politeFocus('ja'), 'coord-en': () => coordVerbs('en'), 'coord-ja': () => coordVerbs('ja'), 'question-en': () => asking('en'), 'question-ja': () => asking('ja'), 'time-en': () => timeWords('en'), 'time-ja': () => timeWords('ja'), 'short-en': () => shortAnswers('en'), 'short-ja': () => shortAnswers('ja'), 'imp-en': imperatives, 'number-en': () => numbered('en'), 'number-ja': () => numbered('ja'), 'than-en': () => compared('en'), 'than-ja': () => compared('ja'), 'fact-en': () => factual('en'), 'fact-ja': () => factual('ja'), 'share-en': () => sharing('en'), 'share-ja': () => sharing('ja'), 'grant-ja': granting, 'amount-en': () => amounts('en'), 'amount-ja': () => amounts('ja') };
 const pick = process.argv[2];
 if (pick && !ALL[pick]) { console.error('使い方: node tools/grid_check.js [' + Object.keys(ALL).join('|') + '] [件数]'); process.exit(1); }
 (pick ? [pick] : Object.keys(ALL)).forEach(k => run(k, ALL[k](), pick ? parseInt(process.argv[3] || '3', 10) : 0));
