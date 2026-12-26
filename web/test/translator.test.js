@@ -1052,5 +1052,31 @@ test('ある・ない・There is と、目的語や場所の「も」', () => {
     ['There are two dogs in the house.', 'to tuka alo inute usa.'],
   ];
   en.forEach(([src, logi]) => assert.strictEqual(translator.translate(src, 'en').logi, logi, src));
-  assert.ok(translator.translate('彼は優しくない。', 'ja').unknown.length > 0);   // 未登録の形容詞の「ない」を、ある の否定と読まない
+  assert.ok(translator.translate('彼は小賢しくない。', 'ja').unknown.length > 0);   // 未登録の形容詞の「ない」を、ある の否定と読まない
+});
+
+test('既存語に併記した日常語（17語）', () => {
+  const ja = [
+    ['彼は靴を履く。', 'li kio sua.'],
+    ['ゴミを捨てる。', 'tisako tutasa.'],
+    ['パソコンを使う。', 'juso koma.'],
+    ['コップで水を飲む。', 'liko jeta atute kapa.'],
+    ['ニュースを見る。', 'sio nota.'],
+    ['彼女は橋を渡った。', 'li pasu kulupo pumita.'],
+    ['メールを読んで返信を書く。', 'loto mela, e kako lepaka.'],
+    ['私は家に帰った。', 'mi pasu letulo tote usa.'],
+    ['ジャガイモを食べる。', 'ito potata.'],
+    ['目を閉じる。', 'kuloso aia.'],
+    ['私は仕事を始めた。', 'mi pasu sutato soja.'],
+    ['夕暮れに歩く。', 'wako tote ipa.'],
+    ['水を注ぐ。', 'pumo jeta.'],
+    ['包丁で肉を切る。', 'kato mita atute naipa.'],
+    ['彼は優しくない。', 'li no pio kaie.'],
+    ['温かいスープを飲む。', 'liko wome suma.'],
+  ];
+  ja.forEach(([src, logi]) => {
+    const r = translator.translate(src, 'ja');
+    assert.strictEqual(r.logi, logi, src);
+    assert.strictEqual(r.unknown.length, 0, src);
+  });
 });
