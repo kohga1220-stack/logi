@@ -194,6 +194,12 @@ def candidates(program, method, loop, scope, types, strict=False):
         out += [swap(p, lambda x: q.ranges[0].low if isinstance(x, s.Name) and x.name == q.ranges[0].name else None) for p in parts(q.body)]
     fixed = [name(n) for n in ints if n not in moving]
     out += [compare(v, "==", s.Binary("*", c, x, NOWHERE)) for v, c, x in product(counted, counted, fixed) if v != c]     # 毎回 x ずつ足す
+    whole = [*fixed, *[s.Length(name(a), NOWHERE) for a in arrays if a not in moving]]
+    out += [compare(v, "==", s.Binary("*", x, s.Binary("-", y, c, NOWHERE), NOWHERE))                                       # 数えおろしながら、毎回 x ずつ足す
+            for v, c in permutations(counted, 2) if any(k < 0 for k in climbs(loop.body, c.name) or []) for x in fixed for y in whole]
+    held = {(x.array.name, unparse(x.index)): x for x in inside(loop.body) if isinstance(x, s.Index) and isinstance(x.array, s.Name) and x.array.name in arrays}
+    out += [compare(s.Index(name(a), k, NOWHERE), "==", v) for a in sorted({a for a, _ in held} - set(moving))              # 番号と、そこの値を、いっしょに持つ
+            for k, v in permutations(counted, 2) if types[a] == "seq<int>"]
     sizes = [s.Length(name(a), NOWHERE) for a in moving if a in arrays]
     out += [compare(v, "==", s.Binary("+", a, b, NOWHERE)) for v in counted + sizes for a, b in combinations(counted, 2) if v not in (a, b)]
     for call in called_in(goals):                                                             # f(n) == x * f(y) + z（残りについての値に掛けて、足していく）
