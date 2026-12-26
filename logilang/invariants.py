@@ -603,6 +603,8 @@ def sift(program, found, states, moving, types):
             for n in moving:
                 new[n] = other[n] if shaker.random.random() < 0.4 else shaker.near(env[n], new, types[n])
             shaken.append(new)
+        for n in moving:                                                         # 1つだけを変えたもの
+            shaken.append({**env, n: shaker.near(env[n], env, types[n])})
 
     def says(e):
         out = []
@@ -622,7 +624,16 @@ def sift(program, found, states, moving, types):
         same = kept.setdefault(meaning, [])
         if not all(v is True for v in meaning) and len(same) < ALIKE:
             same.append(e)
-    return [e for n in range(ALIKE) for same in kept.values() for e in same[n:n + 1]][:MOST]
+    chosen = [(e, meaning) for n in range(ALIKE) for meaning, same in kept.items() for e in same[n:n + 1]]
+    core, other, spare, true = [], [], [], [True] * len(shaken)                 # ほかの候補から（試した値の上で）出てくるものは、後回し
+    rich = [any(isinstance(x, (s.Index, s.Slice, s.Quantifier, s.Call, s.Contents)) for x in inside(e)) for e, _ in chosen]
+    for (e, meaning), about in sorted(zip(chosen, rich), key=lambda x: x[1]):    # 数の大小が先
+        if any(t and v is not True for t, v in zip(true, meaning)):
+            (other if about else core).append(e)
+            true = [t and v is True for t, v in zip(true, meaning)]
+        else:
+            spare.append(e)
+    return [(e, rank) for rank, some in enumerate((core, other, spare)) for e in some][:MOST]
 
 
 # --- 3. 証明する ---
@@ -633,6 +644,7 @@ class Idea:
     expr: object
     pos: Pos                  # 目印の位置（0行目。プログラムにはない）
     where: str = "invariant"  # invariant（不変条件）/ inside（本体の始めの jejo）/ after（くり返しのすぐ後の jejo）/ decreases（減る値）
+    rank: int = 1             # 0 = 数の大小のうち、ほかから出てこないもの、2 = ほかの大小から出てきそうなもの
 
 
 def line(idea, table):
@@ -808,12 +820,12 @@ def search(program, method, types, table, loops, states, strict=False):
         found = {unnamed(e): e for e in candidates(program, method, st, scope, types, strict) + lines(states[id(st)], moving, types, constants(program.items))
                  + curves(states[id(st)], moving, types, st)}
         said = {unnamed(c.expr) for c in st.clauses}
-        for e in sift(program, [e for k, e in found.items() if k not in said], states[id(st)], moving, types):
-            ideas.append(Idea(st, e, Pos(0, len(ideas) + 1)))
+        for e, rank in sift(program, [e for k, e in found.items() if k not in said], states[id(st)], moving, types):
+            ideas.append(Idea(st, e, Pos(0, len(ideas) + 1), rank=rank))
         for where, e in hints(program, method, st, scope, types):
             ideas.append(Idea(st, e, Pos(0, len(ideas) + 1), where))
     ideas = typed(program, method, ideas, table)
-    ideas.sort(key=lambda i: i.where == "invariant" and not early(i))    # 範囲を言うものを先に
+    ideas.sort(key=lambda i: i.rank)                                    # 範囲を言うものを先に
     whole = len(ideas)
     for size in dict.fromkeys((whole, whole // 2, whole // 4)):                  # 多すぎて証明器が時間切れになったら、簡単なものだけで
         ok, some = proven_part(program, method, ideas[:size], table)

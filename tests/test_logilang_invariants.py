@@ -33,7 +33,7 @@ def test_candidates_come_from_the_goal_and_survive_running():
     [states] = invariants.watch(program, method, [loop]).values()
     assert "koto" not in states[0] and set(states[0]) == {"sa", "ka", "posipa"}
     found = invariants.candidates(program, method, loop, ["sa", "ka", "posipa"], types)
-    kept = invariants.sift(program, found, states, ["posipa"], types)
+    kept = [e for e, _ in invariants.sift(program, found, states, ["posipa"], types)]
     texts = [unparse(e) for e in kept]
     assert "posipa <= |sa|" in texts and "epule i: 0..posipa { sa[i] != ka }" in texts
     assert "posipa == 0" in [unparse(e) for e in found] and "posipa == 0" not in texts
