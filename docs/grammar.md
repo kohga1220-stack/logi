@@ -392,6 +392,19 @@ SVO + 前置詞句で代替。
 マーカー **ta** を名詞の直後に置く。
 - mi sio mana ta li lano.（私は走っている人を見る）
 - 関係節の中の目的語・前置詞句は、関係節の動詞のあとに置く（主節の語順と同じ）: `mi sio mana ta li pasu kipo apa tote mi.`（私は私にリンゴをくれた人を見る）。日本語の入力でも、関係節の前にある「〜を」「〜に」を関係節に入れる。
+- **名詞が節の目的語・場所のとき**（v0.37、提案031）: 空いた場所に `ta` を置く。名詞のすぐあとの `ta` は「ここから節」、動詞・前置詞のあとの `ta` は「元の名詞」。
+  `iliu pio pupa ta Tomu pasu meko ta.`（これはトムが作った本です）、`usa ta li lipo atute ta pio lase.`（彼が住んでいる家は大きい）、`teia ta li pasu poleno atute ta`（彼が生まれた日）、`paka ta misu pasu iko tote ta`（私たちが行った公園）。
+  名詞が節の主語のときは、`ta li …` のまま: `mana ta li elupo`（助ける人）と `mana ta li elupo ta`（彼が助ける人）は別の意味。
+- 庭がある家 = `usa ta li oto kaloma`。盗まれた車 = `kala ta somena pasu satilo ta`、財布を盗まれた人 = `mana ta somena pasu satilo ta waleka`（受け身は能動文に直す）。
+- 関係節の中の進行形は、`konu` を省いてよい（`mana ta li lano` = 走っている人）。
+
+### 内容の節（v0.37 確定、提案031）
+新しい語は作らない。
+- **〜したこと・〜するのを**（知る・見る・忘れる など）: 節をそのまま目的語にする。`mi mo li pasu komo.`（彼が来たことを知っている）、`mi pasu sio Tomu lano.`（トムが走るのを見た）。主節と主語が同じなら `selu`。主語になるときは動名詞: `li komona pio sule.`（彼が来ることは確かだ）。
+- **言ったこと・what he said**: `sina`（もの）+ 関係節。`sina ta li pasu juo ta pio tulue.`（彼が言ったことは本当だ）。何か食べるもの = `sema ta ito ta`。
+- **〜という手紙・〜という理由**: 名詞 + `ta` + 節（`ta` の空きは置かない）。`sita ta wonuto mitona tote tu`（君に会いたいという手紙）。トムという男 = `Tomu mata`。
+- **泳ぎ方・how to V**: 主語のない間接疑問。`mi mo aua suwimo ka.`（泳ぎ方を知っている）。何をすればいいか・what to do は `sati` を入れる: `mi no mo sati topo wata ka.`
+- **〜ばいい・〜たらいい** = `sati`、**〜ばよかった** = `sati pasu`、**〜たらいいな・〜といいな** = `opo` + 節（`opo lena pao.` = 雨が降ったらいいな）。
 
 ### 比較
 - 比較級: moli + 形容詞 + tanute + 基準（〜より）（moli は辞書既存の副詞「もっと」。mor の代替）
@@ -755,5 +768,6 @@ v0.5 で po を **tulimo**（英 dream の音訳: d→t, r→l, 子音連続を 
 | v0.34 | 回数（`te taima`・週に2回 `to taima epule wika`）、期間（前置詞なし `te ula`）、〜前・〜後（`te ila pipolu`）、程度の疑問（`aua` + 形容詞）、どこか（`some pupaka`）、A も B も（`pope A e B`）、1万以上の数を決めた（提案028、§5・§7）。新しい語は作らない。翻訳機は、訳に入れられなかった語があれば必ず注意を出すようにし、漢数字、文頭の副詞・前置詞句（英語）などに対応した |
 | v0.35 | 人名・地名を決めた（音を直して頭文字を大文字に。`Tomu`・`Sapanu`。国の人 `Sapanu mana`、言葉 `Pulanusu lanua`、場所の前は `atute`。提案029、§8.3）。名前の表 `dictionary/names.csv`（154件。辞書の語には数えない）。翻訳機は、英語の持ち主 `'s`・of・名詞の修飾（school bus）にも対応した |
 | v0.36 | 話しことばの文末（訳さない）、受け身の直し方（した人を主語に、いなければ `somena`）、義務・推量（`masi`・`sati`・`mei`）、人に〜してほしい（`wonuto` + 人 + `tote` + 動名詞）、〜ても（`oluto`）、〜ないで（`wipate` + 動名詞）、雨が降る（`lena pao`）を決めた（提案030、§7）。新しい語は作らない。翻訳機が日本語と英語に対応した |
+| v0.37 | 関係節で、名詞が節の目的語・場所のとき、空いた場所に `ta` を置く（`pupa ta Tomu pasu meko ta`）。〜したこと（節をそのまま目的語に）、言ったこと（`sina ta … ta`）、泳ぎ方・what to do（主語のない間接疑問）、〜ばいい（`sati`）、〜たらいいな（`opo`）を決めた（提案031、§7）。新しい語は作らない |
 | v0.4 | 疑問詞はその場置き、法副詞は副詞の位置（マーカーの前）と §7 に追記 |
 | v0.4 | 同義語33語を deprecated にし（status / replaced_by 列を追加）、正本の選び方を §10.6 に記載 |
