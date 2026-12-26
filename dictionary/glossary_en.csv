@@ -98,7 +98,7 @@ nema,name
 nota,news|notice
 numa,number
 paia,payment
-patala,part
+patala,part|portion
 pasa,past
 eiwa,peace
 paua,power|strength|force
@@ -190,9 +190,9 @@ tila,belt
 lina,ring
 soka,socks
 sota,shirt
-sua,shoes
+sua,shoes|shoe
 tulesa,dress
-wuta,clock|watch
+wuta,clock|watch|wristwatch
 eka,egg
 kapa,cup
 kupa,coffee
@@ -207,7 +207,7 @@ pana,bread
 pia,beer
 poluka,fork
 pola,bowl
-tuta,bottle
+tuta,bottle|jar
 pula,plate|dish
 puluta,fruit
 puta,food
@@ -223,8 +223,8 @@ jeta,water
 weja,vegetable
 wona,wine
 asa,husband
-mama,mother|mom
-pama,father|dad
+mama,mother|mom|mum|mommy|mummy
+pama,father|dad|daddy
 pulata,brother
 sula,sister
 waipa,wife
@@ -254,35 +254,35 @@ atisa,artist
 enema,enemy
 uma,human
 jaja,judge
-kesuta,customer|guest|visitor
+kesuta,customer|guest|visitor|client
 kina,king
 kuna,government
-kopa,police officer|police|policeman
+kopa,police officer|police|policeman|cop|policewoman
 mana,person|people
 nepa,neighbor
-pepa,baby
-pusa,boss
+pepa,baby|infant
+pusa,boss|chief
 pulea,player|athlete
-pulena,friend
+pulena,friend|pal|buddy
 sitia,citizen
 lala,soldier
 sutua,student
 titusa,teacher
-toka,doctor
+toka,doctor|physician
 woma,woman|lady
 ama,hammer
 kamela,camera
-kala,car
+kala,car|automobile
 kia,key
 kulasa,class
-koma,computer|pc
+koma,computer|pc|laptop
 mila,mirror
-teka,bag
+teka,bag|handbag
 pokita,pocket
 pena,pen
 pipa,paper
 peka,box
-pita,bed
+pita,bed|cot
 lamupa,lamp
 nawa,rope
 lota,robot
@@ -297,7 +297,7 @@ tulena,train
 tula,tool
 winuta,window
 wila,wire
-ipa,evening
+ipa,evening|dusk
 ila,year
 jesutea,yesterday
 minuta,minute
@@ -318,7 +318,7 @@ oto,have
 ito,eat
 joino,participate|join
 joso,join in
-jupo,jump
+jupo,jump|leap
 juso,use
 kako,write
 kanao,consider|ponder
@@ -335,7 +335,7 @@ kono,control|rule
 pulo,cover
 koso,make|let|cause
 koto,count
-kulaio,cry|weep
+kulaio,cry|weep|sob
 kulio,create
 kulo,grow
 kuloso,close|shut
@@ -376,7 +376,7 @@ puso,push
 puto,put|place|lay
 laio,ride
 lano,run
-lapo,laugh
+lapo,laugh|giggle
 leso,receive|get
 liko,drink
 laso,be defeated
@@ -390,17 +390,17 @@ sepo,save|rescue
 silo,share
 sino,sing
 supeo,spell
-sulo,throw|cast
+sulo,throw|cast|toss
 supo,support|assist|aid
 suwimo,swim
 tako,attack
-tano,ask for|request
+tano,ask for|request|beg
 tanuso,dance
 taso,change
 teko,take
 tepo,develop
 toko,speak|talk
-tolo,try|attempt
+tolo,try|attempt|test
 tulao,drive
 tulopo,drop
 tuso,choose|select
@@ -418,15 +418,15 @@ pio,be
 pino,finish|end
 lipo,live|reside
 simo,resemble|seem
-sutato,start|begin
+sutato,start|begin|commence
 suteo,stay
 sutopo,stop
 taio,die
 tato,stand
 akulo,agree
-elo,discuss|argue
+elo,discuss|argue|debate
 asuko,ask
-esupo,explain
+esupo,explain|describe
 oo,hear|listen
 opo,hope
 juo,say|tell
@@ -438,11 +438,11 @@ kumo,compare
 mino,mean
 mo,know
 noto,notice|realize
-omo,think
+omo,think|suppose
 paino,find|discover
 pilo,feel
 pipo,believe
-pokio,forgive|allow|pardon|excuse
+pokio,forgive|allow|pardon|excuse|permit
 poko,forget
 laiko,like|prefer
 leko,oppose
@@ -456,7 +456,7 @@ teso,taste
 tituso,teach
 weko,understand|get
 wonuto,want
-ane,angry|mad
+ane,angry|mad|annoyed
 eme,empty
 epule,all|every
 one,honest
@@ -473,7 +473,7 @@ kase,gaseous
 kile,clear
 kome,common|general
 komupe,complex|complicated
-kole,cold
+kole,cold|chilly
 kue,quiet|silent
 kuke,cooked
 kule,cool
@@ -517,7 +517,7 @@ laie,right
 laite,light
 sese,last|final
 laue,raw
-leae,real|genuine
+leae,real|genuine|actual
 lete,red
 lipe,ready
 lise,rich|wealthy
@@ -533,10 +533,10 @@ seme,same
 sike,sick|ill
 sime,similar
 simupe,simple
-sine,thin
+sine,thin|skinny
 sipe,single
 lole,serious|earnest
-sije,foolish|stupid|silly
+sije,foolish|stupid|silly|dumb
 sukue,square
 sumae,smart|clever|wise|intelligent
 sumole,small|little|tiny
@@ -575,15 +575,15 @@ kusina,cousin
 silupa,child|kid
 totela,daughter
 pamipa,family
-kuluna,grandchild
-kupana,grandfather
-kilana,grandmother
+kuluna,grandchild|grandson|granddaughter
+kupana,grandfather|grandpa|granddad
+kilana,grandmother|grandma|granny
 mata,man|guy|fellow
 palepa,parent
 paluma,partner
 sona,son
 unuka,uncle
-juwa,youth
+juwa,youth|teenager
 kulepa,classmate
 koleka,college
 tikupa,dictionary
@@ -600,8 +600,8 @@ unipa,university
 akuwa,actor
 aketa,actress
 pakela,baker
-kupela,clerk|salesman
-kuka,cook
+kupela,clerk|salesman|cashier|shopkeeper
+kuka,cook|chef
 tenuta,dentist
 tulapa,driver
 enina,engineer
@@ -675,7 +675,7 @@ soma,song
 tenisa,tennis
 tikata,ticket
 toa,toy
-tupipa,trip|journey
+tupipa,trip|journey|tour
 titea,video
 pisika,bicycle|bike
 pumita,bridge
@@ -688,7 +688,7 @@ pupaka,place|spot
 palana,plane|airplane
 loka,road|path
 sutala,street
-takuta,taxi
+takuta,taxi|cab
 tona,town
 tuloka,truck
 pilama,village
@@ -719,7 +719,7 @@ aka,age
 pomuta,port|harbor
 selina,ceiling
 sukita,skill
-tutasa,trash
+tutasa,trash|rubbish
 kalupa,cart
 sama,shadow
 kutopa,closet
@@ -732,7 +732,7 @@ tutuna,tournament
 mitula,middle
 nesuma,nest
 komuna,comb
-satela,stair|stairs
+satela,stair|stairs|staircase
 ema,hero
 pawa,view|sight
 kasuma,castle
@@ -783,7 +783,7 @@ moteta,model
 koja,cause
 sulika,shrine
 tusata,dust
-kosupa,coast|beach
+kosupa,coast|beach|seaside|seashore
 sopusa,chopsticks
 tita,diet
 tepala,department
@@ -794,11 +794,11 @@ ika,heat
 temupa,temperature
 pema,pain
 lesuna,rest
-pewa,bay
+pewa,bay|gulf
 setupa,schedule
 tesela,desert
 kaleta,garbage
-metisa,medicine|drug
+metisa,medicine|drug|pill
 ekesa,experience
 awea,aquarium
 puja,puppy
@@ -842,10 +842,10 @@ konipa,convenience
 nika,niece
 puluso,brush
 kuko,cook
-pulino,bring
+pulino,bring|fetch
 olako,hold
 kuleno,clean
-puo,buy
+puo,buy|purchase
 tiwo,draw
 tuluno,turn
 liluno,learn
@@ -855,10 +855,10 @@ enuso,enjoy
 nijo,need|require
 wuwo,worry
 suluto,surprise
-sumilo,smile
-anuso,answer|reply
+sumilo,smile|grin
+anuso,answer|reply|respond
 inupo,invite
-mowo,show
+mowo,show|reveal
 tanako,thank
 pekomo,become
 puimo,build
@@ -888,7 +888,7 @@ atemo,attend
 amo,hate|dislike
 limo,rise
 akito,act
-jawo,bake
+jawo,bake|grill
 sumo,shoot
 wasupo,waste
 tupapo,travel
@@ -928,8 +928,8 @@ supulo,spread
 telipo,deliver
 satilo,steal
 losupo,roast
-apupe,afraid|scared
-kalepe,careful
+apupe,afraid|scared|frightened|terrified
+kalepe,careful|cautious|wary
 ekuse,excited
 pulime,friendly
 miwe,fine
@@ -942,19 +942,19 @@ lonele,lonely
 mume,lucky
 sulite,sleepy
 moke,sorry
-sulupe,surprised
+sulupe,surprised|amazed
 tiluse,thirsty
 tilete,tired|exhausted
 wuje,busy
 site,cheap
 kulene,clean
 tite,dead
-telise,delicious|tasty
+telise,delicious|tasty|yummy
 tipike,difficult
-ekepe,expensive
+ekepe,expensive|costly
 pamuse,famous
 pupe,free
-kulipe,great|wonderful
+kulipe,great|wonderful|fantastic|awesome|incredible
 aluke,hard
 jame,late
 apele,open
@@ -962,7 +962,7 @@ popule,popular
 sutape,strange|odd|weird
 sule,sure|certain
 suwike,sweet
-telape,terrible|awful
+telape,terrible|awful|horrible
 jowe,young
 time,deep
 ipe,heavy
@@ -1129,7 +1129,7 @@ katelo,gather
 nena,net
 apomo,apologize
 ekaso,express
-kupape,grateful
+kupape,grateful|thankful
 komuko,combine
 paniko,panic
 lelita,relief
@@ -1150,7 +1150,7 @@ inaso,insert
 nulina,print
 pulomo,float
 lija,lie
-piete,beautiful|handsome
+piete,beautiful|handsome|gorgeous
 kopo,copy
 alawa,arm
 lepepa,reverse
@@ -1174,12 +1174,12 @@ sopina,shopping
 awo,hang
 sulono,surround
 sawa,shape
-tito,tidy
+tito,tidy|organize
 lino,lean
 suli,surely
 keta,god
 tunupa,thunder
-piwo,bite
+piwo,bite|chew
 ite,itchy
 kometo,commute
 supipe,spicy
@@ -1194,7 +1194,7 @@ panaso,vanish|disappear
 nola,shore
 wununa,wound
 nituli,neatly
-seluti,certainly
+seluti,certainly|definitely
 sutete,strict|tough|severe
 muta,mood
 pilipa,feeling
@@ -1204,7 +1204,7 @@ lekota,record
 nepola,neighborhood
 silata,silver
 sumepe,smelly
-loko,rot
+loko,rot|decay
 kolamo,collapse
 awipa,habit
 lapa,lip
@@ -1218,9 +1218,9 @@ tetele,detailed
 nonuta,condition
 keluka,calculation
 inila,injury
-seneta,scenery|scene
+seneta,scenery|scene|landscape
 elama,eraser
-elalo,erase
+elalo,erase|delete
 tetepa,determination
 awuka,absence
 sumoka,smoke
@@ -1241,12 +1241,12 @@ sulola,slope
 pupope,prosperous
 putumo,bloom
 komota,composition|essay
-suno,shout|scream
+suno,shout|scream|exclaim|yell
 lolo,lower
 sukapo,stab
 ajuna,agreement
 waka,walk
-mateka,material
+mateka,material|ingredient
 wita,pity
 tika,death
 poja,poem|poetry
@@ -1313,7 +1313,7 @@ liluta,birthday
 tukepa,dresser
 minisa,minister
 luwi,roughly|approximately
-tesapo,deceive
+tesapo,deceive|cheat|trick
 kulapi,gradually
 apuwo,approach
 tipeka,difference
@@ -1374,7 +1374,7 @@ penuko,paint
 lukie,lukewarm
 lusa,root
 wesa,wish
-enite,enthusiastic|eager|keen
+enite,enthusiastic|eager|keen|passionate
 lemeno,remain
 lomo,load
 tukota,throat
@@ -1408,7 +1408,7 @@ wutupa,woods
 nitupa,needle
 wula,fool|idiot
 tumoa,drawer
-pilela,beard
+pilela,beard|mustache
 nila,knee
 ekisi,extremely
 lelomo,relocate
@@ -1468,7 +1468,7 @@ umipe,humid
 nopo,knot
 wasupa,waste
 asuse,absorbed
-sesuwa,chest
+sesuwa,chest|breast
 juta,bud
 nuesa,nuisance
 lale,rare
@@ -1520,7 +1520,7 @@ metela,meter
 anuta,handshake
 posipa,position
 leseka,reception
-ijipa,influence
+ijipa,influence|impact
 nututa,nutrition
 konono,conduct
 kopuka,conference
@@ -1541,7 +1541,7 @@ punema,boundary
 otoja,author
 woka,work
 lekela,reference
-wuluka,surgery
+wuluka,surgery|operation
 okuja,occupation|profession
 pusowa,progress
 tukusa,trust
@@ -1554,7 +1554,7 @@ elake,elegant
 popuna,population
 suwama,swimming
 peluja,personality
-akume,accurate|exact
+akume,accurate|exact|precise
 sumina,spirit
 lemuka,responsibility
 petapa,petroleum
@@ -1606,8 +1606,8 @@ pumuka,foundation
 inuta,interest
 lana,range
 alutipa,ai|artificial intelligence
-netuwa,network|net
-sumawa,smartphone|smart phone|phone
+netuwa,network|net|internet
+sumawa,smartphone|smart phone|phone|cellphone|cell phone|mobile phone|mobile
 pupoko,program|code
 tikite,digital|electronic
 onapi,online
@@ -1615,7 +1615,7 @@ upujo,upload
 tonuko,download
 pasiwa,password
 senasa,sensor
-puwoja,program
+puwoja,program|app|software
 iliu,this|these
 teliu,that|those
 jesu,yes
@@ -1834,7 +1834,7 @@ etawa,hedge
 nimuna,chimney|smokestack
 wamea,warehouse|storehouse
 tolama,dormitory|dorm
-pajuwa,barbershop|barber
+pajuwa,barbershop|barber|hairdresser
 muleka,playground
 lalusa,parking
 papasa,plaza|piazza
@@ -2063,7 +2063,7 @@ somita,solitude|loneliness
 ajoka,agony|suffering|anguish
 mukuna,scream|shriek
 onaja,engagement|betrothal
-luwita,sweetheart|lover
+luwita,sweetheart|lover|girlfriend|boyfriend
 uwia,housewife|homemaker
 tenena,descendant|offspring|posterity
 pemema,premier|chancellor
@@ -2075,7 +2075,7 @@ kenota,conductor
 kumuwa,culprit|criminal|offender
 lamumo,rampage
 tetaso,devastate|ravage
-putilo,stirfry|saute
+putilo,stirfry|saute|fry
 posumo,boast|brag|swagger
 kutono,groan|moan|growl|roar
 opono,overtake|outstrip
@@ -2325,7 +2325,7 @@ mikuma,microscope
 kawona,cannon
 sopema,shovel
 pepama,veranda|balcony
-kakopa,carpet
+kakopa,carpet|rug|mat
 memapa,membrane
 pawusa,passport
 loketa,locker
@@ -2418,7 +2418,7 @@ selowa,chairperson|chairman
 amata,amateur
 pikewa,pickpocket
 wenula,painter
-lopola,reporter
+lopola,reporter|journalist
 lanila,landlord
 mamuma,mankind|humanity
 popiwa,politician
@@ -2435,7 +2435,7 @@ kojewa,governor
 tiwima,disciple
 totota,toddler
 tasena,passenger
-wetota,waitress
+wetota,waitress|waiter
 wukosa,prosecutor
 masama,matchmaker
 kotama,goddess
@@ -2560,7 +2560,7 @@ ewiko,enclose
 tukito,thrive
 kokuwo,contradict
 peawo,behave
-puwuwo,fulfill
+puwuwo,fulfill|fill
 osuwo,host
 poseto,foster
 letipo,revive
@@ -2703,7 +2703,7 @@ mutepa,stethoscope
 jusela,puzzle
 mewala,medal
 sosila,spear
-nekiwa,necklace
+nekiwa,necklace|bracelet
 wemuta,vest
 napapa,napkin
 tutoma,toothpick
@@ -2845,7 +2845,7 @@ jajupa,carpenter
 tawuwa,tanka
 jalila,cardigan
 sonama,jungle
-sewea,spaghetti
+sewea,spaghetti|pasta
 tuwewa,doughnut
 jasita,castanet
 kisoja,castella
@@ -2948,7 +2948,7 @@ mimuwa,symphony
 lolota,portrait
 kewela,gallery
 komone,commonplace
-tolite,dreadful
+tolite,dreadful|scary|frightening
 ijuje,indirect
 sukene,sudden
 ujute,unfortunate|unhappy
@@ -3020,7 +3020,7 @@ opili,overhead
 asopi,ashore
 aimi,ahead|forward|forwards
 otepi,otherwise
-ipojo,applaud
+ipojo,applaud|clap
 suneso,snore
 saloto,salute
 ewejo,evacuate
@@ -3078,7 +3078,7 @@ salo,sigh
 tupo,dye
 sopo,soak
 pato,fade
-ilo,heal
+ilo,heal|cure
 saleko,surrender
 pemumo,ferment
 poliko,pollinate
@@ -3118,7 +3118,7 @@ atika,attic
 sejaja,cellar
 muliko,slice
 pasuso,fasten
-umeto,unpack
+umeto,unpack|unwrap
 muloto,browse
 sokulo,scrub
 sipato,sift
@@ -3205,7 +3205,7 @@ seta,seat
 joka,joke
 tiwa,team
 nala,ball
-loia,lawyer
+loia,lawyer|attorney
 sawisa,speech
 elepa,electricity
 jiluwa,card
@@ -3251,7 +3251,7 @@ poluli,formerly
 wuwepa,club
 wopa,poet
 mima,mile
-jepusa,debt
+jepusa,debt|loan
 tapa,fate|destiny
 osupa,ghost
 enupa,environment
@@ -3268,7 +3268,7 @@ wopeka,forecast
 inupa,insurance
 kemima,committee
 ninota,scientist
-numima,prisoner
+numima,prisoner|captive
 ekupa,expert|specialist
 inuma,industry
 alupa,harvest
@@ -3286,7 +3286,7 @@ imike,independent
 anowe,anxious
 potete,bored
 pupalo,publish
-isano,insist
+isano,insist|claim
 pewuso,persuade
 iwono,invent
 pusijo,breathe
@@ -3365,7 +3365,7 @@ itela,heater|heating
 eluka,air conditioner|air conditioning
 nana,fan|electric fan
 tija,tin
-emupa,employee
+emupa,employee|staff
 jika,bee|honeybee
 kima,crow|raven
 wana,whale
