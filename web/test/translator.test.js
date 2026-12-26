@@ -2214,3 +2214,31 @@ test('提案045: 事実を言う文・比べる文・並んだ動詞の主語', 
     assert.ok(!r.notes.some((n) => /入れられなかった|未対応|辞書にない/.test(n)), text + ': ' + r.notes.join(' / '));
   });
 });
+
+test('提案046: 使わせてくれる・節を目的語にする動詞・数の比べ方', () => {
+  const rows = [
+    ["父は昨日車を使わせてくれた。", "pama pasu koso mi tote jusona kala jesutea."],
+    ["父は日曜日に車を使わせてくれる。", "pama koso mi tote jusona kala onute sunuta."],
+    ["私は父に早く帰らせてもらった。", "pama ewi pasu koso mi tote letulona."],
+    ["車を使わせてもらえますか。", "pilisu, koso mi tote jusona kala!"],
+    ["車を使わせてくれてありがとう。", "mi tanako tu pote kosona mi tote jusona kala."],
+    ["終わらせてください。", "pilisu, pino!"],
+    ["私たちを行かせてください。", "pilisu, koso misu tote ikona!"],
+    ["私は妹が歌うのを止めた。", "mi pasu alujo sula sinona."],
+    ["Tom has twice as many books as I do.", "Tomu oto to taima seme mene pupa tote mi."],
+    ["Nobody has as much experience as she does.", "awa no oto seme mene ekesa tote li."],
+    ["Tom has the most books.", "Tomu mosi oto pupa."],
+    ["トムは私と同じくらい本を持っている。", "Tomu oto seme mene pupa tote mi."],
+    ["トムは私ほど本を読まない。", "Tomu no loto seme mene pupa tote mi."],
+    ["トムは私より本が多い。", "Tomu oto moli pupa tanute mi."],
+    ["彼は後で来るように言われた。", "somena pasu juo li sati moli leti komo."],
+    ["早く起きるのに慣れていない。", "ewi konu no atijo tote okona."],
+    ["She speaks English as well as French.", "li toko emula e Pulanusu lanua."],
+    ["I'm not used to getting up early.", "mi ewi pinu no atijo tote okona."],
+  ];
+  rows.forEach(([text, logi]) => {
+    const r = translator.translate(text);
+    assert.strictEqual(r.logi, logi, text);
+    assert.ok(!r.notes.some((n) => /入れられなかった|未対応|辞書にない/.test(n)), text + ': ' + r.notes.join(' / '));
+  });
+});
