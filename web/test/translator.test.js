@@ -1188,3 +1188,54 @@ test('名前の音の規則は、tools/names.py（dictionary/names.csv の logi 
   assert.ok(rows.length > 100);
   rows.forEach((r) => assert.strictEqual(translator.kanaToLogi(r[5]), r[0], r[5]));
 });
+
+test('提案030: 話しことばの文末・受け身・義務と推量', () => {
+  const ja = [
+    ['彼は学生だよ。', 'li pio sutua.'],
+    ['君は行くの？', 'tu iko ka?'],
+    ['もう食べちゃった。', 'oleti pinu ito.'],
+    ['学校に行かなきゃ。', 'masi iko tote sukula.'],
+    ['僕らは行く。', 'misu iko.'],
+    ['子供たちは公園で遊んでいる。', 'mene silupa konu puleo atute paka.'],
+    ['彼は犬に噛まれた。', 'tuka pasu piwo li.'],
+    ['財布を盗まれた。', 'somena pasu satilo waleka.'],
+    ['私は財布を盗まれた。', 'somena pasu satilo mi waleka.'],
+    ['その本は彼によって書かれた。', 'li pasu kako teliu pupa.'],
+    ['彼は約束に縛られている。', 'somena tilo li atute pulomisa.'],
+    ['ドアが開けてある。', 'somena pinu apelo tola.'],
+    ['彼は食べられる。', 'li kani ito.'],
+    ['彼は行くべきだ。', 'li sati iko.'],
+    ['彼は来るかもしれない。', 'li mei komo.'],
+    ['医者に行った方がいい。', 'sati iko tote toka.'],
+    ['手紙を書く必要はない。', 'kani no kako sita.'],
+    ['君に来てほしい。', 'wonuto tu tote komona.'],
+    ['雨が降っても、私は行く。', 'oluto lena pao, mi iko.'],
+    ['彼は朝食を食べないで学校に行った。', 'li pasu iko tote sukula wipate itona putika.'],
+    ['新しい車が欲しい。', 'wonuto nue kala.'],
+    ['彼は速く走ることができない。', 'li kani pasuti no lano.'],
+    ['この習慣は廃止しなければならない。', 'masi amopo iliu kusuka.'],
+    ['彼は車がある。', 'li oto kala.'],
+    ['春になると花が咲く。', 'wenute li pekomo supila, pulaua putumo.'],
+    ['この本は安くて良い。', 'iliu pupa pio site, e iliu pupa pio kute.'],
+  ];
+  const en = [
+    ['He was bitten by a dog.', 'tuka pasu piwo li.'],
+    ['The temple was built in 1900.', 'somena pasu puimo temeta inute ila pa mipulu ja kupulu.'],
+    ['She was born in 1990.', 'li pasu poleno inute ila pa mipulu ja kupulu ja pulu.'],
+    ['When was it built?', 'somena pasu puimo li atute wena ka?'],
+    ['I want you to go.', 'mi wonuto tu tote ikona.'],
+    ['She allowed him to go.', 'li pasu pokio li tote ikona.'],
+    ['It is raining.', 'lena konu pao.'],
+    ["I'm going to eat.", 'mi putu ito.'],
+    ['It must be done.', 'somena masi topo li.'],
+    ['The letter was written by hand.', 'somena pasu kako sita atute ena.'],
+  ];
+  ja.forEach(([src, logi]) => { const r = translator.translate(src, 'ja'); assert.strictEqual(r.logi, logi, src); assert.deepStrictEqual(r.unknown, [], src); });
+  en.forEach(([src, logi]) => { const r = translator.translate(src, 'en'); assert.strictEqual(r.logi, logi, src); assert.deepStrictEqual(r.unknown, [], src); });
+  // 骨・狐 など、文末の ね・よ と同じ音の語は削らない
+  assert.strictEqual(translator.translate('骨。', 'ja').logi, 'puna.');
+  // 「友達ができた」は、できる（kani）ではないので、訳さずに示す
+  assert.ok(translator.translate('友達ができた。', 'ja').unknown.length > 0);
+  // 「雨が降ったら行かない」の主語に、雨を引き継がない
+  assert.strictEqual(translator.translate('雨が降ったら行かない。', 'ja').logi, 'ipu lena pao, no iko.');
+});

@@ -177,6 +177,7 @@ logi/
 | v0.33 | "Not only A but also B", "nowhere", "never" — decided in `docs/proposals/027` (M1ko said "全てお任せで"; option A): two clauses with `no onuli` / `patu … olusi` (`mi no onuli ito apa, patu mi olusi ito panama.`), `no` + verb + `epule pupaka` (*nowhere*), `nepi` (*never*), `nepi aki` (*never again*). No new words. The translator also handles *There is (no) N* / 水がない (`jeta no alo.`) |
 | v0.34 | Counting times, durations, "ago / later", "somewhere", "both A and B" — decided in `docs/proposals/028` (M1ko delegated the choice; option A): `te taima`, `to taima epule wika`, `te ula`, `te ila pipolu`, `some pupaka`, `pope A e B`. No new words. The translator now always reports words it could not place in the output |
 | v0.35 | Names — decided in `docs/proposals/029` (M1ko delegated the choice; option A): adapt the sound, capitalize the first letter (`Tomu`, `Kioto`, `Sapanu`), put the country before `mana` / `lanua` (`Sapanu mana` *Japanese person*). 154 common names in `dictionary/names.csv` (not counted as dictionary words) |
+| v0.36 | Spoken Japanese, passives, obligation and guesses — decided in `docs/proposals/030` (M1ko delegated the choice; option A): sentence-final particles are dropped, passives are rewritten as active sentences (`tuka pasu piwo li.` *He was bitten by a dog*, `somena` when the agent is unknown), `masi` / `sati` / `mei` cover *must be / should / may*, `wonuto tu tote komona` *want you to come*, `lena pao` *it rains*. No new words |
 
 ---
 
