@@ -1368,7 +1368,7 @@ test('提案032: 日常の言い回し', () => {
     ["We will go but he won't.", 'misu putu iko, patu li putu no iko.'],
     ['What is the weather like?', 'weta aua pio ka?'],
     ['They all came.', 'epule lisu pasu komo.'],
-    ['I have work to do.', 'mi oto woka pote topona.'],
+    ['I have work to do.', 'mi oto soja pote topona.'],
     ['It is pretty cold.', 'li lateli pio kole.'],
     ['She is a pretty girl.', 'li pio kupe metana.'],
   ];
@@ -2157,6 +2157,56 @@ test('提案044: 命令・番号と順番・会話の決まった形', () => {
     ["お大事に。", "pilisu, ewi pekomo kute!"],
     ["冬は寒いから嫌いだ。", "pikosu pio kole, amo winapa."],
     ["私は将来、医者になりたい。", "mi wonuto pekomona toka inute tata."],
+  ];
+  rows.forEach(([text, logi]) => {
+    const r = translator.translate(text);
+    assert.strictEqual(r.logi, logi, text);
+    assert.ok(!r.notes.some((n) => /入れられなかった|未対応|辞書にない/.test(n)), text + ': ' + r.notes.join(' / '));
+  });
+});
+
+test('提案045: 事実を言う文・比べる文・並んだ動詞の主語', () => {
+  const rows = [
+    ["It is strange that he came.", "li pio sutape ta li pasu komo ta."],
+    ["Is it true that you're moving?", "li pio tulue ta tu konu mujo ta ka?"],
+    ["I heard you had an accident.", "mi pasu oo tu pasu oto akika."],
+    ["I hear the train will stop.", "mi oo tulena putu sutopo."],
+    ["Being honest is important.", "piona one pio ime."],
+    ["He is known for being kind and honest.", "somena mo li pote piona kaie e one."],
+    ["I like being alone.", "mi laiko piona aloni."],
+    ["The house is bigger than it looks.", "usa pio moli lase tanute li ajiwa."],
+    ["He is not as rich as he looks.", "li no pio seme lise tote li ajiwa."],
+    ["I want a bigger house than this.", "mi wonuto usa ta li pio moli lase tanute iliu."],
+    ["How much taller is he than you?", "li pio aua moli wawe tanute tu ka?"],
+    ["She is much better at math than her brother.", "li suti pio moli kute tanute li pulata atute masa."],
+    ["I'd rather stay home than go out.", "mi laiko suteona atute usa moli tanute tepatona."],
+    ["He drove faster than usual.", "li pasu tulao moli pasuti tanute nome taima."],
+    ["He let the children play outside and eat ice cream.", "li pasu koso mene silupa tote puleona atute utuwa, e li pasu koso mene silupa tote itona aisa kuwisa."],
+    ["I saw him run and fall.", "mi pasu sio li lano, e mi pasu sio li pao."],
+    ["She helped her mother cook dinner and set the table.", "li pasu elupo li mama tote kukona tinepa, e li pasu elupo li mama tote putepona tepa."],
+    ["He was scolded and got angry.", "somena pasu sukoto li, e li pasu pekomo ane."],
+    ["He wanted to be loved and respected.", "li pasu wonuto somena tote lopona li, e li pasu wonuto somena tote lemupona li."],
+    ["He neither smokes nor drinks.", "li no sumoko, e li no liko."],
+    ["He paid and left.", "li pasu pako, e li pasu tepato."],
+    ["We were told to wait outside.", "somena pasu juo misu sati mato atute utuwa."],
+    ["彼が結婚したのは本当ですか。", "li pio tulue ta li pasu malo ta ka?"],
+    ["彼が親切なのは本当だ。", "li pio tulue ta li pio kaie ta."],
+    ["彼が言ったことは本当だ。", "sina ta li pasu juo ta pio tulue."],
+    ["正直であることは大切だ。", "piona one pio palese."],
+    ["それは良いことだ。", "li pio kute sina."],
+    ["大きいのは高い。", "lase sina pio ile."],
+    ["あの家より大きい家を買った。", "pasu puo usa ta li pio moli lase tanute teliu usa."],
+    ["この家は見た目より大きい。", "iliu usa pio moli lase tanute ajiwa."],
+    ["彼は子供を笑わせて帰った。", "li pasu koso silupa tote lapona, e li pasu letulo."],
+    ["皿を洗わせた。", "pasu koso somena tote wasona pula."],
+    ["彼は褒められた。", "somena pasu peleso li."],
+    ["彼は助けられた。", "somena pasu elupo li."],
+    ["彼はほめられて喜んだ。", "somena pasu peleso li, e li pasu lemao."],
+    ["彼に話しかけられなかった。", "kani pasu no toko tote li."],
+    ["彼は「早く来て手伝ってほしい」と言った。", "li pasu juo ewi wonuto komona e elupona."],
+    ["子供たちが公園で遊んで笑っているのを見た。", "pasu sio mene silupa puleo atute paka e konu lapo."],
+    ["彼は私のいとこだ。", "li pio mi kusina."],
+    ["みんなが辛い物を好きなわけではない。", "no ewa laiko supipe sina."],
   ];
   rows.forEach(([text, logi]) => {
     const r = translator.translate(text);
