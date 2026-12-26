@@ -1041,6 +1041,8 @@ sumawa,noun,スマートフォン,smartphone|smart phone|phone,v0.9追加,ok,
 pasiwa,noun,パスワード,password,v0.9追加,ok,
 senasa,noun,センサー,sensor,v0.9追加,ok,
 puwoja,noun,プログラム,program,v0.9追加,ok,
+lunaja,noun,関数,function,v0.9追加,ok,M1ko の「全てお任せで」（2026-12-26）により Claude が決めた。logilang の仮の語と同じ形
+pemija,noun,真偽値,boolean|bool,v0.9追加,ok,M1ko の「全てお任せで」（2026-12-26）により Claude が決めた。logilang の仮の語と同じ形
 pupoko,verb,プログラムする,program|code,v0.9追加,ok,
 upujo,verb,アップロードする,upload,v0.9追加,ok,
 tonuko,verb,ダウンロードする,download,v0.9追加,ok,

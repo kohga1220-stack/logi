@@ -3217,7 +3217,9 @@ var LOGI_LEXICON = [
 {"w":"okui","pos":"adv","ja":["家路に"],"jaNote":"家路に","en":["homeward"]},
 {"w":"pakawi","pos":"adv","ja":["後方に"],"jaNote":"後方に","en":["backwards"]},
 {"w":"kuloti","pos":"adv","ja":["時計回りに"],"jaNote":"時計回りに","en":["clockwise"]},
-{"w":"kulesi","pos":"adv","ja":["十文字に"],"jaNote":"十文字に","en":["crosswise"]}
+{"w":"kulesi","pos":"adv","ja":["十文字に"],"jaNote":"十文字に","en":["crosswise"]},
+{"w":"lunaja","pos":"noun","ja":["関数"],"jaNote":"関数","en":["function"]},
+{"w":"pemija","pos":"noun","ja":["真偽値"],"jaNote":"真偽値","en":["boolean","bool"]}
 ];
 // 廃止した語の形（翻訳には使わない。web/pending.js が仮の語で同じ形を作らないため）
 LOGI_LEXICON.retired = [

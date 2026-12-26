@@ -10,3 +10,5 @@ download,verb,ダウンロードする,download,だうんろーどする
 password,noun,パスワード,password,ぱすわーど
 sensor,noun,センサー,sensor,せんさー
 program,noun,プログラム,,ぷろぐらむ
+function,noun,関数,,かんすう
+boolean,noun,真偽値,bool,しんぎち
