@@ -1,6 +1,6 @@
 // 辞書の語と、よく使う文型を機械で掛け合わせて訳し、語や印（pasu・no・ka など）が落ちた文を数える。
-// 使い方: node tools/grid_check.js [words-en|words-ja|verbs-en|verbs-ja|patterns-en|patterns-ja|adj-en|adj-ja|adjunct-en|adjunct-ja|clause-en|clause-ja|rel-en|rel-ja|voice-en|voice-ja|benefit-ja] [表示する件数]
-//   引数なしなら17個全部を数だけ出す。型ごとに、落ちた文の例を件数ぶん出せる。
+// 使い方: node tools/grid_check.js [words-en|words-ja|verbs-en|verbs-ja|patterns-en|patterns-ja|adj-en|adj-ja|adjunct-en|adjunct-ja|clause-en|clause-ja|rel-en|rel-ja|voice-en|voice-ja|benefit-ja|ask-en|ask-ja|whose-en|whose-ja|wh-en|wh-ja|polite-en|polite-ja] [表示する件数]
+//   引数なしなら25個全部を数だけ出す。型ごとに、落ちた文の例を件数ぶん出せる。
 // 数えているのは「あるはずの語が訳に出ない文」「注意の出た文」で、意味の正しさではない。
 // 活用を機械で作るので、存在しない形（太る → 太た など）も少し混ざる。
 'use strict';
@@ -161,7 +161,7 @@ function subjectsOk(logi, vw, w) {
 // 関係節 × 主節の役割（docs/proposals/039）
 function relJa() {
   const RJ=[['トムが買った','本','puo','Tomu'],['トムが昨日買った','本','puo','Tomu'],['トムが読んでいる','本','loto','Tomu'],['トムが読みたい','本','loto|lotona','Tomu'],['トムがくれた','本','eno|kipo','Tomu'],['トムに借りた','本','popo','Tomu'],['机の上にある','本','alo','tesuka'],['トムが書いた','本','kako','Tomu'],['とても古い','本','ole',''],['読んだことがない','本','loto',''],['トムが好きな','本','laiko|suke','Tomu'],['母にもらった','本','leso','mama'],['トムが読まなかった','本','loto','Tomu'],['妹が探していた','本','satuso','sula'],['この店で売っている','本','selo','sopa']];
-  const MJ=[['{}は高い。','ile'],['{}は面白かった。','inime'],['{}を読んだ。','loto'],['{}を友達にあげた。','kipo'],['{}が好きだ。','suke|laiko'],['{}がない。','alo|oto'],['{}を探している。','satuso'],['{}について話した。','toko|taluka'],['これは{}だ。','iliu'],['これが{}です。','iliu'],['{}はどこですか。','wela'],['メアリーは{}を読んだ。','Meali'],['メアリーが{}を持っている。','Meali'],['{}を読みたい。','lotona'],['{}を読んでください。','loto'],['{}を読んだので、眠くなった。','pikosu'],['メアリーは{}を読んで、泣いた。','kulaio']];
+  const MJ=[['{}は高い。','ile'],['{}は面白かった。','inime'],['{}を読んだ。','loto'],['{}を友達にあげた。','kipo'],['{}が好きだ。','suke'],['{}がない。','alo|oto'],['{}を探している。','satuso'],['{}について話した。','toko'],['これは{}だ。','iliu'],['これが{}です。','iliu'],['{}はどこですか。','wela'],['メアリーは{}を読んだ。','Meali'],['メアリーが{}を持っている。','Meali'],['{}を読みたい。','lotona'],['{}を読んでください。','loto'],['{}を読んだので、眠くなった。','pikosu'],['メアリーは{}を読んで、泣いた。','kulaio']];
   const l = [];
   for (const [rc, h, v, s] of RJ) for (const [m, w] of MJ) l.push([rc, m.replace('{}', rc + h), v + (s ? ' ' + s : '') + ' ' + w, 'pupa']);
   return l;
@@ -210,8 +210,78 @@ function benefitJa() {
   for (const [a, v, n] of give) for (const [b, m] of GT) l.push(['くれる ' + b, a + b, v + ' ' + m, n]);
   return l;
 }
+// 疑問文・比べる文（docs/proposals/040）
+function askCompare(lang) {
+  const out = [];
+  const go = (k, f, need) => { if (/^J/.test(k) === (lang === 'ja')) { const w = need.split(' ').filter(Boolean); out.push([k, f, w.slice(1).join(' '), w[0]]); } };
+  // 疑問詞 × 述語の形
+  const WH=[['誰が','kua'],['いつ','wena'],['どこで','wela'],['なぜ','waia'],['どうして','waia'],['どうやって','aua'],['何を','wata'],['誰と','kua'],['誰に','kua'],['何時に','wata ula'],['どの本を','pupa']];
+  const VB={};['読んだ:loto pasu','読んでいる:loto konu','読む:loto','読みたい:lotona wonuto','読める:loto kani','読むべき:loto sati','読むつもり:lotona pulao','読まなかった:loto pasu no','読んだことがある:loto pinu'].forEach(x=>{x=x.split(':');VB[x[0]]=x[1]});
+  const EN=[['の？',''],['のですか。','']];
+  for(const [w,l] of WH)for(const v in VB){if(/いくつ|どのくらい/.test(w)&&/なかった|こと/.test(v))continue;const s=/が$/.test(w)?'':'彼は';const o=/を$/.test(w)?'':(/いくつ/.test(w)?'本を':'本を');for(const [e] of EN){let vv=v;if(/べき|つもり/.test(v))vv=v+'な';go('J '+w,s+w+(o)+vv+e,l+' '+VB[v]+(o?' pupa':'')+(s?' li':'')+' ka')}}
+  const WE=[['Who','kua'],['When','wena'],['Where','wela'],['Why','waia'],['How','aua'],['What','wata'],['Which book','pupa'],['What time','wata ula'],['How often','aua opi'],['How long','aua'],['How many books','pupa'],['Whose book','kua pupa'],['What kind of book','pupa'],['Who with','kua']];
+  const VE=[['did he read','loto pasu'],['is he reading','loto konu'],['does he read','loto'],['does he want to read','lotona wonuto'],['can he read','loto kani'],['should he read','loto sati'],['is he going to read','loto putu'],["didn't he read",'loto pasu no'],['has he read','loto pinu'],['will he read','loto putu'],['was he reading','loto pasu konu'],['do you think he read','loto omo'],['did you say he read','loto juo'],['does he have to read','loto masi']];
+  for(const [w,l] of WE)for(const [v,m] of VE){const ob=/^(What|Which book|How many books|Whose book|What kind of book)$/.test(w)?'':' the book';let f,ne=l+' '+m+' ka'+(ob?' pupa':'')+' li';if(w==='Who'&&/^did/.test(v)&&v==='did he read')continue;if(w==='Who')f='Who '+({'did he read':'read','is he reading':'is reading','does he read':'reads','does he want to read':'wants to read','can he read':'can read','should he read':'should read','is he going to read':'is going to read',"didn't he read":"didn't read",'has he read':'has read','will he read':'will read','was he reading':'was reading','do you think he read':'do you think read','did you say he read':'did you say read','does he have to read':'has to read'}[v])+' the book?',ne=ne.replace(/ li$/,'');else if(w==='Who with')f='Who '+v+' the book with?';else f=w+' '+v+ob+'?';go('E '+w,f,ne)}
+  // 比べる文
+  const AJ=[['背が高い','wawe'],['若い','jowe'],['忙しい','wuje'],['有名な','pamuse'],['親切な','kaie']];
+  const nd=a=>/な$/.test(a)?a.slice(0,-1)+'だ':a, ndn=a=>/な$/.test(a)?a.slice(0,-1)+'ではない':a.slice(0,-1)+'くない';
+  const CP=[['トムはメアリーより{}。','moli tanute Tomu Meali',nd],['トムのほうがメアリーより{}。','moli tanute Tomu Meali',nd],['メアリーよりトムのほうが{}。','moli tanute Tomu Meali',nd],['トムはメアリーと同じくらい{}。','seme Tomu Meali',nd],['トムはメアリーほど{}。','seme no Tomu Meali',ndn],['トムはクラスで一番{}。','mosi Tomu kulasa',nd],['トムは三人の中で一番{}。','mosi Tomu te',nd],['トムはメアリーよりずっと{}。','moli tanute suti Tomu Meali',nd],['トムは誰よりも{}。','moli tanute Tomu',nd],['トムとメアリーでは、どちらが{}ですか。','wata|kua Tomu Meali ka',a=>a.replace(/な$/,'')],['トムは前より{}。','moli tanute Tomu pasa',nd],['トムは私が思ったより{}。','moli tanute Tomu omo',nd],['トムはメアリーより二歳{}。','to',a=>a]];
+  for(const [a,w] of AJ)for(const [f,m,g] of CP){if(/二歳/.test(f))continue;go('J比 '+f,f.replace('{}',g(a)),w+' '+m)}
+  const AE=[['tall','wawe','taller','tallest'],['young','jowe','younger','youngest'],['busy','wuje','busier','busiest'],['famous','pamuse','more famous','most famous'],['kind','kaie','kinder','kindest']];
+  const CE=[['Tom is @r than Mary.','moli tanute Meali'],['Tom is as @ as Mary.','seme Meali'],['Tom is not as @ as Mary.','no seme Meali'],['Tom is the @s in the class.','mosi kulasa'],['Tom is the @s of the three.','mosi te'],['Tom is much @r than Mary.','moli tanute Meali'],['Tom is a little @r than Mary.','moli tanute Meali sumoli'],['Tom is @r than anyone else.','moli tanute'],['Which is @r, Tom or Mary?','moli Meali ka'],['Who is @r, Tom or Mary?','moli Meali ka'],['Tom is @r than before.','moli tanute pasa'],['Tom is @r than I thought.','moli tanute omo'],['Tom is the @s boy I know.','mosi poa mo'],['Tom is @r than my brother.','moli tanute pulata'],['Tom is getting @r.','moli pekomo'],['Is Tom @r than Mary?','moli tanute Meali ka'],['Tom looks @r than Mary.','moli tanute Meali simo'],['Tom is twice as @ as Mary.','seme Meali to'],['Tom is less @ than Mary.','Meali'],['Mary is @r than she was.','moli tanute Meali']];
+  for(const a of AE)for(const [f,m] of CE)go('E比 '+f,f.replace('@r',a[2]).replace('@s',a[3]).replace('@',a[0]),a[1]+' '+m+(/^Mary/.test(f)?'':' Tomu'));
+  return out;
+}
+// 目が青い猫・a man whose sister is a singer（docs/proposals/040）
+function partOf(lang) {
+  const out = [];
+  const go = (k, f, need) => { if (/^[ -~]+$/.test(k) === (lang === 'en')) { const w = need.split(' ').filter(Boolean); out.push([k, f, w.slice(1).join(' ') + ' ta', w[0]]); } };
+  const P=[['目が青い猫','aia pulue kata'],['髪が長い女の人','upa lote woma'],['屋根が赤い家','luka lete usa'],['庭が広い家','kaloma wite usa'],['値段が高い車','pelika ile kala'],['声が大きい人','pisa lase mana'],['足が長い鳥','lote'],['色がきれいな花','pulaua'],['性格が明るい子','silupa'],['耳が小さい犬','sumole tuka'],['名前が短い町','tona'],['味が濃いスープ','suma'],['窓が大きい部屋','winuta lase luma'],['葉が赤い木','lete tulia'],['妹が歌手の男','sula sinela mata'],['父が医者の友達','pama toka pulena'],['人口が多い町','tona'],['手が冷たい人','kole mana'],['毛が白い犬','tuka'],['ドアが青い店','tola pulue sopa']];
+  const M=['{}がいる。','{}は有名だ。','私は{}を見た。','{}が好きだ。','これは{}だ。','私は{}を知っている。','私は昨日、{}を見つけた。','{}について話した。','トムは{}を探している。','{}はどこですか。'];
+  const MW=['alo','pamuse','sio','suke','iliu','mo','pasu','toko','satuso Tomu','wela'];
+  for(const [p,w] of P)M.forEach((m,k)=>{if(k===0&&/家|車|町|スープ|部屋|木|店|花/.test(p))m=m.replace('いる','ある');go(p,m.replace('{}',p),w+' '+MW[k])});
+  const E=[['a dog whose name is Taro','nema tuka'],['the house whose roof is red','luka lete usa'],['the man whose sister is a singer','sula sinela mata'],['a friend whose father is a doctor','pama toka pulena'],['the woman whose hair is long','upa lote woma'],['the girl whose name is Mary','metana nema Meali']];
+  const ME=['I saw {}.','This is {}.','{} is famous.','Do you know {}?','Tom is looking for {}.','I talked about {}.','I like {}.'],MEW=['sio','iliu','pamuse','mo ka','satuso Tomu','toko','laiko'];
+  for(const [p,w] of E)ME.forEach((m,k)=>{let x=m.replace('{}',p);x=x[0].toUpperCase()+x.slice(1);go(p,x,w+' '+MEW[k])});
+  return out;
+}
+// 間接疑問 × 主節（docs/proposals/040）
+function whInside(lang) {
+  const out = [];
+  const go = (k, f, need) => { if (/^[ -~]+$/.test(f) === (lang === 'en')) { const w = need.split(' ').filter(Boolean); out.push([k, f, w.slice(1).join(' '), w[0]]); } };
+  const Q=[['彼が何を買ったか','li puo wata'],['彼がいつ来るか','li komo wena'],['彼がどこに住んでいるか','li lipo wela'],['誰が来るか','kua komo'],['彼女が来るかどうか','li komo'],['彼がなぜ怒ったか','li waia ane'],['彼が何歳か','li ila wata'],['どの本が一番面白いか','wata pupa mosi inime'],['彼が学生かどうか','li sutua'],['駅がどこにあるか','sutea wela alo'],['これがいくらか','iliu'],['どうやって使うか','aua juso'],['それが本当かどうか','li'],['彼がどんな人か','li mana wata'],['何を食べたいか','itona wonuto wata']];
+  const M=[['{}知っている。','mo'],['{}知らない。','no mo'],['{}分からない。','no weko'],['{}教えてください。','tituso'],['{}知っていますか。','mo'],['{}聞いた。','asuko pasu'],['私は{}知りたい。','mi wonuto mona'],['{}忘れた。','poko pasu'],['{}まだ分からない。','jeti no weko'],['{}考えている。','kanao'],['トムは{}知っている。','Tomu mo'],['{}覚えていますか。','upo'],['{}調べた。','okuso pasu'],['トムは私に{}聞いた。','Tomu asuko mi'],['{}誰も知らない。','awa no mo'],['{}は秘密だ。','sekala'],['{}彼に聞いてみて。','asuko']];
+  for(const [q,w] of Q)for(const [m,x] of M)go(m,m.replace('{}',q),w+' '+x+' ka');
+  const E=[['what he bought','li puo wata'],['when he will come','li komo wena'],['where he lives','li lipo wela'],['who is coming','kua komo'],['if she will come','li komo'],['whether he is a student','li sutua'],['why he got angry','li waia ane'],['how old he is','li ila wata'],['which book is the best','wata pupa mosi kute'],['where the station is','sutea wela'],['how many people came','mana aua mene komo'],['how much it is','aua mene'],['how to use it','aua juso'],['what to do','sati wata topo'],['who he met','li kua mito'],['what kind of person he is','li mana wata sola'],['what he wants to eat','li itona wonuto wata'],['how he did it','li aua topo'],['whose bag it is','kua teka'],['how long it takes','aua']];
+  const ME=[['I know {}.','mi mo'],["I don't know {}.",'mi no mo'],['Do you know {}?','tu mo'],['Tell me {}.','juo mi'],['He asked me {}.','li asuko'],['I want to know {}.','mona wonuto'],['I forgot {}.','poko'],['Nobody knows {}.','awa no mo'],['Tom wonders {}.','Tomu omo'],['Please show me {}.','mowo'],['I have no idea {}.','no'],["I'm not sure {}.",'no'],['Do you remember {}?','upo'],['Can you tell me {}?','tu kani juo'],['I wonder {}.','mi omo'],['It depends on {}.','']];
+  for(const [q,w] of E)for(const [m,x] of ME)go(m,m.replace('{}',q),w+' '+x+' ka');
+  return out;
+}
+// 敬語・だけ・さえ・than + 節（docs/proposals/041）
+function politeFocus(lang) {
+  const out = [];
+  const go = (k, f, need) => { if (/^[ -~]+$/.test(f) === (lang === 'en')) { const w = need.split(' ').filter(Boolean); out.push([k, f, w.slice(1).join(' '), w[0] || "pilisu"]); } };
+  // 取り立て × 格
+  const F=[['も','olusi'],['だけ','onuli'],['しか','onuli'],['さえ','olusi'],['ばかり','onuli'],['まで','olusi']].slice(0,5);
+  const S=[['トムF来た。','Tomu komo'],['トムはパンF食べた。','Tomu pana ito'],['トムはメアリーにF会った。','Tomu Meali mito'],['トムは東京にF行った。','Tomu Tokio iko'],['トムは家でF勉強する。','Tomu usa sutuko'],['トムは日曜日にF働く。','Tomu sunuta woko'],['トムはメアリーとF話す。','Tomu Meali toko'],['トムF英語を話せる。','Tomu emula kani'],['この店F開いている。','sopa'],['トムは水F飲む。','Tomu liko jeta']];
+  for(const [f,w] of F)for(const [s,x] of S){let t=s.replace('F',f);if(f==='しか')t=t.replace(/た。$/,'なかった。').replace('会っなかった','会わなかった').replace('行っなかった','行かなかった').replace('食べた','食べなかった').replace('来た','来なかった').replace('勉強する','勉強しない').replace('働く','働かない').replace('話す','話さない').replace('話せる','話せない').replace('開いている','開いていない').replace('飲む','飲まない');if(/ばかり/.test(f)&&/^トムF|店F/.test(s))continue;go(f,t,w+' '+x)}
+  // 敬語
+  const K=[['いらっしゃる','alo'],['いらっしゃいます','alo'],['召し上がります','ito'],['召し上がりましたか','ito pasu ka'],['ご覧になりました','sio pasu'],['おっしゃいました','juo pasu'],['なさいます','woko'],['お帰りになりました','letulo pasu'],['お待ちになっています','mato'],['ご存じです','mo'],['お読みになりますか','loto ka'],['お使いになりました','juso pasu'],['お決めになりました','poso pasu'],['お話しになります','toko'],['くださいました','kipo pasu']];
+  for(const [k,w] of K){go('敬語','先生は'+(/召し/.test(k)?'昼食を':/ご覧/.test(k)?'映画を':/読み/.test(k)?'本を':/使い/.test(k)?'電話を':/なさいます/.test(k)?'仕事を':/くださ/.test(k)?'本を':/決め/.test(k)?'日を':'')+k+'。',w+' titusa')}
+  const K2=[['お持ちします','oto'],['ご案内します','kueja'],['お手伝いします','elupo'],['お送りします','seno'],['お電話します','pono'],['お待ちしています','mato'],['いただきます','ito'],['参ります','iko'],['拝見しました','sio'],['伺います','iko'],['存じません','mo no'],['申します','juo'],['お借りします','popolo'],['お伝えします','koneko']];
+  for(const [k,w] of K2)go('謙譲','私が'+k+'。',w);
+  const RQ=[['お待ちください。','mato'],['お座りください。','sito'],['ご覧ください。','sio'],['お入りください。','enato'],['お名前を教えていただけますか。','nema juo'],['少々お待ちください。','mato'],['こちらにお書きください。','kako'],['ご注意ください。','puajo'],['お気をつけください。',''],['お電話ください。','pono'],['ご連絡ください。',''],['お早めにお申し込みください。',''],['お飲み物は何になさいますか。','wata'],['ご注文はお決まりですか。','oleja'],['何名様ですか。','mana'],['かしこまりました。','weko'],['お会計をお願いします。',''],['こちらでよろしいですか。','ili kute'],['袋はご利用ですか。','juso saja'],['ポイントカードはお持ちですか。','oto']];
+  for(const [k,w] of RQ)go('接客 '+k,k,w);
+  // than + 節
+  const A=[['taller','wawe'],['older','ole'],['more interesting','inime'],['better','kute'],['harder','']];
+  const TC=[['than he looks',''],['than I expected',''],['than I thought','omo'],['than it was before',''],['than he used to be','pasa'],['than she is','li'],['than my brother is','pulata'],['than it looks',''],['than you think','omo'],['than I am','mi'],['than ever','']];
+  for(const [a,w] of A)for(const [t,x] of TC)go('than '+t,'It is '+a+' '+t+'.',w+' moli tanute '+x);
+  const EF=[['Only Tom came.','onuli Tomu komo'],['Even Tom came.','Tomu komo'],['Tom also came.','olusi Tomu komo'],['Tom came, too.','olusi Tomu komo'],['Tom only ate bread.','onuli Tomu ito pana'],['Tom ate only bread.','onuli Tomu ito pana'],['Even a child can do it.','silupa kani topo'],['Tom never eats anything but bread.','Tomu pana'],['Both Tom and Mary came.','pope Tomu Meali'],['Neither Tom nor Mary came.','Tomu Meali'],['Either Tom or Mary will come.','Tomu Meali o putu'],['Not only Tom but also Mary came.','Tomu Meali olusi'],['Tom came alone.','Tomu aloni'],['None of them came.','lisu no'],['Some of them came.','lisu some'],['Most of them came.','lisu'],['All of them came.','lisu'],['Each of them has a book.','lisu pupa'],['One of them came.','lisu pa'],['Many of them came.','lisu mene'],['A few people came.','mana'],['Hardly anyone came.','komo'],['Almost everyone came.','ewa komo'],['Nobody but Tom came.','Tomu komo'],['Everyone except Tom came.','Tomu ewa'],['Tom does not eat meat, either.','Tomu no olusi'],['Tom himself said so.','Tomu juo'],['The other boys came.','otese poa'],['Another boy came.','otese poa']];
+  for(const [f,w] of EF)go('E焦点 '+f,f,w);
+  return out;
+}
 const ALL = { 'words-en': () => wordList('en'), 'words-ja': () => wordList('ja'), 'verbs-en': verbsEn, 'verbs-ja': verbsJa, 'patterns-en': () => PE, 'patterns-ja': () => PJ, 'adj-en': () => adjList('en'), 'adj-ja': () => adjList('ja'),
-  'adjunct-en': adjunctEn, 'adjunct-ja': adjunctJa, 'clause-en': clauseEn, 'clause-ja': clauseJa, 'rel-en': relEn, 'rel-ja': relJa, 'voice-en': voiceEn, 'voice-ja': voiceJa, 'benefit-ja': benefitJa };
+  'adjunct-en': adjunctEn, 'adjunct-ja': adjunctJa, 'clause-en': clauseEn, 'clause-ja': clauseJa, 'rel-en': relEn, 'rel-ja': relJa, 'voice-en': voiceEn, 'voice-ja': voiceJa, 'benefit-ja': benefitJa, 'ask-en': () => askCompare('en'), 'ask-ja': () => askCompare('ja'), 'whose-en': () => partOf('en'), 'whose-ja': () => partOf('ja'), 'wh-en': () => whInside('en'), 'wh-ja': () => whInside('ja'), 'polite-en': () => politeFocus('en'), 'polite-ja': () => politeFocus('ja') };
 const pick = process.argv[2];
 if (pick && !ALL[pick]) { console.error('使い方: node tools/grid_check.js [' + Object.keys(ALL).join('|') + '] [件数]'); process.exit(1); }
 (pick ? [pick] : Object.keys(ALL)).forEach(k => run(k, ALL[k](), pick ? parseInt(process.argv[3] || '3', 10) : 0));

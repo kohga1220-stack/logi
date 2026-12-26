@@ -596,6 +596,19 @@ SVO + 前置詞句で代替。
 - **行かされた・食べさせられた** = させた人を主語にした `koso`（いなければ `somena`）: `somena pasu koso mi tote sinona soma.`。
 - **〜なさいと言う** = 間接命令（`sati`）: `titusa pasu juo misu sati moli loto pupa.`。
 
+### 持ち主のかかる節と、文の中の疑問（v0.46 確定、提案040）
+- **目が青い猫・a cat whose eyes are blue** = `kata ta li aia pio pulue`。`ta` のあとの `li` が、かかる名詞を受ける。場所と時は `atute ta`: `pupaka ta mana pio mene atute ta`（人が多い所）。
+- **友達が多い人** = `mana ta li oto mene pulena`。
+- **雨の日は、…する** = `… atute lena teia`。
+- **What do you think he read?** = `tu omo li pasu loto wata ka?`。疑問の語は節の中に置き、`ka` は文の最後に1つだけ置く。
+- **〜かは秘密だ・It depends on what …** = 節 + `ka` を、そのまま主語や前置詞の目的語にする: `li pasu puo wata ka pio sekala.`、`li tepepo onute li pasu puo wata ka.`。
+- **half as big as X** = `alema seme lase tote X`、**X の二倍 V する** = `V to taima seme tote X`、**〜することが多い** = `opi`。
+
+### 敬語と、だけ・さえ（v0.46 確定、提案041）
+- **お待ちになる・お持ちします・お持ちですか** = ふつうの動詞と同じに訳す: `titusa konu mato.`（先生はお待ちになっています）。丁寧さは、文の形に出さない。
+- **X だけが V・Only X V** = `X onuli V`: `Tomu onuli pasu komo.`。
+- **さえ・even** = `olusi`: `silupa kani olusi topo li.`（子供でさえできる）。
+
 ### 仮定法
 接続詞 ipu（もし）+ 仮定マーカー wutu
 - ipu mi wutu pio pata, mi wutu pulaio.（もし鳥なら、飛ぶのに）
@@ -850,5 +863,6 @@ v0.5 で po を **tulimo**（英 dream の音訳: d→t, r→l, 子音連続を 
 | v0.43 | 〜ないと思う（否定の引用）、私は誰も〜ない の語順、〜たら + 過去、受け手のある関係節、〜しようと思う・〜しようとする、一日中 を決めた（提案037、§7）。文法の語も辞書の語も増やしていない。`tools/grid_check.js` に形容詞の点検を足した |
 | v0.44 | X は Y が 〜するまで・ので の主語、物を引き継がない、A か B、A ではなく B、〜か知りたい、N のように、二日に一回 を決めた（提案038、§7）。文法の語は増やしていない |
 | v0.45 | 名詞の述語に付く時・場所・期間、〜たため・〜限り・〜たびに、〜と聞く、〜たいもの、彼は父が医者だ、〜なさいと言う、受け身や使役に続く たい・つもり を決めた（提案039、§7）。文法の語は増やしていない。`tools/grid_check.js` に、節のつなぎ・時や場所・関係節・受け身と使役・授受の点検を足した |
+| v0.46 | 持ち主のかかる節（目が青い猫・whose）、文の中の疑問（What do you think …・〜かは秘密だ）、雨の日は + 動詞、倍と半分の比べ方 を決めた（提案040、§7）。敬語をふつうの動詞に直して訳し、X だけが・さえ の置き方を決めた（提案041、§7）。文法の語は増やしていない。`tools/grid_check.js` に8つの点検を足した |
 | v0.4 | 疑問詞はその場置き、法副詞は副詞の位置（マーカーの前）と §7 に追記 |
 | v0.4 | 同義語33語を deprecated にし（status / replaced_by 列を追加）、正本の選び方を §10.6 に記載 |
