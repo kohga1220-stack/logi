@@ -423,7 +423,7 @@
 - **108** `mi tanako tu.`  
   mi=私(pronoun) tanako=感謝する(verb) tu=あなた(pronoun)
 - **109** `kute ipa.`  
-  kute=良い(adj) ipa=夕方(noun)
+  kute=良い(adj) ipa=夕方/夕暮れ(noun)
 - **110** `tu pio miwe ka?`  
   tu=あなた(pronoun) pio=です(verb) miwe=元気な(adj) ka=疑問(marker)
 - **111** `mi pio miwe.`  
@@ -491,7 +491,7 @@
 - **142** `mi pasu wonuto ikona.`  
   mi=私(pronoun) pasu=過去(marker) wonuto=欲する(verb) ikona=行く(verb)+na(動名詞)
 - **143** `li pasu sutato itona.`  
-  li=彼/彼女/それ(pronoun) pasu=過去(marker) sutato=始まる(verb) itona=食べる(verb)+na(動名詞)
+  li=彼/彼女/それ(pronoun) pasu=過去(marker) sutato=始まる/始める(verb) itona=食べる(verb)+na(動名詞)
 - **144** `mi pasu pino lotona pupa.`  
   mi=私(pronoun) pasu=過去(marker) pino=終わる(verb) lotona=読む(verb)+na(動名詞) pupa=本(noun)
 - **145** `li pasu konupo likona jeta.`  

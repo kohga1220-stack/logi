@@ -88,7 +88,7 @@
 | lunusa | 昼食 | lunch |  | ok |
 | olana | オレンジ | orange | 同じ英語の語: olae | ok |
 | polapa | 豚肉 | pork |  | ok |
-| potata | じゃがいも | potato |  | ok |
+| potata | じゃがいも/ジャガイモ | potato |  | ok |
 | sanupa | サンドイッチ | sandwich |  | ok |
 | suma | スープ | soup | 語幹が同じ: sumo | ok |
 | tomata | トマト | tomato |  | ok |
@@ -165,7 +165,7 @@
 | pomuta | 港 | port |  | ok |
 | selina | 天井 | ceiling |  | ok |
 | sukita | 技術 | skill |  | ok |
-| tutasa | ごみ | trash |  | ok |
+| tutasa | ごみ/ゴミ | trash |  | ok |
 | kalupa | カート | cart |  | ok |
 | sama | 影 | shadow |  | ok |
 | kutopa | 押し入れ | closet |  | ok |
@@ -315,7 +315,7 @@
 | puimo | 建てる | build |  | ok |
 | alimo | 到着する | arrive |  | ok |
 | mujo | 動く | move |  | ok |
-| letulo | 戻る | return |  | ok |
+| letulo | 戻る/帰る | return |  | ok |
 | sipo | 輝く | shine | 語幹が同じ: sipa, sipe | ok |
 | konupo | 続ける | continue |  | ok |
 | esako | 逃げる | escape |  | ok |
@@ -352,7 +352,7 @@
 | putepo | 準備する | prepare |  | ok |
 | atuno | 助言する | advise |  | ok |
 | ano | 加える | add | 語幹が同じ: ana, ane | ok |
-| kulupo | 横切る | cross |  | ok |
+| kulupo | 横切る/渡る | cross |  | ok |
 | maluko | 印をつける | mark | 語幹が同じ: maluka | ok |
 | soluko | 解決する | solve |  | ok |
 | leto | 上げる | raise | 語幹が同じ: leta, lete, leti | ok |
@@ -754,7 +754,7 @@
 | jita | 蓋 | lid |  | ok |
 | putuja | 布団 | futon |  | ok |
 | peneka | 塀 | fence |  | ok |
-| lepaka | 返事 | reply |  | ok |
+| lepaka | 返事/返信 | reply |  | ok |
 | punoka | 放送 | broadcast |  | ok |
 | nuta | 仏 | buddha |  | ok |
 | setika | 棒 | stick |  | ok |
@@ -776,7 +776,7 @@
 | pujaja | 毛布 | blanket |  | ok |
 | patema | 模様 | pattern |  | ok |
 | kunita | 八百屋 | greengrocer |  | ok |
-| mela | 郵便 | mail |  | ok |
+| mela | 郵便/メール | mail |  | ok |
 | pineta | 指 | finger |  | ok |
 | tulima | 夢 | dream | 語幹が同じ: tulimo | ok |
 | ejana | 用事 | errand |  | ok |
@@ -952,7 +952,7 @@
 | liwo | 届く | reach | 語幹が同じ: liwa | ok |
 | lepelo | 直す | repair |  | ok |
 | leketo | 直る | recover |  | ok |
-| pumo | 流す | pour | 語幹が同じ: puma | ok |
+| pumo | 流す/注ぐ | pour | 語幹が同じ: puma | ok |
 | kaso | 眺める | gaze | 語幹が同じ: kasa, kase | ok |
 | puwo | 流れる | flow | 語幹が同じ: puwa | ok |
 | kuo | 並ぶ | queue | 語幹が同じ: kue | ok |
