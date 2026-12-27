@@ -203,6 +203,7 @@ logi/
 | v0.59 | Nested quotes and multiples — decided in `docs/proposals/054` (M1ko delegated the choice), no new headwords: *Tom said he thought Mary would come* keeps both verbs from Japanese too (`Tomu pasu juo li pasu omo Meali komo`), *twice the size of* and *10% off* work in Japanese, and *Boiled eggs are good* is no longer read as a command |
 | v0.60 | Thanks, congratulations and *often* — decided in `docs/proposals/055` (M1ko delegated the choice), no new headwords: Japanese *N wo arigatou* / *N omedetou* keep their reason (`mi tanako tu pote tela`, `mi selepo tu pote malona`), and *yoku* before *drink, watch, read…* now means *often* (`opi`) instead of *well* (`poni`) |
 | v0.61 | Prices and paired relatives — decided in `docs/proposals/056` (M1ko delegated the choice), no new headwords: Japanese *takai* about goods is *expensive* (`ekepe`), not *tall* (`ile`), and *the book he wrote is more interesting than the book I wrote* keeps the right subject from Japanese |
+| v0.62 | Counted lists — decided in `docs/proposals/057` (M1ko delegated the choice), no new headwords: *two cars and one motorcycle* and *two coffees and one tea, please* work from Japanese (`to kala e pa jotola`), and *2-hon no pen* is *two pens*, not *two book pens* |
 
 ---
 
