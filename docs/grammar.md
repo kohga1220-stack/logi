@@ -285,7 +285,7 @@ misu iko tote ili!        （ここへ行きましょう）
 - **半分**: `alema`（半分）を、名詞の前に置く。`mi ito alema apa.`（リンゴを半分食べる。I ate half of the apple.）。英語の of は訳さない。
 - **分数**: 分子 + `semuna` + 分母。名詞の前に置く。`pa semuna te`（3分の1。one third）、`to semuna te apa`（リンゴの3分の2。two thirds of the apple）。`semuna` は順序数（名詞のあとに置く。`usa semuna te` = 3番目の家）と同じ語だが、分数は数が先なので区別できる。
 - **割合**: 数 + `pepuka`（パーセント）。`to pulu pepuka`（20パーセント。20%）。日本語の「%」「パーセント」、英語の percent・% を同じ形にする。
-- 小数（0.5）、計算の言い方、「倍額」「倍増」などの慣用は含めない。
+- 小数と計算の言い方は v0.55 で決めた（下の節）。「倍額」「倍増」などの慣用は含めない。
 
 ### 回数・期間・大きい数（v0.34 確定、提案028）
 新しい語は造らない。
@@ -294,8 +294,17 @@ misu iko tote ili!        （ここへ行きましょう）
 - **期間**: 数 + 単位を、前置詞なしで文の最後に置く。`mi pasu mato te ula.`（3時間待った。I waited for three hours.）。`pote` は付けない。
 - **〜前・〜後**: 期間 + `pipolu` / `aputi`。`te ila pipolu`（3年前）、`te teia aputi`（3日後）。`pipolu`・`aputi`・`utilu` のあとには、節だけでなく名詞も置ける（`pipolu tinepa` = 夕食の前に）。
 - **時刻の続き**: 何時 `wata ula`、7時半 `ula se alema`、何日（日付）`wata teia`、3日に `onute teia te`。
-- **1万以上**: 「千がいくつ」で数える。5万 = `pe pulu mipulu`、12,050 = `pa pulu to mipulu ni kupulu pe pulu`。999,999 まで。
+- **1万以上**: 「千がいくつ」で数える。5万 = `pe pulu mipulu`、12,050 = `pa pulu to mipulu ni kupulu pe pulu`。100万以上は「百万がいくつ」（v0.55、下の節）。
 - 朝・午後・夜・季節・週末 + に は `inute`（`inute mola`）。昨日・今日・明日 は前置詞なしで文の最後（`li pasu pio kole jesutea.` = 昨日は寒かった）。
+
+### 100万以上の数・小数・名詞のない数・計算（v0.55 確定、提案050）
+新しい語は造らない。
+- **100万以上**: `mimia`（百万）がいくつあるかで数える。`mimia` は、前にある数の全部にかかる。350万 = `te mimia pe kupulu mipulu`、1億2千万 = `pa kupulu to pulu mimia`、10億 = `pa mipulu mimia`、1兆 = `pa mimia mimia`。999兆まで。
+- **小数**: `pina`（点）のあとに、数字を1つずつ読む。3.14 = `te pina pa ku`、0.5 = `ni pina pe`、12.05 = `pa pulu to pina ni pe`。
+- **名詞のない数**: 数だけで名詞の代わりになる。`anusa pio pe.`（答えは5だ）、`mi pasu puo te.`（3つ買った。I bought three）。人の年齢は、これまでどおり `oto` + 数 + `ila`（She is 20 = `li oto to pulu ila.`）。
+- **気温・体温の度** = `tekila`: `temupa pio te pulu tekila.`（気温は30度だ）。回数の 度 は `taima` のまま。
+- **計算**: 足す `ano` … `tote`、引く `talo` … `pulomute`、かける `mululo` … `atute`、割る `suposo` … `atute`。`wenute ano te tote to, pio pe.`（2に3を足すと5だ）。**2対0** = `to tote ni`。
+- **数百人・何千冊も・tens of thousands of** = `mene`。
 
 ### 暦と時刻（v0.17 確定、提案008）
 「単位の語 + 数」は暦の番号・時刻、「数 + 単位の語」は数量（期間）。大きい単位から小さい単位の順に並べる。
@@ -929,6 +938,7 @@ v0.5 で po を **tulimo**（英 dream の音訳: d→t, r→l, 子音連続を 
 | v0.52 | 〜として（`kasolu`）、めったに〜ない（`laleti`）、もうない、〜するところだった、tried not to、look as if などの日常の言い方を決めた（提案047、§7）。文法の語は増やしていない。日常語50語を追加し、23語に日本語を併記した |
 | v0.53 | 呼び名（`kolo` X `kasolu` Y）、否定の動名詞（`no` + 動名詞）、〜ないことにする、私たちはみんな（`epule misu`）、〜ないわけではない を決めた（提案048、§7）。意味が逆になる・数が変わる誤りを直し、慣用句と、否定・数の抜けを注意で知らせる。文法の語も見出し語も増やしていない |
 | v0.54 | 引用の中の命令・禁止・許可（`sati`・`masi no`・`kani`）を決め、〜する必要はない を `kani no` から `no nijo` + 動名詞に変えた（提案049、§7）。文法の語も見出し語も増やしていない |
+| v0.55 | 100万以上の数（`mimia` がいくつ）、小数（`pina` のあとに1けたずつ）、名詞のない数、気温の度（`tekila`）、足す・引く・かける・割る を決めた（提案050、§5）。文法の語は増やしていない。日常語50語を追加した |
 | v0.50 | It is ADJ that S・〜のは本当だ、being kind・正直であること、あの家より大きい家、would rather A than B、受け身や使役のあとに並ぶ動詞の主語 を決めた（提案045、§7）。文法の語も見出し語も増やしていない |
 | v0.49 | 裸の目的語の命令（Drink water.）、番号と順番（page 20・三番のバス）、next week が述語の文、誘いの 〜ない？、〜ないと、too many、いりません などを決めた（提案044、§7）。文法の語も見出し語も増やしていない |
 | v0.48 | 短い返事（In the kitchen. / 台所で。）、時の語の まで・から・ごろ、前に・あとで、高くない店、どのくらい + 形容詞、whether to を決めた（提案043、§7）。文法の語も見出し語も増やしていない |

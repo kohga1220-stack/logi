@@ -20,9 +20,9 @@
   var DIGITS = ['ni', 'pa', 'to', 'te', 'ku', 'pe', 'so', 'se', 'wa', 'ja'];
   var PLACES = ['', 'pulu', 'kupulu', 'mipulu'];
   var NUM_WORD_SET = {};
-  DIGITS.concat(PLACES.slice(1)).forEach(function (w) { NUM_WORD_SET[w] = 1; });
+  DIGITS.concat(PLACES.slice(1), ['mimia', 'pina']).forEach(function (w) { NUM_WORD_SET[w] = 1; });
 
-  // 数字 → Logi の数詞列（docs/grammar.md §5）。999,999 まで。1万以上は「千」がいくつあるかで数える（docs/proposals/028）
+  // 数字 → Logi の数詞列（docs/grammar.md §5）。999兆まで。1万以上は「千」がいくつあるかで数える（docs/proposals/028）
   // 数の範囲（docs/proposals/033）: 約・より多い・未満は数の前、以上・以下は数のあと（te o moli mana = 3人以上）
   var BOUND_WORDS = { about: ['luwi'], almost: ['elumi'], over: ['moli', 'tanute'], under: ['lese', 'tanute'], min: ['o', 'moli'], max: ['o', 'lese'] };
   function boundWords(b, list) {
@@ -33,9 +33,24 @@
     return list.slice(0, k).concat(BOUND_WORDS[b], list.slice(k));
   }
 
+  // 小数（docs/proposals/050）: 訳す途中は、1つの整数に包んで運ぶ（888 + 整数部6桁 + 小数の桁数 + 小数部6桁）
+  var DEC_BASE = 8880000000000000, DEC_RE = /888([0-9]{6})([1-6])([0-9]{6})/g;
+  function packDecimal(a, b) {
+    b = b.replace(/0+$/, '');
+    if (!b) return a;
+    return a.length > 6 || b.length > 6 ? null : '888' + ('00000' + a).slice(-6) + b.length + ('00000' + b).slice(-6);
+  }
+  function unpackDecimal(t) { return String(t).replace('xmeans', 'means').replace(DEC_RE, function (m, a, k, b) { return +a + '.' + b.slice(6 - k); }); }
+
   function numberToLogi(n) {
     if (n === 0) return ['ni'];
-    if (n > 999999) return ['[' + n + '?]'];
+    if (n >= DEC_BASE && n < DEC_BASE + 1e13) {
+      var dp = unpackDecimal(n).split('.');
+      return numberToLogi(+dp[0]).concat(['pina'], dp[1].split('').map(function (c) { return DIGITS[+c] || 'ni'; }));
+    }
+    if (n > 999999999999999) return ['[' + n + '?]'];
+    // 100万以上は「百万」（mimia）がいくつあるかで数える。mimia は、前にある数の全部にかかる（docs/proposals/050）
+    if (n > 999999) return numberToLogi(Math.floor(n / 1000000)).concat(['mimia'], n % 1000000 ? numberToLogi(n % 1000000) : []);
     if (n > 9999) {
       var below = n % 1000;
       var tail = [];
@@ -887,6 +902,7 @@
     });
     addJa('どんな', { k: 'DONNA' });
     addJa('〔と〕', { k: 'P', p: 'と' });
+    if (byW.tekila) addJa('〔度〕', { k: 'N', e: byW.tekila });   // 気温の度（docs/proposals/050）
     addJa('〔願〕', { k: 'P', p: 'と', wish: true });   // 〜たらいいな
     if (byW.ujuti || byW.ujute) addJa('〔不運〕', { k: 'ADV', e: byW.ujuti || { w: 'ujuti' } });
     if (byW.mume) addJa('〔幸運〕', { k: 'ADV', e: byW.mumi || { w: 'mumi' } });
@@ -1094,7 +1110,7 @@
       for (var i = 0; i < x.length; i++) {
         var c = x.charAt(i);
         if (KANSUJI[c] !== undefined) { digit = KANSUJI[c]; plain += digit; }
-        else if (c === '万') { total += (section + digit || 1) * 10000; section = 0; digit = 0; plain = null; }
+        else if (c === '万' || c === '億' || c === '兆') { total += (section + digit || 1) * { '万': 1e4, '億': 1e8, '兆': 1e12 }[c]; section = 0; digit = 0; plain = null; }
         else { section += (digit || 1) * { '十': 10, '百': 100, '千': 1000 }[c]; digit = 0; plain = null; }
         if (plain === null) plain = '';
       }
@@ -1103,13 +1119,33 @@
     function normalizeNumbers(text) {
       // 50,000 → 50000、5万 → 50000、ひとつ・ふたり など
       text = text.replace(/([0-9]),(?=[0-9]{3}(?![0-9]))/g, '$1');
-      text = text.replace(/([0-9]+)万([0-9]*)(千)?/g, function (m, a, b, sen) { return String(parseInt(a, 10) * 10000 + (b ? parseInt(b, 10) * (sen ? 1000 : 1) : 0)) + (sen && !b ? sen : ''); });
-      text = text.replace(/([0-9]+)千(?=円|ドル|人)/g, function (m, a) { return a + '000'; });
+      // 3万円かかった → 費用がかかる、気温は30度 → 程度（degree）、10キロ離れている
+      text = text.replace(/^([0-9.]+)(\+|-|−|×|\*|÷|\/)([0-9.]+)(?:=|は)([0-9.]+|[?？]|いくつ(?:ですか|？|\?)?)(?=$|[。だで])/, function (m, a, o, b, x) { return a + { '+': '足す', '-': '引く', '−': '引く', '×': 'かける', '*': 'かける', '÷': '割る', '/': '割る' }[o] + b + 'は' + (/[0-9]/.test(x) ? x + 'だ' : 'いくつですか'); });
+      text = text.replace(/([0-9〇一二三四五六七八九十]+)(引く|足す|かける|割る)([0-9〇一二三四五六七八九十]+)は(いくつ|何|なん|[0-9〇一二三四五六七八九十]+)(?=$|[。？?だでか])/g, function (m, a, o, b, x) { return { '引く': a + 'から' + b + 'を引くと', '足す': a + 'に' + b + 'を足すと', 'かける': a + 'に' + b + 'をかけると', '割る': a + 'を' + b + 'で割ると' }[o] + x; });
+      text = text.replace(/([0-9〇一二三四五六七八九十]+)に([0-9〇一二三四五六七八九十]+)をかけ(?=ると|て|た|れば)/g, function (m, a, b) { return a + 'を' + b + 'で〔乗〕'; }).replace(/〔乗〕(ると|て|た|れば)/g, function (m, a) { return '殖や' + { 'ると': 'すと', 'て': 'して', 'た': 'した', 'れば': 'せば' }[a]; });
+      text = text.replace(/何(?:ひと|一)つ(?=[^。]*な(?:い|か))/g, '何も').replace(/(?:ひと|一)つ(?=お?(?:伺|聞き|尋ね|願い|教え))/g, '');
+      text = text.replace(/(円|ドル)(?:も|くらい|ぐらい|は|が)?かか(?=[らりるれっ])/g, '$1費用がかか');
+      if (/気温|温度|体温|室温|水温|熱|摂氏|華氏|零下|氷点下|℃/.test(text)) text = text.replace(/([0-9])(?:度|℃)(?![目も])/g, '$1〔度〕');
+      // 1億2千万・3.5万・300万 → 算用数字（docs/proposals/050）
+      text = text.replace(/[0-9][0-9.]*[百千]?[万億兆](?:[0-9][0-9.]*[百千]?[万億兆]?)*(?:[0-9]+[百千]?)*/g, function (m) {
+        var tot = 0, sec = 0, cur = null, bad = false;
+        (m.match(/[0-9.]+|[百千万億兆]/g) || []).forEach(function (w) {
+          if (/[0-9]/.test(w)) { if (cur !== null || !/^[0-9]+(?:\.[0-9]+)?$/.test(w)) bad = true; cur = parseFloat(w); }
+          else if (w === '百' || w === '千') { sec += (cur || 1) * (w === '百' ? 100 : 1000); cur = null; }
+          else { tot += (sec + (cur || 0) || 1) * { '万': 1e4, '億': 1e8, '兆': 1e12 }[w]; sec = 0; cur = null; }
+        });
+        return bad ? m : String(Math.round(tot + sec + (cur || 0)));
+      });
+      text = text.replace(/(?<![0-9.])([0-9]+)\.([0-9]+)(?![0-9.]|[番節章])/g, function (m, a, b) { return packDecimal(a, b) || m; });
+      text = text.replace(/([〇一二三四五六七八九十])点([〇一二三四五六七八九]+)(?=メートル|キロ|センチ|グラム|リットル|倍|パーセント|秒)/g, function (m, a, b) { return packDecimal(String(kansujiValue(a)), b.replace(/./g, function (c) { return KANSUJI[c]; })); });
+      // 何百人も・数千冊の → 何人も・何冊もの（たくさん）
+      text = text.replace(/(?:何|数)[十百千万億]+(回|度|人(?![々間生気形類前格])|個|匹|冊|枚|台|本|頭|羽|時間|日間|年間|週間|か月|ヶ月|分間|年(?=[前後も])|日(?=[前後も]))も?/g, '何$1も');
+      text = text.replace(/([0-9])キロ(?=離|歩|走|泳|先|ある|以)/g, '$1キロメートル').replace(/([0-9]+)千(?=円|ドル|人|年|個|冊|メートル|キロ|グラム)/g, function (m, a) { return a + '000'; });
       [['ひとつ', 1], ['ふたつ', 2], ['みっつ', 3], ['よっつ', 4], ['いつつ', 5]].forEach(function (k) { text = text.replace(new RegExp(k[0] + '(?=[をがはもにのだで、。くとお]|$)', 'g'), k[1] + 'つ'); });
       text = text.replace(/ふたり(?=[のでがはをもと])/g, '2人').replace(/ひとり(?=[のがはをも])/g, '1人');
       var out = '';
       for (var i = 0; i < text.length;) {
-        var m = /^[〇一二三四五六七八九十百千万]+/.exec(text.slice(i));
+        var m = /^[〇一二三四五六七八九十百千万億]+/.exec(text.slice(i));
         if (!m) { out += text.charAt(i); i++; continue; }
         var rest = text.slice(i + m[0].length);
         var prev = text.charAt(i - 1);
@@ -1223,6 +1259,9 @@
         }
         var ordPre = /^第([0-9]+)/.exec(text.slice(i));
         if (ordPre) { flush(); tokens.push({ k: 'ORD', n: parseInt(ordPre[1], 10) }); i += ordPre[0].length; continue; }
+        // 2対0 → to tote ni（docs/proposals/050）
+        var scoreM = /^([0-9]{1,3})対([0-9]{1,3})/.exec(text.slice(i));
+        if (scoreM) { flush(); tokens.push({ k: 'CAL', kind: 'num', items: numberToLogi(+scoreM[1]).concat(['tote'], numberToLogi(+scoreM[2])), s: scoreM[0] }); i += scoreM[0].length; continue; }
         // N分のM（分数）: 3分の1 → FRAC（docs/proposals/017）。3分（3 minutes）とは「の」で区別する
         var fracM = /^([0-9]+)分の([0-9]+)/.exec(text.slice(i));
         if (fracM) { flush(); tokens.push({ k: 'FRAC', d: parseInt(fracM[1], 10), n: parseInt(fracM[2], 10) }); i += fracM[0].length; continue; }
@@ -1727,7 +1766,7 @@
         }
         if (t.k === 'CAL' || t.k === 'TIME') {
           i++;
-          finish(words(t.items), { timeKind: t.k === 'TIME' ? 'rel' : t.kind });
+          finish(words(t.items), t.kind === 'num' ? {} : { timeKind: t.k === 'TIME' ? 'rel' : t.kind });
           continue;
         }
         if (t.k === 'DONNA') { mods.push(item('wata')); i++; continue; }
@@ -2082,6 +2121,20 @@
     }
     // 〜てはいけないと言った・〜てもいいと言った: 引用の中の禁止・許可（docs/proposals/049）。
     // 言う・頼む・命じる は「だれに」を中身の主語にし（splitIndirect）、思う・書く などは中身の文のまま（splitComplement）
+    // 名詞のない数（答えは5だ・3つ買った）は、数だけで名詞の代わりにする（docs/proposals/050）
+    function bareNumber(toks) {
+      var out = [];
+      toks.forEach(function (t, i) {
+        var nx = toks[i + 1], pv = toks[i - 1];
+        if (t.k === 'NUM' && (!t.nw || t.n !== undefined) && (!nx && pv && pv.k === 'P' || nx && (nx.k === 'COP' || nx.k === 'BECOME' || nx.k === 'MAKE' || nx.k === 'P' && (/^[はがをも]$/.test(nx.p) || /^(?:から|に|で)$/.test(nx.p) && toks.slice(i + 2, i + 5).some(function (x, k) { return x.k === 'V' && x.e && (/^(?:ano|talo|suposo|mululo|tipito)$/.test(x.e.w) || k === 0 && x.e.w === 'pekomo' && nx.p === 'に'); }))))) { out.push({ k: 'CAL', kind: 'num', items: t.nw || numberToLogi(t.n), s: t.s || unpackDecimal(t.n) }); return; }
+        out.push(t);
+        if (t.k !== 'NUMC' || !nx || nx.k !== 'V' || t.nw) return;
+        var own = toks.slice(0, i).some(function (x, k) { var p = toks[k + 1]; return (x.k === 'N' || x.k === 'UNK') && p && p.k === 'P' && (p.p === 'を' || /^[はがも]$/.test(p.p) && !(x.e && x.e.name) && !(x.e && /^[a-z]/.test(x.e.w || '') && isAnimate([item(x.e.w)]))); });
+        if (!own && !toks.slice(i + 1).some(function (x) { return x.k === 'P' && x.p === 'を'; }) && !toks.slice(0, i).some(function (x) { return INTRANS_NUM[nx.e && nx.e.w] && x.k === 'P' && /^[はがも]$/.test(x.p); })) out.push({ k: 'P', p: INTRANS_NUM[nx.e && nx.e.w] ? 'が' : 'を' });
+      });
+      return out;
+    }
+    var INTRANS_NUM = { alo: 1, oto: 1, komo: 1, iko: 1, nese: 1, taio: 1, popo: 1, lemeno: 1, poluno: 1 };
     function quotedModal(toks) {
       // 食べなくてもよかった → no nijo（kani pasu no は「できなかった」と同じ形になる）
       var z = toks.length, z3 = toks[z - 3], z1 = toks[z - 1];
@@ -4149,7 +4202,7 @@
           if (!toks.length) { parts.push([{ fragment: [item(answer)], notes: notes }]); return; }
         }
         if (toks.length && toks[toks.length - 1].k === 'KA') { q = true; toks.pop(); }
-        toks = quotedModal(toks);
+        toks = bareNumber(quotedModal(toks));
         // 呼びかけ（トム、来て）と、は の抜けた主題（このお茶、苦い）（docs/proposals/032）
         var call = null, cl = toks.length;
         var isCallee = function (ts) { if (ts.some(function (x) { return x.k !== 'P' && !x.e; })) return false; var h = ts[ts.length - 1]; return ts.length <= 3 && (h.k === 'N' || h.k === 'PRON') && h.e && (isAnimate([item(h.e.w)]) || /^(person|name)$/.test(h.e.name || '')) && ts.every(function (x) { return isNpStart(x) || (x.k === 'P' && x.p === 'の') || (x.k === 'ADJ' && x.attr); }); };
@@ -4532,6 +4585,8 @@
     };
     function findNoun(tok) {
       if (own(NAME_BY_KEY, tok)) return { e: NAME_BY_KEY[tok], plural: false, name: true };
+      if (tok === 'means') return null;   // that means … は動詞。手段の means は xmeans（docs/proposals/050）
+      if (tok === 'xmeans') tok = 'means';
       var cands = [{ lemma: tok, plural: false }];
       if (IRREGULAR_NOUN[tok]) cands.unshift({ lemma: IRREGULAR_NOUN[tok], plural: true });
       if (/ies$/.test(tok)) cands.push({ lemma: tok.slice(0, -3) + 'y', plural: true });
@@ -4596,7 +4651,47 @@
       return null;
     }
 
-    var NUM_RE = Object.keys(NUMWORDS).filter(function (w) { return /^[a-z]+$/.test(w) && !/^(hundred|thousand|million|zero)$/.test(w); }).sort(function (a, b) { return b.length - a.length; }).join('|');
+    var HOUR_EN = 'one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve';
+    function hourN(w) { return HOUR_EN.split('|').indexOf(w.toLowerCase()) + 1; }
+    var SMALL_EN = 'zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety';
+    var BIG_EN = { thousand: 1e3, million: 1e6, billion: 1e9, trillion: 1e12 };
+    // $3.5 million・120 million・8.30（時刻）・3.14 をまとめて読む（docs/proposals/050）
+    function numbersEn(t) {
+      return t
+        // She is 20. → 20 years old、The box weighs 5 kg → the weight of the box is、amount to、live on Earth（docs/proposals/050）
+        .replace(/\b(a|an|the|no|any|every|other|only|best|same|some|good|useful|important|effective|of|what|which|his|her|my|your|our|their) means\b(?! (?:that|to say|he|she|it|you|they|we|I)\b)/gi, '$1 xmeans').replace(/\bmeans of\b/gi, 'xmeans of').replace(/\b(counts?|counted|counting) up to (?=\w)/gi, '$1 to ')
+        // 2 + 3 = 5・Two plus three is five・3 times 4 is 12
+        .replace(new RegExp('^\\s*(?:(What|How much) is )?(NUMX) ?(\\+|-|−|×|\\*|÷|/|plus|minus|times|multiplied by|divided by|and) ?(NUMX)(?: ?(?:=|is|are|equals|makes|make) ?(NUMX))?\\s*([.?!]?)$'.replace(/NUMX/g, '[0-9]+(?:\\.[0-9]+)?|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[- ](?:one|two|three|four|five|six|seven|eight|nine)|(?:' + SMALL_EN + ')'), 'i'), function (m, q, a, o, b, x, e) {
+          if (!q && x === undefined) return m;
+          var c = /^(?:\+|plus|and)$/i.test(o) ? 'add ' + b + ' to ' + a : /^(?:-|−|minus)$/i.test(o) ? 'pull ' + b + ' from the ' + a : /^(?:×|\*|times|multiplied by)$/i.test(o) ? 'multiply ' + a + ' by the ' + b : 'split ' + a + ' by the ' + b;
+          return q ? 'What is it when you ' + c + '?' : 'When you ' + c + ', it is ' + x + (e || '.');
+        })
+        // six-thirty・ten to eight・quarter past nine → 6:30・7:50・9:15、5-0 → 5 to 0、events of 1993 → in 1993
+        .replace(new RegExp('\\b(' + HOUR_EN + ')[- ](fifteen|thirty|forty|forty-five|fifty|twenty|ten)(?=[.,!?]|$| (?:in|on|at|to|every|tomorrow|today|tonight|this|am|pm|a\\.m|p\\.m)\\b)', 'gi'), function (m, h, x, at, all) { return /\b(?:at|by|until|till|from|around|about|before|after|is|was|it's|to)\s*$/i.test(all.slice(0, at)) ? hourN(h) + ':' + NUMWORDS[x.toLowerCase()] : m; })
+        .replace(new RegExp('(\\b(?:it\'s|it is|it was|at|by|until|till|from|around|about|before|after|only|already|almost|nearly|exactly) (?:only |already |almost |about |nearly |exactly |just )?)(?:a )?(quarter|five|ten|twenty|twenty-five|[1-5]?[0-9])(?: minutes?)? (to|past|before|after) (' + HOUR_EN + '|1[0-2]|[1-9])(?=[.,!?]|$| (?:in|on|now|every|tomorrow|today|tonight|this|when|am|pm)\\b)', 'gi'), function (m, pre, x, r, h) {
+          if (/^(?:from|before|after|by) /i.test(pre) && /^(?:to|before|after)$/i.test(r) && !/^quarter$/i.test(x)) return m;
+          var q = /^quarter$/i.test(x) ? 15 : /^[0-9]/.test(x) ? +x : x.toLowerCase() === 'twenty-five' ? 25 : NUMWORDS[x.toLowerCase()], H = /^[0-9]/.test(h) ? +h : hourN(h);
+          if (/^(?:to|before)$/i.test(r)) { H = H === 1 ? 12 : H - 1; q = 60 - q; }
+          return pre + H + ':' + ('0' + q).slice(-2);
+        })
+        .replace(/(\S+ )?(?<![\w-])([0-9]{1,3})-([0-9]{1,3})(?![\w-])(?=([.,!?]|$| (?:at|in|on)\b)?)/g, function (m, p, a, b, end) { return (p || '') + (p && end !== undefined && !/^(?:by|is|was|of|at|to|from) $/i.test(p) ? 'by ' : '') + a + ' to ' + b; }).replace(/\bof (1[0-9]{3}|20[0-9]{2})(?=[.,!?]|$)/g, 'in $1')
+        .replace(/(?:^|(?<=\b(?:that|think|guess|believe|know|knew|thought|said|says|because|when|and|but|if|,) ))((?:I|You|He|She|Tom|Mary|(?:My|His|Her|Our|Your) (?:son|daughter|father|mother|brother|sister|husband|wife|grandfather|grandmother|baby|child))(?:'m|'s|'re| am| is| are| was| were)) ((?:only |about |almost |over |under )?(?:[1-9][0-9]?|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-(?:one|two|three|four|five|six|seven|eight|nine))?|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen))(?=[.!?]*$| (?:when|now|today|and)\b)/i, function (m, a, b) { return a + ' ' + b.replace(/^under /i, 'less than ') + ' years old'; })
+        .replace(/^((?:the|this|that|my|his|her|your|our|a) (?:[a-z]+ ){0,2}?[a-z]+|I|he|she|it|you|we|they|[A-Z][a-z]+) (weighs|weigh|weighed) (?=(?:about |over |under |almost |only )?(?:[0-9]|a |an |one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred))/i, function (m, a, v) {
+          var po = { i: 'My weight', he: 'His weight', she: 'Her weight', it: 'Its weight', you: 'Your weight', we: 'Our weight', they: 'Their weight' }[a.toLowerCase()];
+          return (po || 'The weight of ' + (/^[A-Z][a-z]+$/.test(a) ? a : a.charAt(0).toLowerCase() + a.slice(1))) + (v === 'weighed' ? ' was ' : ' is ');
+        })
+        .replace(/\bHow much (do|does|did) ((?:the |this |that |my |his |her |your )?[a-z]+) weigh\b/i, function (m, d, a) {
+          var po = { you: 'your weight', he: 'his weight', she: 'her weight', it: 'its weight', they: 'their weight', i: 'my weight', we: 'our weight' }[a.toLowerCase()];
+          return 'What ' + (d.toLowerCase() === 'did' ? 'was ' : 'is ') + (po || 'the weight of ' + a);
+        })
+        .replace(/\b(amounts|amounted) to (?=(?:about |over |nearly |almost )?(?:[0-9$]|an? |one|two|three|four|five|six|seven|eight|nine|ten|hundred))/gi, function (m, a) { return a.toLowerCase() === 'amounts' ? 'is ' : 'was '; })
+        .replace(/\b(live|lives|lived|living) on (?=(?:Earth|the (?:earth|moon|island|farm|coast|mountain|hill|ground|street|beach|\w+ floor)|an island|a farm|this (?:planet|island|street))\b)/gi, '$1 at ').replace(/([0-9]),(?=[0-9]{3}(?![0-9]))/g, '$1')
+        .replace(/(?<![\w.])(\$ ?)?([0-9]+(?:\.[0-9]+)?) (thousand|million|billion|trillion)\b/gi, function (m, d, a, u) { return (d || '') + Math.round(parseFloat(a) * BIG_EN[u.toLowerCase()]); })
+        .replace(/\b((?:at|until|till|before|after|by|from)(?: about| around)?) (1?[0-9])\.([0-5][0-9])(?=[.,!?]?$|[,!?] | (?:am|pm|a\.m|p\.m|in|on|to|every|tomorrow|today)\b)/gi, '$1 $2:$3')
+        .replace(/(?<![\w.,])(\$ ?)?([0-9]+)\.([0-9]+)(?![\w]|\.[0-9])/g, function (m, d, a, b) { return (d || '') + (packDecimal(a, b) || a + '.' + b); })
+        .replace(/(\b(?:a|an) )?(?<![\w.])\$ ?([0-9]+)(?![\w,])/gi, function (m, art, a) { return art ? art + a + ' dollar' : a + ' ' + (a === '1' ? 'dollar' : 'dollars'); });
+    }
+    var NUM_RE = Object.keys(NUMWORDS).filter(function (w) { return /^[a-z]+$/.test(w) && !/^(hundred|thousand|million|billion|zero)$/.test(w); }).sort(function (a, b) { return b.length - a.length; }).join('|');
     function expandContractions(text) {
       return text
         .replace(/\bcan't\b/gi, 'can not').replace(/\bcannot\b/gi, 'can not').replace(/\bwon't\b/gi, 'will not')
@@ -4771,13 +4866,13 @@
         // Three years ago, S → S three years ago
         .replace(/^(\s*)((?:[\w-]+ ){1,4}(?:years?|months?|weeks?|days?|hours?|minutes?) ago),? (.+?)(\s*[.!?]*\s*)$/i, '$1$3 $2$4')
         // two hundred・a thousand and five → 200・1005（docs/proposals/037）
-        .replace(/\b(?:hundreds|thousands|millions) of\b/gi, 'many')
-        .replace(new RegExp('\\b(?:an? |(?:(?:' + NUM_RE + ')[ -])+)(?:hundred|thousand|million)\\b(?:(?: and|,)?(?:[ -](?:' + NUM_RE + '|hundred|thousand))+\\b)?', 'gi'), function (m) {
+        .replace(/\b(?:(?:tens|hundreds|thousands) of )?(?:dozens|hundreds|thousands|millions|billions) of\b/gi, 'many')
+        .replace(new RegExp('\\b(?:an? |(?:(?:' + NUM_RE + ')[ -])+)(?:hundred|thousand|million|billion|trillion)\\b(?:(?: and|,)?(?:[ -](?:' + NUM_RE + '|hundred|thousand|million|billion))+\\b)?', 'gi'), function (m) {
           var tot = 0, cur = 0;
           m.toLowerCase().split(/[ ,-]+/).forEach(function (w) {
             if (w === 'a' || w === 'an') cur = 1;
             else if (w === 'hundred') cur = (cur || 1) * 100;
-            else if (w === 'thousand' || w === 'million') { tot += (cur || 1) * (w === 'million' ? 1000000 : 1000); cur = 0; }
+            else if (BIG_EN[w]) { tot += (cur || 1) * BIG_EN[w]; cur = 0; }
             else if (NUMWORDS[w] !== undefined) cur += NUMWORDS[w];
           });
           return String(tot + cur);
@@ -5084,6 +5179,8 @@
       }
       if (!sawHead && !items.length) { cur.i = start; return null; }
       if (!sawHead && sawFrac) sawHead = true;
+      // 名詞のない数（The answer is 5. I bought three.）は、数だけで名詞の代わりにする（docs/proposals/050）
+      if (!sawHead && hasQuant && items.length && items.every(function (x) { return NUM_WORD_SET[x.w] || /^(luwi|elumi|moli|lese|tanute|o)$/.test(x.w); }) && NUM_WORD_SET[items[items.length - 1].w] && ordinalNum === null && cur.t[cur.i - 1] !== 'one' && (!cur.peek() || /^(and|or|but|,|because|when|if|today|yesterday|tomorrow|now)$/.test(cur.peek()) || PREPS[cur.peek()] && cur.peek() !== 'of')) sawHead = true;
       if (!sawHead) { cur.i = start; return null; }
       if (plural && !hasQuant) { items.unshift(item('mene')); ctx.notes.push('複数形は mene（多くの）で表しています。'); }
       // 関係節（主語: ta li + 動詞、目的語・場所: 節の中の空いた所に ta。docs/proposals/031）
@@ -6581,7 +6678,7 @@
           if (out[out.length - 1] === 'the') out.pop();
           out.push(calToken(['senuka'].concat(numberToLogi(parseInt(w0, 10))))); ti += 2; continue;
         }
-        if (isNum(w0) && parseInt(w0, 10) >= 1000 && /^(in|since|until|by|from|before|after)$/.test(prev) && (/^(in|since|until|by)$/.test(prev) || parseInt(w0, 10) < 2200 && !(w1 && findNoun(w1)))) {
+        if (isNum(w0) && parseInt(w0, 10) >= 1000 && parseInt(w0, 10) < 3000 && !(prev === 'by' && w1 && findNoun(w1)) && /^(in|since|until|by|from|before|after)$/.test(prev) && (/^(in|since|until|by)$/.test(prev) || parseInt(w0, 10) < 2200 && !(w1 && findNoun(w1)))) {
           out.push(calToken(['ila'].concat(numberToLogi(parseInt(w0, 10))))); continue;
         }
         out.push(w0);
@@ -7606,6 +7703,7 @@
         });
       });
       return tokens.filter(function (t) {
+        if (t === 'xmeans') t = 'means';
         if (own(NAME_BY_KEY, t)) return !seen[NAME_BY_KEY[t].w];
         if (t === 'xposs' || own(EN_ABSORBED, t) || !/^[a-z]+$/.test(t) || seen['?' + t]) return false;
         if (t === 'by' && irs.some(function (x) { return x.passive || (x.notes && x.notes.passive); })) return false;
@@ -8292,7 +8390,7 @@
       if (!r || !r.logi || r.notes.some(function (n) { return /入れられ|未対応|解析|辞書にない/.test(n); })) return;
       var out = ' ' + r.logi.replace(/[.,!?]/g, ' ').replace(/\s+/g, ' ') + ' ', t, m;
       if (l === 'en') {
-        t = text.replace(/n't (?:he|she|it|you|they|we|i|there)\?|nothing but|not (?:less|more|fewer) than|not only|no (?:sooner|longer|use|doubt|one but|matter|fewer|less|more|problem|wonder)|why (?:don't|doesn't)/gi, '');
+        t = text.replace(/n't (?:he|she|it|you|they|we|i|there)\?|nothing but|not (?:less|more|fewer) than|not only|no (?:sooner|longer|use|doubt|one but|matter|fewer|less|more|problem|wonder)|why (?:don't|doesn't)|\b(?:quarter|half|five|ten|twenty|twenty-five|[0-9]+)(?: minutes?)? (?:to|past|before|after) \w+|\b\w+[- ](?:fifteen|thirty|forty|fifty|twenty)\b/gi, '');
         if (/n't\b|\b(?:not|no|never|nobody|nothing|none|nowhere|neither|nor|cannot)\b/i.test(t) && !NEG_OUT48.test(r.logi)) r.notes.push('元の文の否定が、訳に出ていないかもしれません。');
       } else {
         t = text.replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
@@ -8335,9 +8433,13 @@
         .replace(/(^|[.!?]\s+)(good (?:morning|afternoon|evening|night)|excuse me|thanks|thank you|congratulations|welcome back)(?: but)?,\s+(?=[A-Za-z]+[ ']+[A-Za-z])/gi, '$1$2. ');
       if (!text) return { lang: lang || 'ja', logi: '', items: [], notes: [], unknown: [] };
       var l = (!lang || lang === 'auto') ? detectLanguage(text) : lang;
+      if (l === 'en') text = numbersEn(text);
       var res48 = l === 'en' ? (options.pending ? translateEnWithPending(text) : translateEn(text)) : translateJa(text);
       lostCheck48(src48, res48, l);
       if (res48 && idNotes.length) res48.notes = idNotes.concat(res48.notes);
+      if (res48 && /888[0-9]{13}|xmeans/.test(res48.logi + res48.notes.join() + res48.unknown.join())) {   // 包んだ小数が残っていたら、もとの形に戻す
+        res48.logi = unpackDecimal(res48.logi); res48.notes = res48.notes.map(unpackDecimal); res48.unknown = res48.unknown.map(unpackDecimal);
+      }
       return res48;
     }
 

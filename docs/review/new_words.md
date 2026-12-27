@@ -7,7 +7,7 @@
 - 語幹が同じ: 語尾の1文字だけが違う、別の品詞の語（例: `kuka` 名詞と `kuko` 動詞）。同じ英語の別品詞なら意図した組です。そうでなければ偶然の一致なので、見分けにくくないか見てください
 - 同じ英語の語: 同じ英語の訳を持つ、別の語（同義語の候補）
 
-確認済み(ok): 2978 / 要修正(fix): 0 / 未確認(draft): 1
+確認済み(ok): 3028 / 要修正(fix): 0 / 未確認(draft): 1
 
 ## v0.7 英検3級レベルの語（487語）
 
@@ -303,7 +303,7 @@
 | sutuko | 勉強する | study |  | ok |
 | putako | 練習する | practice |  | ok |
 | enuso | 楽しむ | enjoy |  | ok |
-| nijo | 必要とする/要る | need / require |  | ok |
+| nijo | 必要とする/要る | need / require | 語幹が同じ: nija | ok |
 | wuwo | 心配する/悩む | worry |  | ok |
 | suluto | 驚かせる/驚かす | surprise |  | ok |
 | sumilo | 微笑む/ほほえむ | smile / grin | 同じ英語の語: mumija | ok |
@@ -332,7 +332,7 @@
 | tukuso | 信頼する | trust | 語幹が同じ: tukusa | ok |
 | ekuto | 交換する/換える/取り替える | exchange / replace | 語幹が同じ: ekuta | ok |
 | soko | ショックを与える | shock | 語幹が同じ: soka | ok |
-| ineto | 紹介する | introduce |  | ok |
+| ineto | 紹介する | introduce | 語幹が同じ: ineta | ok |
 | sutiso | 述べる | state |  | ok |
 | suko | 煮込む | stew | 語幹が同じ: suka, suke | ok |
 | atemo | 出席する | attend |  | ok |
@@ -384,7 +384,7 @@
 
 | Logi | 日本語 | 英語 | 手がかり | 状況 |
 |---|---|---|---|---|
-| apupe | 怖い | afraid / scared / frightened / terrified |  | ok |
+| apupe | 怖い | afraid / scared / frightened / terrified | 語幹が同じ: apupa | ok |
 | kalepe | 注意深い | careful / cautious / wary | 語幹が同じ: kalepi | ok |
 | ekuse | 興奮した | excited | 語幹が同じ: ekusa, ekuso | ok |
 | pulime | 親しみやすい/友好的な | friendly |  | ok |
@@ -473,7 +473,7 @@
 | usui | たいてい/普段 | usually |  | ok |
 | oi | 離れて | away |  | ok |
 | leai | 本当に | really | 語幹が同じ: leae | ok |
-| akupi | 実際に | actually |  | ok |
+| akupi | 実際に | actually | 語幹が同じ: akupa | ok |
 | ekuni | 正確に/ちょうど | exactly |  | ok |
 | soti | そっと | softly | 語幹が同じ: sota, sote | ok |
 | opeki | 海外へ | overseas |  | ok |
@@ -879,7 +879,7 @@
 | enato | 入る | enter |  | ok |
 | lesuno | 休む | rest | 語幹が同じ: lesuna | ok |
 | womo | 暖める/温める/暖まる/温まる | warm | 語幹が同じ: woma, wome | ok |
-| amuto | 扱う | handle / treat |  | ok |
+| amuto | 扱う | handle / treat | 語幹が同じ: amuta | ok |
 | katelo | 集まる/集う/揃う | gather |  | ok |
 | apomo | 謝る/詫びる | apologize |  | ok |
 | ekaso | 表す/言い表す | express |  | ok |
@@ -887,7 +887,7 @@
 | paniko | 慌てる | panic |  | ok |
 | ulo | 急ぐ | hurry | 語幹が同じ: ula | ok |
 | aso | 痛む | ache | 語幹が同じ: asa | ok |
-| inaso | 入れる | insert |  | ok |
+| inaso | 入れる | insert | 語幹が同じ: inasa | ok |
 | pulomo | 浮かぶ/浮かべる/浮く | float |  | ok |
 | kopo | 写す/コピーする | copy | 語幹が同じ: kopa | ok |
 | saso | 追う/追いかける | chase | 語幹が同じ: sasa | ok |
@@ -1134,9 +1134,9 @@
 |---|---|---|---|---|
 | onapi | オンラインで | online |  | ok |
 
-## Antigravity の追加語（dictionary/anti_additions.csv）（1923語）
+## Antigravity の追加語（dictionary/anti_additions.csv）（1973語）
 
-### noun（1208語）
+### noun（1251語）
 
 | Logi | 日本語 | 英語 | 手がかり | 状況 |
 |---|---|---|---|---|
@@ -2348,8 +2348,51 @@
 | woawa | 嘘つき | liar |  | ok 第37弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | asuta | 急ぎ | haste / rush |  | ok 第37弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | tatoja | デート | dating |  | ok 第37弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| minoja | 手段 | means |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| wokuma | 解決策 | solution |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| nujosa | 見込み | prospect |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| lonoka | 確信 | conviction |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| nokila | 核兵器 | nuclear weapon / nuclear_weapons |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| tojija | 治療 | treatment |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| musewa | 予言 | prediction |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| lopika | 難民 | refugee / refugees |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| itula | 水素 | hydrogen |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| musaja | 音楽家/ミュージシャン | musician / musicians |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| ineta | 知性 | intellect | 語幹が同じ: ineto | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| luwopa | 生存者 | survivor / survivors |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| jaona | 巨人 | giant |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| nijusa | 銃声 | gunshot |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| tewa | データ | data |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| motuja | ストレス | stress |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| wepana | デパート/百貨店 | department store |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| teja | タイヤ | tire / tires |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| linawa | シナモン | cinnamon |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| lewapa | レンタカー | rental car |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| luweja | ラグビー | rugby |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| akupa | アクセント | accent | 語幹が同じ: akupi | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| amuta | ハンバーガー | hamburger / hamburgers | 語幹が同じ: amuto | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| jonima | コンテスト | contest |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| jiwa | イチジク/無花果 | fig / figs |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| mujola | プログラマー | programmer |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| wasa | ジャズ | jazz | 語幹が同じ: waso | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| mija | 牧草地 | meadow |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| jumowa | ストッキング | stocking / stockings |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| lineja | 指紋 | fingerprint / fingerprints |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| anuwa | 足首 | ankle |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| nija | 潮 | tide | 語幹が同じ: nijo | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| jipipa | 賄賂 | bribe |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| nowuma | 近道 | shortcut |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| nipama | あだ名/ニックネーム | nickname |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| apupa | 応募者 | applicant / applicants | 語幹が同じ: apupe | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| olupa | 孤児 | orphan / orphans |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| osuka | 人質 | hostage / hostages |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| milola | ウイルス | virus |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| lopana | 払い戻し/返金 | refund |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| inasa | 不眠症 | insomnia | 語幹が同じ: inaso | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| tasaja | 渋滞 | traffic jam |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| nujeja | 継母/まま母 | stepmother |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 
-### verb（443語）
+### verb（448語）
 
 | Logi | 日本語 | 英語 | 手がかり | 状況 |
 |---|---|---|---|---|
@@ -2796,8 +2839,13 @@
 | ojeso | 寝坊する | oversleep |  | ok 第37弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | onojo | 巻き込む | involve |  | ok 第37弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | oso | 借りがある | owe | 語幹が同じ: osa, ose | ok 第37弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| jutuwo | 留学する | study abroad |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| pakumo | 予防接種をする | vaccinate |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| tilapo | がっかりさせる/失望させる | disappoint |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| lenemo | 反抗する | rebel |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| kitupo | 誘拐する | kidnap |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 
-### adj（227語）
+### adj（229語）
 
 | Logi | 日本語 | 英語 | 手がかり | 状況 |
 |---|---|---|---|---|
@@ -3028,6 +3076,8 @@
 | ikije | 無知な | ignorant |  | ok 第37弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | nulune | 流暢な | fluent |  | ok 第37弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | konite | 自信のある | confident |  | ok 第37弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| epese | 絶滅した | extinct |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| omepe | ホームシックな | homesick |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 
 ### adv（45語）
 

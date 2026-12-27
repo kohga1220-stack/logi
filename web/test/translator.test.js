@@ -1130,7 +1130,7 @@ test('回数・期間・どこか・A も B も（docs/proposals/028）', () => 
 });
 
 test('大きい数（1万以上は千がいくつ）', () => {
-  const cases = { 10000: 'pa pulu mipulu', 12050: 'pa pulu to mipulu ni kupulu pe pulu', 100000: 'pa kupulu mipulu', 50001: 'pe pulu mipulu ni kupulu ni pulu pa', 1000000: '[1000000?]' };
+  const cases = { 10000: 'pa pulu mipulu', 12050: 'pa pulu to mipulu ni kupulu pe pulu', 100000: 'pa kupulu mipulu', 50001: 'pe pulu mipulu ni kupulu ni pulu pa', 1000000: 'pa mimia' };
   Object.keys(cases).forEach((n) => assert.strictEqual(numberToLogi(Number(n)).join(' '), cases[n], n));
 });
 
@@ -2581,6 +2581,83 @@ test('提案049: 引用の中の命令・禁止・許可と、必要はない', 
     ["There is no need to hurry.", "tu no nijo ulona.", 'en'],
     ["There's no need for you to worry.", "tu no nijo wuwona.", 'en'],
     ["You don't have to go.", "tu kani no iko.", 'en'],
+  ];
+  for (const [text, want, lang] of rows) {
+    const r = translator.translate(text, lang);
+    assert.equal(r.logi, want, text);
+    assert.deepEqual(r.unknown, [], text);
+  }
+});
+
+test('提案050: 大きな数・小数・名詞のない数・計算', () => {
+  const rows = [
+    ["日本の人口は1億2千万人だ。", "Sapanu popuna pio pa kupulu to pulu mimia mana.", 'ja'],
+    ["300万円かかった。", "pasu kosuto te mimia jena.", 'ja'],
+    ["彼は100万ドルを持っている。", "li oto pa mimia tokapa.", 'ja'],
+    ["一億円欲しい。", "wonuto pa kupulu mimia jena.", 'ja'],
+    ["この町には3万5千人が住んでいる。", "te pulu pe mipulu mana lipo atute iliu tona.", 'ja'],
+    ["国の予算は110兆円だ。", "kanuta lutaka pio pa kupulu pa pulu mimia mimia jena.", 'ja'],
+    ["川の幅は3.5メートルだ。", "lipa wipa pio te pina pe metela.", 'ja'],
+    ["彼は2.5キロ走った。", "li pasu lano to pina pe kipoma.", 'ja'],
+    ["熱が38.5度ある。", "ika alo te pulu wa pina pe tekila.", 'ja'],
+    ["気温は30度だ。", "temupa pio te pulu tekila.", 'ja'],
+    ["気温が1.2度上がった。", "temupa pasu limo pa pina to tekila.", 'ja'],
+    ["何百人もの人が来た。", "mene mana pasu komo.", 'ja'],
+    ["数百万人が死んだ。", "mene mana pasu taio.", 'ja'],
+    ["本を何百冊も読んだ。", "pasu loto mene pupa.", 'ja'],
+    ["太陽は約1億5千万キロ離れている。", "sana konu tutulo luwi pa kupulu pe pulu mimia kipoma.", 'ja'],
+    ["彼は五万円払った。", "li pasu pako pe pulu mipulu jena.", 'ja'],
+    ["修理に3万円かかった。", "pasu kosuto te pulu mipulu jena tote pikusona.", 'ja'],
+    ["答えは5だ。", "anusa pio pe.", 'ja'],
+    ["私の番号は7です。", "mi numa pio se.", 'ja'],
+    ["7が好きだ。", "se pio suke.", 'ja'],
+    ["答えが5だと思う。", "omo anusa pio pe.", 'ja'],
+    ["昨日3冊読んだ。", "pasu loto te jesutea.", 'ja'],
+    ["箱に3つ入れた。", "pasu inaso te tote peka.", 'ja'],
+    ["リンゴは3つ買った。", "pasu puo te apa.", 'ja'],
+    ["2つある。", "to alo.", 'ja'],
+    ["数は100になった。", "numa pasu pekomo pa kupulu.", 'ja'],
+    ["10引く6は4だ。", "wenute talo so pulomute pa pulu, pio ku.", 'ja'],
+    ["2足す3は5だ。", "wenute ano te tote to, pio pe.", 'ja'],
+    ["3かける4は12だ。", "wenute mululo te atute ku, pio pa pulu to.", 'ja'],
+    ["10を5で割ると2になる。", "wenute suposo pa pulu atute pe, li pekomo to.", 'ja'],
+    ["2+3=5だ。", "wenute ano te tote to, pio pe.", 'ja'],
+    ["2対1で勝った。", "pasu wino atute to tote pa.", 'ja'],
+    ["何ひとつくれなかった。", "pasu no kipo aja.", 'ja'],
+    ["It costs two million dollars.", "li kosuto to mimia tokapa.", 'en'],
+    ["The population is 120 million.", "popuna pio pa kupulu to pulu mimia.", 'en'],
+    ["About 3.5 million people live here.", "luwi te mimia pe kupulu mipulu mana ili lipo.", 'en'],
+    ["There are 1,500,000 people.", "pa mimia pe kupulu mipulu mana alo.", 'en'],
+    ["I have $5.", "mi oto pe tokapa.", 'en'],
+    ["Give me $1.00 back.", "kipo pa tokapa naka tote mi!", 'en'],
+    ["He paid $3.5 million for the house.", "li pasu pako te mimia pe kupulu mipulu tokapa pote usa.", 'en'],
+    ["It is 3.5 meters long.", "li pio te pina pe metela inute lenuma.", 'en'],
+    ["Eight billion people live on Earth.", "wa mipulu mimia mana lipo atute iluna.", 'en'],
+    ["I usually get up at about 8.30.", "mi usui oko atute luwi ula wa minuta te pulu.", 'en'],
+    ["A hundred billion stars exist.", "pa kupulu mipulu mimia suta alo.", 'en'],
+    ["I found a $20 bill.", "mi pasu paino to pulu tokapa pila.", 'en'],
+    ["Tens of thousands of people came.", "mene mana pasu komo.", 'en'],
+    ["There are three hundred million people.", "te kupulu mimia mana alo.", 'en'],
+    ["The baby weighs 3.2 kilograms.", "pepa wepa pio te pina to kikoka.", 'en'],
+    ["How much do you weigh?", "tu wepa pio wata ka?", 'en'],
+    ["The loss amounts to a million dollars.", "loma pio pa mimia tokapa.", 'en'],
+    ["Prices rose by 1.5 percent.", "mene pelika pasu limo atute pa pina pe pepuka.", 'en'],
+    ["The answer is 5.", "anusa pio pe.", 'en'],
+    ["I bought three.", "mi pasu puo te.", 'en'],
+    ["He gave me two.", "li pasu kipo to tote mi.", 'en'],
+    ["She is 20.", "li oto to pulu ila.", 'en'],
+    ["She is over thirty.", "li oto moli tanute te pulu ila.", 'en'],
+    ["I was 20 when I met him.", "mi pasu oto to pulu ila, wenute mi pasu mito li.", 'en'],
+    ["It's ten to eight.", "li pio ula se minuta pe pulu.", 'en'],
+    ["It's quarter to eight.", "li pio ula se minuta ku pulu pe.", 'en'],
+    ["School starts at eight-thirty.", "sukula sutato atute ula wa minuta te pulu.", 'en'],
+    ["School begins at half past eight.", "sukula sutato atute ula wa alema.", 'en'],
+    ["We won 5-0.", "misu pasu wino atute pe tote ni.", 'en'],
+    ["It takes 5-10 minutes.", "li teko pe tote pa pulu minuta.", 'en'],
+    ["These are the events of 1993.", "iliu pio mene epena inute ila pa mipulu ja kupulu ja pulu te.", 'en'],
+    ["Two plus three is five.", "wenute tu ano te tote to, li pio pe.", 'en'],
+    ["Ten minus six is four.", "wenute tu talo so pulomute pa pulu, li pio ku.", 'en'],
+    ["What is 7 times 8?", "li pio wata, wenute tu mululo se atute wa ka?", 'en'],
   ];
   for (const [text, want, lang] of rows) {
     const r = translator.translate(text, lang);
