@@ -205,6 +205,7 @@ logi/
 | v0.61 | Prices and paired relatives — decided in `docs/proposals/056` (M1ko delegated the choice), no new headwords: Japanese *takai* about goods is *expensive* (`ekepe`), not *tall* (`ile`), and *the book he wrote is more interesting than the book I wrote* keeps the right subject from Japanese |
 | v0.62 | Counted lists — decided in `docs/proposals/057` (M1ko delegated the choice), no new headwords: *two cars and one motorcycle* and *two coffees and one tea, please* work from Japanese (`to kala e pa jotola`), and *2-hon no pen* is *two pens*, not *two book pens* |
 | v0.63 | Second review fixes — decided in `docs/proposals/058` (M1ko delegated the choice), no new headwords: *a film I want to see* no longer comes out of Japanese as *a film that wants to see*, *in two weeks* is always `inute`, *whether he comes* can be the subject (`li komo ka no pio ime`), and *the matter*, *order soup*, *engaged in* and *I found it difficult* have their own renderings |
+| v0.64 | Not having to — decided in `docs/proposals/059` by M1ko, no new headwords: *you don't have to hurry* is `tu no nijo ulona` (no need to hurry), no longer `tu kani no ulo`, which also read as *you can't hurry* |
 
 ---
 

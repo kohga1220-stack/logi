@@ -424,7 +424,7 @@ test('提案005: 文の一部のあいさつ語や、疑問文は、あいさつ
   assert.strictEqual(translator.translate('リンゴを食べる。', 'ja').logi, 'ito apa.');
 });
 
-test('提案006: 平叙文の許可・禁止・不要は、kani・masi no・kani no を使う', () => {
+test('提案006: 平叙文の許可・禁止・不要は、kani・masi no・no nijo を使う（不要は提案059で変更）', () => {
   const cases = [
     ['リンゴを食べてもいい。', 'tu kani ito apa.'],
     ['リンゴを食べてもいいよ。', 'tu kani ito apa.'],
@@ -432,13 +432,13 @@ test('提案006: 平叙文の許可・禁止・不要は、kani・masi no・kani
     ['私はリンゴを食べてもいい。', 'mi kani ito apa.'],
     ['リンゴを食べてはいけない。', 'tu masi no ito apa.'],
     ['リンゴを食べてはならない。', 'tu masi no ito apa.'],
-    ['リンゴを食べなくてもいい。', 'tu kani no ito apa.'],
-    ['リンゴを食べなくてもよいです。', 'tu kani no ito apa.'],
+    ['リンゴを食べなくてもいい。', 'tu no nijo itona apa.'],
+    ['リンゴを食べなくてもよいです。', 'tu no nijo itona apa.'],
     ['You may eat an apple.', 'tu kani ito apa.'],
     ['You may not eat an apple.', 'tu masi no ito apa.'],
-    ['You do not have to eat an apple.', 'tu kani no ito apa.'],
-    ['You need not eat an apple.', 'tu kani no ito apa.'],
-    ['He does not have to eat an apple.', 'li kani no ito apa.'],
+    ['You do not have to eat an apple.', 'tu no nijo itona apa.'],
+    ['You need not eat an apple.', 'tu no nijo itona apa.'],
+    ['He does not have to eat an apple.', 'li no nijo itona apa.'],
   ];
   cases.forEach(([src, logi]) => {
     assert.strictEqual(translator.translate(src, 'auto').logi, logi, src);
@@ -2530,7 +2530,7 @@ test('提案049: 引用の中の命令・禁止・許可と、必要はない', 
     ["母は私に行ってもいいと言った。", "mama pasu juo mi kani iko.", 'ja'],
     ["先生は帰ってもいいと言った。", "titusa pasu juo kani letulo.", 'ja'],
     ["母は行ってもよいと言った。", "mama pasu juo kani iko.", 'ja'],
-    ["彼は私に来なくてもいいと言った。", "li pasu juo mi kani no komo.", 'ja'],
+    ["彼は私に来なくてもいいと言った。", "li pasu juo mi no nijo komona.", 'ja'],
     ["私は走ってはいけないと言われた。", "ewa pasu juo mi masi no lano.", 'ja'],
     ["先生に走ってはいけないと言われた。", "titusa pasu juo masi no lano.", 'ja'],
     ["私は彼が来てもいいと思う。", "mi omo li kani komo.", 'ja'],
@@ -2580,7 +2580,7 @@ test('提案049: 引用の中の命令・禁止・許可と、必要はない', 
     ["You don't need to go.", "tu no nijo ikona.", 'en'],
     ["There is no need to hurry.", "tu no nijo ulona.", 'en'],
     ["There's no need for you to worry.", "tu no nijo wuwona.", 'en'],
-    ["You don't have to go.", "tu kani no iko.", 'en'],
+    ["You don't have to go.", "tu no nijo ikona.", 'en'],
   ];
   for (const [text, want, lang] of rows) {
     const r = translator.translate(text, lang);
@@ -3074,6 +3074,64 @@ test('提案058: 〜したいこと・好きと嫌い・whether と点検 第2�
     ["There is no longer any water.", "jeta naui no alo.", 'en'],
     ["Do you live here any longer?", "tu jeti ili lipo ka?", 'en'],
     ["Does he work here anymore?", "li jeti ili woko ka?", 'en'],
+  ];
+  for (const [text, want, lang] of rows) {
+    const r = translator.translate(text, lang);
+    assert.equal(r.logi, want, text);
+    assert.deepEqual(r.unknown, [], text);
+  }
+});
+
+test('提案059: 〜なくてもいい・do not have to は no nijo + 動名詞', () => {
+  const rows = [
+    ["急がなくてもいいよ。", "tu no nijo ulona.", 'ja'],
+    ["行かなくていい。", "tu no nijo ikona.", 'ja'],
+    ["来なくても大丈夫です。", "tu no nijo komona.", 'ja'],
+    ["食べなくてもかまいません。", "tu no nijo itona.", 'ja'],
+    ["急がなくてもいいですか。", "mi no nijo ulona ka?", 'ja'],
+    ["急ぐ必要はないですか。", "no nijo ulona ka?", 'ja'],
+    ["私は行かなくてもいい。", "mi no nijo ikona.", 'ja'],
+    ["忙しい人は来なくてもいい。", "wuje mana no nijo komona.", 'ja'],
+    ["全部食べなくてもいいと言った。", "pasu juo epuli no nijo itona.", 'ja'],
+    ["彼は私に来なくてもいいと言った。", "li pasu juo mi no nijo komona.", 'ja'],
+    ["母は急がなくてもいいと言った。", "mama pasu juo no nijo ulona.", 'ja'],
+    ["急がなくてもいいと思う。", "omo no nijo ulona.", 'ja'],
+    ["お金を払わなくてもいい人", "mana ta li no nijo pakona mopa.", 'ja'],
+    ["お金を払わなくてもいいので、嬉しい。", "pikosu no nijo pakona mopa, pio kulate.", 'ja'],
+    ["急がなくてもいいが、遅れるな。", "no nijo ulona, patu no telo!", 'ja'],
+    ["金持ちでなくてもいい。", "no nijo piona lise.", 'ja'],
+    ["高くなくてもいい。", "no nijo piona ile.", 'ja'],
+    ["明日は来なくていいです。", "tu no nijo komona moloa.", 'ja'],
+    ["もう薬を飲まなくてもいい。", "tu naui no nijo tekona metisa.", 'ja'],
+    ["心配しなくていい。", "tu no nijo wuwona.", 'ja'],
+    ["You don't have to hurry.", "tu no nijo ulona.", 'en'],
+    ["You need not come.", "tu no nijo komona.", 'en'],
+    ["You needn't worry.", "tu no nijo wuwona.", 'en'],
+    ["He doesn't have to eat an apple.", "li no nijo itona apa.", 'en'],
+    ["Children need not pay.", "mene silupa no nijo pakona.", 'en'],
+    ["You don't have to be rich.", "tu no nijo piona lise.", 'en'],
+    ["You don't have to have a car.", "tu no nijo otona kala.", 'en'],
+    ["It doesn't have to be big.", "li no nijo piona lase.", 'en'],
+    ["You don't have to go or stay.", "tu no nijo ikona o suteona.", 'en'],
+    ["She told me I don't have to go.", "li pasu juo mi no nijo ikona tote mi.", 'en'],
+    ["He said that I need not come.", "li pasu juo mi no nijo komona.", 'en'],
+    ["You don't have to do it if you don't want to.", "tu no nijo topona li, ipu tu no wonuto.", 'en'],
+    ["I don't have to work today.", "mi no nijo wokona tuteia.", 'en'],
+    ["Do I have to go?", "mi masi iko ka?", 'en'],
+    ["You don't have to tell him.", "tu no nijo juona tote li.", 'en'],
+    ["You didn't have to come.", "tu pasu no nijo komona.", 'en'],
+    ["You won't have to wait.", "tu putu no nijo matona.", 'en'],
+    ["You don't have to eat it all.", "tu epuli no nijo itona li.", 'en'],
+    ["We don't have to be there until seven.", "misu teli no nijo piona utilu ula se.", 'en'],
+    ["高い必要はない。", "no nijo piona ile.", 'ja'],
+    ["金持ちである必要はない。", "no nijo piona lise.", 'ja'],
+    ["部屋は広くなくてもいい。", "luma no nijo piona wite.", 'ja'],
+    ["先生でなくてもいい。", "no nijo piona titusa.", 'ja'],
+    ["急がなくてもいいとき、私は歩く。", "wenute no nijo ulona, mi wako.", 'ja'],
+    ["行かなくてもいいなら、寝る。", "ipu no nijo ikona, neo.", 'ja'],
+    ["You needn't have taken an umbrella with you.", "tu pasu no nijo tekona umuta witute tu.", 'en'],
+    ["I had to go.", "mi masi pasu iko.", 'en'],
+    ["You need not have come.", "tu pasu no nijo komona.", 'en'],
   ];
   for (const [text, want, lang] of rows) {
     const r = translator.translate(text, lang);

@@ -211,11 +211,12 @@ misu iko tote ili!        （ここへ行きましょう）
 |---|---|---|
 | 許可（〜てもいい・〜てもよい・You may）| `kani`。日本語で主語がなければ `tu` を補う | `tu kani ito apa.`（リンゴを食べてもいい）|
 | 禁止（〜てはいけない・〜てはならない・You must not・You may not）| `masi no`（ねばならない + 否定）。主語がなければ `tu` | `tu masi no ito apa.`（リンゴを食べてはいけない）|
-| 不要（〜なくてもいい・You do not have to・You need not）| `kani no`（してよい + 否定。しなくてよい）| `tu kani no ito apa.`（リンゴを食べなくてもいい）|
+| 不要（〜なくてもいい・You do not have to・You need not）| `no nijo` + 動名詞（する必要はない。v0.64、提案059）| `tu no nijo itona apa.`（リンゴを食べなくてもいい）|
 
-- 禁止の `masi no` は、「しなければならない」の否定ではなく、「してはならない」。「しなくてもよい」は `kani no`。`no` は、法副詞のあと・動詞の前（§7）のまま。
+- 禁止の `masi no` は、「しなければならない」の否定ではなく、「してはならない」。「しなくてもよい」は `no nijo` + 動名詞。`no` は、法副詞のあと・動詞の前（§7）のまま。
 - 英語の `may` は、`You may …`（許可）だけ `kani`（`You may not` は `masi no`）。`He may come.`・`I may go.` のような可能性は、これまでどおり `mei`。
-- `kani no` は「できない」（`mi kani no lano.`）と同じ形。「できない」と「しなくてもよい」は、文脈で区別する。
+- `kani no` は「できない」（`mi kani no lano.`）だけに使う。v0.63 までは「しなくてもよい」も `kani no` だった。
+- **〜でなくてもいい・〜くなくてもいい・do not have to be** = `no nijo piona`: `no nijo piona lise.`（金持ちでなくてもいい）。主語がなければ、`tu` は補わない（物のことも多いため）。
 - 主語のある日本語（「私は食べてもいい」）は、その主語を使う（`mi kani ito apa.`）。文末の「よ・ね」は訳さない。
 - 命令の禁止（`no ito apa!`。〜するな）とは別。「〜してはいけない」は、状態を述べる平叙文。
 
@@ -724,7 +725,7 @@ SVO + 前置詞句で代替。
 - **〜て・〜てください・〜しろ と言う・頼む・命じる** = `juo` / `tano` / `olo` 人 `sati` 動詞: `li pasu tano mi sati elupo.`（彼は私に手伝ってくれと頼んだ）。**〜ないで・〜な と言う** = `sati no`: `li pasu juo mi sati no iko.`
 - **〜てはいけないと言う** = `masi no`、**〜てもいいと言う** = `kani`: `li pasu juo mi masi no juo lija.`（彼女は私にうそをついてはいけないと言った）。言われた相手が文になければ、省いたままにする。
 - **〜する必要はない・do not need to** = `no nijo` + 動名詞: `no nijo esupona.`（説明する必要はない）。`kani no` は「できない」とも読めるため使わない。
-- **〜する必要はなかった・〜なくてもよかった・did not have to** = `pasu no nijo` + 動名詞: `li pasu no nijo ikona.`（He didn't have to go）。今のことを言う 〜なくてもいい・do not have to は、`kani no` のまま。
+- **〜する必要はなかった・〜なくてもよかった・did not have to** = `pasu no nijo` + 動名詞: `li pasu no nijo ikona.`（He didn't have to go）。今のことを言う 〜なくてもいい・do not have to も、v0.64 から `no nijo` + 動名詞（提案059、§4）。
 
 ### 仮定法
 接続詞 ipu（もし）+ 仮定マーカー wutu
@@ -994,6 +995,7 @@ v0.5 で po を **tulimo**（英 dream の音訳: d→t, r→l, 子音連続を 
 | v0.61 | 品物の「高い」（`ekepe`）、比べる両方が関係節の文、〜ながら〜するのを見た、〜して〜するのを手伝った を決めた（提案056、§7）。語は増やしていない |
 | v0.62 | 数の付いた名詞の並び（車2台とバイク1台）と「2本のペン」を決めた（提案057、§7）。語は増やしていない |
 | v0.63 | 〜したいこと（`sina ta wonuto V-na ta`）、好きと嫌いの対比、期限の「で」（`inute`）、whether の節の主語、the matter・order・find O ADJ を決め、点検 第2回の誤りを直した（提案058、§7）。語は増やしていない |
+| v0.64 | 〜なくてもいい・do not have to・need not を、`kani no` から `no nijo` + 動名詞に変えた（提案059、§4）。`kani no` は「できない」だけに使う。語は増やしていない |
 | v0.50 | It is ADJ that S・〜のは本当だ、being kind・正直であること、あの家より大きい家、would rather A than B、受け身や使役のあとに並ぶ動詞の主語 を決めた（提案045、§7）。文法の語も見出し語も増やしていない |
 | v0.49 | 裸の目的語の命令（Drink water.）、番号と順番（page 20・三番のバス）、next week が述語の文、誘いの 〜ない？、〜ないと、too many、いりません などを決めた（提案044、§7）。文法の語も見出し語も増やしていない |
 | v0.48 | 短い返事（In the kitchen. / 台所で。）、時の語の まで・から・ごろ、前に・あとで、高くない店、どのくらい + 形容詞、whether to を決めた（提案043、§7）。文法の語も見出し語も増やしていない |
