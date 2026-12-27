@@ -16,7 +16,7 @@
 - **Suffix-based part-of-speech** — noun `-a`, verb `-o`, adjective `-e`, adverb `-i`, preposition `-te`
 - **No passive voice** — always active SVO
 - **No plural suffix** — plurality expressed via `mene` (many)
-- **3,604-word core dictionary** — machine-validated; zero homophones
+- **3,654-word core dictionary** — machine-validated; zero homophones
 - **Function words take `-u`**: a final consonant gets `-u` (`pas`→`pasu`), a consonant cluster is split by `u` (`tante`→`tanute`)
 
 ---
@@ -111,7 +111,7 @@ logi/
 ├── corpus/
 │   └── examples.csv        198 example sentences by grammar feature / 機能別例文198文
 ├── dictionary/
-│   ├── final.csv           3,604-word validated dictionary / 検証済み辞書3,604語
+│   ├── final.csv           3,654-word validated dictionary / 検証済み辞書3,654語
 │   ├── eiken3_additions.csv  Eiken grade-3 level word list added in v0.7 / 英検3級レベルの追加語リスト
 │   ├── word_review.csv     Review status of the added words (draft / ok / fix) / 追加語の確認状況
 │   ├── core_additions.csv  Everyday Japanese word list added in v0.8 / 日本語の基本語彙の追加語リスト
@@ -196,6 +196,7 @@ logi/
 | v0.52 | Everyday gaps — decided in `docs/proposals/047` (M1ko delegated the choice): *as* is `kasolu` (`misu lekuko li kasolu ime mata` *we regard him as an important man*), `laleti` *rarely* takes no extra `no`, `li suni pasu neo` *she was about to sleep*, `mi pasu ajio lapona` *I tried not to laugh*. 50 everyday words added |
 | v0.53 | Meaning errors — decided in `docs/proposals/048` (M1ko delegated the choice), no new headwords: *call me Tom* is `kolo mi kasolu Tomu`, *私たちは離婚しないことにした* is `misu pasu poso no tipokona`, *all of us* is `epule misu`. Fixes the reversed or shifted meanings found in `docs/review/translation_check_v051.md`, and adds notes for idioms and for negations or numbers that may be missing from the output |
 | v0.54 | Reported commands — decided in `docs/proposals/049` (M1ko delegated the choice), no new headwords: *she told me not to go* / *行かないでと言った* is `li pasu juo mi sati no iko`, *〜てはいけないと言った* keeps `masi no`. *Do not need to* / *〜する必要はない* is now `no nijo` + verbal noun instead of `kani no`, which also reads as "cannot" |
+| v0.55 | Large numbers — decided in `docs/proposals/050` (M1ko delegated the choice): one million and above count in `mimia` (*3.5 million* is `te mimia pe kupulu mipulu`, up to 999 trillion), decimals read digit by digit after `pina` (*3.14* is `te pina pa ku`), a number can stand without a noun (*the answer is 5* is `anusa pio pe`), and sums use existing verbs. Adds 50 everyday words (batch 38) |
 
 ---
 

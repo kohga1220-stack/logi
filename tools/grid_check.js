@@ -454,8 +454,56 @@ function quoting(lang) {
   for (const [v, w] of [['go', 'ikona'], ['wait', 'matona'], ['speak', 'tokona'], ['run', 'lanona']]) for (const [k, f, z] of [["didn't have to", `He didn't have to ${v}.`, 'li pasu no nijo'], ["doesn't need to", `He doesn't need to ${v}.`, 'li no nijo'], ['no need', `There is no need to ${v}.`, 'no nijo']]) go(k, f, z + ' ' + w);
   return out;
 }
+// 大きな数・小数・名詞のない数（docs/proposals/050）× 文の形
+function numbers(lang) {
+  const out = [];
+  const go = (k, f, need) => { if (/^[ -~]+$/.test(f) === (lang === 'en')) out.push([k, f, need, '']); };
+  const big = [['100万', 'one million', '1 million', 'pa mimia'], ['350万', '3.5 million', '3.5 million', 'te mimia pe kupulu mipulu'], ['1億', '100 million', '100 million', 'pa kupulu mimia'],
+    ['1億2千万', '120 million', '120 million', 'pa kupulu to pulu mimia'], ['80億', '8 billion', '8 billion', 'wa mipulu mimia'], ['1兆', 'one trillion', '1 trillion', 'pa mimia'],
+    ['三百万', '3,000,000', '3,000,000', 'te mimia'], ['五千', 'five thousand', '5,000', 'pe mipulu']];
+  for (const [j, e, d, w] of big) {
+    go('人', j + '人が住んでいる。', w + ' mana lipo');
+    go('金', '彼は' + j + '円を払った。', w + ' li pasu pako jena');
+    go('約', '約' + j + '人が来た。', w + ' luwi mana pasu komo');
+    go('人', 'There are ' + e + ' people.', w + ' mana alo');
+    go('金', 'He paid ' + e + ' yen.', w + ' li pasu pako jena');
+    go('ドル', 'He paid $' + d + '.', w + ' li pasu pako tokapa');
+    go('約', 'About ' + e + ' people came.', w + ' luwi mana pasu komo');
+  }
+  for (const [n, w] of [['0.5', 'ni pina pe'], ['1.5', 'pa pina pe'], ['3.14', 'te pina pa ku'], ['12.05', 'pa pulu to pina ni pe'], ['38.5', 'te pulu wa pina pe']]) {
+    go('小数', '川の幅は' + n + 'メートルだ。', w + ' metela lipa');
+    go('小数', '彼は' + n + 'キロ走った。', w + ' kipoma li lano');
+    go('小数', '気温は' + n + '度だ。', w + ' temupa tekila');
+    go('小数', 'He ran ' + n + ' kilometers.', w + ' kipoma li pasu lano');
+    go('小数', 'The box weighs ' + n + ' kilograms.', w + ' kikoka peka wepa');
+    go('小数', 'It is ' + n + ' meters long.', w + ' metela lenuma');
+  }
+  for (const [n, e, w] of [['5', 'five', 'pe'], ['7', 'seven', 'se'], ['12', 'twelve', 'pa pulu to'], ['100', '100', 'pa kupulu']]) {
+    go('数だけ', '答えは' + n + 'だ。', w + ' anusa pio');
+    go('数だけ', '数は' + n + 'になった。', w + ' numa pasu pekomo');
+    go('数だけ', n + 'が好きだ。', w + ' suke');
+    go('数だけ', '昨日' + n + '冊読んだ。', w + ' pasu loto jesutea');
+    go('数だけ', '私は' + n + '個買った。', w + ' mi pasu puo');
+    go('数だけ', 'The answer is ' + e + '.', w + ' anusa pio');
+    go('数だけ', 'I bought ' + e + '.', w + ' mi pasu puo');
+    go('数だけ', 'My number is ' + n + '.', w + ' mi numa pio');
+  }
+  for (const [h, m, w] of [['six', 'thirty', 'so minuta te pulu'], ['eight', 'fifteen', 'wa minuta pa pulu pe'], ['ten', 'forty', 'pa pulu minuta ku pulu']]) {
+    go('時刻', 'School starts at ' + h + '-' + m + '.', w + ' ula');
+    go('時刻', 'He came at ' + h + ' ' + m + '.', w + ' ula');
+  }
+  for (const [x, w] of [['ten to eight', 'se minuta pe pulu'], ['quarter past nine', 'ja minuta pa pulu pe'], ['twenty after six', 'so minuta to pulu']]) {
+    go('時刻', 'It is ' + x + '.', w + ' ula');
+    go('時刻', 'He left at ' + x + '.', w + ' ula');
+  }
+  for (const [a, b, o, p, r, z] of [['2', '3', '足す', 'plus', '5', 'ano pe'], ['10', '6', '引く', 'minus', '4', 'talo ku'], ['3', '4', 'かける', 'times', '12', 'mululo pa pulu to'], ['10', '5', '割る', 'divided by', '2', 'suposo to']]) {
+    go('計算', a + o + b + 'は' + r + 'だ。', z);
+    go('計算', a + ' ' + p + ' ' + b + ' is ' + r + '.', z);
+  }
+  return out;
+}
 const ALL = { 'words-en': () => wordList('en'), 'words-ja': () => wordList('ja'), 'verbs-en': verbsEn, 'verbs-ja': verbsJa, 'patterns-en': () => PE, 'patterns-ja': () => PJ, 'adj-en': () => adjList('en'), 'adj-ja': () => adjList('ja'),
-  'adjunct-en': adjunctEn, 'adjunct-ja': adjunctJa, 'clause-en': clauseEn, 'clause-ja': clauseJa, 'rel-en': relEn, 'rel-ja': relJa, 'voice-en': voiceEn, 'voice-ja': voiceJa, 'benefit-ja': benefitJa, 'ask-en': () => askCompare('en'), 'ask-ja': () => askCompare('ja'), 'whose-en': () => partOf('en'), 'whose-ja': () => partOf('ja'), 'wh-en': () => whInside('en'), 'wh-ja': () => whInside('ja'), 'polite-en': () => politeFocus('en'), 'polite-ja': () => politeFocus('ja'), 'coord-en': () => coordVerbs('en'), 'coord-ja': () => coordVerbs('ja'), 'question-en': () => asking('en'), 'question-ja': () => asking('ja'), 'time-en': () => timeWords('en'), 'time-ja': () => timeWords('ja'), 'short-en': () => shortAnswers('en'), 'short-ja': () => shortAnswers('ja'), 'imp-en': imperatives, 'number-en': () => numbered('en'), 'number-ja': () => numbered('ja'), 'than-en': () => compared('en'), 'than-ja': () => compared('ja'), 'fact-en': () => factual('en'), 'fact-ja': () => factual('ja'), 'share-en': () => sharing('en'), 'share-ja': () => sharing('ja'), 'grant-ja': granting, 'amount-en': () => amounts('en'), 'amount-ja': () => amounts('ja'), 'daily-en': () => daily('en'), 'daily-ja': () => daily('ja'), 'sense-en': () => sense('en'), 'sense-ja': () => sense('ja'), 'quote-en': () => quoting('en'), 'quote-ja': () => quoting('ja') };
+  'adjunct-en': adjunctEn, 'adjunct-ja': adjunctJa, 'clause-en': clauseEn, 'clause-ja': clauseJa, 'rel-en': relEn, 'rel-ja': relJa, 'voice-en': voiceEn, 'voice-ja': voiceJa, 'benefit-ja': benefitJa, 'ask-en': () => askCompare('en'), 'ask-ja': () => askCompare('ja'), 'whose-en': () => partOf('en'), 'whose-ja': () => partOf('ja'), 'wh-en': () => whInside('en'), 'wh-ja': () => whInside('ja'), 'polite-en': () => politeFocus('en'), 'polite-ja': () => politeFocus('ja'), 'coord-en': () => coordVerbs('en'), 'coord-ja': () => coordVerbs('ja'), 'question-en': () => asking('en'), 'question-ja': () => asking('ja'), 'time-en': () => timeWords('en'), 'time-ja': () => timeWords('ja'), 'short-en': () => shortAnswers('en'), 'short-ja': () => shortAnswers('ja'), 'imp-en': imperatives, 'number-en': () => numbered('en'), 'number-ja': () => numbered('ja'), 'than-en': () => compared('en'), 'than-ja': () => compared('ja'), 'fact-en': () => factual('en'), 'fact-ja': () => factual('ja'), 'share-en': () => sharing('en'), 'share-ja': () => sharing('ja'), 'grant-ja': granting, 'amount-en': () => amounts('en'), 'amount-ja': () => amounts('ja'), 'daily-en': () => daily('en'), 'daily-ja': () => daily('ja'), 'sense-en': () => sense('en'), 'sense-ja': () => sense('ja'), 'quote-en': () => quoting('en'), 'quote-ja': () => quoting('ja'), 'num-en': () => numbers('en'), 'num-ja': () => numbers('ja') };
 const pick = process.argv[2];
 if (pick && !ALL[pick]) { console.error('使い方: node tools/grid_check.js [' + Object.keys(ALL).join('|') + '] [件数]'); process.exit(1); }
 (pick ? [pick] : Object.keys(ALL)).forEach(k => run(k, ALL[k](), pick ? parseInt(process.argv[3] || '3', 10) : 0));
