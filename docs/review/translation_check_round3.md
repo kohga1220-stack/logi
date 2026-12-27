@@ -116,7 +116,6 @@ of 54、out 49、and 31、as 26、so 25、set 18、not 16、mind 16、finished 1
 | 副詞の long、along、out | It won't take long. / Bring your friend along. / Don't shout out. |
 | 名詞, not 名詞 | We need help, not advice. |
 | is finished / is gone / is set | The work is finished. / The milk is gone. |
-| 疑問詞 + to が2つ目の目的語 | Who taught you how to cook?（He showed me how to cook. は正しい） |
 | before dark / after dark | Come home before dark. |
 | 名詞 or 名詞が前置詞の後ろに来る | by bus or by train |
 
@@ -233,7 +232,7 @@ T の日本語13,441文のうち、訳に `[ ]` が残るのは6,751文。
 
 1. **英語の頭のひとこと + カンマ**（§3.1）。会話の英語の9%ほどが、空でなくなる見込み。
 2. **ひらがなの切れ端**（§3.3）。とき・ため・よう・なる・ころ・ない・たら の後ろと前の切り方。
-3. **英語で1語だけ残る形**（§3.2）。so、not、long、out、is finished、how to。
+3. **英語で1語だけ残る形**（§3.2）。so、not、long、out、is finished。
 4. **注意なしで意味が逆・別になるもの**: §5 の 10・1・4・6・3・2、§4 の残り。
 5. **漢字の語**（§3.3）は第39弾の候補に。足すかどうかは、これまでの決まりのとおり。
 
