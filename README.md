@@ -16,7 +16,7 @@
 - **Suffix-based part-of-speech** — noun `-a`, verb `-o`, adjective `-e`, adverb `-i`, preposition `-te`
 - **No passive voice** — always active SVO
 - **No plural suffix** — plurality expressed via `mene` (many)
-- **3,604-word core dictionary** — machine-validated; zero homophones
+- **3,654-word core dictionary** — machine-validated; zero homophones
 - **Function words take `-u`**: a final consonant gets `-u` (`pas`→`pasu`), a consonant cluster is split by `u` (`tante`→`tanute`)
 
 ---
@@ -111,7 +111,7 @@ logi/
 ├── corpus/
 │   └── examples.csv        198 example sentences by grammar feature / 機能別例文198文
 ├── dictionary/
-│   ├── final.csv           3,604-word validated dictionary / 検証済み辞書3,604語
+│   ├── final.csv           3,654-word validated dictionary / 検証済み辞書3,654語
 │   ├── eiken3_additions.csv  Eiken grade-3 level word list added in v0.7 / 英検3級レベルの追加語リスト
 │   ├── word_review.csv     Review status of the added words (draft / ok / fix) / 追加語の確認状況
 │   ├── core_additions.csv  Everyday Japanese word list added in v0.8 / 日本語の基本語彙の追加語リスト
@@ -194,6 +194,18 @@ logi/
 | v0.50 | Facts, comparisons and shared subjects — decided in `docs/proposals/045` (M1ko delegated the choice), no new headwords: *It is strange that he came* is `li pio sutape ta li pasu komo ta`, *あの家より大きい家* is `usa ta li pio moli lase tanute teliu usa`, *being kind* is `piona kaie`, and in *He was scolded and cried* the one who cried is now `li`, not `somena` |
 | v0.51 | Letting and amounts — decided in `docs/proposals/046` (M1ko delegated the choice), no new headwords: *父は車を使わせてくれた* is `pama pasu koso mi tote jusona kala`, *twice as many books as I do* is `to taima seme mene pupa tote mi`, *Tom has the most books* is `Tomu mosi oto pupa` |
 | v0.52 | Everyday gaps — decided in `docs/proposals/047` (M1ko delegated the choice): *as* is `kasolu` (`misu lekuko li kasolu ime mata` *we regard him as an important man*), `laleti` *rarely* takes no extra `no`, `li suni pasu neo` *she was about to sleep*, `mi pasu ajio lapona` *I tried not to laugh*. 50 everyday words added |
+| v0.53 | Meaning errors — decided in `docs/proposals/048` (M1ko delegated the choice), no new headwords: *call me Tom* is `kolo mi kasolu Tomu`, *私たちは離婚しないことにした* is `misu pasu poso no tipokona`, *all of us* is `epule misu`. Fixes the reversed or shifted meanings found in `docs/review/translation_check_v051.md`, and adds notes for idioms and for negations or numbers that may be missing from the output |
+| v0.54 | Reported commands — decided in `docs/proposals/049` (M1ko delegated the choice), no new headwords: *she told me not to go* / *行かないでと言った* is `li pasu juo mi sati no iko`, *〜てはいけないと言った* keeps `masi no`. *Do not need to* / *〜する必要はない* is now `no nijo` + verbal noun instead of `kani no`, which also reads as "cannot" |
+| v0.55 | Large numbers — decided in `docs/proposals/050` (M1ko delegated the choice): one million and above count in `mimia` (*3.5 million* is `te mimia pe kupulu mipulu`, up to 999 trillion), decimals read digit by digit after `pina` (*3.14* is `te pina pa ku`), a number can stand without a noun (*the answer is 5* is `anusa pio pe`), and sums use existing verbs. Adds 50 everyday words (batch 38) |
+| v0.56 | Words before a noun and what a quote covers — decided in `docs/proposals/051` (M1ko delegated the choice): *the sleeping baby* is a relative clause (`pepa ta li neo`), *a waiting room* is gerund + noun (`matona luma`), and in *I think he won't come because he is busy* the reason belongs to the thought (`omo li no komo, pikosu li pio wuje`; until now the Japanese sentence came out as *he thinks*) |
+| v0.57 | Silent errors — decided in `docs/proposals/052` (M1ko delegated the choice), no new headwords: found by reading translations that raised no warning. *The path is broken* is `loka sanelo`, *I'll pick you up* is `iko pote welukona`, *used to cut bread* is `juso … pote`, *an accident happened* is `apo` (not *woke up*), and *nearly fell* is `noki pasu pao` |
+| v0.58 | Names and in-laws — decided in `docs/proposals/053` (M1ko delegated the choice), no new headwords: *mother-in-law* is `malona mama` (mother by marriage), the word after *Mr.*/*Ms.* is always a name (*Mr. Hill* is `Ilu`, not a hill), and more silent errors are fixed (*She is already back* is `li oleti pinu letulo`) |
+| v0.59 | Nested quotes and multiples — decided in `docs/proposals/054` (M1ko delegated the choice), no new headwords: *Tom said he thought Mary would come* keeps both verbs from Japanese too (`Tomu pasu juo li pasu omo Meali komo`), *twice the size of* and *10% off* work in Japanese, and *Boiled eggs are good* is no longer read as a command |
+| v0.60 | Thanks, congratulations and *often* — decided in `docs/proposals/055` (M1ko delegated the choice), no new headwords: Japanese *N wo arigatou* / *N omedetou* keep their reason (`mi tanako tu pote tela`, `mi selepo tu pote malona`), and *yoku* before *drink, watch, read…* now means *often* (`opi`) instead of *well* (`poni`) |
+| v0.61 | Prices and paired relatives — decided in `docs/proposals/056` (M1ko delegated the choice), no new headwords: Japanese *takai* about goods is *expensive* (`ekepe`), not *tall* (`ile`), and *the book he wrote is more interesting than the book I wrote* keeps the right subject from Japanese |
+| v0.62 | Counted lists — decided in `docs/proposals/057` (M1ko delegated the choice), no new headwords: *two cars and one motorcycle* and *two coffees and one tea, please* work from Japanese (`to kala e pa jotola`), and *2-hon no pen* is *two pens*, not *two book pens* |
+| v0.63 | Second review fixes — decided in `docs/proposals/058` (M1ko delegated the choice), no new headwords: *a film I want to see* no longer comes out of Japanese as *a film that wants to see*, *in two weeks* is always `inute`, *whether he comes* can be the subject (`li komo ka no pio ime`), and *the matter*, *order soup*, *engaged in* and *I found it difficult* have their own renderings |
+| v0.64 | Not having to — decided in `docs/proposals/059` by M1ko, no new headwords: *you don't have to hurry* is `tu no nijo ulona` (no need to hurry), no longer `tu kani no ulo`, which also read as *you can't hurry* |
 
 ---
 

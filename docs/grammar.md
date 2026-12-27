@@ -211,11 +211,12 @@ misu iko tote ili!        （ここへ行きましょう）
 |---|---|---|
 | 許可（〜てもいい・〜てもよい・You may）| `kani`。日本語で主語がなければ `tu` を補う | `tu kani ito apa.`（リンゴを食べてもいい）|
 | 禁止（〜てはいけない・〜てはならない・You must not・You may not）| `masi no`（ねばならない + 否定）。主語がなければ `tu` | `tu masi no ito apa.`（リンゴを食べてはいけない）|
-| 不要（〜なくてもいい・You do not have to・You need not）| `kani no`（してよい + 否定。しなくてよい）| `tu kani no ito apa.`（リンゴを食べなくてもいい）|
+| 不要（〜なくてもいい・You do not have to・You need not）| `no nijo` + 動名詞（する必要はない。v0.64、提案059）| `tu no nijo itona apa.`（リンゴを食べなくてもいい）|
 
-- 禁止の `masi no` は、「しなければならない」の否定ではなく、「してはならない」。「しなくてもよい」は `kani no`。`no` は、法副詞のあと・動詞の前（§7）のまま。
+- 禁止の `masi no` は、「しなければならない」の否定ではなく、「してはならない」。「しなくてもよい」は `no nijo` + 動名詞。`no` は、法副詞のあと・動詞の前（§7）のまま。
 - 英語の `may` は、`You may …`（許可）だけ `kani`（`You may not` は `masi no`）。`He may come.`・`I may go.` のような可能性は、これまでどおり `mei`。
-- `kani no` は「できない」（`mi kani no lano.`）と同じ形。「できない」と「しなくてもよい」は、文脈で区別する。
+- `kani no` は「できない」（`mi kani no lano.`）だけに使う。v0.63 までは「しなくてもよい」も `kani no` だった。
+- **〜でなくてもいい・〜くなくてもいい・do not have to be** = `no nijo piona`: `no nijo piona lise.`（金持ちでなくてもいい）。主語がなければ、`tu` は補わない（物のことも多いため）。
 - 主語のある日本語（「私は食べてもいい」）は、その主語を使う（`mi kani ito apa.`）。文末の「よ・ね」は訳さない。
 - 命令の禁止（`no ito apa!`。〜するな）とは別。「〜してはいけない」は、状態を述べる平叙文。
 
@@ -285,7 +286,7 @@ misu iko tote ili!        （ここへ行きましょう）
 - **半分**: `alema`（半分）を、名詞の前に置く。`mi ito alema apa.`（リンゴを半分食べる。I ate half of the apple.）。英語の of は訳さない。
 - **分数**: 分子 + `semuna` + 分母。名詞の前に置く。`pa semuna te`（3分の1。one third）、`to semuna te apa`（リンゴの3分の2。two thirds of the apple）。`semuna` は順序数（名詞のあとに置く。`usa semuna te` = 3番目の家）と同じ語だが、分数は数が先なので区別できる。
 - **割合**: 数 + `pepuka`（パーセント）。`to pulu pepuka`（20パーセント。20%）。日本語の「%」「パーセント」、英語の percent・% を同じ形にする。
-- 小数（0.5）、計算の言い方、「倍額」「倍増」などの慣用は含めない。
+- 小数と計算の言い方は v0.55 で決めた（下の節）。「倍額」「倍増」などの慣用は含めない。
 
 ### 回数・期間・大きい数（v0.34 確定、提案028）
 新しい語は造らない。
@@ -294,8 +295,17 @@ misu iko tote ili!        （ここへ行きましょう）
 - **期間**: 数 + 単位を、前置詞なしで文の最後に置く。`mi pasu mato te ula.`（3時間待った。I waited for three hours.）。`pote` は付けない。
 - **〜前・〜後**: 期間 + `pipolu` / `aputi`。`te ila pipolu`（3年前）、`te teia aputi`（3日後）。`pipolu`・`aputi`・`utilu` のあとには、節だけでなく名詞も置ける（`pipolu tinepa` = 夕食の前に）。
 - **時刻の続き**: 何時 `wata ula`、7時半 `ula se alema`、何日（日付）`wata teia`、3日に `onute teia te`。
-- **1万以上**: 「千がいくつ」で数える。5万 = `pe pulu mipulu`、12,050 = `pa pulu to mipulu ni kupulu pe pulu`。999,999 まで。
+- **1万以上**: 「千がいくつ」で数える。5万 = `pe pulu mipulu`、12,050 = `pa pulu to mipulu ni kupulu pe pulu`。100万以上は「百万がいくつ」（v0.55、下の節）。
 - 朝・午後・夜・季節・週末 + に は `inute`（`inute mola`）。昨日・今日・明日 は前置詞なしで文の最後（`li pasu pio kole jesutea.` = 昨日は寒かった）。
+
+### 100万以上の数・小数・名詞のない数・計算（v0.55 確定、提案050）
+新しい語は造らない。
+- **100万以上**: `mimia`（百万）がいくつあるかで数える。`mimia` は、前にある数の全部にかかる。350万 = `te mimia pe kupulu mipulu`、1億2千万 = `pa kupulu to pulu mimia`、10億 = `pa mipulu mimia`、1兆 = `pa mimia mimia`。999兆まで。
+- **小数**: `pina`（点）のあとに、数字を1つずつ読む。3.14 = `te pina pa ku`、0.5 = `ni pina pe`、12.05 = `pa pulu to pina ni pe`。
+- **名詞のない数**: 数だけで名詞の代わりになる。`anusa pio pe.`（答えは5だ）、`mi pasu puo te.`（3つ買った。I bought three）。人の年齢は、これまでどおり `oto` + 数 + `ila`（She is 20 = `li oto to pulu ila.`）。
+- **気温・体温の度** = `tekila`: `temupa pio te pulu tekila.`（気温は30度だ）。回数の 度 は `taima` のまま。
+- **計算**: 足す `ano` … `tote`、引く `talo` … `pulomute`、かける `mululo` … `atute`、割る `suposo` … `atute`。`wenute ano te tote to, pio pe.`（2に3を足すと5だ）。**2対0** = `to tote ni`。
+- **数百人・何千冊も・tens of thousands of** = `mene`。
 
 ### 暦と時刻（v0.17 確定、提案008）
 「単位の語 + 数」は暦の番号・時刻、「数 + 単位の語」は数量（期間）。大きい単位から小さい単位の順に並べる。
@@ -515,7 +525,7 @@ SVO + 前置詞句で代替。
 - **文末の気持ち**（〜よ・〜ね・〜な・〜わ・〜んだ・〜の）は訳さない。〜の？・〜かな・〜かしら は疑問（`ka?`）。僕・俺 = `mi`、君・お前 = `tu`、子供たち = `mene silupa`。
 - **受け身は能動文に直す**: した人（人に・〜によって・by）を主語にする。`tuka pasu piwo li.`（彼は犬に噛まれた。He was bitten by a dog）。いなければ `somena`。`somena pasu puimo temeta inute ila …`（寺は…年に建てられた）。
   持ち主の受け身は、持ち主を目的語の前に置く: `somena pasu satilo mi waleka.`（私は財布を盗まれた）。「に」が物や事なら `atute`: `somena tilo li atute pulomisa.`（彼は約束に縛られている）。〜てある は `somena pinu apelo tola.`（ドアが開けてある）。
-- **義務・助言・推量**: 〜なければならない・〜必要がある・〜に違いない = `masi`、〜べきだ・〜方がいい・〜はずだ = `sati`、〜かもしれない = `mei`、〜する必要はない・〜はずがない = `kani no`。どれも副詞の位置（法の副詞）。
+- **義務・助言・推量**: 〜なければならない・〜必要がある・〜に違いない = `masi`、〜べきだ・〜方がいい・〜はずだ = `sati`、〜かもしれない = `mei`、〜はずがない = `kani no`（〜する必要はない は、v0.54 で `no nijo` に変えた）。どれも副詞の位置（法の副詞）。
 - **人に〜してほしい**: `wonuto` + 人 + `tote` + 動名詞（使役と同じ並び）。`mi wonuto tu tote komona.`（君に来てほしい。I want you to come）。let は `koso`、allow・help・force も同じ並び。
 - **〜ても・even if**: `oluto`（〜のに と同じ）。`oluto lena pao, mi iko.`（雨が降っても行く）。
 - **〜ないで・〜ずに・without ~ing**: `wipate` + 動名詞。`mi pasu iko wipate itona putika.`（朝食を食べないで行った）。
@@ -573,6 +583,53 @@ SVO + 前置詞句で代替。
 - **目的語を問う who・whose** = 目的語の位置に `kua`・`kua + 名詞`（`tu pasu mito kua ka?`、`tu pasu loto kua pupa ka?`）。
 - **〜させること** = `kosona` + 人 + 形容詞、または `tote` + 動名詞（`mi wonuto kosona li ape.`、`mi wonuto kosona li tote ikona.`）。
 - **〜になるために・〜になること** = `pote pekomona …`・`pekomona …`（`li konu sutuko pote pekomona toka.`）。
+
+### 名詞を前から飾る動詞の形・引用の中の理由と条件（v0.56 確定、提案051）
+- **寝ている赤ちゃん・the sleeping baby** = 関係節: `pepa ta li neo`。**割れた窓を人のしたことと言うとき・the broken window** = `winuta ta somena pasu puleko ta`。自分でした動作（fallen・retired・escaped・married）は `ta li pasu …`: `titusa ta li pasu lemilo`（a retired teacher）。
+- **使いみちを表す -ing** = 動名詞 + 名詞: `matona luma`（a waiting room）、`lonuna masina`（a washing machine）。
+- **引用の中の理由・条件**: 中身の主節を先に、理由・条件をあとに置く。`omo li no komo, pikosu li pio wuje.`（彼は忙しいから来ないと思う）、`omo mana taso, wenute li pekomo lise.`（金持ちになると人は変わると思う）。
+- **〜のに驚く・怒る・感心する** = `pikosu`: `pikosu pasu paso, pio sulupe.`（合格したのに驚いた）。逆接の「のに」は `oluto` のまま。
+
+### 〜したいこと・好きと嫌い・期限の「で」（v0.63 確定、提案058）
+- **見たい映画・話したいこと** = したいことの相手: `mupa ta wonuto siona ta`、`sina ta wonuto tokona ta`。主語があれば `ta` のあとに置く（`mupa ta mi wonuto siona ta` = 私が見たい映画）。**会いたい人** = `mana ta wonuto mitona tote ta`。「行きたい人」は、したがる本人なので `mana ta li wonuto ikona`。
+- **彼は犬が好きだが、私は嫌いだ** = `li laiko tuka, patu mi amo tuka.`。「は」が人なら主語で、相手は前の文と同じ。**犬は好きだが、猫は嫌いだ** = `laiko tuka, patu amo kata.`。
+- **2週間でやる・三日で終わる** = `inute`: `topo inute to wika`。終わるまでの長さは、いつも `inute`。
+- **A は〜と思っている** = 「は」の人が思う: `pama konu omo tui pio supe.`（父は、遅すぎると思っている）。
+- **whether S が主語** = 節 + `ka`: `li komo ka no pio ime.`（It doesn't matter whether he comes.）。
+- **the matter** = 何かが起きた（`Something is the matter with him.` = `sema pasu apo tote li.`）。事柄の matter は `pulopa`。**order soup** = `meko oleja pote suma`、人に命じる order は `olo`。**find O ADJ** = O が〜だと分かる: `mi pasu paino pupa pasu pio tipike.`。
+
+### 数の付いた名詞の並び（v0.62 確定、提案057）
+- **車2台とバイク1台** = 2台の車と1台のバイク: `to kala e pa jotola`。**コーヒー2つと紅茶1つください** = `pilisu, eno to kupa e pa tia tote mi!`。
+- **2本のペン** = `to pena`。数え方の語（本・台・匹…）は訳さない。
+
+### 品物の「高い」・並んだ動詞の「のを見た」（v0.61 確定、提案056）
+- **品物が高い** = 値段が高い: `iliu kala pio ekepe.`（この車は高い）。山・建物・木は `ile` のまま。
+- **A が V ながら W するのを見た** = `pasu sio li sino e li tanuso.`。**A が V して W するのを手伝った** = `pasu elupo mama pote kukona, e pasu elupo mama pote kulenona.`。
+- **比べる両方が関係節の名詞**のときも、主語は は の前の名詞: `pupa ta li pasu kako ta pio moli inime tanute pupa ta mi pasu kako ta.`。
+
+### お礼・お祝いの理由、よく＝しばしば（v0.60 確定、提案055）
+- **N をありがとう** = `mi tanako tu pote N`、**N おめでとう** = `mi selepo tu pote N`: `mi tanako tu pote tela.`（お電話ありがとう）、`mi selepo tu pote malona.`（ご結婚おめでとう）。
+- **よく** = 回数なら `opi`、程度・上手さなら `poni`: `li opi liko kupa.`（よくコーヒーを飲む）、`li poni toko emula.`（英語をよく話す）。**〜しがちだ** も `opi V`。
+- **以前ほど A でない** = 以前はもっと A だった: `li poluli pasu pio moli ilupe.`。
+
+### 引用が2重の文・N倍の大きさ・N割引き（v0.59 確定、提案054）
+- **A は S と思ったと言った** = 言った人と思った人は同じ: `Tomu pasu juo li pasu omo Meali komo.`。主語がなければ、どちらにも補わない: `pasu juo pasu omo Meali komo.`。
+- **A は B の N倍の大きさ・長さ・広さ・重さ・値段だ** = B より N倍 大きい と同じ: `iliu peka pio to taima seme lase tote teliu peka.`。
+- **N割引き** = N0パーセントの割引: `pa pulu pepuka tiwuka`（1割引き）。
+- **文頭の Boiled eggs …** も、the broken window と同じ関係節: `mene eka ta somena pasu poiwo ta pio kute.`。
+
+### 名前・義理の家族・雨が降る（v0.58 確定、提案053）
+- **義理の母・mother-in-law** = `malona` + 家族の語: `malona mama`・`malona pama`・`malona pulata`（義理の兄弟）。
+- **Mr.・Ms.・Dr. のあとの語**は、いつも名前（音にする）: `mi pasu mito Ilu.`（I met Mr. Hill.）。敬称そのものは訳さない。
+- **雨・雪 が降る** = `pao`。`teseno`（降りる・descend）は、人や乗り物に使う。
+
+### 似た形の言い分け（v0.57 確定、提案052）
+- **もう少しで・危うく 〜するところだった** = `noki pasu V`: `li noki pasu taio.`（彼は危うく死ぬところだった）。英語の nearly は `noki`、almost は、これまでどおり `elumi`。
+- **is broken（だれが壊したか言わない）** = `sanelo`: `loka sanelo.`。by があれば、その人を主語にする: `Tomu pasu puleko winuta.`。
+- **事故・地震・問題 が起きる** = `apo`、**人が起きる** = `oko`: `akika pasu apo jesutea.` / `li pasu oko atute ula se.`。
+- **人を迎えに行く・pick me up** = `iko pote welukona`、**物を拾う** = `piko`。
+- **be used to V（手段）** = `somena juso N pote Vna`、**used to V（昔の習慣）** = `poluli pasu V`、**be used to Ving（慣れ）** = `pinu atijo tote Vna`。
+- **わけだけの文** = `pikosu …`: `pikosu pama teli pasu konu woko.`（父がそこで働いていたからだ）。**〜ないように。** で終わる文は禁止: `no tumupo!`。
 
 ### 関係節の補い・否定の と・誰も〜ない（v0.43 確定、提案037）
 - **〜ないと思う・〜ないと言う**は、否定の文が中身になる: 彼は来ないと思う → `omo li no komo.`。思う・言う などが続かない「〜ないと」は条件（`ipu ewi no iko, telo.`）。
@@ -654,6 +711,21 @@ SVO + 前置詞句で代替。
 - **〜しないようにした・tried not to V** = `ajio` + 動名詞: `mi pasu ajio lapona.`。**V するのをやめようとした** = `tolo sutopona` + 動名詞。
 - **まるで〜のように見える・look as if** = `simo` + 節: `li simo li pasu pinu sio osupa.`。**〜が原因で・due to** = `pikosu` + 名詞。
 - **2つの動詞をつないだ動詞**（見上げる・立ち止まる）は、近い既存の動詞にする（`sio`・`sutopo`）。
+
+### 呼び名・否定の動名詞・全員（v0.53 確定、提案048）
+- **call X Y・X を Y と呼ぶ・名付ける・consider X Y** = `kolo` / `kanao` X `kasolu` Y: `kolo mi kasolu Tomu!`（トムと呼んで）、`lisu kolo li kasolu mi pulena.`（彼らは彼を私の友達と呼ぶ）。
+- **動名詞の否定** = `no` + 動名詞。`no` は、すぐ後ろの動名詞だけを打ち消す: `no itona`（食べないこと）。
+- **〜ないことにする** = `poso no` + 動名詞: `misu pasu poso no tipokona.`（離婚しないことにした）。**〜ないつもりだ** = `pulao no` + 動名詞（`no pulao` は「〜するつもりはない」）。**〜ないようにする** = `ajio` + 動名詞。
+- **私たちはみんな・彼らは皆** = `epule misu`・`epule lisu`。**誰もが** = `epule mana`（`awa` は「誰も〜ない」と紛れるため使わない）。
+- **〜というわけではない** = `no`: `li no pio male.`。**〜ないわけではない** = `li no pio tulue ta … no … ta`。**〜ないとは限らない** = `li no pio sule ta … no … ta`。**〜ないわけにはいかない** = `masi`。
+- **leave**: 物を置いていく = `puto`、去る = `lepo`。
+- **慣用句**は、意味を言いかえて訳す（顔が広い → 多くの人を知っている）。字のとおりに訳さない。
+
+### 引用の中の命令と、必要はない（v0.54 確定、提案049）
+- **〜て・〜てください・〜しろ と言う・頼む・命じる** = `juo` / `tano` / `olo` 人 `sati` 動詞: `li pasu tano mi sati elupo.`（彼は私に手伝ってくれと頼んだ）。**〜ないで・〜な と言う** = `sati no`: `li pasu juo mi sati no iko.`
+- **〜てはいけないと言う** = `masi no`、**〜てもいいと言う** = `kani`: `li pasu juo mi masi no juo lija.`（彼女は私にうそをついてはいけないと言った）。言われた相手が文になければ、省いたままにする。
+- **〜する必要はない・do not need to** = `no nijo` + 動名詞: `no nijo esupona.`（説明する必要はない）。`kani no` は「できない」とも読めるため使わない。
+- **〜する必要はなかった・〜なくてもよかった・did not have to** = `pasu no nijo` + 動名詞: `li pasu no nijo ikona.`（He didn't have to go）。今のことを言う 〜なくてもいい・do not have to も、v0.64 から `no nijo` + 動名詞（提案059、§4）。
 
 ### 仮定法
 接続詞 ipu（もし）+ 仮定マーカー wutu
@@ -912,6 +984,18 @@ v0.5 で po を **tulimo**（英 dream の音訳: d→t, r→l, 子音連続を 
 | v0.46 | 持ち主のかかる節（目が青い猫・whose）、文の中の疑問（What do you think …・〜かは秘密だ）、雨の日は + 動詞、倍と半分の比べ方 を決めた（提案040、§7）。敬語をふつうの動詞に直して訳し、X だけが・さえ の置き方を決めた（提案041、§7）。文法の語は増やしていない。`tools/grid_check.js` に8つの点検を足した |
 | v0.51 | 〜させてくれる・もらう、as many as・同じくらい多くの、the most N、〜するように言われた を決めた（提案046、§7）。文法の語も見出し語も増やしていない |
 | v0.52 | 〜として（`kasolu`）、めったに〜ない（`laleti`）、もうない、〜するところだった、tried not to、look as if などの日常の言い方を決めた（提案047、§7）。文法の語は増やしていない。日常語50語を追加し、23語に日本語を併記した |
+| v0.53 | 呼び名（`kolo` X `kasolu` Y）、否定の動名詞（`no` + 動名詞）、〜ないことにする、私たちはみんな（`epule misu`）、〜ないわけではない を決めた（提案048、§7）。意味が逆になる・数が変わる誤りを直し、慣用句と、否定・数の抜けを注意で知らせる。文法の語も見出し語も増やしていない |
+| v0.54 | 引用の中の命令・禁止・許可（`sati`・`masi no`・`kani`）を決め、〜する必要はない を `kani no` から `no nijo` + 動名詞に変えた（提案049、§7）。文法の語も見出し語も増やしていない |
+| v0.55 | 100万以上の数（`mimia` がいくつ）、小数（`pina` のあとに1けたずつ）、名詞のない数、気温の度（`tekila`）、足す・引く・かける・割る を決めた（提案050、§5）。文法の語は増やしていない。日常語50語を追加した |
+| v0.56 | 名詞を前から飾る動詞の形（the sleeping baby・a waiting room・the broken window）、引用の中の理由と条件の順（中身の主節が先）、「〜のに驚く」（`pikosu`）を決めた（提案051、§7）。語は増やしていない |
+| v0.57 | もう少しで〜するところだった（`noki pasu V`）、is broken（`sanelo`）、起きる の2つの意味（`apo` と `oko`）、used to の3つの意味、わけだけの文 を決め、注意の出ない誤りを直した（提案052、§7）。語は増やしていない |
+| v0.58 | 義理の家族（`malona mama`）、敬称のあとの名前、雨・雪 が降る（`pao`）を決め、注意の出ない誤りの残りを直した（提案053、§7）。語は増やしていない |
+| v0.59 | 引用が2重の文（思った人は言った人と同じ）、B の N倍の大きさ、N割引き、文頭の過去分詞（Boiled eggs …）を決めた（提案054、§7）。語は増やしていない |
+| v0.60 | N をありがとう・N おめでとう（`pote N`）、よく＝しばしば（`opi`）と上手に（`poni`）の言い分け、〜しがち、以前ほど A でない を決めた（提案055、§7）。語は増やしていない |
+| v0.61 | 品物の「高い」（`ekepe`）、比べる両方が関係節の文、〜ながら〜するのを見た、〜して〜するのを手伝った を決めた（提案056、§7）。語は増やしていない |
+| v0.62 | 数の付いた名詞の並び（車2台とバイク1台）と「2本のペン」を決めた（提案057、§7）。語は増やしていない |
+| v0.63 | 〜したいこと（`sina ta wonuto V-na ta`）、好きと嫌いの対比、期限の「で」（`inute`）、whether の節の主語、the matter・order・find O ADJ を決め、点検 第2回の誤りを直した（提案058、§7）。語は増やしていない |
+| v0.64 | 〜なくてもいい・do not have to・need not を、`kani no` から `no nijo` + 動名詞に変えた（提案059、§4）。`kani no` は「できない」だけに使う。語は増やしていない |
 | v0.50 | It is ADJ that S・〜のは本当だ、being kind・正直であること、あの家より大きい家、would rather A than B、受け身や使役のあとに並ぶ動詞の主語 を決めた（提案045、§7）。文法の語も見出し語も増やしていない |
 | v0.49 | 裸の目的語の命令（Drink water.）、番号と順番（page 20・三番のバス）、next week が述語の文、誘いの 〜ない？、〜ないと、too many、いりません などを決めた（提案044、§7）。文法の語も見出し語も増やしていない |
 | v0.48 | 短い返事（In the kitchen. / 台所で。）、時の語の まで・から・ごろ、前に・あとで、高くない店、どのくらい + 形容詞、whether to を決めた（提案043、§7）。文法の語も見出し語も増やしていない |

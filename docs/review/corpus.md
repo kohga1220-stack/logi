@@ -91,7 +91,7 @@
 | 84 | thanks | mi tanako tu. | ありがとうございます。 |
 | 85 | permission-statement | tu kani ito apa. | リンゴを食べてもいい。 |
 | 86 | prohibition-statement | tu masi no ito apa. | リンゴを食べてはいけない。 |
-| 87 | not-necessary | tu kani no ito apa. | リンゴを食べなくてもいい。 |
+| 87 | not-necessary | tu no nijo itona apa. | リンゴを食べなくてもいい。 |
 | 88 | purpose | mi iko tote sukula pote itona apa. | 私はリンゴを食べるために学校へ行く。 |
 | 89 | manner | kasolu li juo, mi iko. | 彼が言うように、私は行く。 |
 | 90 | contrast | mi ito, patu li neo. | 私は食べる一方で、彼は寝る。 |
@@ -378,8 +378,8 @@
   tu=あなた(pronoun) kani=できる(adv) ito=食べる/食う(verb) apa=リンゴ/りんご/林檎(noun)
 - **86** `tu masi no ito apa.`  
   tu=あなた(pronoun) masi=ねばならない(adv) no=否定(marker) ito=食べる/食う(verb) apa=リンゴ/りんご/林檎(noun)
-- **87** `tu kani no ito apa.`  
-  tu=あなた(pronoun) kani=できる(adv) no=否定(marker) ito=食べる/食う(verb) apa=リンゴ/りんご/林檎(noun)
+- **87** `tu no nijo itona apa.`  
+  tu=あなた(pronoun) no=否定(marker) nijo=必要とする/要る(verb) itona=食べる/食う(verb)+na(動名詞) apa=リンゴ/りんご/林檎(noun)
 - **88** `mi iko tote sukula pote itona apa.`  
   mi=私(pronoun) iko=行く(verb) tote=へ(prep) sukula=学校(noun) pote=のために(prep) itona=食べる/食う(verb)+na(動名詞) apa=リンゴ/りんご/林檎(noun)
 - **89** `kasolu li juo, mi iko.`  
