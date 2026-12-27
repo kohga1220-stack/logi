@@ -2876,3 +2876,41 @@ test('提案054: 引用が2重の文・N倍の大きさ・N割引き・文頭の
     assert.deepEqual(r.unknown, [], text);
   }
 });
+
+test('提案055: 〜をありがとう・よく＝しばしば・〜がち・時代遅れ', () => {
+  const rows = [
+    ["お電話ありがとうございました。", "mi tanako tu pote tela.", 'ja'],
+    ["手紙をありがとう。", "mi tanako tu pote sita.", 'ja'],
+    ["ご結婚おめでとうございます。", "mi selepo tu pote malona.", 'ja'],
+    ["合格おめでとう。", "mi selepo tu pote pasona.", 'ja'],
+    ["いつもありがとう。", "mi aloi tanako tu.", 'ja'],
+    ["ありがとうございます。", "mi tanako tu.", 'ja'],
+    ["誕生日おめでとう。", "ape liluta!", 'ja'],
+    ["手伝ってくれてありがとう。", "mi tanako pote elupona tote tu.", 'ja'],
+    ["トムはよくコーヒーを飲む。", "Tomu opi liko kupa.", 'ja'],
+    ["ビルはよくその公園へ行く。", "Pilu opi iko tote teliu paka.", 'ja'],
+    ["彼は英語をよく話す。", "li poni toko emula.", 'ja'],
+    ["その件についてはよく分からないんです。", "poni no weko paute teliu pulopa.", 'ja'],
+    ["私達はこのことを忘れがちである。", "misu opi poko iliu sina.", 'ja'],
+    ["彼は遅れがちだ。", "li opi telo.", 'ja'],
+    ["この服は時代遅れだ。", "iliu kulosa pio ole.", 'ja'],
+    ["もう手遅れだ。", "oleti pio jame.", 'ja'],
+    ["たった今着いた。", "naui pasu alimo.", 'ja'],
+    ["たった1時間待った。", "onuli pasu mato pa ula.", 'ja'],
+    ["たった1時間しかかからなかった。", "onuli pasu teko pa ula.", 'ja'],
+    ["ケンは毎日早起きする。", "Kenu ewi oko epule teia.", 'ja'],
+    ["彼女は皿洗いをしていた。", "li pasu konu waso pula.", 'ja'],
+    ["彼は当地に住んでいた。", "li pasu lipo atute ili.", 'ja'],
+    ["君のプランは良い。", "tu puloa pio kute.", 'ja'],
+    ["スミス夫人は忙しい。", "Sumisu pio wuje.", 'ja'],
+    ["彼は私のいとこでない。", "li no pio mi kusina.", 'ja'],
+    ["彼は以前ほど健康でない。", "li poluli pasu pio moli ilupe.", 'ja'],
+    ["トムとメアリーはいつも一緒だった。", "Tomu e Meali aloi tuki pasu alo.", 'ja'],
+    ["台風は災害を引き起こす。", "tipuma wapo tisasa.", 'ja'],
+  ];
+  for (const [text, want, lang] of rows) {
+    const r = translator.translate(text, lang);
+    assert.equal(r.logi, want, text);
+    assert.deepEqual(r.unknown, [], text);
+  }
+});
