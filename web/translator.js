@@ -8529,6 +8529,8 @@
     var NUM_EN48 = /\b(two|three|four|five|six|seven|eight|nine|ten|twelve|twenty|thirty|[0-9]+)\b(?![:,.'-]\w)/gi, EN_N48 = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, twenty: 20, thirty: 30 };
     function lostCheck48(text, r, l) {
       if (!r || !r.logi || r.notes.some(function (n) { return /入れられ|未対応|解析|辞書にない/.test(n); })) return;
+      // 前置詞で終わる訳は、相手の語が落ちている（docs/proposals/057）
+      if (/(?:^| )(?:tote|atute|inute|onute|paute|pote|pulomute|witute|tanute)(?: ka)?[.!?]/.test(r.logi)) r.notes.push('訳が前置詞で終わっています。相手の語が落ちているかもしれません。');
       var out = ' ' + r.logi.replace(/[.,!?]/g, ' ').replace(/\s+/g, ' ') + ' ', t, m;
       if (l === 'en') {
         t = text.replace(/n't (?:he|she|it|you|they|we|i|there)\?|nothing but|not (?:less|more|fewer) than|not only|no (?:sooner|longer|use|doubt|one but|matter|fewer|less|more|problem|wonder)|why (?:don't|doesn't)|\b(?:quarter|half|five|ten|twenty|twenty-five|[0-9]+)(?: minutes?)? (?:to|past|before|after) \w+|\b\w+[- ](?:fifteen|thirty|forty|fifty|twenty)\b/gi, '');
@@ -8553,6 +8555,20 @@
         if (!v || v.form === 'base' || !hn || own(PP_SKIP, w) || findAdj(w) || findNoun(w) || PREPS[n.split(' ')[0]] || DETERMINERS[n.split(' ')[0]] || PRONOUNS[h]) return m;
         return 'The ' + w + ' ' + n + ' ';
       });
+    }
+    // 2本のペン・車2台とバイク1台・コーヒー2つと紅茶1つください: 数を名詞の前に出す（docs/proposals/057）
+    function counted57(text) {
+      var N = '([0-9０-９一二三四五六七八九十]+)', C = '(本|冊|台|匹|人|個|つ|枚|杯|頭|羽|足|着|皿|箱|袋|切れ)', W = '([^、。はがをにでともの0-9０-９一二三四五六七八九十]{1,8})';
+      var m = new RegExp('^' + W + N + C + '(?:と|、)' + W + N + C + '(?:(を)?(ください|下さい|お願いします)|(?:です|だ)?)[。！!]*$').exec(text);
+      if (m) text = m[2] + m[3] + 'の' + m[1] + 'と' + m[5] + m[6] + 'の' + m[4] + (m[8] ? 'をください' : '') + '。';
+      return text.replace(new RegExp('(^|[^0-9０-９一二三四五六七八九十第])' + N + '本の(?=[^、。はがをにでとも])', 'g'), '$1$2個の');
+    }
+    // 犬2匹とみかん1個ください: 並びをひとまとまりで渡してもらう（「犬と一緒に」とは読まない）
+    function countedGive57(text) {
+      var m = /^([0-9０-９一二三四五六七八九十]+[^、。はがをにでとも]+と[0-9０-９一二三四五六七八九十]+[^、。はがをにでとも]+)をください。$/.exec(text), l = m && translateJa(m[1]), o = l && translateJa('これをください。');
+      if (!l || l.unknown.length || !/ e /.test(l.logi) || !/ iliu /.test(o.logi)) return translateJa(text);
+      var at = o.items.findIndex(function (x) { return x.w === 'iliu'; });
+      return joined56(o, o.items.slice(0, at).concat(l.items, o.items.slice(at + 1)), o.logi.replace(' iliu ', ' ' + l.logi.replace(/[.!]$/, '') + ' '), l.notes);
     }
     function joined56(o, items, logi, inner) {
       return { lang: 'ja', logi: logi, items: items, notes: o.notes.concat(inner).filter(function (x, i, a) { return a.indexOf(x) === i; }), unknown: [] };
@@ -8634,7 +8650,7 @@
       if (!text) return { lang: lang || 'ja', logi: '', items: [], notes: [], unknown: [] };
       var l = (!lang || lang === 'auto') ? detectLanguage(text) : lang;
       if (l === 'en') text = numbersEn(barePP54(text));
-      var res48 = l === 'en' ? (options.pending ? translateEnWithPending(text) : translateEn(text)) : nestedQuote54(text) || relCompare56(text) || helpTwo56(text) || translateJa(seenWhile56(callThanks55(text)));
+      var res48 = l === 'en' ? (options.pending ? translateEnWithPending(text) : translateEn(text)) : nestedQuote54(text) || relCompare56(text) || helpTwo56(text) || countedGive57(counted57(seenWhile56(callThanks55(text))));
       lostCheck48(src48, res48, l);
       if (res48 && idNotes.length) res48.notes = idNotes.concat(res48.notes);
       if (res48 && /888[0-9]{13}|xmeans/.test(res48.logi + res48.notes.join() + res48.unknown.join())) {   // 包んだ小数が残っていたら、もとの形に戻す

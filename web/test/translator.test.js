@@ -2962,3 +2962,41 @@ test('提案056: 品物の高い・両方が関係節の比べる文・並んだ
     assert.deepEqual(r.unknown, [], text);
   }
 });
+
+test('提案057: 数の付いた名詞の並び・N本の〜・点検 第1回の10件', () => {
+  const rows = [
+    ["2本のペン", "to pena.", 'ja'],
+    ["2本のペンを買った。", "pasu puo to pena.", 'ja'],
+    ["3冊の本と2本のペン", "te pupa e to pena.", 'ja'],
+    ["一本の木がある。", "pa tulia alo.", 'ja'],
+    ["車2台とバイク1台", "to kala e pa jotola.", 'ja'],
+    ["車2台とバイク1台を持っている。", "oto to kala e pa jotola.", 'ja'],
+    ["犬2匹と猫1匹", "to tuka e pa kata.", 'ja'],
+    ["大人2人と子供1人", "to atupa e pa silupa.", 'ja'],
+    ["コーヒー2つと紅茶1つください。", "pilisu, eno to kupa e pa tia tote mi!", 'ja'],
+    ["大人2枚、子供1枚ください。", "pilisu, eno to atupa e pa silupa tote mi!", 'ja'],
+    ["りんご3個とみかん2個です。", "te apa e to mika.", 'ja'],
+    ["ビールを2本飲んだ。", "pasu liko to pia.", 'ja'],
+    ["日本の車を買った。", "pasu puo Sapanu kala.", 'ja'],
+    ["本を2冊買った。", "pasu puo to pupa.", 'ja'],
+    ["お金はないです。", "mopa no alo.", 'ja'],
+    ["影響はないと私は思う。", "mi omo ijipa no alo.", 'ja'],
+    ["クラスの誰も知らない。", "kulasa awa no mo.", 'ja'],
+    ["私は難しいと思う。", "mi omo pio tipike.", 'ja'],
+    ["お電話いただけますか。", "pilisu, tu kani pono ka?", 'ja'],
+    ["どのようにして作りましたか。", "aua pasu meko ka?", 'ja'],
+    ["誰にでも親切だ。", "pio kaie tote epule mana.", 'ja'],
+    ["お茶でも飲みませんか。", "misu liko tia!", 'ja'],
+    ["彼が来るといいですね。", "opo li komo.", 'ja'],
+    ["知っていれば、教えます。", "ipu mo, tituso.", 'ja'],
+    ["Please call me Tom.", "pilisu, kolo mi kasolu Tomu!", 'en'],
+    ["Have you got a pen?", "tu oto pena ka?", 'en'],
+    ["No problem at all.", "li pio oke.", 'en'],
+    ["I have as many books as he.", "mi oto seme mene pupa tote li.", 'en'],
+  ];
+  for (const [text, want, lang] of rows) {
+    const r = translator.translate(text, lang);
+    assert.equal(r.logi, want, text);
+    assert.deepEqual(r.unknown, [], text);
+  }
+});
