@@ -392,7 +392,7 @@ def candidates(program, method, loop, scope, types):
         for call in [x for x in inside(g) if isinstance(x, s.Call)]:             # f(いまの値) == f(始めの値)
             f = next(i for i in program.items if i.name == call.name)
             choices = [[name(n) for n in scope if types[n] == p.type] for p in f.params]
-            if len(moving) and len(list(product(*choices))) <= 100:
+            if f.result != "bool" and len(moving) and len(list(product(*choices))) <= 100:
                 out += [compare(s.Call(call.name, list(args), NOWHERE), "==", call) for args in product(*choices) if list(args) != call.args]
     return out
 
@@ -923,7 +923,7 @@ def rare(program, e, states):
     """「すべての」の範囲が、途中の値のほとんどで空か。関係のない番号どうしで区切った範囲は、そうなりやすい。"""
     case = replace(e, kind="exists", body=s.Bool(True, NOWHERE))
     seen = [v is True for v in measured(program, case, states)]
-    return 3 * sum(seen) < len(seen)
+    return 6 * sum(seen) < len(seen)
 
 
 # --- 3. 証明する ---
@@ -987,11 +987,11 @@ def confirmed(program, method, ideas, table):
     return None not in lines and not any(line in range(*result.spans[n]) for n in used for line in lines)
 
 
-def attempt(program, method, tries, table):
+def attempt(program, method, tries, table, slow=None):
     """案の組（tries）ごとに、書き足した手順の写しを作り、まとめて1回で検証する。
 
     戻り値は、組ごとの (検証を通ったか, 証明できなかった案の位置)。Dafny を起動し直すより、1回で済ませるほうがずっと速い。
-    時間切れで何も分からなかったときは、位置の代わりに None。"""
+    時間切れで何も分からなかったときは、位置の代わりに None。slow（一覧）には、時間切れがあったことを書き足す。"""
     copies = []
     for k, ideas in enumerate(tries):
         label = f"q'{k}"
@@ -1009,14 +1009,16 @@ def attempt(program, method, tries, table):
         first, last = result.spans[c.name]
         mine = [d for d in verdict.diagnostics if first <= d.line < last]
         bad = {p for p in (result.source_pos(d.line, d.character) for d in mine) if p.line == 0}
+        if slow is not None and any("timed out" in d.message for d in mine):
+            slow.append(c.name)
         out.append((not mine, bad or (None if any("timed out" in d.message for d in mine) else bad)))
     return out
 
 
-def proven_part(program, method, ideas, table):
+def proven_part(program, method, ideas, table, slow=None):
     """証明できない案を捨てることを、減らなくなるまでくり返す。戻り値は (手順の検証を通ったか, 残った案)。"""
     for _ in range(15):
-        [(ok, bad)] = attempt(program, method, [ideas], table)
+        [(ok, bad)] = attempt(program, method, [ideas], table, slow)
         if ok or bad == set():
             break
         if bad is None:                                      # まとめては時間切れ。1つずつ分けて頼む
@@ -1280,6 +1282,13 @@ def search(program, method, types, table, loops, states):
         asked = {unnamed(p) for c in method.clauses if c.kind == "ensures" for p in parts(c.expr)}       # 結果の条件そのままのものは、先に試す
         for e, rank in sift(program, fine, states[id(st)], moving, types):
             ideas.append(Idea(st, e, Pos(0, len(ideas) + 1), rank=min(rank, 1) if unnamed(e) in asked else rank))
+        have = {unnamed(i.expr): i for i in ideas if i.loop is st and i.where == "invariant"}
+        for i in [i for i in ideas if i.where == "invariant" and i.loop is not st and i.rank < 2 and any(x is st for x in inside(i.loop.body))]:
+            names = {x.name for x in inside(i.expr) if isinstance(x, s.Name)}               # 外側の条件は、内側で配列を書きかえている間も、たいてい成り立っている
+            if names & set(moving) and unnamed(i.expr) in have:
+                have[unnamed(i.expr)].rank = min(have[unnamed(i.expr)].rank, 1)
+            elif names & set(moving) and always(program, i.expr, states[id(st)]):
+                ideas.append(Idea(st, i.expr, Pos(0, len(ideas) + 1), rank=1))
         for where, e in hints(program, method, st, scope, types):
             ideas.append(Idea(st, e, Pos(0, len(ideas) + 1), where))
     ideas += [Idea(st, e, Pos(0, len(ideas) + k), "before") for k, (st, e) in enumerate(splits(method, types), 1)]
@@ -1293,12 +1302,15 @@ def search(program, method, types, table, loops, states):
     for some in tries:                                                           # 多すぎて証明器が時間切れになったら、簡単なものだけで
         if late():
             return None
-        ok, some = proven_part(program, method, some, table)
+        size, slow = len(some), []
+        ok, some = proven_part(program, method, some, table, slow)
         if not ok:
             some = shrinking(program, method, some, loops, states, table)
         if some is not None:
             ideas = some
             break
+        if size == whole and not slow:                                           # 時間切れなしに、全部でもだめなら、減らしてもだめ
+            return None
     else:
         return None
     if len(ideas) > 25:                                                          # 証明が使った案だけに、まとめて減らしてから、1つずつ
