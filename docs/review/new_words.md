@@ -7,7 +7,7 @@
 - 語幹が同じ: 語尾の1文字だけが違う、別の品詞の語（例: `kuka` 名詞と `kuko` 動詞）。同じ英語の別品詞なら意図した組です。そうでなければ偶然の一致なので、見分けにくくないか見てください
 - 同じ英語の語: 同じ英語の訳を持つ、別の語（同義語の候補）
 
-確認済み(ok): 3028 / 要修正(fix): 0 / 未確認(draft): 1
+確認済み(ok): 3078 / 要修正(fix): 0 / 未確認(draft): 1
 
 ## v0.7 英検3級レベルの語（487語）
 
@@ -413,7 +413,7 @@
 | kulipe | 素晴らしい/すごい/すばらしい/凄い | great / wonderful / fantastic / awesome / incredible |  | ok |
 | aluke | 硬い/堅い/固い | hard | 語幹が同じ: aluka, aluki | ok |
 | jame | 遅れた/遅刻した | late | 同じ英語の語: leti | ok |
-| apele | 開いた | open | 語幹が同じ: apelo | ok |
+| apele | 開いた | open | 語幹が同じ: apela, apelo | ok |
 | popule | 人気のある | popular |  | ok |
 | sutape | 奇妙な/変な | strange / odd / weird |  | ok |
 | sule | 確かな/確実な | sure / certain | 語幹が同じ: sula, suli, sulo | ok |
@@ -475,7 +475,7 @@
 | leai | 本当に | really | 語幹が同じ: leae | ok |
 | akupi | 実際に | actually | 語幹が同じ: akupa | ok |
 | ekuni | 正確に/ちょうど | exactly |  | ok |
-| soti | そっと | softly | 語幹が同じ: sota, sote | ok |
+| soti | そっと | softly | 語幹が同じ: sota, sote, soto | ok |
 | opeki | 海外へ | overseas |  | ok |
 | noki | もう少しで | nearly | 語幹が同じ: noka, noko | ok |
 | leseni | 最近 | recently |  | ok |
@@ -891,7 +891,7 @@
 | pulomo | 浮かぶ/浮かべる/浮く | float |  | ok |
 | kopo | 写す/コピーする | copy | 語幹が同じ: kopa | ok |
 | saso | 追う/追いかける | chase | 語幹が同じ: sasa | ok |
-| telo | 遅れる/遅刻する | delay | 語幹が同じ: tela, teli | ok |
+| telo | 遅れる/遅刻する | delay | 語幹が同じ: tela, tele, teli | ok |
 | wapo | 起こす | wake | 語幹が同じ: wapa | ok |
 | lekalo | 思い出す | recall |  | ok |
 | teseno | 降りる/下りる | descend / get off |  | ok |
@@ -1066,7 +1066,7 @@
 | senune | 中央の | central |  | ok |
 | suise | 適当な | suitable |  | ok |
 | simale | 同時の | simultaneous |  | ok |
-| sumuke | 滑らかな/なめらかな | smooth |  | ok |
+| sumuke | 滑らかな/なめらかな | smooth | 語幹が同じ: sumuki | ok |
 
 ### adv（26語）
 
@@ -1134,9 +1134,9 @@
 |---|---|---|---|---|
 | onapi | オンラインで | online |  | ok |
 
-## Antigravity の追加語（dictionary/anti_additions.csv）（1973語）
+## Antigravity の追加語（dictionary/anti_additions.csv）（2023語）
 
-### noun（1251語）
+### noun（1279語）
 
 | Logi | 日本語 | 英語 | 手がかり | 状況 |
 |---|---|---|---|---|
@@ -2391,8 +2391,36 @@
 | inasa | 不眠症 | insomnia | 語幹が同じ: inaso | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | tasaja | 渋滞 | traffic jam |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | nujeja | 継母/まま母 | stepmother |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| joma | ポット | pot |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| wonana | 考慮 | consideration |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| inosa | 無罪 | innocence |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| imaka | イメージ | image / images | 語幹が同じ: imako | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| jupaja | つづり/綴り | spelling / spellings |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| nipiwa | ダイビング | diving |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| jelona | 信念 | belief / beliefs |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| amuka | 救急車 | ambulance |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| neloja | 避難所 | shelter / shelters |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| jesina | 名刺 | business card / business cards |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| nilaja | 子供時代/子供の頃 | childhood |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| jana | 車線 | lane / lanes |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| noewa | 臆病者 | coward / cowards |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| tawopa | ダンサー/踊り手 | dancer / dancers |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| jiwula | はしか | measles |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| wokata | スキャンダル | scandal / scandals |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| anuja | 筆跡 | handwriting |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| wikila | ドライバー | screwdriver |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| apela | 平均 | average | 語幹が同じ: apele, apelo | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| inesa | 本能 | instinct / instincts | 語幹が同じ: inesi | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| anipa | 記念日 | anniversary |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| mipema | 多様性 | diversity / variety |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| wajoa | 離陸 | takeoff |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| aluwa | 害 | harm |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| jiteta | 指導者/リーダー | leader / leaders |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| nojula | 寒さ | coldness |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| inita | 内部 | interior | 語幹が同じ: initi | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| motawa | やる気 | motivation |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 
-### verb（448語）
+### verb（454語）
 
 | Logi | 日本語 | 英語 | 手がかり | 状況 |
 |---|---|---|---|---|
@@ -2659,7 +2687,7 @@
 | tepepo | 因る | result / depend | 同じ英語の語: leta | ok |
 | tepumo | 奪う | seize / deprive / snatch / rob |  | ok |
 | tetemo | 衰える | deteriorate |  | ok |
-| imako | 解釈する | interpret |  | ok |
+| imako | 解釈する | interpret | 語幹が同じ: imaka | ok |
 | tiono | 開拓する | pioneer |  | ok |
 | oewo | 掲げる | hoist |  | ok |
 | lunuko | 区切る | segment / punctuate |  | ok |
@@ -2844,8 +2872,14 @@
 | tilapo | がっかりさせる/失望させる | disappoint |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | lenemo | 反抗する | rebel |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | kitupo | 誘拐する | kidnap |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| posapo | 投函する | post |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| okijo | さらす | expose |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| ojiko | 割り当てる | assign |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| pamo | 直面する | face | 語幹が同じ: pama, pame; 同じ英語の語: pesa | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| soto | ジョギングする | jog | 語幹が同じ: sota, sote, soti | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| potelo | 悩ませる | bother |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 
-### adj（229語）
+### adj（242語）
 
 | Logi | 日本語 | 英語 | 手がかり | 状況 |
 |---|---|---|---|---|
@@ -3045,7 +3079,7 @@
 | lesute | 責任がある/責任のある | responsible |  | ok Claude: 出典は近い基本語（責任） |
 | konape | 便利な | convenient |  | ok |
 | peline | 完全な/完璧な | perfect |  | ok |
-| pame | 青白い | pale | 語幹が同じ: pama | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| pame | 青白い | pale | 語幹が同じ: pama, pamo | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | pumine | 目の見えない/盲目の | blind |  | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | wiluke | 野生の | wild |  | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | maluse | 偽の/嘘の | false / fake |  | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
@@ -3078,13 +3112,26 @@
 | konite | 自信のある | confident |  | ok 第37弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | epese | 絶滅した | extinct |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | omepe | ホームシックな | homesick |  | ok 第38弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| sosie | 社会的な | social |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| pisite | 肉体的な/身体的な | physical |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| lelike | ほっとした | relieved |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| emise | わくわくする | exciting |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| osele | 太りすぎの | overweight |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| eseke | 不可欠な | essential |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| tele | 毎日の | daily | 語幹が同じ: tela, teli, telo | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| tomese | 国内の | domestic |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| iliwe | いらいらした | irritated |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| iweme | 避けられない | inevitable |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| pesime | 悲観的な | pessimistic |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| uteme | 失業中の | unemployed |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| lotene | 腐った | rotten |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 
-### adv（45語）
+### adv（48語）
 
 | Logi | 日本語 | 英語 | 手がかり | 状況 |
 |---|---|---|---|---|
 | lepipi | たびたび | repeatedly |  | ok |
-| initi | ますます | increasingly |  | ok |
+| initi | ますます | increasingly | 語幹が同じ: inita | ok |
 | ituti | なるほど | indeed |  | ok |
 | kalali | うっかり | carelessly |  | ok |
 | pulemi | なるべく | preferably |  | ok |
@@ -3095,7 +3142,7 @@
 | oiti | 暫く | awhile / temporarily |  | ok Claude【任意】暫く は for a while。temporarily（一時的に）は別の語。別名から外す |
 | akasi | 偶然 | accidentally / coincidentally |  | ok |
 | sekuli | こっそり | secretly / stealthily / sneakily |  | ok |
-| inesi | 忽ち | instantly |  | ok |
+| inesi | 忽ち | instantly | 語幹が同じ: inesa | ok |
 | konuki | 絶えず | constantly / continually / ceaselessly |  | ok |
 | otomi | 独りでに | automatically / spontaneously |  | ok |
 | laleti | 滅多に | rarely / seldom |  | ok |
@@ -3128,6 +3175,9 @@
 | opupi | もちろん/勿論 | of course |  | ok |
 | poluli | 昔/以前 | formerly |  | ok |
 | inowi | わざと | intentionally / purposely |  | ok 第32弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| pelusi | 個人的に | personally |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| paleki | 裸足で | barefoot |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| sumuki | 順調に | smoothly | 語幹が同じ: sumuke | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 
 ## v0.10 機能語（指示詞・はい／いいえ）（4語）
 

@@ -3630,7 +3630,7 @@ var LOGI_LEXICON = [
 {"w":"jelona","pos":"noun","ja":["信念"],"jaNote":"信念","en":["belief","beliefs"]},
 {"w":"amuka","pos":"noun","ja":["救急車"],"jaNote":"救急車","en":["ambulance"]},
 {"w":"neloja","pos":"noun","ja":["避難所"],"jaNote":"避難所","en":["shelter","shelters"]},
-{"w":"jawepa","pos":"noun","ja":["ボールペン"],"jaNote":"ボールペン","en":["ballpoint pen","ballpoint"]},
+{"w":"jesina","pos":"noun","ja":["名刺"],"jaNote":"名刺","en":["business card","business cards"]},
 {"w":"nilaja","pos":"noun","ja":["子供時代","子供の頃"],"jaNote":"子供時代/子供の頃","en":["childhood"]},
 {"w":"jana","pos":"noun","ja":["車線"],"jaNote":"車線","en":["lane","lanes"]},
 {"w":"noewa","pos":"noun","ja":["臆病者"],"jaNote":"臆病者","en":["coward","cowards"]},
