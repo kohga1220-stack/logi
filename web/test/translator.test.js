@@ -1467,7 +1467,7 @@ test('提案034: 日常文の並べ方・問いの語順・時間のかかり方
     ['日曜日は仕事が休みです。', 'lesuno soja onute sunuta.'],
     ['何か飲み物が欲しい。', 'wonuto some talina.'],
     ['家族で旅行に行った。', 'tuki pasu iko witute pamipa tote tupipa.'],
-    ['みんなで歌を歌った。', 'tuki pasu sino soma witute ewa.'],
+    ['みんなで歌を歌った。', 'ewa tuki pasu sino soma.'],
     ['財布からお金を取り出した。', 'pasu teko mopa pulomute waleka.'],
     ['もう少しゆっくり話してください。', 'pilisu, sumoli moli suloi toko!'],
     ['駅まで十分かかります。', 'teko pote ikona tote sutea pa pulu minuta.'],
