@@ -5,7 +5,7 @@
   python -m logilang.stats 相関 データ.csv 列 列         共分散・相関係数
   python -m logilang.stats 回帰 データ.csv x y           y = 切片 + 傾き * x
   python -m logilang.stats 前後 データ.csv 前 後         同じ人の前と後を比べる（符号検定。p値は両側）
-  python -m logilang.stats 群   データ.csv 値 組         2つの組の平均の差（並べかえ検定。p値は両側）
+  python -m logilang.stats 群   データ.csv 値 組         2つの組の平均の差・効果量（並べかえ検定。p値は両側）
   python -m logilang.stats 信頼性 データ.csv 列 列…      クロンバックのアルファ
 """
 
@@ -118,6 +118,9 @@ def groups(lib, names, xs, labels):
     p, extreme, every, gap = lib.call("wewuma_ekuka", one, two)
     print(f"{names[0]} を {names[1]} で比べる（{kinds[0]} {len(one)}個、{kinds[1]} {len(two)}個）")
     line(f"平均の差（{kinds[0]} - {kinds[1]}）", gap)
+    if len(set(one)) > 1 or len(set(two)) > 1:
+        d, square, *_ = lib.call("ejewa", one, two)
+        line("効果量 d（差 ÷ 2組を合わせた標準偏差）", show(d, d ** 2 == square))
     line("p値（並べかえ検定・両側）", p, f"（{every:,} 通りの分け方のうち {extreme:,} 通り）")
     print("  この p値は、「どちらの組に入ったかは、値と関係がない」と仮定したときの確率。仮定が合うかは、証明していない")
 

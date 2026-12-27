@@ -27,7 +27,7 @@ python -m logilang.stats 記述 logilang/stats/example.csv 前 後
 | `相関 データ.csv 列 列` | 共分散・相関係数 |
 | `回帰 データ.csv x y` | 回帰直線の傾きと切片 |
 | `前後 データ.csv 前 後` | 同じ人の前と後を比べる（符号検定） |
-| `群 データ.csv 値 組` | 2つの組の平均の差（並べかえ検定） |
+| `群 データ.csv 値 組` | 2つの組の平均の差・効果量（並べかえ検定） |
 | `信頼性 データ.csv 列 列…` | クロンバックのアルファ |
 
 選んだ列のどれかが空の行は除き、除いた数を言います。
@@ -37,13 +37,14 @@ python -m logilang.stats 記述 logilang/stats/example.csv 前 後
 | 手順 | 計算 | 証明したこと |
 |---|---|---|
 | `totala_koto` | 合計 | 全部を1つずつ足した値と同じ |
-| `amosa` | 平均 | 平均 × 個数 = 合計 |
+| `amosa` | 平均 | 平均 × 個数 = 合計。**どんな値を基準にしても、ずれの2乗の合計は、平均を基準にしたときより小さくならない**（`amosa_mosi`） |
 | `jatoa` | 分散（不偏） | 分散 × (個数 - 1) = 平均からのずれの2乗の合計 |
 | `lusa` | 平方根 | 本当の値は、出した値以上で、差は 0.000001 より小さい |
 | `nejea` | 標準偏差 | 分散の平方根（上と同じ約束） |
 | `mopama` | 共分散 | 共分散 × (個数 - 1) = ずれの積の合計 |
 | `jonela_sukua`・`jonela` | 相関係数 | 2乗は定義どおりで、**いつも 0 以上 1 以下**。符号は、ずれの積の合計と同じ |
 | `sulola` | 回帰直線 | 正規方程式が成り立つ。**どんな直線でも、ずれの2乗の合計は、これより小さくならない**（`sulola_mosi`） |
+| `ejewa` | 効果量（コーエンの d） | 2乗は定義どおり（差の2乗 ÷ 2組を合わせた分散）。符号は、差と同じ |
 | `apano`・`newia` | 並べかえ・中央値 | 小さい順に並び、値が増えも減りもしない。中央値は、その真ん中 |
 | `musewa` | 度数 | 個数は定義どおり。同じ値は2回出ず、もとの値はどれも出てくる |
 | `jouma_ekuka` | 符号検定 | p値は、硬貨を投げたときの**全部の並びを数えた割合** |
@@ -58,6 +59,20 @@ python -m logilang.stats 記述 logilang/stats/example.csv 前 後
 - **前提条件は、動かす前にデータで確かめます。** 証明は「前提条件が成り立つなら」という約束なので、合わないデータ（ばらつきのない列の相関など）では動かしません。
 - **統計の仮定は、証明していません。** たとえば並べかえ検定の p値は、「どちらの組に入ったかは、値と関係がない」と仮定したときの確率です。データがその仮定に合うかは、データの集め方で決まることで、プログラムからは分かりません。相関や回帰が、その関係を表すのにふさわしいかも同じです。
 - CSV を読むところ、結果を並べて見せるところ（Python）と、Dafny・Z3・Python そのものは、証明の外です。
+
+## 約束を、Logi の文で読む
+
+手順の約束（契約）は、どれも Logi の文に直せます（[試作](../trial/README.md)の `say`）。文の終わりの `pulonu` は証明済み、`asumu` は仮定です。
+
+```
+python -m logilang.trial say logilang/stats/stats.logi
+```
+
+```
+amosa:
+  |sa| pio moli lase tanute ni asumu.                    （sa の個数は 0 より大きい。仮定）
+  ka * wusaka(|sa|) pio seme tote totala(sa) pulonu.     （ka に個数を掛けると、sa の合計と同じ。証明済み）
+```
 
 ## 確かめ方
 
@@ -82,7 +97,7 @@ python -m logilang.stats 記述 logilang/stats/example.csv 前 後
 | `kimiwa` | 選び方の数 | combination |
 | `lejoa` | 信頼性 | reliability |
 
-辞書の語: `totala`（合計）、`koto`（数える）、`lusa`（根）、`sulola`（坂・傾き）、`sukua`（2乗。四角）、`apano`（並べる）、`jouma`（硬貨）、`mululo`（掛ける）、`ekuka`（試験）、`tipeka`（違い）、`misupa`（誤り）、`mosi`（最も）など。
+辞書の語: `totala`（合計）、`koto`（数える）、`lusa`（根）、`sulola`（坂・傾き）、`sukua`（2乗。四角）、`apano`（並べる）、`jouma`（硬貨）、`mululo`（掛ける）、`ekuka`（試験）、`tipeka`（違い）、`misupa`（誤り）、`ejewa`（効果）、`mosi`（最も）など。
 
 ## 限界
 

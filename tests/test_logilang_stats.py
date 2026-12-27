@@ -82,6 +82,15 @@ def test_probabilities_agree_with_counting_every_case(lib, seed):
     assert lib.call("wewuma_ekuka", one, two) == [Fraction(extreme, len(ways)), extreme, len(ways), statistics.mean(one) - statistics.mean(two)]
 
 
+@pytest.mark.parametrize("seed", range(4))
+def test_effect_size_agrees_with_the_textbook_formula(lib, seed):
+    xs, ys = lists(seed), lists(seed + 100)
+    d, square, gap, pooled = lib.call("ejewa", xs, ys)
+    assert gap == statistics.mean(xs) - statistics.mean(ys)
+    assert pooled == ((len(xs) - 1) * statistics.variance(xs) + (len(ys) - 1) * statistics.variance(ys)) / (len(xs) + len(ys) - 2)
+    assert abs(float(d) - float(gap) / float(pooled) ** 0.5) < 2e-6 and square == gap ** 2 / pooled
+
+
 def test_reliability_agrees_with_the_textbook_formula(lib):
     r = random.Random(1)
     items = [[Fraction(r.randint(1, 5)) for _ in range(8)] for _ in range(4)]
@@ -104,7 +113,7 @@ def test_data_outside_the_contract_is_refused(lib):
     (["相関", "前", "後"], ["共分散（個数 - 1 で割る）: 約 64.318182", "相関係数 r: 約 0.878115"]),
     (["回帰", "前", "後"], ["傾き: 約 0.856278", "切片: 約 12.095814"]),
     (["前後", "前", "後"], ["増えた: 8組", "減った: 3組", "証明していない"]),
-    (["群", "後", "組"], ["924 通りの分け方のうち 256 通り", "証明していない"]),
+    (["群", "後", "組"], ["効果量 d（差 ÷ 2組を合わせた標準偏差）: 約 0.6", "924 通りの分け方のうち 256 通り", "証明していない"]),
     (["信頼性", "問1", "問2", "問3", "問4"], ["約 0.938209"]),
 ])
 def test_command_line(lib, capsys, args, words):
