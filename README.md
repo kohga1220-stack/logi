@@ -16,7 +16,7 @@
 - **Suffix-based part-of-speech** — noun `-a`, verb `-o`, adjective `-e`, adverb `-i`, preposition `-te`
 - **No passive voice** — always active SVO
 - **No plural suffix** — plurality expressed via `mene` (many)
-- **3,804-word core dictionary** — machine-validated; zero homophones
+- **3,854-word core dictionary** — machine-validated; zero homophones
 - **Function words take `-u`**: a final consonant gets `-u` (`pas`→`pasu`), a consonant cluster is split by `u` (`tante`→`tanute`)
 
 ---
@@ -111,7 +111,7 @@ logi/
 ├── corpus/
 │   └── examples.csv        198 example sentences by grammar feature / 機能別例文198文
 ├── dictionary/
-│   ├── final.csv           3,804-word validated dictionary / 検証済み辞書3,804語
+│   ├── final.csv           3,854-word validated dictionary / 検証済み辞書3,854語
 │   ├── eiken3_additions.csv  Eiken grade-3 level word list added in v0.7 / 英検3級レベルの追加語リスト
 │   ├── word_review.csv     Review status of the added words (draft / ok / fix) / 追加語の確認状況
 │   ├── core_additions.csv  Everyday Japanese word list added in v0.8 / 日本語の基本語彙の追加語リスト
@@ -212,6 +212,7 @@ logi/
 | v0.68 | Rewording unknown words — decided in `docs/proposals/063` (M1ko delegated the choice), 50 new content words: about 550 Japanese and English expressions missing from the dictionary are read as ones it has (*restroom* as *toilet*, 帰国する as *return to one's country*), *this is good news* no longer drops its noun, *one after another* is `inute jewuna` (in turn), and *asked when she would come* uses `putu` instead of the hypothetical `wutu` |
 | v0.69 | Every inflection — decided in `docs/proposals/064` (M1ko delegated the choice), 50 new content words: `tools/forms_grid.js` tries 208 Japanese verb endings, 883 adjective and noun sentences, and 247 English verb forms, and the test suite fails if more of them stop translating; bare imperatives (食べろ), *-sō*, *must be … I think*, and *and he often fell* now translate, and *two apples are left* no longer means the left-hand side |
 | v0.70 | Compound verbs and idioms — decided in `docs/proposals/065` (M1ko delegated the choice), no new words: 337 Japanese compound verbs that are not in the dictionary (取り壊す, 飛び越える) are read through a close verb that is, in every inflected form; *shusshin*, *dokushin*, *-mai*, *be aware of*, *despite the rain*, and about 150 other common phrasings found by counting what was left untranslated now translate |
+| v0.71 | What was still left untranslated — decided in `docs/proposals/066` (M1ko delegated the choice): 50 content words (batch 42: 海産物, 民主主義, 由来する, …), 220 kanji nouns and 76 *-suru* verbs read through a close dictionary word (拳銃 → 銃, 延長する → 延ばす, also in the passive), 27 katakana words, and 21 more names (アラビア, ハンガリー, マユコ, …) |
 
 ---
 
