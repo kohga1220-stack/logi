@@ -5278,7 +5278,7 @@
     });
     var IRREGULAR_S = { has: 'have', does: 'do' };
     var IRREGULAR_ADJ = { better: 'good', best: 'good', worse: 'bad', worst: 'bad' };
-    var IRREGULAR_NOUN = { people: 'person', children: 'child', men: 'man', women: 'woman', feet: 'foot', teeth: 'tooth', mice: 'mouse', geese: 'goose', oxen: 'ox',
+    var IRREGULAR_NOUN = { people: 'person', children: 'child', grandchildren: 'grandchild', men: 'man', women: 'woman', feet: 'foot', teeth: 'tooth', mice: 'mouse', geese: 'goose', oxen: 'ox',
       knives: 'knife', lives: 'life', leaves: 'leaf', wives: 'wife', wolves: 'wolf', shelves: 'shelf', thieves: 'thief', halves: 'half', loaves: 'loaf', selves: 'self', calves: 'calf' };
     // to + 動詞が目的ではなく補語になる動詞（need to eat・ask him to go など）と、目的語がなくても目的を取る移動の動詞
     var TO_COMPLEMENT = { need: 1, have: 1, decide: 1, plan: 1, learn: 1, promise: 1, expect: 1, agree: 1, refuse: 1, manage: 1,
@@ -9628,6 +9628,32 @@
       [/((?:誰もが|みんな|皆|すべて|全て|全部|いつも|必ず|必ずしも)[^、。]*?)(?:だ|な)?(?:と言う|という|って)(?:わけ|訳)(?:では|じゃ|でも)(?:ない|ありません)/g, '$1とは限らない'], [/(^|[、。])そう(?:いう)?(?:わけ|訳)(?:では|じゃ|でも)(?:ない|ありません)/g, '$1そうではない'],
       [/(好き|嫌い|きれい|[一-鿿ァ-ヶー]|[一-鿿ぁ-ん]か)(?:だ|な|である)?(?:と言う|という|って|な)(?:わけ|訳)(?:では|じゃ|でも)(?:ない|ありません)/g, function (m, a, at, all) { return /誰も|みんな|皆|すべて|全て|全部|いつも|必ず/.test(all.slice(0, at)) ? m : a + 'ではない'; }], [/(?:と言う|という|って)(?:わけ|訳)(?:では|じゃ|でも)(?:ない|ありません)/g, 'わけではない'], [/([うくすつぬぶむぐるただ])(?:わけ|訳)が(?:ない|ありません)/g, '$1はずがない']
     ];
+    // 英語の言いかえの表（docs/proposals/063）
+    var SYN_EN63 = {};
+    ('restroom:toilet,restrooms:toilets,jail:prison,stuff:things,veterinarian:animal doctor,vet:animal doctor,' +
+      'employer:boss,assignment:homework,assignments:homework,backyard:garden,ferry:ship,statesman:politician,' +
+      'workman:worker,workmen:workers,doghouse:dog house,route:way,outcome:result,passage:way,volumes:books,' +
+      'delight:joy,minors:children,troops:soldiers,villagers:people of the village,gratitude:thanks,' +
+      'belongings:things,gown:dress,site:place,trifle:small thing,trifles:small things,leftovers:food,' +
+      'servants:workers,servant:worker,source:cause,villa:house,snowfall:snow,rudeness:bad manners,' +
+      'nonsense:foolish thing,security:safety,estate:land,diligence:hard work,beverage:drink,beverages:drinks,' +
+      'schoolboy:student,blunder:mistake,quarrel:fight,quarrels:fights,garment:clothes,garments:clothes,' +
+      'astonished:surprised,amazed:surprised,dumbfounded:very surprised,delighted:very happy,displeased:angry,' +
+      'furious:very angry,annoyed:angry,completed:finished,filthy:dirty,vacant:empty,overcast:cloudy,drowsy:sleepy,' +
+      'insane:crazy,conceited:proud,arrogant:proud,arrogance:pride,chubby:fat,vital:important,crucial:important,' +
+      'brilliant:excellent,outstanding:excellent,marvelous:wonderful,superb:wonderful,satisfactory:good,hasty:quick,' +
+      'rapid:fast,swiftly:fast,worthwhile:useful,trivial:small,nutritious:good for health,unfriendly:unkind,' +
+      'humble:modest,previous:last,wounded:hurt,inquired:asked,inquire:ask,concealed:hid,conceal:hide,fled:ran away,' +
+      'mended:fixed,mend:fix,captured:caught,devoured:ate,attempted:tried,possesses:has,possess:have,sprang:jumped,' +
+      'soared:rose,gazed:looked,transported:carried,dumped:threw away,lessened:decreased,diminished:decreased,' +
+      'corrected:fixed,acknowledged:admitted,notified:told,passed by:passed,' +
+      'burned down:burned,burnt down:burned,hung up:stopped the call,hang up:stop the call,ran over:hit,' +
+      'made friends with:became friends with,make friends with:become friends with,settled down:became quiet,' +
+      'broke off:stopped,tidied up:cleaned,sometime:some day,afterwards:later,overnight:in one night,' +
+      'frequently:often,occasionally:sometimes,utterly:completely,awfully:very,exceedingly:very,' +
+      'was run over by:was hit by,were run over by:were hit by,be run over by:be hit by,').split(',').forEach(function (x) { x = x.split(':'); if (x[1] && !own(enIndex, x[0])) SYN_EN63[x[0]] = x[1]; });
+    var SYN_ENRE63 = new RegExp('\\b(' + Object.keys(SYN_EN63).sort(function (a, b) { return b.length - a.length; }).join('|') + ')\\b', 'gi');
+    function synEn63(t) { return t.replace(SYN_ENRE63, function (m) { var v = SYN_EN63[m.toLowerCase()]; return !v ? m : /^[A-Z]/.test(m) ? cap63(v) : v; }).replace(/\b([Aa])n? (?=(?:excellent|animal|important|empty|angry|unkind)\b)/g, '$1n ').replace(/\b([Aa])n (?=(?:toilet|prison|small|way|joy|soldier|terrible|quick|very|worker|boss)\b)/g, '$1 '); }
     // 言いかえの表（docs/proposals/063）: 辞書にない言い方を、辞書にある言い方で読む。辞書にある語になったら、その語が先
     var SYN_JA63 = {}, SURU_JA63 = {};
     ('新車:新しい車,外国語:外国の言葉,アイデア:考え,アイディア:考え,悪口:悪い言葉,ペット:動物,外国:他の国,幾つ:いくつ,幾ら:いくら,ネコ:猫,イヌ:犬,クマ:熊,サル:猿,ハト:鳩,' +
@@ -9932,6 +9958,7 @@
 
     function translate(text, lang) {
       text = String(text || '').trim();
+      if (!/[ぁ-んァ-ヶ一-鿿]/.test(text)) text = synEn63(text).replace(/\b(go|goes|went|gone) by(?=[.,!?]|$| (?:so|very|quickly|fast|since|without|before|and|in a|like)\b)/g, function (m, g) { return { go: 'pass', goes: 'passes', went: 'passed', gone: 'passed' }[g]; }).replace(/\b(go|goes|went|going|gone) on a ((?:\w+ )?(?:trip|vacation|picnic|journey|tour|date|drive|hike|cruise|walk))\b/g, function (m, g, n) { return ({ go: 'take', goes: 'takes', went: 'took', going: 'taking', gone: 'taken' })[g] + ' a ' + n; });
       text = syn63(text).replace(/(仕事|勤務|食事|授業|滞在|休暇|旅行|留守|会議|試験|戦争|休憩|運転)中(?=[に、は])/g, '$1の間').replace(/の間、/g, 'の間に、').replace(/の間は(?=[^、。]*[。]?)/g, 'の間に');
       // 点検 第4回の §5 の1・23: 名前、こんにちは → こんにちは、名前。心配しないで、〜 → 心配しないで。〜（docs/proposals/063）
       text = text.replace(/([0-9０-９一二三四五六七八九十]+)番(?=(?:ホーム|線|ゲート|出口|教室|窓口|テーブル|バス|の?部屋))/g, '$1番の').replace(/番のの/g, '番の').replace(/何番(?=(?:です|だ|の|[？?。]|$))/g, '何の番号').replace(/番号の(?=ですか)/g, '番号').replace(/(^|[。、])(?:次|今度|こんど)は([^、。はがを]{1,8})の番(?=(?:だ|です|よ|[。！!]|$))/g, '$1次の番は$2');
