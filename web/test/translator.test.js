@@ -2789,3 +2789,55 @@ test('提案052: 注意の出ない誤りの直し', () => {
     assert.deepEqual(r.unknown, [], text);
   }
 });
+
+test('提案053: 名前・家族・天気と、読んで見つけた誤りの残り', () => {
+  const rows = [
+    ["I met Mr. Hill.", "mi pasu mito Ilu.", 'en'],
+    ["Mr. King is here.", "Kinuku ili alo.", 'en'],
+    ["The king is here.", "kina ili alo.", 'en'],
+    ["Mrs. Brown is a teacher.", "Pulaunu pio titusa.", 'en'],
+    ["Mr. Black bought a black car.", "Pulaku pasu puo pulake kala.", 'en'],
+    ["He isn't Chinese.", "li no pio Saina mana.", 'en'],
+    ["I think he isn't Chinese.", "mi omo li no pio Saina mana.", 'en'],
+    ["She is not French.", "li no pio Pulanusu mana.", 'en'],
+    ["He doesn't speak Chinese.", "li no toko Saina lanua.", 'en'],
+    ["She is already back.", "li oleti pinu letulo.", 'en'],
+    ["I am back now.", "mi naui pasu letulo.", 'en'],
+    ["My back hurts.", "mi naka pio penupe.", 'en'],
+    ["Please return it by 10 a.m.", "pilisu, letulo li pipolu pa pulu inute mola!", 'en'],
+    ["Come by 5 p.m.", "komo pipolu pe inute apuja!", 'en'],
+    ["He is picking on me.", "li konu onamo mi.", 'en'],
+    ["Don't pick on him.", "no onamo li!", 'en'],
+    ["What are you driving at?", "tu mino wata ka?", 'en'],
+    ["He is driving a car.", "li konu tulao kala.", 'en'],
+    ["I've had it with him.", "mi pio tilete paute li.", 'en'],
+    ["He keeps a dog.", "li oto tuka.", 'en'],
+    ["He keeps his promise.", "li kipo li pulomisa.", 'en'],
+    ["今に後悔するぞ。", "someti likulo.", 'ja'],
+    ["元気がなくなった。", "naui no pio miwe.", 'ja'],
+    ["お金がなくなった。", "mopa oleti no alo.", 'ja'],
+    ["食欲がなくなった。", "pasu luso eseta.", 'ja'],
+    ["帰っておいで。", "letulo!", 'ja'],
+    ["こっちへおいで。", "komo tote ili!", 'ja'],
+    ["私は彼女の手が震えているのを見て取った。", "mi pasu noto li ena konu tuleto.", 'ja'],
+    ["私は彼女を説得しようとしたが無駄だった。", "mi pasu tolo pewusona li, patu mi pasu pelo.", 'ja'],
+    ["いつかニューヨークに行ってみたいものだ。", "someti wonuto ikona tote Niujoku.", 'ja'],
+    ["昨晩激しく雨が降りました。", "lena inoni pasu pao inute jesutea naita.", 'ja'],
+    ["彼女は家にエアコンを付けてもらった。", "pasu ikajo eluka pote li atute usa.", 'ja'],
+    ["彼女は医者に薬をもらった。", "li pasu leso metisa pulomute toka.", 'ja'],
+    ["昨日雪がたくさん降りました。", "sunoa meni pasu pao jesutea.", 'ja'],
+    ["ここは雪が降りますか？", "sunoa ili pao ka?", 'ja'],
+    ["この町はよく雨が降る。", "lena opi pao atute iliu tona.", 'ja'],
+    ["That's his mother-in-law.", "teliu pio li malona mama.", 'en'],
+    ["My father-in-law is a lawyer.", "mi malona pama pio loia.", 'en'],
+    ["義理の母は元気だ。", "malona mama pio miwe.", 'ja'],
+    ["彼は私の義理の兄です。", "li pio mi malona pulata.", 'ja'],
+    ["義務を果たす。", "puwuwo tuna.", 'ja'],
+    ["ここは雨がよく降ります。", "lena ili opi pao.", 'ja'],
+  ];
+  for (const [text, want, lang] of rows) {
+    const r = translator.translate(text, lang);
+    assert.equal(r.logi, want, text);
+    assert.deepEqual(r.unknown, [], text);
+  }
+});

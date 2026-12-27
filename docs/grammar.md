@@ -589,6 +589,11 @@ SVO + 前置詞句で代替。
 - **引用の中の理由・条件**: 中身の主節を先に、理由・条件をあとに置く。`omo li no komo, pikosu li pio wuje.`（彼は忙しいから来ないと思う）、`omo mana taso, wenute li pekomo lise.`（金持ちになると人は変わると思う）。
 - **〜のに驚く・怒る・感心する** = `pikosu`: `pikosu pasu paso, pio sulupe.`（合格したのに驚いた）。逆接の「のに」は `oluto` のまま。
 
+### 名前・義理の家族・雨が降る（v0.58 確定、提案053）
+- **義理の母・mother-in-law** = `malona` + 家族の語: `malona mama`・`malona pama`・`malona pulata`（義理の兄弟）。
+- **Mr.・Ms.・Dr. のあとの語**は、いつも名前（音にする）: `mi pasu mito Ilu.`（I met Mr. Hill.）。敬称そのものは訳さない。
+- **雨・雪 が降る** = `pao`。`teseno`（降りる・descend）は、人や乗り物に使う。
+
 ### 似た形の言い分け（v0.57 確定、提案052）
 - **もう少しで・危うく 〜するところだった** = `noki pasu V`: `li noki pasu taio.`（彼は危うく死ぬところだった）。英語の nearly は `noki`、almost は、これまでどおり `elumi`。
 - **is broken（だれが壊したか言わない）** = `sanelo`: `loka sanelo.`。by があれば、その人を主語にする: `Tomu pasu puleko winuta.`。
@@ -955,6 +960,7 @@ v0.5 で po を **tulimo**（英 dream の音訳: d→t, r→l, 子音連続を 
 | v0.55 | 100万以上の数（`mimia` がいくつ）、小数（`pina` のあとに1けたずつ）、名詞のない数、気温の度（`tekila`）、足す・引く・かける・割る を決めた（提案050、§5）。文法の語は増やしていない。日常語50語を追加した |
 | v0.56 | 名詞を前から飾る動詞の形（the sleeping baby・a waiting room・the broken window）、引用の中の理由と条件の順（中身の主節が先）、「〜のに驚く」（`pikosu`）を決めた（提案051、§7）。語は増やしていない |
 | v0.57 | もう少しで〜するところだった（`noki pasu V`）、is broken（`sanelo`）、起きる の2つの意味（`apo` と `oko`）、used to の3つの意味、わけだけの文 を決め、注意の出ない誤りを直した（提案052、§7）。語は増やしていない |
+| v0.58 | 義理の家族（`malona mama`）、敬称のあとの名前、雨・雪 が降る（`pao`）を決め、注意の出ない誤りの残りを直した（提案053、§7）。語は増やしていない |
 | v0.50 | It is ADJ that S・〜のは本当だ、being kind・正直であること、あの家より大きい家、would rather A than B、受け身や使役のあとに並ぶ動詞の主語 を決めた（提案045、§7）。文法の語も見出し語も増やしていない |
 | v0.49 | 裸の目的語の命令（Drink water.）、番号と順番（page 20・三番のバス）、next week が述語の文、誘いの 〜ない？、〜ないと、too many、いりません などを決めた（提案044、§7）。文法の語も見出し語も増やしていない |
 | v0.48 | 短い返事（In the kitchen. / 台所で。）、時の語の まで・から・ごろ、前に・あとで、高くない店、どのくらい + 形容詞、whether to を決めた（提案043、§7）。文法の語も見出し語も増やしていない |
