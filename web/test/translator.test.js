@@ -1207,7 +1207,7 @@ test('提案030: 話しことばの文末・受け身・義務と推量', () => 
     ['彼は行くべきだ。', 'li sati iko.'],
     ['彼は来るかもしれない。', 'li mei komo.'],
     ['医者に行った方がいい。', 'sati iko tote toka.'],
-    ['手紙を書く必要はない。', 'kani no kako sita.'],
+    ['手紙を書く必要はない。', 'no nijo kakona sita.'],
     ['君に来てほしい。', 'wonuto tu tote komona.'],
     ['雨が降っても、私は行く。', 'oluto lena pao, mi iko.'],
     ['彼は朝食を食べないで学校に行った。', 'li pasu iko tote sukula wipate itona putika.'],
@@ -2511,7 +2511,80 @@ test('提案048: 慣用句は注意に書き、消えた否定と数は知らせ
   assert.ok(has('彼は顔が広い。', /^慣用句「顔が広い」/, 'ja'));
   assert.ok(has('It is a piece of cake.', /^慣用句/, 'en'));
   assert.ok(has('He is pulling my leg.', /慣用句かもしれません/, 'en'));
-  assert.ok(has('彼女は私にうそをついてはいけないと言った。', /元の文の否定/, 'ja'));
+  assert.ok(has('彼は彼女に一人にしないでくれと頼んだ。', /元の文の否定/, 'ja'));
   // 正しい訳には出さない
   for (const [t, l] of [['友達より大切なものはない。', 'ja'], ['私は学校へ行かなければならない。', 'ja'], ['車2台とバイク1台を買った。', 'ja'], ['You can swim, can\'t you?', 'en'], ['I have two dogs and three cats.', 'en']]) assert.ok(!has(t, /元の文の/, l), t);
+});
+
+test('提案049: 引用の中の命令・禁止・許可と、必要はない', () => {
+  const rows = [
+    ["彼女は私にうそをついてはいけないと言った。", "li pasu juo mi masi no juo lija.", 'ja'],
+    ["先生は走ってはいけないと言った。", "titusa pasu juo masi no lano.", 'ja'],
+    ["母は私に夜出かけてはいけないと言った。", "mama pasu juo mi masi no tepato inute naita.", 'ja'],
+    ["ここで泳いではいけないと書いてある。", "somena pinu kako masi ili no suwimo.", 'ja'],
+    ["先生は私たちに走ってはならないと言いました。", "titusa pasu juo misu masi no lano.", 'ja'],
+    ["彼は食べてはだめだと言った。", "li pasu juo masi no ito.", 'ja'],
+    ["医者は彼に酒を飲んではいけないと言った。", "toka pasu juo li masi no liko kikua.", 'ja'],
+    ["忘れてはいけないと思う。", "omo masi no poko.", 'ja'],
+    ["彼は行ってもいいと言った。", "li pasu juo kani iko.", 'ja'],
+    ["母は私に行ってもいいと言った。", "mama pasu juo mi kani iko.", 'ja'],
+    ["先生は帰ってもいいと言った。", "titusa pasu juo kani letulo.", 'ja'],
+    ["母は行ってもよいと言った。", "mama pasu juo kani iko.", 'ja'],
+    ["彼は私に来なくてもいいと言った。", "li pasu juo mi kani no komo.", 'ja'],
+    ["私は走ってはいけないと言われた。", "ewa pasu juo mi masi no lano.", 'ja'],
+    ["先生に走ってはいけないと言われた。", "titusa pasu juo masi no lano.", 'ja'],
+    ["私は彼が来てもいいと思う。", "mi omo li kani komo.", 'ja'],
+    ["彼に話してはいけないと思う。", "omo masi no toko tote li.", 'ja'],
+    ["先生は何を食べてもいいと言いましたか。", "titusa pasu juo kani ito wata ka?", 'ja'],
+    ["私は母に早く寝なさいと言われた。", "mama pasu juo mi sati ewi neo.", 'ja'],
+    ["トムに来るなと言われた。", "Tomu pasu juo sati no komo.", 'ja'],
+    ["学校に行ってはいけないと言われた。", "somena pasu juo masi no iko tote sukula.", 'ja'],
+    ["彼女は私に行かないでと言った。", "li pasu juo mi sati no iko.", 'ja'],
+    ["母は私に泣かないでって言った。", "mama pasu juo mi sati no kulaio.", 'ja'],
+    ["彼女は彼に行かないでって頼んだんだ。", "li pasu tano li sati no iko.", 'ja'],
+    ["彼女は私に来てと言った。", "li pasu juo mi sati komo.", 'ja'],
+    ["彼は私に手伝ってくれと頼んだ。", "li pasu tano mi sati elupo.", 'ja'],
+    ["彼女は私に待ってくださいと言った。", "li pasu juo mi sati mato.", 'ja'],
+    ["私は彼に話さないでほしいと言った。", "mi pasu juo li sati no toko.", 'ja'],
+    ["警官は私たちに止まれと言った。", "kopa pasu juo misu sati sutopo.", 'ja'],
+    ["母は学校に行くように言った。", "mama pasu juo sati iko tote sukula.", 'ja'],
+    ["彼は食べて寝たと言った。", "li pasu ito, e li pasu juo pasu neo.", 'ja'],
+    ["母は私に勉強しろと言った。", "mama pasu juo mi sati sutuko.", 'ja'],
+    ["彼は私に来いと言った。", "li pasu juo mi sati komo.", 'ja'],
+    ["警官は止まれと言った。", "kopa pasu juo sati sutopo.", 'ja'],
+    ["先生は座れと言った。", "titusa pasu juo sati sito.", 'ja'],
+    ["父は私に本を読めと言った。", "pama pasu juo mi sati loto pupa.", 'ja'],
+    ["彼は私に早くしろと言った。", "li pasu juo mi sati ulo.", 'ja'],
+    ["勉強しろ。", "sutuko!", 'ja'],
+    ["早く来い！", "ewi komo!", 'ja'],
+    ["母は野菜を食べろと言った。", "mama pasu juo sati ito weja.", 'ja'],
+    ["これを見ろと彼は言った。", "li pasu juo sati sio iliu.", 'ja'],
+    ["彼は私に「急げ」と言った。", "li pasu juo mi sati ulo.", 'ja'],
+    ["そこに座れと言われた。", "somena pasu juo sati sito atute teli.", 'ja'],
+    ["手を挙げろと命じた。", "pasu olo sati leto ena.", 'ja'],
+    ["彼はやめろと言った。", "li pasu juo sati alujo.", 'ja'],
+    ["彼は酒はすごいと言った。", "li pasu juo kikua pio kulipe.", 'ja'],
+    ["彼は食べてと言った。", "li pasu juo sati ito.", 'ja'],
+    ["医者は私にもっと寝ろと言った。", "toka pasu juo mi sati moli neo.", 'ja'],
+    ["彼はそれは嘘だと言った。", "li pasu juo li pio lija.", 'ja'],
+    ["そこに座れと言われた。", "somena pasu juo sati sito atute teli.", 'ja'],
+    ["雨が降ると彼は言った。", "li pasu juo lena pao.", 'ja'],
+    ["それは嘘だと彼女は言った。", "li pasu juo li pio lija.", 'ja'],
+    ["トムは来ないと彼女は私に言った。", "li pasu juo Tomu no komo tote mi.", 'ja'],
+    ["手伝うとトムは私に約束した。", "Tomu pasu pulomiso selu elupo tote mi.", 'ja'],
+    ["説明する必要はない。", "no nijo esupona.", 'ja'],
+    ["説明する必要はなかった。", "pasu no nijo esupona.", 'ja'],
+    ["食べなくてもよかった。", "pasu no nijo itona.", 'ja'],
+    ["君は謝る必要がない。", "tu no nijo apomona.", 'ja'],
+    ["He didn't have to go.", "li pasu no nijo ikona.", 'en'],
+    ["You don't need to go.", "tu no nijo ikona.", 'en'],
+    ["There is no need to hurry.", "tu no nijo ulona.", 'en'],
+    ["There's no need for you to worry.", "tu no nijo wuwona.", 'en'],
+    ["You don't have to go.", "tu kani no iko.", 'en'],
+  ];
+  for (const [text, want, lang] of rows) {
+    const r = translator.translate(text, lang);
+    assert.equal(r.logi, want, text);
+    assert.deepEqual(r.unknown, [], text);
+  }
 });

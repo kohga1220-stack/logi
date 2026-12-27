@@ -195,6 +195,7 @@ logi/
 | v0.51 | Letting and amounts — decided in `docs/proposals/046` (M1ko delegated the choice), no new headwords: *父は車を使わせてくれた* is `pama pasu koso mi tote jusona kala`, *twice as many books as I do* is `to taima seme mene pupa tote mi`, *Tom has the most books* is `Tomu mosi oto pupa` |
 | v0.52 | Everyday gaps — decided in `docs/proposals/047` (M1ko delegated the choice): *as* is `kasolu` (`misu lekuko li kasolu ime mata` *we regard him as an important man*), `laleti` *rarely* takes no extra `no`, `li suni pasu neo` *she was about to sleep*, `mi pasu ajio lapona` *I tried not to laugh*. 50 everyday words added |
 | v0.53 | Meaning errors — decided in `docs/proposals/048` (M1ko delegated the choice), no new headwords: *call me Tom* is `kolo mi kasolu Tomu`, *私たちは離婚しないことにした* is `misu pasu poso no tipokona`, *all of us* is `epule misu`. Fixes the reversed or shifted meanings found in `docs/review/translation_check_v051.md`, and adds notes for idioms and for negations or numbers that may be missing from the output |
+| v0.54 | Reported commands — decided in `docs/proposals/049` (M1ko delegated the choice), no new headwords: *she told me not to go* / *行かないでと言った* is `li pasu juo mi sati no iko`, *〜てはいけないと言った* keeps `masi no`. *Do not need to* / *〜する必要はない* is now `no nijo` + verbal noun instead of `kani no`, which also reads as "cannot" |
 
 ---
 
