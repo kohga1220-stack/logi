@@ -312,3 +312,11 @@ def test_asking_one_by_one_keeps_only_what_the_proof_used():
     ok, left = invariants.apiece(program, method, ideas, TABLE)
     kept = [unparse(i.expr) for i in left]
     assert ok and texts[3] in kept and texts[4] not in kept and len(kept) < 4, kept
+
+
+def test_a_candidate_with_an_unseen_name_does_not_crash():
+    """始めの何回かには値のない名前を使う候補は、落ちずに、捨てるか後回しにする。"""
+    program = parse("mutosa ano(nu: numa) leta (ka: numa) { ka := nu; }")
+    hidden = parse("mutosa ano(nu: numa) leta (ka: numa) kuawo nu == 1 || eno == 2 { ka := nu; }").items[0].clauses[0].expr
+    states = [{"nu": 1, "ka": 1}] * 5
+    assert isinstance(invariants.sift(program, [hidden], states, ["nu"], {"nu": "int", "ka": "int"}), list)
