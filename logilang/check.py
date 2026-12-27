@@ -14,12 +14,14 @@
 """
 
 import copy
+import random
+import re
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import dafny, to_dafny
+from . import dafny, evaluate, to_dafny
 from . import syntax as s
 
 
@@ -59,17 +61,43 @@ def with_probes(program):
 
 def reached(program, table):
     """そこに来ることがある、と確かめられた条件の位置。"""
-    result = to_dafny.translate(with_probes(program), table)
+    probed = with_probes(program)
+    result = to_dafny.translate(probed, table)
+    lines, asked = set(), [line for line, targets in result.probes if targets]
     with tempfile.TemporaryDirectory() as folder:
-        dfy = Path(folder) / "probes.dfy"
-        dfy.write_text(result.text, encoding="utf-8")
-        lines = set()
+        dfy, text = Path(folder) / "probes.dfy", result.text.split("\n")
         for options in ([], ["--isolate-assertions"]):          # まとめて尋ねると、難しい計算のある手順では、報告が途中で切れることがある。残りは1つずつ
+            dfy.write_text("\n".join(text), encoding="utf-8")
             verdict = dafny.verify(dfy, ["--error-limit", "0", *options])
             lines |= {d.line for d in verdict.diagnostics if "assertion might not hold" in d.message}
-            if all(line in lines for line, targets in result.probes if targets):
+            left = [line for line in asked if line not in lines]
+            if not left:
                 break
-    return {pos for line, targets in result.probes if line in lines for pos in targets}
+            for first, last in result.spans.values():            # もう答えの出た手順は、2回目には調べない
+                if not any(first <= line < last for line in left):
+                    text[first - 1] = re.sub(r"^(method|function) ", r"\1 {:verify false} ", text[first - 1])
+    found = {pos for line, targets in result.probes if line in lines for pos in targets}
+    missing = [name for name, (first, last) in result.spans.items() if any(first <= line < last for line in left)]
+    return found | visited(probed, missing) if missing else found
+
+
+def visited(probed, names):
+    """探りを入れた手順を、小さな引数で実際に動かし、通った場所の条件の位置。動いて通ったのなら、そこに来ることがあるのは確か。
+
+    証明器が（難しい計算のために）来るとも来ないとも言えなかった場所のために使う。"""
+    from . import contracts, diagnose                         # この2つも check を使うので、ここで読み込む
+    contracts.learn(probed)
+    r, out = random.Random(0), set()
+    for m in [m for m in probed.items if m.name in names and isinstance(m, s.Method)]:
+        for _ in range(300):
+            args = diagnose.filled(probed, m, tuple(contracts.larger(p.type, r) for p in m.params))
+            runner = evaluate.Runner(probed, 20_000)
+            try:
+                runner.call(m.name, args)
+            except (evaluate.Violation, evaluate.Undefined, evaluate.Budget, TypeError):
+                pass
+            out |= runner.visited
+    return out
 
 
 def called(node):

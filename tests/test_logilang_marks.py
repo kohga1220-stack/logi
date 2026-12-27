@@ -214,3 +214,11 @@ def test_a_type_error_leaves_nothing_proven(tmp_path):
     dfy = tmp_path / "x.dfy"
     dfy.write_text("method A() { assert false; }\nmethod B() { assert 1 == true; }\n", encoding="utf-8")
     assert [d.line for d in dafny.verify(dfy).diagnostics] == [2, None]
+
+
+def test_a_place_reached_by_running_is_reached():
+    """証明器が、来るとも来ないとも言えなかった場所は、動かして確かめる。前提条件が矛盾していれば、動かしても来ない。"""
+    source = """mutosa ano(pa: numa) leta (ka: numa) nijo pa > 0 kuawo ka >= 1 { ka := pa; }
+mutosa eno(pa: numa) leta (ka: numa) nijo pa > 0 && pa < 0 kuawo ka >= 1 { ka := pa; }"""
+    probed = check.with_probes(parse(source, keywords.load()))
+    assert {p.line for p in check.visited(probed, ["ano", "eno"])} == {1}

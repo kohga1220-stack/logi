@@ -154,7 +154,7 @@ class Runner(Evaluator):
 
     def __init__(self, program, budget=300_000):
         super().__init__(program, budget)
-        self.program, self.output = program, []
+        self.program, self.output, self.visited = program, [], set()
         self.methods = {m.name: m for m in program.items if isinstance(m, s.Method)}
 
     def demand(self, clauses, kind, env):
@@ -207,6 +207,8 @@ class Runner(Evaluator):
                     raise Violation("assert", st.pos, dict(env))
             elif isinstance(st, s.Print):
                 self.output.append([self.value(v, env) for v in st.values])
+            elif isinstance(st, s.Probe):
+                self.visited.update(st.targets)
             elif isinstance(st, s.Return):
                 return "return"
             elif isinstance(st, s.Break):
