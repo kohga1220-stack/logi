@@ -38,7 +38,7 @@ class TrialParser(parser.Parser):
         first, tokens = self.tok, []
         while self.tok.text != "." and self.tok.kind != "mark":
             t = self.tok
-            if t.kind not in ("name", "number", "op", "if", "true", "false", "forall", "exists", "contents") or t.text in ("{", "}", ";", ":"):
+            if t.kind not in ("name", "number", "decimal", "letter", "string", "int", "char", "real", "op", "if", "true", "false", "forall", "exists", "contents") or t.text in ("{", "}", ";", ":"):
                 raise LogiError("文の終わりの「.」がありません", t.pos)
             if t.text in sentence.WORDS or t.text == ",":
                 tokens.append((self.next().text, t.text))

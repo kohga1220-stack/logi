@@ -44,8 +44,9 @@ def solver_option():
 
 
 def call(args):
+    """起動のたびに 1 秒ほどかかる。何百回も起動するので、短い仕事に向かない .NET の最適化（動かしながら作り直すもの）は切る。"""
     try:
-        return subprocess.run(args, capture_output=True, text=True, encoding="utf-8")
+        return subprocess.run(args, capture_output=True, text=True, encoding="utf-8", env={"DOTNET_TieredPGO": "0", **os.environ})
     except OSError as e:
         raise ToolMissing(f"Dafny を起動できません: {e}") from e
 

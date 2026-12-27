@@ -111,12 +111,12 @@ def show_loops(path, program, result, table):
     if not failed:
         print("足りない不変条件はない（検証を通っている）")
     for m in failed:
-        loops = isinstance(m, syntax.Method) and any(isinstance(x, syntax.While) for x in invariants.inside(m.body))
+        loops = isinstance(m, syntax.Method) and (any(isinstance(x, syntax.While) for x in invariants.inside(m.body)) or invariants.splits(m, result.types[m.name]))
         found = invariants.suggest(program, m, result.types[m.name], table) if loops else None
         if found is None:
             print(f"{path}:{m.pos.line}: 「{m.name}」を通す案は見つからなかった")
             continue
-        print(f"{path}:{m.pos.line}: 「{m.name}」は、次の行をくり返しに足すと、検証を通る")
+        print(f"{path}:{m.pos.line}: 「{m.name}」は、次の行を足すと、検証を通る")
         for idea in found:
             print(f"  {invariants.show(idea, table)}")
     return 1 if failed else 0

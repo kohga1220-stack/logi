@@ -84,6 +84,19 @@ def test_random_conditions_survive_the_round_trip():
     assert said > 100 and refused > 100
 
 
+@pytest.mark.parametrize("text", [
+    "alo u: 0..4 { sa[u] < 9 && epule i: 0..4 { sa[u] <= sa[i] } }",
+    "alo u: 0..4 { epule i: 0..3, e_ila: i..4 { sa[u] < sa[i] || u == e_ila } }",
+    "alo u: 0..4, i: u..4 { sa[u] > 1 && sa[i] < 3 && epule nu: 0..4 { sa[nu] > u || sa[nu] == ka } }"])
+def test_every_inside_some(text):
+    """「ある」の中身の終わりに置いた「すべての」。式 → 文 → 式 で意味が変わらない（文は1通りに読める）。"""
+    source = "mutosa a(sa: semuna<numa>, ka: numa) { jejo %s; }"
+    first = parser.parse(source % text).conditions[0].expr
+    second = parser.parse((source % text).replace(f"jejo {text};", f"jejo: {sentence.write(first)}.")).conditions[0].expr
+    values = [evaluate.Evaluator(s.Program()).value(e, {"sa": sa, "ka": 1}) for sa in product((0, 1, 2, 9), repeat=4) for e in (first, second)]
+    assert values[::2] == values[1::2] and len(set(values)) == 2
+
+
 @pytest.mark.parametrize("text, words", [
     (": i pio.", "読めません"), (": i pio moli lase tanute ni", "「.」がありません"), (": .", "読めません"),
     (": i pio seme tote pa pa.", "数詞"), (": ipu ka pio tulue, i pio seme tote pa, ka pio tulue.", "読めません"),

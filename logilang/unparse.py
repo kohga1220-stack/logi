@@ -6,6 +6,12 @@ from . import syntax as s
 IMPLIES, LOGIC, COMPARE, SUM, PRODUCT, UNARY, POSTFIX, ATOM = range(8)
 
 
+def escaped(text, quote):
+    for a, b in (("\\", "\\\\"), ("\n", "\\n"), ("\t", "\\t"), (quote, "\\" + quote)):
+        text = text.replace(a, b)
+    return text
+
+
 def unparse(e, table=None):
     """読み直すと同じ式になるソース。"""
     table = table or keywords.load()
@@ -20,6 +26,14 @@ def unparse(e, table=None):
     def go(e):
         if isinstance(e, s.Num):
             return e.value, ATOM
+        if isinstance(e, s.Real):
+            return e.value, ATOM
+        if isinstance(e, s.Char):
+            return f"'{escaped(e.value, chr(39))}'", ATOM
+        if isinstance(e, s.Text):
+            return f'"{escaped(e.value, chr(34))}"', ATOM
+        if isinstance(e, s.Convert):
+            return f"{table[e.type]}({at(e.value, IMPLIES)})", ATOM
         if isinstance(e, s.Bool):
             return table["true" if e.value else "false"], ATOM
         if isinstance(e, s.Name):

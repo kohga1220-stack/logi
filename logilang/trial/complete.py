@@ -82,7 +82,7 @@ def made(source, prose, table, words):
         for n in sorted([i.name for i in program.items if isinstance(i, s.Method) and failed & set(range(*result.spans[i.name]))], key=lambda n: len(uses[n])):
             program = parse(source, table)
             m = next(i for i in program.items if i.name == n)
-            if any(isinstance(x, s.While) for x in invariants.inside(m.body)):
+            if any(isinstance(x, s.While) for x in invariants.inside(m.body)) or invariants.splits(m, result.types[n]):
                 lines = loop_lines(invariants.suggest(program, m, result.types[n], table) or [], table)
                 needed += lines
                 source = insert(source, lines)
@@ -177,6 +177,12 @@ def loop_lines(loops, table):
     """くり返しに足す行。[(位置, 行の一覧, 後ろか)]。"""
     lines = []
     for loop in {id(i.loop): i.loop for i in loops}.values():
+        front = [invariants.line(i, table) for i in loops if i.loop is loop and i.where == "before"]
+        if front:
+            lines.append((min([loop.pos, *[x.pos for x in invariants.inside(getattr(loop, "targets", [])) if hasattr(x, "pos")]],
+                              key=lambda p: (p.line, p.col)), front, False))
+        if not isinstance(loop, s.While):
+            continue
         first = min((c.pos for c in loop.clauses), key=lambda p: (p.line, p.col), default=loop.start)
         ranges = [invariants.line(i, table) for i in loops if i.loop is loop and invariants.early(i)]
         if ranges:
