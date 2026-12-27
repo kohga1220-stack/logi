@@ -2907,6 +2907,11 @@ test('提案055: 〜をありがとう・よく＝しばしば・〜がち・時
     ["彼は以前ほど健康でない。", "li poluli pasu pio moli ilupe.", 'ja'],
     ["トムとメアリーはいつも一緒だった。", "Tomu e Meali aloi tuki pasu alo.", 'ja'],
     ["台風は災害を引き起こす。", "tipuma wapo tisasa.", 'ja'],
+    ["みんなありがとう。", "ewa. mi tanako tu.", 'ja'],
+    ["皆さん、おめでとう。", "ewa. mi selepo tu.", 'ja'],
+    ["トムありがとう。", "Tomu. mi tanako tu.", 'ja'],
+    ["彼女はよくピアノを弾く。", "li opi puleo niana.", 'ja'],
+    ["彼は撫でない。", "li no mutupo.", 'ja'],
   ];
   for (const [text, want, lang] of rows) {
     const r = translator.translate(text, lang);

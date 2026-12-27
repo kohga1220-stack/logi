@@ -545,6 +545,7 @@ function silent(lang) {
 function reword() {
   const out = [];
   for (const [n, w] of [['お電話', 'tela'], ['手紙を', 'sita'], ['アドバイスを', 'atena'], ['花を', 'pulaua']]) for (const e of ['ありがとう。', 'ありがとうございます。', 'ありがとうございました。']) out.push(['ありがとう', n + e, 'mi tanako tu pote ' + w, '']);
+  for (const [n, w] of [['みんな', 'ewa'], ['トム', 'Tomu'], ['先生', 'titusa'], ['お母さん、', 'mama']]) for (const [e, ew] of [['ありがとう。', 'tanako'], ['おめでとうございます。', 'selepo']]) out.push(['呼びかけ', n + e, w + ' mi ' + ew + ' tu', '']);
   for (const [n, w] of [['ご結婚', 'malona'], ['ご婚約', 'onaja'], ['合格', 'pasona']]) for (const e of ['おめでとう。', 'おめでとうございます。']) out.push(['おめでとう', n + e, 'mi selepo tu pote ' + w, '']);
   for (const [s, w] of [['彼は', 'li'], ['私は', 'mi'], ['トムは', 'Tomu']]) {
     for (const [v, vw] of [['コーヒーを飲む', 'liko kupa'], ['テレビを見る', 'sio tipia'], ['その公園へ行く', 'iko tote teliu paka'], ['本を読みます', 'loto pupa']]) out.push(['よく', s + 'よく' + v + '。', w + ' opi ' + vw, '']);

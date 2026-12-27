@@ -34,7 +34,7 @@
 | #177 提案052（`claude/v057-silent-errors`）| Claude（Log1）| 注意の出ない誤りの直し（v0.57）| #176 のあとにマージ |
 | #178 提案053（`claude/v058-silent-errors-2`）| Claude（Log1）| 名前・義理の家族・雨が降る と、誤りの残りの直し（v0.58）| #177 のあとにマージ |
 | #179 提案054（`claude/v059-multiples-quotes`）| Claude（Log1）| 引用が2重の文・N倍の大きさ・N割引き・文頭の過去分詞（v0.59）| #178 のあとにマージ |
-| 提案055（`claude/v060-rewordings`）| Claude（Log1）| 〜をありがとう・よく＝しばしば・〜がち・時代遅れ（v0.60）| #179 のあとにマージ |
+| #180 提案055（`claude/v060-rewordings`）| Claude（Log1）| 〜をありがとう・よく＝しばしば・〜がち・時代遅れ（v0.60）| #179 のあとにマージ |
 
 ## 引き継ぎ（Duet → Claude Code の Log1、2026-12-27）
 
