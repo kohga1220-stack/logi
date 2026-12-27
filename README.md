@@ -198,6 +198,7 @@ logi/
 | v0.54 | Reported commands — decided in `docs/proposals/049` (M1ko delegated the choice), no new headwords: *she told me not to go* / *行かないでと言った* is `li pasu juo mi sati no iko`, *〜てはいけないと言った* keeps `masi no`. *Do not need to* / *〜する必要はない* is now `no nijo` + verbal noun instead of `kani no`, which also reads as "cannot" |
 | v0.55 | Large numbers — decided in `docs/proposals/050` (M1ko delegated the choice): one million and above count in `mimia` (*3.5 million* is `te mimia pe kupulu mipulu`, up to 999 trillion), decimals read digit by digit after `pina` (*3.14* is `te pina pa ku`), a number can stand without a noun (*the answer is 5* is `anusa pio pe`), and sums use existing verbs. Adds 50 everyday words (batch 38) |
 | v0.56 | Words before a noun and what a quote covers — decided in `docs/proposals/051` (M1ko delegated the choice): *the sleeping baby* is a relative clause (`pepa ta li neo`), *a waiting room* is gerund + noun (`matona luma`), and in *I think he won't come because he is busy* the reason belongs to the thought (`omo li no komo, pikosu li pio wuje`; until now the Japanese sentence came out as *he thinks*) |
+| v0.57 | Silent errors — decided in `docs/proposals/052` (M1ko delegated the choice), no new headwords: found by reading translations that raised no warning. *The path is broken* is `loka sanelo`, *I'll pick you up* is `iko pote welukona`, *used to cut bread* is `juso … pote`, *an accident happened* is `apo` (not *woke up*), and *nearly fell* is `noki pasu pao` |
 
 ---
 
