@@ -207,6 +207,7 @@ logi/
 | v0.63 | Second review fixes — decided in `docs/proposals/058` (M1ko delegated the choice), no new headwords: *a film I want to see* no longer comes out of Japanese as *a film that wants to see*, *in two weeks* is always `inute`, *whether he comes* can be the subject (`li komo ka no pio ime`), and *the matter*, *order soup*, *engaged in* and *I found it difficult* have their own renderings |
 | v0.64 | Not having to — decided in `docs/proposals/059` by M1ko, no new headwords: *you don't have to hurry* is `tu no nijo ulona` (no need to hurry), no longer `tu kani no ulo`, which also read as *you can't hurry* |
 | v0.65 | Silent errors, round three — decided in `docs/proposals/060` (M1ko delegated the choice), no new headwords: *it is going to rain* is no longer *rain is going to autumn*, *I don't have a car, but my sister does* keeps the verb, *I want you to come* from Japanese without a stated person uses `tu`, and *no Japanese people were there* counts people instead of owning nobody |
+| v0.66 | How sentences open — decided in `docs/proposals/061` (M1ko delegated the choice), no new headwords: *there must be a mistake* is `misupa masi alo`, *this book is mine* is `iliu pupa pio mi sina` (my thing) instead of *this book is me*, *a few* (`sepele`) and *few* (`piue`) are kept apart, *one day* from Japanese is `pa teia`, and hashes of the sentences used for tuning are published so reviewers can leave them out |
 
 ---
 
