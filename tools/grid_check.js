@@ -576,7 +576,7 @@ function round3(lang) {
     for (const [n, w] of [['三日', 'te teia'], ['二時間', 'to ula'], ['一週間', 'pa wika'], ['五分', 'pe minuta']]) for (const e of ['したら', 'すれば', 'すると']) go('三日したら', `${n}${e}戻る。`, 'letulo aputi ' + w);
     for (const [n, w] of [['子供', 'silupa'], ['店', 'sopa'], ['町', 'tona'], ['本', 'pupa']]) { go('どのNも', `どの${n}もきれいだ。`, 'epule kulene ' + w); go('どのNにも', `どの${n}にも名前がある。`, 'epule nema alo ' + w); }
     for (const [s, w] of [['春', 'supila'], ['彼', 'li'], ['電車', 'tulena'], ['友達', 'pulena']]) go('やって来る', `${s}がやって来た。`, 'pasu komo ' + w);
-    for (const [v, w] of [['薬を飲ま', 'teko metisa'], ['急が', 'ulo'], ['勉強し', 'sutuko'], ['行か', 'iko']]) go('なくては', `${v}なくては。`, 'masi ' + w);
+    for (const [v, w] of [['薬を飲ま', 'liko metisa'], ['急が', 'ulo'], ['勉強し', 'sutuko'], ['行か', 'iko']]) go('なくては', `${v}なくては。`, 'masi ' + w);
     for (const [n, w] of [['数学', 'masa'], ['英語', 'emula'], ['テニス', 'tenisa'], ['料理', 'kukona']]) { go('得意', `${n}が得意です。`, 'pio sukile atute ' + w); go('苦手', `${n}が苦手です。`, 'pio unise atute ' + w); go('お上手', `${n}、お上手ですね。`, 'pio sukile atute ' + w); }
     for (const [v, w] of [['帽子をかぶって', 'kiona kasa'], ['音楽を聴いて', 'oona musa'], ['公園へ行って', 'ikona paka']]) for (const [x, y] of [['歩く', 'wakona'], ['過ごす', 'penona']]) go('てVのが好き', `母は${v}${x}のが好きだ。`, 'mama laiko e ' + w + ' ' + y);
     for (const [v, w] of [['言って', 'juo'], ['電話して', 'pono'], ['来て', 'komo'], ['手伝って', 'elupo']]) go('てくれればよかった', `${v}くれればよかったのに。`, 'tu sati pasu ' + w);
@@ -621,7 +621,7 @@ function round5(lang) {
     for (const [n, w] of [['健康', 'ilapa'], ['体', '']]) go('に悪い', `お酒は${n}に悪い。`, 'pio male tote ' + w);
     for (const [v, x] of [['食べ', 'ito'], ['寝', 'neo'], ['調べ', '']]) go('てみたら', `${v}てみたら？`, 'sati ka ' + x);
     for (const [n, w] of [['トム', 'Tomu'], ['先生', 'titusa'], ['母', 'mama']]) go('まだ起きている', `${n}はまだ起きている。`, 'no neo ' + w);
-    for (const [n, w] of [['石', 'sutona'], ['木', 'tulia'], ['金', '']]) for (const [t, x] of [['橋', 'pumita'], ['箱', 'peka']]) go('でできている', `その${t}は${n}でできている。`, 'somena meko pulomute ' + w + ' ' + x);
+    for (const [n, w] of [['石', 'sutona'], ['木', 'wupa'], ['金', '']]) for (const [t, x] of [['橋', 'pumita'], ['箱', 'peka']]) go('でできている', `その${t}は${n}でできている。`, 'somena meko pulomute ' + w + ' ' + x);
     return out;
   }
   for (const [n, w] of [['pencil', 'penusa'], ['pen', 'pena']]) go('with a pen', `He wrote a letter with a ${n}.`, 'li pasu kako sita witute ' + w);
@@ -636,6 +636,52 @@ function round5(lang) {
   for (const [v, x] of [['go', 'ikona'], ['wait', 'matona'], ['run', 'lanona']]) go('too A to V', `I was too tired to ${v}.`, 'mi tui pasu pio tilete pote ' + x);
   for (const [v, x] of [['wait', 'mato'], ['listen', 'oo'], ['sit down', 'sito']]) go('Just V', `Just ${v}.`, x);
   for (const [m, x] of [['go', 'iko'], ['wait', 'mato']]) go('If ... I will', `If it rains I will ${m}.`, 'ipu lena pao mi putu ' + x);
+  return out;
+}
+// ひらがなの切れ端・強調の文・関係節の動詞・言いかえの表・英語の決まった言い方 などで、訳せないか注意なしで意味が違っていた形（docs/proposals/063）
+function round6(lang) {
+  const out = [], go = (k, f, need) => out.push([k, f, need, '']);
+  if (lang === 'ja') {
+    for (const [v, w] of [['帰る', 'letulo'], ['待つ', 'mato'], ['休む', 'lesuno']]) for (const c of ['言った', '頼んだ']) go('Vるよう言う', `父は彼に${v}よう${c}。`, 'pama li ' + w);
+    for (const [n, w] of [['時間', 'taima'], ['お金', 'mopa'], ['地図', 'mapa']]) go('がなければ', `${n}がなければ、行けない。`, 'ipu no kani ' + w);
+    for (const [n, w] of [['バス', 'puwa'], ['電車', 'tulena'], ['先生', 'titusa']]) go('ほうが', `母は${n}のほうが好きだ。`, 'mama moli ' + w);
+    for (const [n, w] of [['トム', 'Tomu'], ['先生', 'titusa'], ['母', 'mama']]) for (const [v, x] of [['窓を割った', 'winuta'], ['本を買った', 'puo pupa']]) go('〜したのは X だ', `${v}のは${n}だ。`, 'pasu ' + w + ' ' + x);
+    for (const [n, w] of [['犬', 'tuka'], ['友達', 'pulena'], ['車', 'kala']]) go('に囲まれている', `彼は${n}に囲まれている。`, 'li ' + w);
+    for (const [n, w] of [['六十', 'so pulu'], ['八十', 'wa pulu'], ['五十', 'pe pulu']]) go('N歳で死ぬ', `彼は${n}歳で死んだ。`, 'li pasu taio atute ila ' + w);
+    for (const [n, w] of [['才能', 'talela'], ['権利', ''], ['能力', '']]) go('〜する才能がある', `彼女には歌う${n}がある。`, 'li pote sinona ' + w);
+    for (const [v, w] of [['寝る', 'neona'], ['食べる', 'itona'], ['帰る', 'letulona']]) go('〜する時間だ', `もう${v}時間だ。`, 'pio taima pote ' + w);
+    for (const [n, w] of [['先生', 'titusa'], ['友達', 'pulena'], ['医者', 'toka']]) for (const k of ['ずつ']) go('N人ずつ', `${n}が一人ずつ来た。`, 'pasu komo jewuna ' + w);
+    for (const [n, w] of [['母', 'mama'], ['先生', 'titusa'], ['トム', 'Tomu']]) go('に見られずに', `${n}に見られずに部屋を出た。`, 'no sio pasu lepo luma ' + w);
+    for (const [n, w] of [['風', 'wuna'], ['流れ', '']]) for (const [v, x] of [['歩いた', 'wako'], ['走った', 'lano']]) go('に逆らって', `彼は${n}に逆らって${v}。`, 'li pasu amete ' + x + ' ' + w);
+    for (const [k, w] of [['帰国', 'kanuta'], ['就職', ''], ['出産', ''], ['禁煙', '']]) for (const [e, x] of [['した', 'pasu'], ['したい', 'wonuto'], ['しなかった', 'no']]) go('言いかえ（する）', `彼女は${k}${e}。`, 'li ' + x + ' ' + w);
+    for (const [k, w] of [['ネコ', 'kata'], ['美人', ''], ['我が家', 'usa'], ['海外', 'kanuta'], ['中古車', 'kala']]) go('言いかえ（名詞）', `これは${k}の写真だ。`, 'iliu popa ' + w);
+    for (const [n, w] of [['本', 'pupa'], ['人', 'mana'], ['ごみ', 'tutasa']]) go('だらけ', `部屋は${n}だらけだ。`, 'luma pule witute ' + w);
+    for (const [v, w] of [['知っている', 'mo'], ['見た', 'sio']]) go('かのように', `彼はすべてを${v}かのように話す。`, 'kasolu li toko ' + w);
+    for (const [n, w] of [['協力', 'kupika'], ['説明', ''], ['招待', '']]) go('いただきありがとう', `ご${n}いただきありがとうございます。`, 'tanako ' + w);
+    for (const [n, w] of [['ピアノ', 'niana'], ['テニス', 'tenisa'], ['チェス', '']]) go('みんなで', `みんなで${n === 'ピアノ' ? 'ピアノを弾いた' : n + 'をした'}。`, 'ewa pasu puleo ' + w);
+    for (const [n, w] of [['スミス', ''], ['トム', 'Tomu']]) go('名前+あいさつ', `${n}さん、おはようございます。`, w);
+    return out;
+  }
+  for (const [n, w] of [['news', 'nota'], ['water', 'jeta'], ['music', 'musa'], ['advice', '']]) go('This is good N', `This is good ${n}.`, 'iliu pio kute ' + w);
+  for (const [n, w] of [['people', 'mana'], ['friends', 'pulena'], ['books', 'pupa']]) go('They are good Ns', `They are good ${n}.`, 'pio kute ' + w);
+  for (const [f, w] of [['a lot of fun', ''], ['great fun', '']]) for (const [s, x] of [['The party', 'naluwa'], ['The trip', 'tupipa']]) go('fun', `${s} was ${f}.`, 'pasu pio ' + x);
+  for (const [n, w] of [['Tom', 'Tomu'], ['Mary', 'Meali']]) for (const [v, x] of [['speak', 'toko'], ['swim', 'suwimo']]) go('the last person', `${n} never fails to ${v} to me.`.replace(v === 'swim' ? ' to me' : '#', ''), 'aloi ' + w + ' ' + x);
+  for (const [p, x] of [['him', 'li'], ['the girl', 'metana'], ['Tom', 'Tomu']]) go('sick of', `I'm sick of ${p}.`, 'mi pio ' + x);
+  for (const [w0, w] of [['it is', 'pio'], ['he was', 'pasu pio']]) go('How A S is', `I don't know how old ${w0}.`, 'mi no mo oto wata ila ka');
+  for (const [q, w] of [['when', 'wena'], ['where', 'wela'], ['why', 'waia']]) go('asked wh would', `She asked me ${q} he would come.`, 'li pasu asuko mi li putu komo ' + w);
+  for (const [q, w] of [['Why he left', 'waia'], ['Where she went', 'wela'], ['Who broke it', 'kua']]) go('is a mystery', `${q} is a mystery.`, 'awa no mo ka ' + w);
+  for (const [n, w] of [['drink', 'liko'], ['sleep', 'neo']]) go("It's time", `It's time you went to ${n === 'drink' ? 'work' : 'bed'}.`, 'pio taima ta tu ta');
+  for (const [n, w] of [['city', 'sima'], ['lake', 'lama'], ['river', 'lipa']]) go('No other N', `No other ${n} is as big as this.`, 'mosi lase ' + w);
+  for (const [a, w] of [['use', 'use'], ['value', ''], ['importance', 'ime']]) { go('of great N', `The book was of great ${a}.`.replace('was', 'is'), 'pupa peli pio ' + w); go('of no N', `The book is of no ${a}.`, 'pupa no pio ' + w); }
+  for (const [v, w] of [['reading', 'lotona'], ['seeing', 'siona'], ['buying', 'puona']]) go('worth', `The book is not worth ${v}.`, 'pupa no oto woleta pote ' + w);
+  for (const [q, w] of [['Who', 'kua'], ['What', 'wata'], ['Where', 'wela']]) go('on earth', `${q} on earth is that?`, 'ka ' + w);
+  for (const [v, w] of [['entered', 'enato'], ['left', ''], ['came', 'komo']]) go('one after another', `The students ${v} one after another.`, 'sutua jewuna ' + w);
+  for (const [n, w] of [['the key', 'kia'], ['a taxi', 'takuta'], ['the hotel', '']]) go('hard time', `She had a hard time finding ${n}.`, 'pasu pio tipike pote li painona ' + w);
+  for (const [n, w] of [['Paris', 'Pali'], ['school', 'sukula'], ['work', '']]) go('leave for', `He leaves for ${n} tomorrow.`, 'li tote moloa ' + w);
+  for (const [a, w] of [['restroom', 'toiwa'], ['backyard', 'kaloma'], ['jail', 'pulia'], ['ferry', 'sipa']]) go('言いかえ（名詞）', `Tom is in the ${a}.`, 'Tomu ' + w);
+  for (const [a, w] of [['furious', 'ane'], ['drowsy', 'sulite'], ['astonished', 'sulupe'], ['chubby', 'pake']]) go('言いかえ（形容詞）', `My brother was ${a}.`, 'pulata pasu ' + w);
+  for (const [a, w] of [['bring', ''], ['take', '']]) go('turns', `They took turns ${a}ing it.`.replace('takeing', 'taking'), 'lisu pasu jewuna');
+  for (const [n, w] of [['Mr. Brown', ''], ['Tom', 'Tomu'], ['Mary', 'Meali']]) go('Hello N', `Hello, ${n}.`, 'kelosu ' + w);
   return out;
 }
 // 文の入口（There must be・Here comes・ある日・〜のです など）で、注意なしで意味が違っていた形（docs/proposals/061）
@@ -791,7 +837,7 @@ function attributes(lang) {
   return out;
 }
 const ALL = { 'words-en': () => wordList('en'), 'words-ja': () => wordList('ja'), 'verbs-en': verbsEn, 'verbs-ja': verbsJa, 'patterns-en': () => PE, 'patterns-ja': () => PJ, 'adj-en': () => adjList('en'), 'adj-ja': () => adjList('ja'),
-  'adjunct-en': adjunctEn, 'adjunct-ja': adjunctJa, 'clause-en': clauseEn, 'clause-ja': clauseJa, 'rel-en': relEn, 'rel-ja': relJa, 'voice-en': voiceEn, 'voice-ja': voiceJa, 'benefit-ja': benefitJa, 'ask-en': () => askCompare('en'), 'ask-ja': () => askCompare('ja'), 'whose-en': () => partOf('en'), 'whose-ja': () => partOf('ja'), 'wh-en': () => whInside('en'), 'wh-ja': () => whInside('ja'), 'polite-en': () => politeFocus('en'), 'polite-ja': () => politeFocus('ja'), 'coord-en': () => coordVerbs('en'), 'coord-ja': () => coordVerbs('ja'), 'question-en': () => asking('en'), 'question-ja': () => asking('ja'), 'time-en': () => timeWords('en'), 'time-ja': () => timeWords('ja'), 'short-en': () => shortAnswers('en'), 'short-ja': () => shortAnswers('ja'), 'imp-en': imperatives, 'number-en': () => numbered('en'), 'number-ja': () => numbered('ja'), 'than-en': () => compared('en'), 'than-ja': () => compared('ja'), 'fact-en': () => factual('en'), 'fact-ja': () => factual('ja'), 'share-en': () => sharing('en'), 'share-ja': () => sharing('ja'), 'grant-ja': granting, 'amount-en': () => amounts('en'), 'amount-ja': () => amounts('ja'), 'daily-en': () => daily('en'), 'daily-ja': () => daily('ja'), 'sense-en': () => sense('en'), 'sense-ja': () => sense('ja'), 'quote-en': () => quoting('en'), 'quote-ja': () => quoting('ja'), 'num-en': () => numbers('en'), 'num-ja': () => numbers('ja'), 'attr-en': () => attributes('en'), 'attr-ja': () => attributes('ja'), 'silent-en': () => silent('en'), 'silent-ja': () => silent('ja'), 'nest-en': () => nested('en'), 'nest-ja': () => nested('ja'), 'reword-ja': () => reword(), 'seenrel-ja': () => seenrel(), 'counted-ja': () => counted(), 'round2-en': () => round2('en'), 'round2-ja': () => round2('ja'), 'noneed-en': () => noneed('en'), 'round5-en': () => round5('en'), 'round5-ja': () => round5('ja'), 'round4-en': () => round4('en'), 'round4-ja': () => round4('ja'), 'round3-ja': () => round3('ja'), 'round3-en': () => round3('en'), 'noneed-ja': () => noneed('ja') };
+  'adjunct-en': adjunctEn, 'adjunct-ja': adjunctJa, 'clause-en': clauseEn, 'clause-ja': clauseJa, 'rel-en': relEn, 'rel-ja': relJa, 'voice-en': voiceEn, 'voice-ja': voiceJa, 'benefit-ja': benefitJa, 'ask-en': () => askCompare('en'), 'ask-ja': () => askCompare('ja'), 'whose-en': () => partOf('en'), 'whose-ja': () => partOf('ja'), 'wh-en': () => whInside('en'), 'wh-ja': () => whInside('ja'), 'polite-en': () => politeFocus('en'), 'polite-ja': () => politeFocus('ja'), 'coord-en': () => coordVerbs('en'), 'coord-ja': () => coordVerbs('ja'), 'question-en': () => asking('en'), 'question-ja': () => asking('ja'), 'time-en': () => timeWords('en'), 'time-ja': () => timeWords('ja'), 'short-en': () => shortAnswers('en'), 'short-ja': () => shortAnswers('ja'), 'imp-en': imperatives, 'number-en': () => numbered('en'), 'number-ja': () => numbered('ja'), 'than-en': () => compared('en'), 'than-ja': () => compared('ja'), 'fact-en': () => factual('en'), 'fact-ja': () => factual('ja'), 'share-en': () => sharing('en'), 'share-ja': () => sharing('ja'), 'grant-ja': granting, 'amount-en': () => amounts('en'), 'amount-ja': () => amounts('ja'), 'daily-en': () => daily('en'), 'daily-ja': () => daily('ja'), 'sense-en': () => sense('en'), 'sense-ja': () => sense('ja'), 'quote-en': () => quoting('en'), 'quote-ja': () => quoting('ja'), 'num-en': () => numbers('en'), 'num-ja': () => numbers('ja'), 'attr-en': () => attributes('en'), 'attr-ja': () => attributes('ja'), 'silent-en': () => silent('en'), 'silent-ja': () => silent('ja'), 'nest-en': () => nested('en'), 'nest-ja': () => nested('ja'), 'reword-ja': () => reword(), 'seenrel-ja': () => seenrel(), 'counted-ja': () => counted(), 'round2-en': () => round2('en'), 'round2-ja': () => round2('ja'), 'noneed-en': () => noneed('en'), 'round6-en': () => round6('en'), 'round6-ja': () => round6('ja'), 'round5-en': () => round5('en'), 'round5-ja': () => round5('ja'), 'round4-en': () => round4('en'), 'round4-ja': () => round4('ja'), 'round3-ja': () => round3('ja'), 'round3-en': () => round3('en'), 'noneed-ja': () => noneed('ja') };
 const pick = process.argv[2];
 if (pick && !ALL[pick]) { console.error('使い方: node tools/grid_check.js [' + Object.keys(ALL).join('|') + '] [件数]'); process.exit(1); }
 (pick ? [pick] : Object.keys(ALL)).forEach(k => run(k, ALL[k](), pick ? parseInt(process.argv[3] || '3', 10) : 0));

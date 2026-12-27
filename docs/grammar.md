@@ -690,6 +690,14 @@ SVO + 前置詞句で代替。
 - **分詞で始まる英文**は節にする: `wenute`（とき）・`wailu`（間）・`pikosu`（わけ）・`aputi`（having + 過去分詞）。
 - **私は〜しよう** = `mi putu` + 動詞。**N に M が与えられた** = `somena pasu kunano M tote N`。
 
+### 言いかえの表と、強調の文（v0.68 確定、提案063）
+- **辞書にない言い方**は、同じ意味の辞書の言い方に読みかえて訳す: 帰国する → 国に帰る = `letulo tote kanuta`、restroom → toilet = `toiwa`。細かい違いは消える。
+- **〜したのは X だ**（人）= `mana ta li … ta pio X`: `mana ta li pasu kako teliu pupa pio Tomu.`
+- **〜する才能・権利がある** = `alo pote V-na`、**〜する時間だ** = `pio taima pote V-na`、**It's time S 過去** = `pio taima ta S V ta`（過去にしない）。
+- **N歳で死ぬ** = `taio atute N ila`、**順番に・次々に・one after another** = `inute jewuna`、**〜に逆らって** = `amete`、**〜かのように** = `kasolu` + 節。
+- **asked when she would come**（時制を合わせた would）= `putu`: `li pasu asuko li putu komo atute wena ka.` 仮定の would は `wutu` のまま。
+- **Why he left is a mystery.** = `awa no mo … ka`、**No other N is as A as X.** = `X pio mosi A N`。
+
 ### 短い返事（v0.48 確定、提案043）
 - **名詞・時の語**だけの返事は、その語だけを置く: `mi pulata.`（兄です）、`moloa.`（明日）。
 - **場所・相手・手段**は前置詞から始める: `atute kisena.`（台所で）、`witute pulena.`（友達と）。
@@ -1015,6 +1023,7 @@ v0.5 で po を **tulimo**（英 dream の音訳: d→t, r→l, 子音連続を 
 | v0.65 | 注意の出ない誤りを直した（提案060、§7）。相手のない 〜てほしい は `tu`（疑問は `mi`）を補う。文法の語も見出し語も増やしていない |
 | v0.66 | 私のもの = 持ち主 + `sina`、a few = `sepele` と few = `piue`、ある日 = `pa teia`、There must be N、濡れた・興奮した の過去を決め、注意の出ない誤りを直した（提案061、§7）。文法の語も見出し語も増やしていない |
 | v0.67 | 「で」を分けた（道具・材料 = `witute`、わけ = `pikosu`、値段 = `pote`、場所・乗り物 = `atute`）。How many が主語の文、分詞で始まる文、日曜日でも = `olusi`、私は行こう = `mi putu iko` を決めた（提案062、§7）。内容語を50語追加（第39弾）。文法の語は増やしていない |
+| v0.68 | 辞書にない言い方を、辞書にある言い方に読みかえる表を入れた。強調の文、〜する時間だ、N歳で、順番に、〜に逆らって、時制を合わせた would を決めた（提案063、§7）。内容語を50語追加（第40弾）。文法の語は増やしていない |
 | v0.50 | It is ADJ that S・〜のは本当だ、being kind・正直であること、あの家より大きい家、would rather A than B、受け身や使役のあとに並ぶ動詞の主語 を決めた（提案045、§7）。文法の語も見出し語も増やしていない |
 | v0.49 | 裸の目的語の命令（Drink water.）、番号と順番（page 20・三番のバス）、next week が述語の文、誘いの 〜ない？、〜ないと、too many、いりません などを決めた（提案044、§7）。文法の語も見出し語も増やしていない |
 | v0.48 | 短い返事（In the kitchen. / 台所で。）、時の語の まで・から・ごろ、前に・あとで、高くない店、どのくらい + 形容詞、whether to を決めた（提案043、§7）。文法の語も見出し語も増やしていない |
