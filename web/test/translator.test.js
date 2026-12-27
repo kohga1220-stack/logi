@@ -2431,7 +2431,7 @@ test('提案048: 意味が逆になる・数が変わる・相手が変わる誤
     ["彼は来ないと私は思う。", "mi omo li no komo.", 'ja'],
     ["車2台とバイク1台を買った。", "pasu puo to kala e pa jotola.", 'ja'],
     ["りんごを三個と卵を二個買った。", "pasu puo te apa e to eka.", 'ja'],
-    ["あなたはどのようにしてその問題を解いたのですか。", "tu aua pasu uneko teliu pulopa ka?", 'ja'],
+    ["あなたはどのようにしてその問題を解いたのですか。", "tu aua pasu soluko teliu pulopa ka?", 'ja'],
     ["どうやって来ましたか。", "aua pasu komo ka?", 'ja'],
     ["誰にでもそれは出来る。", "li kani topo awa.", 'ja'],
     ["誰とでも話す。", "toko witute epule mana.", 'ja'],
