@@ -961,7 +961,7 @@
     // オレンジ のように、な・い の付かない形容詞と同じ形の名詞は、名詞を先に読む
     lexicon.forEach(function (e) { if (e.pos === 'noun') e.ja.forEach(function (x) { var h = own(jaMap, x) ? jaMap[x] : null; if (h && (h.k === 'ADJ' || h.k === 'ANA') && !/[いなの]$/.test(x) && h.e.ja.indexOf(x) >= 0) jaMap[x] = { k: 'N', e: e }; }); });
     addJa('〔方〕', { k: 'HOWTO' });   // 泳ぎ方（どう泳ぐか）
-    ['は', 'が', 'を', 'へ', 'に', 'で', 'と', 'の', 'も', 'から', 'より', 'の中に', 'の上に', 'について', 'のために']
+    ['は', 'が', 'を', 'へ', 'に', 'で', 'と', 'の', 'も', 'から', 'より', 'の中に', 'の上に', 'について', 'のために', 'の〔齢〕に']
       .forEach(function (s) { addJa(s, { k: 'P', p: s }); });
     // 辞書の前置詞のうち、助詞で始まる形（の上方に・なしで など）も助詞として扱う
     var DICT_PARTICLE_PREP = {};
@@ -1561,7 +1561,7 @@
         if (obj) ts.splice(i, 0, { k: 'N', e: byW[obj] }, { k: 'P', p: 'を' });
         if (obj) i += 2;
       }
-      return ts.map(function (t) { return t.k === 'ADJKU' ? { k: 'UNK', text: t.s } : t; });
+      return ts.map(function (t) { return t.k === 'ADJKU' ? { k: 'UNK', text: t.s, s: t.s } : t; });
     }
 
     // ---------------------------------------------------------------- 日本語の構文
@@ -2048,7 +2048,7 @@
 
     var PARTICLE_PREP = {
       'へ': 'tote', 'に': 'tote', 'で': 'atute', 'と': 'witute', 'から': 'pulomute',
-      'の中に': 'inute', 'の向こうに': 'awate', 'の中で': 'inute', 'の上に': 'onute', 'について': 'paute', 'のために': 'pote'
+      'の中に': 'inute', 'の向こうに': 'awate', 'の中で': 'inute', 'の上に': 'onute', 'の〔齢〕に': 'atute', 'について': 'paute', 'のために': 'pote'
     };
     Object.assign(PARTICLE_PREP, { 'のように': 'kasolu', 'によって': 'atute', 'のまえに': 'pipolu', 'のあとで': 'aputi', 'のあいだ': 'wailu', 'までずっと': 'utilu', 'として': 'kasolu', 'にとって': 'pote', 'にとっては': 'pote', 'に対して': 'tote', 'に対し': 'tote', 'に関して': 'paute', '〔故〕': 'pikosu' });
     Object.assign(PARTICLE_PREP, { '〔迄〕': 'pipolu', '〔具〕': 'witute', '〔価〕': 'pote', '〔因〕': 'pikosu', '〔比〕': 'tote' });
@@ -2281,7 +2281,34 @@
       return main;
     }
 
+    // 壁を白く塗った・髪を短く切った・部屋をきれいに保つ → 目的語のあとに形容詞（英語の paint the wall white と同じ形。docs/proposals/063）
+    var OBJ_COMP63 = { penuko: /^(?:赤|青|白|黒|黄色|茶色|緑|灰色|ピンク|紫|明る|暗)/, tupo: /^(?:赤|青|白|黒|黄色|茶色|緑|灰色|ピンク|紫|明る)/, kato: /^(?:短|小さ|薄|細か|細|丸|長)/, menupo: /^(?:きれい|綺麗|清潔|静か|安全|暖か|温か|涼し|冷た|新鮮|秘密|健康)/ };
     function parseJaClause(tokens, question, notes) {
+      for (var ox = tokens.length - 1; ox > 0; ox--) {
+        var ov = tokens[ox], oa = tokens[ox - 1], ok = ov && ov.k === 'V' && ov.e && OBJ_COMP63[ov.e.w], os = oa && (oa.s || oa.text || '');
+        var two = ok && oa.k === 'P' && oa.p === 'に' && tokens[ox - 2], oe = null;
+        if (ok && /^(?:ADV|UNK)$/.test(oa.k) && own(CHG_STEM, os) && ok.test(os)) oe = CHG_STEM[os];
+        else if (two && two.e && (two.k === 'ANA' || two.e.pos === 'adj') && ok.test(two.s || two.text || (two.e.ja || [''])[0])) oe = two.e;
+        if (!oe) continue;
+        oa.oc = oe.w; if (oe === (two || {}).e) two.oc = oe.w;
+        var orel = tokens[ox + 1] && /^(?:N|PRON|DET|ADJ|ANA)$/.test(tokens[ox + 1].k);   // 青く塗った壁: 関係節の動詞のうしろに置く
+        var oir = parseJaClause0(tokens.slice(0, ox - (oe === (two || {}).e ? 2 : 1)).concat(tokens.slice(ox)), question, notes);
+        if (oir && orel) {
+          [oir.subject, oir.object, oir.complement].concat(oir.pps || []).some(function (arr) {
+            var vi = arr ? arr.findIndex(function (x) { return x.w === ov.e.w; }) : -1, ti = vi < 0 ? -1 : arr.findIndex(function (x, xi) { return xi > vi && x.w === 'ta'; });
+            var on = tokens[ox - 2] && tokens[ox - 2].p === 'を' && tokens[ox - 3] && tokens[ox - 3].e, oi = on ? arr.findIndex(function (x, xi) { return xi > vi && x.w === on.w; }) : -1;
+            if (vi >= 0 && oi > 0) ti = oi + 1;
+            if (ti < 0) { ti = vi < 0 ? -1 : vi + 1; }
+            if (ti < 0) return false;
+            arr.splice(ti, 0, item(oe.w)); return true;
+          });
+        } else if (oir && oir.object) oir.object = oir.object.concat([item(oe.w)]);
+        else if (oir) oir.object = [item(oe.w)];
+        return oir;
+      }
+      return parseJaClause0(tokens, question, notes);
+    }
+    function parseJaClause0(tokens, question, notes) {
       // どのくらい遠いですか → pio aua jale（docs/proposals/043）
       for (var qa = 0; qa < tokens.length - 1; qa++) if (tokens[qa].k === 'QTY' && tokens[qa].s === '〔量〕' && /^(ADJ|ANA)$/.test(tokens[qa + 1].k) && !(tokens[qa + 1].e && tokens[qa + 1].e.w === 'nese') && tokens[qa + 1].e && !/ /.test(tokens[qa + 1].e.w) && !isNpStart(tokens[qa + 2])) {
         tokens = tokens.slice(0, qa).concat([Object.assign({}, tokens[qa + 1], { e: Object.assign({}, tokens[qa + 1].e, { w: 'aua ' + tokens[qa + 1].e.w }) })], tokens.slice(qa + 2));
@@ -3351,6 +3378,7 @@
       var out = [];
       tokens.forEach(function (t, ti) {
         var need = [];
+        if (t.oc && seen[t.oc]) return;
         if (t.k === 'UNK') { if (!seen['?' + t.text]) out.push(t.text); return; }
         if (t.k === 'NUM' && t.n === 1 && seen.epule && seen.taima) return;   // 1日に3回
         if (t.s === '人' && !seen.mana && tokens[ti - 1] && /^NUM/.test(tokens[ti - 1].k)) return;   // 生徒が3人 → te punila
@@ -3835,6 +3863,12 @@
       [/^(あいつ|こいつ|そいつ|彼|彼女|[ァ-ヶー]+)、(?=[^、。]*(?:って|と)(?:言って|いって|言った|いった)(?:い)?た?(?:よ|ね|わ)*$)/, '$1は'], [/^火(?:は|が)([^、。はがを]+から)?出(た|ました|ている)$/, function (m, a, b) { return '火事が' + (a || '') + ({ た: '始まった', ました: '始まりました', ている: '始まっている' })[b]; }],
       [/^(宿題|仕事|運動|勉強|掃除|洗濯|料理|化粧|準備|練習|買い物)は(まだ|もう|今日は?|全然|あまり)?(?=(?:して|しな|しま|やって|やら|やり|終えて)[^、。]*(?:ない|ません|なかった)$)/, '$1を$2'], [/(^|[^をに、。])やってみ(る|た|ます|ました|よう|たい|て|なさい)(?=$|[。よねわかと、決こ]|く)/g, function (m, p, a) { return p + ({ る: '試す', た: '試した', ます: '試します', ました: '試しました', よう: '試そう', たい: '試したい', て: '試して', なさい: '試しなさい' })[a]; }],
       [/^(.*[^、。])?お?名前は$/, function (m, a) { return /^(?:この|その|あの)?$/.test(a || '') || /[のご]$/.test(a) ? (a || '') + '名前は何ですか' : m; }], [/((?:川|旗|海|町|街|空|夜景|鳥|蝶|石|星|月|島|村|桜|山|声|絵|字|ドレス|着物)(?:って)?(?:は|が|、)、?(?:とても|本当に|すごく|なんて)?)(?:きれい|綺麗)(?=だ|です|で|ね|$)/g, function (m, a) { return a.replace(/って、?$|、$/, 'は').replace(/って(?=は|が)/, '') + '〔麗〕'; }], [/〔麗〕(だった|でした|だ|です|で|ね|$)/g, function (m, a) { return ({ だった: '美しかった', でした: '美しかった', だ: '美しい', です: '美しい', で: '美しくて', ね: '美しい' })[a] || '美しい'; }],
+      [/に(?:二度と|もう)?会うことはなかった/g, 'に会わなかった'], [/([^、。])([うくぐすつぬぶむる])ことはなかった$/, function (m, p, v) { var i = v === 'る' && /[いきしちにひみりぎじびえけせてねべめれげぜでぺ見寝着煮似出得]/.test(p); if (p === 'す' && v === 'る') return 'しなかった'; if (p === '来') return '来なかった'; return p + (i ? '' : { う: 'わ', く: 'か', ぐ: 'が', す: 'さ', つ: 'た', ぬ: 'な', ぶ: 'ば', む: 'ま', る: 'ら' }[v]) + 'なかった'; }],
+      [/(心配|遠慮|後悔|緊張|謝罪|我慢)することは(?=ない|ありません)/g, '$1する必要は'], [/(恥ずかしが|怖が|恐れ|急ぐ|急|あわて|慌て|謝|悩|気にす|落ち込)(る|む|ぐ)?ことは(?=ない|ありません)/g, '$1$2必要は'], [/([たるうくすつぬぶむぐいだ])場合(?:は|には|、)、?/g, function (m, a) { return a + 'なら、'; }], [/(^|[、。])(雨|雪)(降|ふ)/g, '$1$2が降'], [/、(雨|雪)降/g, '、$1が降'],
+      [/([0-9０-９一二三四五六七八九十]+)(?:歳|才)で(?=[^、。]*(?:死|亡|結婚|卒業|引退|留学|始め|なくな|生まれ|家を出))/g, '$1歳の〔齢〕に'], [/([0-9０-９一二三四五六七八九十]+)(?:歳|才)の(?:時|とき|頃|ころ)(?:に)?(?:は)?(?=[、。]|[^、。のもか])(?!から|まで)、?/g, '$1歳だった時、'], [/^(?:何|なに)よりも?、?([^、。はが]+)(が|は)(?!何)/, '$1$2一番'], [/よりも(?=[高低深早速遅遠近長美強]く[一-鿿])/, 'より'],
+      [/夢にも思(?=わ)/g, '全然思'], [/そこまで(?=[^、。へに行来]*(?:ない|なかった|ません)(?:です|でした)?$)/, 'あまり'], [/疲れ(?:切|き)って(?=い|る|$)/g, 'とても疲れて'], [/読書で(?=[^、。]*疲れ)/g, '読書〔因〕'],
+      [/((?:仕事|練習|訓練|作業|生活|運動|日程|スケジュール|トレーニング|授業)(?:は|が)(?:とても|かなり|少し)?)きつ(い|かった)/g, function (m, a, b) { return a + (b === 'い' ? '大変だ' : '大変だった'); }],
+      [/^((?:私|僕|俺|君|あなた|彼|彼女|父|母|兄|姉|弟|妹|性格)|[ァ-ヶー]+)(は|が)(いつも|いつでも|とても|本当に)?明るい/, '$1$2$3陽気な人だ〔除〕'], [/陽気な人だ〔除〕(?:です|人(?:だ|です)?)?/g, '陽気だ'], [/((?:冷め|おいし|美味し|温か|冷た|まず)[^、。]*)料理/g, '$1食べ物'], [/料理(?=(?:が|は|を)[^、。]*(?:冷め|冷た|温か|おいし|美味し|まず|注文|残し|運|出てき|食べ))/g, '食べ物'],
       [/彼たち/g, '彼ら'], [/というもの(?=は)/g, ''], [/^何か(変わった|新しい|おかしな|面白い)(こと|もの)(?:は)?ない(?:か|の|ですか)?$/, '何か$1$2がありますか'], [/^(君|きみ|あなた|お前)、(?=(?:どこか)?(?:具合|体調|顔色|気分))/, '$1は'], [/(?:どこか)?(?:体調|具合|体の具合)が悪いんじゃないか/g, '病気かもしれない'], [/((?:あなた|先生|あなた方)は[^、。]*?)(話|読|行か|書か|飲ま)され(ます|る|ました|た)/g, function (m, a, v, t) { var st = ({ 話: '話し', 読: '読み', 行か: '行き', 書か: '書き', 飲ま: '飲み' })[v]; return a + st + ({ ます: 'ます', る: 'ます', ました: 'ました', た: 'ました' })[t]; }],
       [/どこか(?=(?:故障|壊れ|具合|体調|悪い|おかし))/g, ''], [/(?:体|からだ|体調|具合|体の具合)(?:の具合|の調子)?が悪い(?=[人と子]|$|[。？]|です|の|ん)/g, '病気だ'], [/(?:体調|具合)が悪かった/g, '病気だった'], [/病気だ(?=[人子])/g, '病気の'], [/病気だ(?=の|ん)/g, '病気な'], [/病気だです/g, '病気です'],
       [/い(毛|髪|目|肌|顔|体|鼻)をした(?=[一-龥])/g, 'い$1を持った'], [/変わった(?=(?:こと|もの|物|人|名前|癖|習慣|音|味))/g, '奇妙な'], [/昔の(?=(?:先生|友|恋人|仲間|写真|家|教科書|手紙))/g, '古い'], [/なかなかどうして/g, '全然'],
@@ -8749,6 +8783,8 @@
       [/\b(is|are|am|was|were)(n't| not)? back from\b/g, function (m, b, n) { return n ? (/^w/.test(b) ? 'had' : b === 'is' ? 'has' : 'have') + ' not returned from' : (b === 'is' ? 'has' : /^w/.test(b) ? 'had' : 'have') + ' returned from'; }], [/\b(will|would|can|could|must|should|'ll) (definitely|soon|certainly|surely|probably) be back\b/g, '$1 $2 return'],
       [/\b(a|an|the|this|that|another|some) ((?:\w+ ){0,2})(book|novel|picture|painting|poem|song|symphony|play|work|film|movie|sonata|story|opera|statue)( written| painted| composed)? by ([A-Z][a-z]+(?: [A-Z][a-z]+)?)(?=[.!?,]|$)/g, "$5's $2$3"], [/\b(sick) of (?=(?:it|this|that|him|her|them|you|my|your|his|the|all|being|hearing|listening|\w+ing)\b)/g, 'tired of '],
       [/^(.*)$/, function (m) { return /\b(?:stone|rock|ice|bread|bed|ground|steel|iron|diamond|wood|surface|chair|metal|shell|egg|soil|candy|pillow)s?\b/i.test(m) ? m : m.replace(/\b(is|was|be|are|were|been|it's|It's|seems?|looks?|sounds?)( very| so| really| too| pretty| quite| not)? hard(?= for\b| to\b| on\b|[.!?,]|$)/g, '$1$2 difficult'); }],
+      [/\b(is|was) the last (?:person|man|woman|one|thing) to (\w+)/g, '$1 not a person who will $2'], [/\btoo much for (me|you|him|her|us|them)\b/g, 'too difficult for $1'], [/\b(tired|weary) from (\w+ing)\b/g, '$1 because of $2'],
+      [/\b(am|is|are|was|were)(?: not|n't) familiar with (\w+(?: \w+){0,2})(?=[.?!]|$)/g, function (m, b, x) { return ({ am: 'do', is: 'does', are: 'do', was: 'did', were: 'did' })[b] + ' not know ' + x + ' well'; }], [/\b(am|is|are|was|were|be|feel|feels|felt)( very| quite| so| all| not)? well(?=[.!?,]|$)(?! enough)/g, '$1$2 healthy'],
       [/^Is (\w+)ing((?: \w+){0,4}) (a|an) (\w+)(\??)$/, function (m, v, o, a, n, q) { if (/^(?:th|someth|anyth|noth|everyth|k|br|r|spr|morn|even|dur)$/.test(v)) return m; var b = findVerb(v + 'ing'); return b ? 'Is it ' + a + ' ' + n + ' to ' + b.lemma + o + q : m; }],
       [/^This (tastes|smells|sounds|feels) /, 'This thing $1 '], [/^That (tastes|smells|feels) /, 'That thing $1 '],
       [/\b(sat|stood|lay|sit|sits|stands|stand)((?: (?:there|here|still|down|alone|up|quietly|silently))?(?: (?:on|in|at|by|under|near) (?:the|a|his|her|my|their) \w+)?) (reading|looking|watching|listening|waiting|talking|eating|drinking|smoking|thinking|writing|crying|singing|playing|sewing|knitting|chatting)\b(?! (?:room|area|list))/g, function (m, v, r, g) { return v + r + ' and ' + (/^(?:sat|stood|lay)$/.test(v) ? 'was ' : /s$/.test(v) ? 'is ' : 'are ') + g; }],

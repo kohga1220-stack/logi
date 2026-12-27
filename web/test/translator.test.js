@@ -1154,7 +1154,7 @@ test('人名・地名（docs/proposals/029）', () => {
     ['日本の車は高い。', 'Sapanu kala pio ekepe.'],
     ['田中さんは東京に住んでいる。', 'Tanaka lipo atute Tokio.'],
     ['私は英語を話す。', 'mi toko emula.'],
-    ['彼は明るい。', 'li pio pulaite.'],           // 明（あきら）と読まない
+    ['彼は明るい。', 'li pio silune.'],           // 明（あきら）と読まない
     ['森に行く。', 'iko tote molia.'],              // 森（もり）さんと読まない
     ['森さんに会う。', 'mito Moli.'],
   ];
@@ -3285,7 +3285,7 @@ test('提案061: 文の入口と、注意の出ない誤りの直し', () => {
     ["僕たち一緒に図書館に行ってたんだ。", "misu tuki pasu konu iko tote kipa.", 'ja'],
     ["暖かい冬は好きではない。", "wome winapa no pio suke.", 'ja'],
     ["彼が仕事を辞めるのももっともだ。", "li kuinona soja pio natupe.", 'ja'],
-    ["料理が冷めてしまっています。", "kukona pinu sijo.", 'ja'],
+    ["料理が冷めてしまっています。", "puta pinu sijo.", 'ja'],
     ["花がきれいだ。", "pulaua pio piete.", 'ja'],
     ["部屋はきれいだ。", "luma pio kulene.", 'ja'],
     ["父はその詩を声を出して読んだものです。", "pama opi aluli pasu loto teliu poja.", 'ja'],
@@ -3368,7 +3368,7 @@ test('提案062: 道具の「で」・わけの「で」・分詞で始まる文
     ["おそらく彼のチームが優勝するだろう。", "li tiwa puloki putu wino.", 'ja'],
     ["彼は優勝した。", "li pasu wino.", 'ja'],
     ["行く決心をした。", "pasu poso tote ikona.", 'ja'],
-    ["彼は再びやってみる決心をした。", "li aki pasu poso tote topona.", 'ja'],
+    ["彼は再びやってみる決心をした。", "li aki pasu poso tote tolona.", 'ja'],
     ["この物語は真実です。", "iliu juwola pio tulue.", 'ja'],
     ["トムは私の親友だ。", "Tomu pio mi kute pulena.", 'ja'],
     ["二度と再び彼女に会うことはないだろう。", "nepi aki putu mito li.", 'ja'],
