@@ -899,19 +899,19 @@ def sift(program, found, states, moving, types):
     heavy = sorted((e for e, _ in chosen if tangled(e)), key=lambda e: (sum(isinstance(x, s.Binary) for x in inside(e)), len(unparse(e))))[TANGLED:]
     chosen = [x for x in chosen if not any(x[0] is e for e in heavy)]
     chosen.sort(key=lambda x: isinstance(x[0], s.Quantifier) and x[0].kind == "forall" and rare(program, x[0], states))
-    core, other, spare, true = [], [], [], [True] * len(shaken)                 # ほかの候補から（試した値の上で）出てくるものは、後回し
+    core, other, cheap, spare, true = [], [], [], [], [True] * len(shaken)                 # ほかの候補から（試した値の上で）出てくるものは、後回し
     rich = [any(isinstance(x, (s.Index, s.Slice, s.Quantifier, s.Call, s.Contents)) for x in inside(e)) for e, _ in chosen]
     for (e, meaning), about in sorted(zip(chosen, rich), key=lambda x: x[1]):    # 数の大小が先
         if any(t and v is not True for t, v in zip(true, meaning)):
             (other if about else core).append(e)
             true = [t and v is True for t, v in zip(true, meaning)]
         elif isinstance(e, s.Compare) and not any(isinstance(x, (s.Quantifier, s.Call, s.Contents, s.Slice)) or isinstance(x, s.Binary) and x.op not in "+-" for x in inside(e)):
-            other.append(e)                                                      # 数や要素の比べ合いは、証明器の負担にならない
+            cheap.append(e)                                                      # 数や要素の比べ合いは、証明器の負担にならない
         else:
             spare.append(e)
     odd = [e for e in core + other + spare if isinstance(e, s.Quantifier) and e.kind == "forall" and rare(program, e, states)]
-    return [(e, rank) for rank, some in enumerate((core, other, spare)) for e in some if e not in odd][:MOST - len(odd[:MOST // 4])] \
-        + [(e, 3) for e in odd[:MOST // 4]]
+    order = [(e, rank) for rank, some in ((0, core), (1, other), (2, spare[:25]), (1, cheap), (2, spare[25:])) for e in some if e not in odd]
+    return [*sorted(order[:MOST - len(odd[:MOST // 4])], key=lambda x: x[1]), *[(e, 3) for e in odd[:MOST // 4]]]
 
 
 def tangled(e):
@@ -988,11 +988,11 @@ def confirmed(program, method, ideas, table):
     return None not in lines and not any(line in range(*result.spans[n]) for n in used for line in lines)
 
 
-def attempt(program, method, tries, table, slow=None):
+def attempt(program, method, tries, table):
     """案の組（tries）ごとに、書き足した手順の写しを作り、まとめて1回で検証する。
 
     戻り値は、組ごとの (検証を通ったか, 証明できなかった案の位置)。Dafny を起動し直すより、1回で済ませるほうがずっと速い。
-    時間切れで何も分からなかったときは、位置の代わりに None。slow（一覧）には、時間切れがあったことを書き足す。"""
+    時間切れで何も分からなかったときは、位置の代わりに None。"""
     copies = []
     for k, ideas in enumerate(tries):
         label = f"q'{k}"
@@ -1010,16 +1010,14 @@ def attempt(program, method, tries, table, slow=None):
         first, last = result.spans[c.name]
         mine = [d for d in verdict.diagnostics if first <= d.line < last]
         bad = {p for p in (result.source_pos(d.line, d.character) for d in mine) if p.line == 0}
-        if slow is not None and any("timed out" in d.message for d in mine):
-            slow.append(c.name)
         out.append((not mine, bad or (None if any("timed out" in d.message for d in mine) else bad)))
     return out
 
 
-def proven_part(program, method, ideas, table, slow=None):
+def proven_part(program, method, ideas, table):
     """証明できない案を捨てることを、減らなくなるまでくり返す。戻り値は (手順の検証を通ったか, 残った案)。"""
     for _ in range(15):
-        [(ok, bad)] = attempt(program, method, [ideas], table, slow)
+        [(ok, bad)] = attempt(program, method, [ideas], table)
         if ok or bad == set():
             break
         if bad is None:                                      # まとめては時間切れ。1つずつ分けて頼む
@@ -1303,15 +1301,12 @@ def search(program, method, types, table, loops, states):
     for some in tries:                                                           # 多すぎて証明器が時間切れになったら、簡単なものだけで
         if late():
             return None
-        size, slow = len(some), []
-        ok, some = proven_part(program, method, some, table, slow)
+        ok, some = proven_part(program, method, some, table)
         if not ok:
             some = shrinking(program, method, some, loops, states, table)
         if some is not None:
             ideas = some
             break
-        if size == whole and not slow:                                           # 時間切れなしに、全部でもだめなら、減らしてもだめ
-            return None
     else:
         return None
     if len(ideas) > 25:                                                          # 証明が使った案だけに、まとめて減らしてから、1つずつ

@@ -63,8 +63,12 @@ def reached(program, table):
     with tempfile.TemporaryDirectory() as folder:
         dfy = Path(folder) / "probes.dfy"
         dfy.write_text(result.text, encoding="utf-8")
-        verdict = dafny.verify(dfy, ["--error-limit", "0"])
-    lines = {d.line for d in verdict.diagnostics if "assertion might not hold" in d.message}
+        lines = set()
+        for options in ([], ["--isolate-assertions"]):          # まとめて尋ねると、難しい計算のある手順では、報告が途中で切れることがある。残りは1つずつ
+            verdict = dafny.verify(dfy, ["--error-limit", "0", *options])
+            lines |= {d.line for d in verdict.diagnostics if "assertion might not hold" in d.message}
+            if all(line in lines for line, targets in result.probes if targets):
+                break
     return {pos for line, targets in result.probes if line in lines for pos in targets}
 
 
