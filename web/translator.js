@@ -3681,6 +3681,8 @@
       [/(?:どうぞ|どうか)?、?(?:お体を)?(?:お)?大事に(?:なさって|して)(?:下さい|ください)/g, '体に気をつけてください'],
       [/^(?:では|じゃあ?|それでは)?、?また近いうちに(?=[。！!]?$)/g, 'またすぐに会いましょう'],
       [/^(それ|これ|あれ|そんなこと|そのこと)は(?=[^、。はがを]+(?:たくない|たくありません|たくなかった))/g, '$1を'],
+      [/([1-9１-９一二三四五六七八九])割引き?/g, function (m, d) { var k = '123456789'.indexOf(d); if (k < 0) k = '１２３４５６７８９'.indexOf(d); if (k < 0) k = '一二三四五六七八九'.indexOf(d); return (k + 1) + '0パーセントの割引'; }], [/パーセント(?:割引き?|引き)(?=で|だ|です|の|に|$)/g, 'パーセントの割引'],
+      [/^([^、。はが]+)は([^、。はが]+)の([0-9０-９一二三四五六七八九十]+倍)の(大きさ|広さ|長さ|高さ|重さ|速さ|深さ|強さ|古さ|値段)(だ|です|だった|でした|がある|があります)?(?=[。！!]?$)/, function (m, a, b, n, h, e) { return a + 'は' + b + 'より' + n + ({ '大きさ': '大き', '広さ': '広', '長さ': '長', '高さ': '高', '重さ': '重', '速さ': '速', '深さ': '深', '強さ': '強', '古さ': '古', '値段': '高価' })[h] + (/^(だった|でした)$/.test(e || '') ? (h === '値段' ? 'だった' : 'かった') : h === '値段' ? 'だ' : 'い'); }],
       [/よく((?:雨|雪)が)(?=降)|((?:雨|雪)が)よく(?=降)/g, function (m, a, b) { return (a || b) + 'しばしば'; }],
       [/義理の(?=(?:お?母|お?父|兄|弟|姉|妹|息子|娘|両親))/g, '結婚の'], [/義(母|父|兄|弟|姉|妹|両親)(?!理|務)/g, '結婚の$1'],
       [/((?:^|[、。])(?:ここ|そこ|この(?:町|街|国|村|辺り?|地方)|日本|東京|京都|大阪|北海道|山))は(?=(?:よく|あまり|めったに|冬に|夏に|たくさん)?(?:雨|雪)が)/g, '$1では'],
@@ -5163,7 +5165,7 @@
         // this / that / these / those: 名詞や形容詞が続けば限定詞、続かなければ代名詞（iliu・teliu）
         if (DEMONSTRATIVES[tok] && byW[DEMONSTRATIVES[tok]]) {
           var dn = cur.peek(1);
-          var isDet = !!(dn && !BE[dn] && !AUX_START[dn] && (findNoun(dn) || findAdj(dn) || dn === 'one' || dn === 'ones' || NUMWORDS[dn] !== undefined || /^[0-9]+$/.test(dn) || (start > 0 || /(ing|en|wn|rn)$/.test(dn) || own(PP_SELF, dn)) && attrVerb(cur.t, cur.i + 1)));
+          var isDet = !!(dn && !BE[dn] && !AUX_START[dn] && (findNoun(dn) || findAdj(dn) || dn === 'one' || dn === 'ones' || NUMWORDS[dn] !== undefined || /^[0-9]+$/.test(dn) || (start > 0 || /^(these|those)$/.test(tok) || /(ing|en|wn|rn)$/.test(dn) || own(PP_SELF, dn)) && attrVerb(cur.t, cur.i + 1)));
           items.push(item(DEMONSTRATIVES[tok]));
           cur.next();
           if (isDet) { sawDet = true; continue; }
@@ -8525,6 +8527,29 @@
         if (n > 1 && n < 100 && !(l === 'en' && /^ (?:hundred|thousand|million|billion|or|to) /.test(t.slice(m.index + m[1].length) + ' ')) && !(l !== 'en' && /[0-9〇一二三四五六七八九十百千万,.]/.test(t.charAt(m.index - 1))) && !(l === 'en' && /[.,:$]/.test(t.charAt(m.index - 1))) && out.indexOf(' ' + numberToLogi(n).join(' ') + ' ') < 0) { r.notes.push('元の文の数（' + m[1] + '）が、訳に出ていないかもしれません。'); break; }
       }
     }
+    // Boiled eggs are good.・These fried potatoes are hot.: 文頭の過去分詞を、命令や過去の動詞と読まない（docs/proposals/054）。
+    // the を補うだけで、Logi に冠詞はないので意味は変わらない
+    function barePP54(text) {
+      return text.replace(/^([A-Za-z]+(?:ed|en|wn|rn|ught|oilt)|Lost|Cut) ((?:[a-z]+ )?[a-z]+) (?=(is|are|was|were|has|have|had|can|will|may|must|should|do|does|did|[a-z]+ed|lay|make|makes|cost|costs|taste|tastes)\b)/, function (m, p1, n) {
+        var w = p1.toLowerCase(), h = n.split(' ').pop(), v = findVerb(w), hn = findNoun(h);
+        if (!v || v.form === 'base' || !hn || own(PP_SKIP, w) || findAdj(w) || findNoun(w) || PREPS[n.split(' ')[0]] || DETERMINERS[n.split(' ')[0]] || PRONOUNS[h]) return m;
+        return 'The ' + w + ' ' + n + ' ';
+      });
+    }
+    // トムはメアリーが来ると思ったと言った: 内側の文と外側の文を別に読み、つなぐ（docs/proposals/054）。
+    // 外側に主語があれば、思った人は同じ人（li・lisu・mi）。なければ、省かれた主語は補わない
+    function nestedQuote54(text) {
+      var m = /^(?:([^、。はが]{1,12})は、?)?([^。？！?!]+)と(思う|思った|思っている|思っていた|信じている|信じていた|考えている|考えていた|聞いた)と(言う|言った|言っている|言っていた|言います|言いました|聞いた|答えた)。?$/.exec(text);
+      if (!m || /(?:思|言|聞|信じ|考え)[^、。]*と$/.test(m[2])) return null;
+      var who = m[1] ? (/^(私|僕|俺)$/.test(m[1]) ? '私は' : /(たち|達|ら|みんな|両親|人々)$/.test(m[1]) ? '彼らは' : '彼は') : '';
+      var outer = translateJa((m[1] ? m[1] + 'は' : '') + '彼が寝ると' + m[4] + '。'), inner = translateJa(who + m[2] + 'と' + m[3] + '。');
+      var tail = / li neo\.$/;
+      if (!tail.test(outer.logi) || outer.unknown.length || !/^(?:(?:li|mi|lisu) )?(?:pasu |konu )*(?:omo|pipo|oo|kanao) [^!?]+\.$/.test(inner.logi)) return null;
+      var o = outer.items.slice(), n = o.length;
+      while (n && o[n - 1].w !== 'li') n--;
+      return { lang: 'ja', logi: outer.logi.replace(tail, ' ') + inner.logi, items: o.slice(0, n - 1).concat(inner.items), notes: outer.notes.concat(inner.notes).filter(function (x, i, a) { return a.indexOf(x) === i; }), unknown: inner.unknown };
+    }
+
     function translate(text, lang) {
       text = String(text || '').trim();
       var idNotes = [], src48 = text = idiom48(pre48(text), idNotes);
@@ -8554,8 +8579,8 @@
         .replace(/(^|[.!?]\s+)(good (?:morning|afternoon|evening|night)|excuse me|thanks|thank you|congratulations|welcome back)(?: but)?,\s+(?=[A-Za-z]+[ ']+[A-Za-z])/gi, '$1$2. ');
       if (!text) return { lang: lang || 'ja', logi: '', items: [], notes: [], unknown: [] };
       var l = (!lang || lang === 'auto') ? detectLanguage(text) : lang;
-      if (l === 'en') text = numbersEn(text);
-      var res48 = l === 'en' ? (options.pending ? translateEnWithPending(text) : translateEn(text)) : translateJa(text);
+      if (l === 'en') text = numbersEn(barePP54(text));
+      var res48 = l === 'en' ? (options.pending ? translateEnWithPending(text) : translateEn(text)) : nestedQuote54(text) || translateJa(text);
       lostCheck48(src48, res48, l);
       if (res48 && idNotes.length) res48.notes = idNotes.concat(res48.notes);
       if (res48 && /888[0-9]{13}|xmeans/.test(res48.logi + res48.notes.join() + res48.unknown.join())) {   // 包んだ小数が残っていたら、もとの形に戻す

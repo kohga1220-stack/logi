@@ -2841,3 +2841,38 @@ test('提案053: 名前・家族・天気と、読んで見つけた誤りの残
     assert.deepEqual(r.unknown, [], text);
   }
 });
+
+test('提案054: 引用が2重の文・N倍の大きさ・N割引き・文頭の過去分詞', () => {
+  const rows = [
+    ["トムはメアリーが来ると思ったと言った。", "Tomu pasu juo li pasu omo Meali komo.", 'ja'],
+    ["メアリーが来ると思ったと言った。", "pasu juo pasu omo Meali komo.", 'ja'],
+    ["私は彼が正しいと思うと言った。", "mi pasu juo mi omo li pio kolete.", 'ja'],
+    ["彼女は彼が来ないと思っていると言った。", "li pasu juo li konu omo li no komo.", 'ja'],
+    ["彼らは雨が降ると思ったと言った。", "lisu pasu juo lisu pasu omo lena pao.", 'ja'],
+    ["トムはメアリーが忙しいと聞いたと言った。", "Tomu pasu juo li pasu oo Meali pio wuje.", 'ja'],
+    ["彼は忙しいと言った。", "li pasu juo selu pio wuje.", 'ja'],
+    ["彼は来ると思った。", "pasu omo li komo.", 'ja'],
+    ["この箱はあの箱の2倍の大きさだ。", "iliu peka pio to taima seme lase tote teliu peka.", 'ja'],
+    ["彼の部屋は私の部屋の3倍の広さだ。", "li luma pio te taima seme wite tote mi luma.", 'ja'],
+    ["この車はあの車の2倍の値段だ。", "iliu kala pio to taima seme ekepe tote teliu kala.", 'ja'],
+    ["この本を1割引きで買った。", "pasu puo iliu pupa atute pa pulu pepuka tiwuka.", 'ja'],
+    ["二割引きです。", "pio to pulu pepuka tiwuka.", 'ja'],
+    ["10パーセント割引で買った。", "pasu puo atute pa pulu pepuka tiwuka.", 'ja'],
+    ["Boiled eggs are good.", "mene eka ta somena pasu poiwo ta pio kute.", 'en'],
+    ["Fried fish is good.", "tosa ta somena pasu putilo ta pio kute.", 'en'],
+    ["Broken glass is dangerous.", "kalasa ta somena pasu puleko ta pio tene.", 'en'],
+    ["Fallen leaves covered the road.", "mene lika ta li pasu pao pasu pulo loka.", 'en'],
+    ["Stolen money was found.", "somena pasu paino mopa ta somena pasu satilo ta.", 'en'],
+    ["These fried potatoes are hot.", "mene iliu potata ta somena pasu putilo ta pio ote.", 'en'],
+    ["Those broken chairs are old.", "mene teliu sila ta somena pasu puleko ta pio ole.", 'en'],
+    ["These used to be good.", "iliu poluli pasu pio kute.", 'en'],
+    ["Boil eggs.", "poiwo mene eka!", 'en'],
+    ["Tired people are slow.", "mene tilete mana pio supe.", 'en'],
+    ["Open windows are nice.", "mene apele winuta pio naise.", 'en'],
+  ];
+  for (const [text, want, lang] of rows) {
+    const r = translator.translate(text, lang);
+    assert.equal(r.logi, want, text);
+    assert.deepEqual(r.unknown, [], text);
+  }
+});
