@@ -701,9 +701,15 @@
       }
       return null;
     }
+    // 〜ないことにする・〜ないつもりだ → poso no + 動名詞・pulao no + 動名詞、〜ないようにする → ajio + 動名詞（docs/proposals/048）
+    var NEG_SUFFIX = [];
+    if (byW.poso) NEG_SUFFIX.push([/^ことに(?:する|します|決める|決めます)/, { aux: 'poso', innerNeg: true }], [/^ことに(?:した|しました|決めた|決めました)/, { aux: 'poso', innerNeg: true, past: true }], [/^ことに(?:している|しています|してる|してます)/, { aux: 'poso', innerNeg: true, prog: true }],
+      [/^ことに(?:しよう|しましょう)/, { neg: true, hort: true }]);
+    if (byW.pulao) NEG_SUFFIX.push([/^(?:つもり|予定)(?:だ(?!った)|です)/, { aux: 'pulao', innerNeg: true }], [/^(?:つもり|予定)(?:でした|だった)/, { aux: 'pulao', innerNeg: true, past: true }]);
+    if (byW.ajio) NEG_SUFFIX.push([/^ように(?:する|します|努力する|努力します|心がける|心がけます|気を(?:つけ|付け)る|気を(?:つけ|付け)ます)/, { aux: 'ajio' }], [/^ように(?:した|しました|努力した|努力しました|頑張った|がんばった|気を(?:つけ|付け)た|気を(?:つけ|付け)ました)/, { aux: 'ajio', past: true }], [/^ように(?:している|しています|してる|してます|気を(?:つけ|付け)ている|気を(?:つけ|付け)ています)/, { aux: 'ajio', prog: true }]);
     function verbSuffix(tok, rest) {
       var rules = onlyTags(tok.tags, ['past']) ? TA_SUFFIX : onlyTags(tok.tags, []) ? PLAIN_SUFFIX : onlyTags(tok.tags, ['prog']) ? PROG_SUFFIX :
-        onlyTags(tok.tags, ['modal']) && tok.tags.modal === 'kani' ? ABIL_SUFFIX : null;
+        onlyTags(tok.tags, ['modal']) && tok.tags.modal === 'kani' ? ABIL_SUFFIX : onlyTags(tok.tags, ['neg']) ? NEG_SUFFIX : null;
       if (!rules || tok.e.w === 'alo' || tok.e.w === 'pio') return null;
       for (var r = 0; r < rules.length; r++) {
         var m = rules[r][0].exec(rest);
@@ -1388,7 +1394,7 @@
       var wa = -1, ga = -1, vb = -1, k;
       for (k = 0; k < ts.length; k++) {
         if (ts[k].k === 'P') {
-          if (ts[k].p === 'を') return;
+          if (ts[k].p === 'を' || ts[k].p === 'と' && ga > wa && wa > 0 && ts[k + 1] && ts[k + 1].k === 'V' && /^(omo|juo|pipo)$/.test(ts[k + 1].e.w) && (ts[wa - 1].k === 'PRON' || ts[wa - 1].e && isAnimate([item(ts[wa - 1].e.w)]))) return;   // 「あなたは彼が正しいと思うか」の は は、思う人（docs/proposals/048）
           if (ts[k].p === 'は') { if (wa >= 0) return; wa = k; }
           if ((ts[k].p === 'が' || ts[k].p === 'も') && wa > 0) { if (ga >= 0) return; ga = k; }
         } else if (ts[k].k === 'V' || ts[k].k === 'SUBC' || ts[k].k === 'CONJ' || ts[k].k === 'CHG') { if (ga < 0) return; vb = k; break; }
@@ -1834,15 +1840,15 @@
           }
           if (nominal) {
             if (t.tags && (t.tags.aux || t.tags.too)) notes.push('「' + t.e.jaNote + '」に続く〜たい・〜始める・〜すぎる などは、名詞にするときは表せないため、省略しました。');
-            if (t.tags && (t.tags.neg || t.tags.past)) notes.push('「' + t.e.jaNote + '」を名詞にするときの否定・過去は表せないため、省略しました。');
+            if (t.tags && t.tags.past) notes.push('「' + t.e.jaNote + '」を名詞にするときの過去は表せないため、省略しました。');
             var gerund = item(t.e.w + 'na', { gerund: t.e.w });
             i += nominal;
             var gerRest = takeClauseChunks(t.e.w);
             // 「彼が来ることは」: した人は動名詞の前（li komona）
             var gerWho = chunks[chunks.length - 1];
             var gerNext = tokens[i] && tokens[i].k === 'P' ? tokens[i].p : null;
-            if (gerWho && gerWho.particle === 'が' && gerNext && /^[はがもを]$/.test(gerNext)) { chunks.pop(); prefix = []; mods = []; finish(gerWho.items.concat([gerund], gerRest)); }
-            else finish([gerund].concat(gerRest));
+            if (gerWho && gerWho.particle === 'が' && gerNext && /^[はがもを]$/.test(gerNext)) { chunks.pop(); prefix = []; mods = []; finish(gerWho.items.concat(t.tags && t.tags.neg ? [item('no')] : [], [gerund], gerRest)); }
+            else finish((t.tags && t.tags.neg ? [item('no')] : []).concat([gerund], gerRest));
             continue;
           }
           if (isNpStart(tokens[i + 1])) {
@@ -1893,7 +1899,7 @@
           if (isCompoundPart(t) && (t.mod || isCompoundPart(nxt)) && !timeNounKind(head) && !WEEKDAYS[head[0].w]) {
             prefix = prefix.concat(mods, head); mods = []; continue;
           }
-          if (nxt && nxt.k === 'P' && nxt.p === 'と' && isNpStart(tokens[i + 1]) && !withPerson(i)) {
+          if (nxt && nxt.k === 'P' && nxt.p === 'と' && (isNpStart(tokens[i + 1]) || tokens[i + 1] && tokens[i + 1].k === 'NUMC') && !withPerson(i)) {
             prefix = prefix.concat(mods, head, [item('e')]); mods = []; i++; continue;
           }
           if (nxt && (nxt.k === 'OR' || nxt.k === 'KA' && !nxt.whether && (t.k === 'N' || t.k === 'PRON')) && isNpStart(tokens[i + 1])) {   // 犬か猫（docs/proposals/038）
@@ -1994,6 +2000,11 @@
       var embedded = toks.slice(0, k);
       var tail = toks.slice(k + 1);
       var mainSubj = null;
+      // この本は母が書いたと思う: 物は思わないので、この本は中身の目的語（docs/proposals/048）
+      if (toks[k + 1].e.w === 'omo') {
+        var w0 = embedded.findIndex(function (t) { return t.k === 'P' && t.p === 'は'; });
+        if (w0 > 0 && embedded[w0 - 1].k === 'N' && embedded[w0 - 1].e && !isAnimate([item(embedded[w0 - 1].e.w)])) topicObject(embedded);
+      }
       for (var s = 0; s < embedded.length; s++) {
         if (embedded[s].k === 'P' && (embedded[s].p === 'は' || embedded[s].p === 'が')) {
           var later = embedded.slice(s + 1).some(function (t) { return t.k === 'P' && (t.p === 'は' || t.p === 'が'); });
@@ -2002,19 +2013,21 @@
         }
       }
       // 「彼は来ると言った」: 言った人（は）を主節の主語にし、中身の主語は同じ人なので selu（docs/proposals/009 Q3）
-      var reflexive = false;
+      var reflexive = false, reflexiveW = false;
       if (!mainSubj && (toks[k + 1].e.w === 'juo' || toks[k + 1].e.w === 'pulomiso' || toks[k + 1].e.w === 'anuso')) {
         for (var s2 = 0; s2 < embedded.length; s2++) {
           if (embedded[s2].k === 'P' && embedded[s2].p === 'は') { mainSubj = embedded.slice(0, s2 + 1); embedded = embedded.slice(s2 + 1); reflexive = true; }
           if (embedded[s2] && embedded[s2].k === 'P') break;
         }
       }
+      // 私は難しいと思う: 思う人（私）は、中身の主語にしない（docs/proposals/048）
+      if (!mainSubj && toks[k + 1].e.w === 'omo' && embedded.length > 2 && embedded[0].k === 'PRON' && embedded[1].k === 'P' && embedded[1].p === 'は' && embedded[0].e && (embedded[0].e.w === 'mi' || embedded[0].e.w === 'tu' && question || toks[k + 1].tags && toks[k + 1].tags.prog && embedded[0].e.w !== 'tu')) { mainSubj = embedded.slice(0, 2); embedded = embedded.slice(2); var wantL = embedded[embedded.length - 1]; if (wantL && (wantL.tags && (wantL.tags.want || wantL.tags.aux === 'wonuto') || wantL.e && wantL.e.w === 'wonuto')) reflexiveW = true; }
       // 〜たらいいな（願い）: 「たら」の時制・条件は外す
       var wish = embedded[embedded.length - 1];
       if (toks[k].wish && wish && wish.tags) embedded = embedded.slice(0, -1).concat([Object.assign({}, wish, { tags: Object.assign({}, wish.tags, { past: false }) })]);
       var sub = parseJaClause(embedded, false, notes);
       if (sub.impersonal && !sub.subject) sub.subject = [item('li')];
-      if (reflexive && !sub.subject && sub.verb) sub.subject = [item('selu')];
+      if ((reflexive || reflexiveW) && !sub.subject && (sub.verb || sub.aux)) sub.subject = [item('selu')];
       var main = parseJaClause(tail, question, notes);
       main.object = generate(sub);
       if (mainSubj) {
@@ -2259,10 +2272,10 @@
         if (last.tags.modal) advs.unshift(item(last.tags.modal));
         // 〜すぎる（tui）・〜たい／〜始める／〜終わる／〜続ける（wonuto／sutato／pino／konupo + 動名詞）（docs/proposals/018）
         if (last.tags.too) advs.push(item('tui'));
-        if (last.tags.aux) { pred.gerundOf = last.e; pred.e = byW[last.tags.aux]; }
+        if (last.tags.aux) { pred.gerundOf = last.e; pred.e = byW[last.tags.aux]; pred.innerNeg = last.tags.innerNeg; }
         pred.benefit = last.tags.benefit;
         // 手伝ってくれない？・手伝ってくれますか → tu kani …（docs/proposals/004・039）
-        if (question && last.tags.via === 'kure' && !last.tags.past && !last.tags.modal && !last.tags.aux && !last.tags.cond && !toks.some(function (t) { return t.k === 'P' && /^[がは]$/.test(t.p) || t.k === 'Q' || t.wh; })) {
+        if (question && last.tags.via === 'kure' && !last.tags.past && !last.tags.modal && !last.tags.aux && !last.tags.cond && !toks.some(function (t) { return t.k === 'P' && /^[がは]$/.test(t.p) || t.k === 'Q' || t.wh || t.e && t.e.w === 'waia'; })) {
           neg = false; advs.unshift(item('kani')); pred.askYou = true;
           last.tags = Object.assign({}, last.tags, { neg: false });
         }
@@ -2582,6 +2595,7 @@
           var affected = pred.agent && ir.subject ? ir.subject : [];
           // 泳げるようになる: 動名詞ではなく kani + 動詞（docs/proposals/023）
           var inner = pred.abil ? [item('kani'), item(pred.gerundOf.w)] : [item(pred.gerundOf.w + 'na', { gerund: pred.gerundOf.w })];
+          if (pred.innerNeg) inner.unshift(item('no'));
           if (pred.wantOther) {
             // 君に来てほしい → mi wonuto tu tote komona
             var who = -1;
@@ -3444,6 +3458,7 @@
     if (byW.kuloke) ['混雑していて', '混雑してて', '混雑して'].forEach(function (x) { jaMap[x] = { k: 'ADJ', e: byW.kuloke, tags: { te: true } }; });
     if (byW.awope) jaMap['〔大変〕'] = { k: 'ANA', e: byW.awope };
     if (jaMap['いつ']) addJa('〔何時〕', Object.assign({}, jaMap['いつ']));
+    if (byW.epule) [['私たち', 'misu'], ['彼ら', 'lisu'], ['あなたたち', 'tusu']].forEach(function (p) { if (byW[p[1]]) addJa('〔' + p[0] + '全員〕', { k: 'N', e: byW[p[1]], items: words(['epule', p[1]]) }); });   // 私たちはみんな → epule misu（docs/proposals/048）
     if (byW.awa) addJa('〔誰も〕', { k: 'N', e: byW.awa });
     if (byW.aja) addJa('〔何も〕', { k: 'N', e: byW.aja });
     if (byW.noka) addJa('〔無〕', { k: 'N', e: byW.noka });
@@ -3467,6 +3482,54 @@
       return null;
     };
     var taiJa = function (v) { for (var k = 0; k < v.length - 1; k++) { var l = lemmaOf(v.slice(k)); if (l) { var f = verbForms(l).filter(function (x) { return /ます$/.test(x[0]); }).sort(function (p, q) { return p[0].length - q[0].length; })[0]; return f ? v.slice(0, k) + f[0].replace(/ます$/, 'たく') : null; } } return null; };
+    // 訳の正しさの点検 第1回（docs/review/translation_check_v051.md）で見つかった、意味の変わる誤り（docs/proposals/048）
+    var N48 = '[^、。はがをにでとも]+?', CNT48 = '[0-9０-９一二三四五六七八九十百]+(?:台|冊|個|本|枚|匹|頭|人|杯|羽|軒|足|着|つ|通|皿|袋|箱|切れ|脚)';
+    var JA_REWRITE48 = [
+      // 1日おき（全角の数字）
+      [/[１1]日おき/g, '一日おき'], [/(?:二、三|2、3|２、３|二・三)(?=日|人|回|週間|時間|分|年|か月|冊|個)/g, '数'],
+      // 嫌いだ・嫌いではない（目的語なし）
+      [/^嫌い(?:では|じゃ)な(い|かった)(?:です)?(?:よ|ね|けど)?$/, function (m, a) { return a === 'い' ? '嫌わない' : '嫌わなかった'; }], [/^嫌い(?:だ|です|なの)?(?:よ|ね)?(?=か?$)/, '嫌う'],
+      // 〜はないです
+      [/(が|は|も|で|くは)ないです(?=[よねけ]|が、|$|。)/g, '$1ない'], [/(が|は|も|で)なかったです(?=[よね]|$|。)/g, '$1なかった'],
+      // お電話いただけますか
+      [/(?:お|ご)([一-鿿]{2,4})(?:を)?(?:いただけ|もらえ)(?:ますか|ませんか|ないでしょうか|ますでしょうか)/g, '$1してもらえますか'], [/何か(?:変わった|変な|新しい|いい|良い|面白い)?こと(?:は)?ない(?=[？?]|$)/g, '何か新しいことはありますか'],
+      // 影響はないと私は思う → 私は、影響はないと思う
+      [/^(.+?)と(私|僕|俺|わたし|ぼく)(は|も)(思う|思います|思った|思いました|信じる|信じている|信じています|考える|考えている)(?=$|。)/, '$2$3$1と$4'],
+      // 車2台とバイク1台を買った → 2台の車と1台のバイクを買った
+      [new RegExp('(' + N48 + ')(?:を|が)?(' + CNT48 + ')(?:と|、)(' + N48 + ')(を|が)?(' + CNT48 + ')(を|が)?(?=[^の])', 'g'), function (m, a, b, c, d, e, f) { return (d || f) ? b + 'の' + a + 'と' + e + 'の' + c + (d || f) : m; }],
+      // どのようにして → どうやって
+      [/(?:どのように|どういうふうに|どんなふうに|どんな風に|いかに)して/g, 'どうやって'],
+      // 誰にでも・お茶でも
+      [/(誰|だれ)にでも(?=[^。]*(?:でき|出来|わか|分か|解け|読め|使え))/g, '誰でも'], [/(?:誰|だれ)でも(それ|これ|あれ)(?:は|が)(でき|出来)(る|ます)/g, '$1は誰でも$2$3'],
+      [/(?:誰|だれ)(と|に|から)でも/g, 'すべての人$1'],
+      [/(^|[、。はも]|今夜|今晩|明日|今度|一緒に|そこで|ここで)((?:お|ご)?[一-鿿ァ-ヶー]{1,6})でも(?=(?:一緒に|少し|ちょっと)?(?:飲|食べ|見|読|聞|買|し(?:よう|ません|ましょ|ない|たら)|いかが|どう))/g, function (m, a, b) { return /[誰何]|いつ|どこ|子供|今|後|朝|夜|日$/.test(b) ? m : a + b + 'を'; }],
+      [/(私|僕|俺|我々|彼|彼女|あなた|君|お前)(?:たち|達|ら)(?:は|の)?、?(?:みんな|みな|皆|全員|誰も)(?:が|は|、)(?!好き|嫌い|[^。]*(?:ない|ません|なかった)(?:$|。))/g, function (m, a) { return '〔' + (/^彼/.test(a) ? '彼ら' : /^[あ君お]/.test(a) ? 'あなたたち' : '私たち') + '全員〕は'; }],
+      [/(私|僕|俺|彼|彼女|あなた|君)(?:たち|達|ら)は(?:みんな|みな|皆|全員)(?=[^はがをにのでと、][^。]*[^いん]$|[^はがをにのでと、][^。]*[^んい]。)(?![^。]*(?:ない|ません|なかった)(?:$|。))/g, function (m, a) { return '〔' + (/^彼/.test(a) ? '彼ら' : /^[あ君お]/.test(a) ? 'あなたたち' : '私たち') + '全員〕は'; }],
+      // 誰もが（みんな）は、誰も（〜ない）ではない
+      [/(?:誰|だれ)もが/g, 'すべての人が'],
+      [/ないと(?:決心し|決め)(た|ました)/g, 'ないことに決め$1'],
+      [/^([^。]*二度と[^。]*)ないように気を(?=つけ|付け)/, '$1ないように、気を'],
+      // 水をくれませんか
+      [/([^、。はがをてで])を(?:くれ|もらえ|いただけ)(?:ないか|ませんか|ないですか|ないでしょうか|ますか|ますでしょうか|る|ない)(?:な|ね)?[？?。]*$/, function (m, a) { return /か[。？?]*$|[？?]$|ない$/.test(m) ? a + 'をください' : m; }],
+      // 〜といいね（願い）
+      [/^(そう|こう)なるといい(?:です)?(?:な|なあ|なぁ|ね|けど|のに|のだが|んだけど)$/, 'それを望む'],
+      [/([るうくすつぬむぶぐ])といい(?:です)?(?:な|なあ|なぁ|ね|けど|けれど|のに|のだが|んだけど|んですが)(?:。)?$/, function (m, a, at, all) { return a + 'ことを〔願〕'; }],
+      [/([^、。はが]+[^、。はが])(が|は)([^、。]*)ことを〔願〕$/, function (m, a, p, b) { return /(?:明日|明後日|今日|今夜|今晩|今度|来週|来月|来年|次|将来|いつか|週末)$/.test(a) ? a + b + 'ことを望む' : a + 'が' + b + 'ことを望む'; }], [/ことを〔願〕$/, 'ことを望む'],
+      // あまりにも重くて…ない → 重すぎて
+      [/あまりに(?:も)?([^、。]*?)くて/g, '$1すぎて'], [/あまりに(?:も)?(?=[^、。]*(?:すぎ|過ぎ))/g, ''], [/あまりに(?:も)?/g, 'とても'], [/(すぎて|過ぎて)、?(私|僕|俺|彼|彼女|彼ら|子供)(一人|ひとり)?に?(?:では|は|には)(?=[^、。]*(?:ない|ません|なかった)(?:$|。))/g, function (m, a, b, c) { return a + '、' + b + 'は' + (c ? '一人で' : ''); }],
+      // 私はその3人の誰も知らない
+      [/^(私|僕|俺|彼|彼女|彼ら|私たち)は([^、。はが]+)の(?:誰|だれ)も(?=[^、。]*(?:ない|ません|なかった)(?:$|。))/, '$1は$2を全く'],
+      // 知っていれば → 知っているなら
+      [/([てで])い(?:れば|りゃ)(?!いい|よ|良)、?/g, '$1いるなら、'],
+      // 高いからといって
+      [/([いたるうくすつぬむぶぐだ])から(?:と|って)い(?:って|うのは|う理由で)(?:も)?、?/g, '$1けれど、'], [/([いたるうくすつぬむぶぐだ])からって、?(?=[^。]*(?:ない|ません))/g, '$1けれど、'],
+      // 自分の考えをわかってもらうのに苦労した
+      [/(?:を|が)(?:わか|分か|理解し)って?もらうのに苦労した/g, 'を説明するために頑張った'],
+      // 今は少し休まないと。
+      [/^((?:今|もう|そろそろ|早く|ちょっと|少し|明日|今日)[^、。]*[わかさたなばまらがべけせてねめれえりじみきちにび])ないと(?:な|ね|なあ)?$/, '$1なければならない'],
+      // 彼をトムと呼ぶ・ケンと名付ける → 〜として呼ぶ
+      [/([^、。はがをもにとて])と(?=呼(?:ぶ|ば|び|ん))/g, '$1として'], [/([^、。はがをもにとて])と名(?:付|づ)け(?=[たてるらま])/g, '$1として呼〔名〕'], [/呼〔名〕られ/g, '呼ばれ'], [/呼〔名〕る/g, '呼ぶ'], [/呼〔名〕(?=ま)/g, '呼び'], [/呼〔名〕た/g, '呼んだ'], [/呼〔名〕て/g, '呼んで']
+    ];
     var JA_REWRITE47 = [
       [/思ってもい(?=な|ま)/g, '思ってい'], [/(?:なの|の)?(?:では|じゃ)ないか(?:なあ?|しら)?と(?=思|疑)/g, 'だと'], [/([いたるうくすつぬむぶぐ])だと(?=思|疑|心配)/g, function (m, a, at, all) { return /(?:幸い|そう|よう|みたい|くらい|ぐらい|嫌い|違い|大体|きれい|間違い|せい|お互い|ふつう|普通|とう|るす|うそ|いい)$/.test(all.slice(0, at + 1)) || !/(?:[いたるうくすつぬむぶぐ])$/.test(a) ? m : a + 'と'; }],
       [/([うくすつぬむぶるぐ])(?:より|以外)(?:に)?(?:他に|ほかに)?(?:仕方|方法|道|手)(?:が|は)?ない/g, '$1ことが必要だ'], [/([るうくすつぬむぶぐ]か)(?:しないか|どうか|否か)は/g, '$1は'], [/なとき(?=[がは](?:な[いか]|あ[るりっ]))/g, 'な時間'], [/場所でも(?=[^、])/g, '場所で'],
@@ -3930,6 +3993,7 @@
       if (/^。?$/.test(tail) && /(?:^|[はがもに、])(?:どうして|なぜ|何故|なんで|何|誰|どこ|いつ|どう)[^、]*[たるいうくすつむぶぬぐ]の$/.test(b)) tail = '？';
       b = rewriteTalk(b, /[？?]/.test(tail) || question);
       b = b.replace(/「([^「」]*?)。?」/g, '$1');   // 彼は「行かない」と言った（docs/proposals/037）
+      JA_REWRITE48.forEach(function (r) { b = b.replace(r[0], r[1]); });
       JA_REWRITE47.forEach(function (r) { b = b.replace(r[0], r[1]); });
       JA_REWRITE34.concat(BOUND_RW, JA_REWRITE33).forEach(function (r) { b = b.replace(r[0], r[1]); });
       b = rewriteBetter(rewriteWhTemo(rewriteTari(rewriteTari2(rewriteNakunaru(b)))));
@@ -4243,7 +4307,7 @@
       var uniqueItems = [];
       allItems.forEach(function (it) {
         var key = it.w;
-        if (seen[key]) return;
+        if (seen[key] && !inFragment) return;   // 文の一部として組み立て直すとき（inFragment）は、語順どおりに全部返す（docs/proposals/048）
         seen[key] = true;
         var u = { w: it.w, gloss: glossOf(it), unknown: !!it.unknown };
         if (byW[it.w] && byW[it.w].pending) u.pending = true;
@@ -7000,7 +7064,7 @@
           var rn = findNoun(t[r1] || '');
           if (rn && (own(ANIMATE, rn.e.w) || rn.e.name && rn.e.name !== 'country' && rn.e.name !== 'place') && t[r1 + 1]) {
             var c2 = new Cursor(t.slice(r1 + 1)), n2 = !PREPS[t[r1 + 1]] && parseNP(c2, { notes: [] });
-            if (n2 && c2.i) { t = t.slice(0, i + 1).concat(t.slice(r1 + 1, r1 + 1 + c2.i), ['to'], t.slice(i + 1, r1 + 1), t.slice(r1 + 1 + c2.i)); eat('to'); break; }
+            if (n2 && c2.i && !/^(this|next|last|every|tomorrow|today|tonight|yesterday|now|soon|again|here|there|home|back|together|too|qty__|cal__)/.test(t[r1 + 1])) { t = t.slice(0, i + 1).concat(t.slice(r1 + 1, r1 + 1 + c2.i), ['to'], t.slice(i + 1, r1 + 1), t.slice(r1 + 1 + c2.i)); eat('to'); break; }
           }
         }
         // told me (that) S → said S to me（聞き手は文の終わりへ）
@@ -7663,10 +7727,46 @@
     }
 
     // 英語の文の、形のきまった言い方（docs/proposals/047）。文字のまま、辞書と文型にある言い方へ書きかえる
-    function gerOf(w) { var v = findVerb(w); return v ? conjEn(v.lemma, 'ing') : null; }
+    function gerOf(w) { if (w === 'be') return 'being'; var v = findVerb(w); return v ? conjEn(v.lemma, 'ing') : null; }
     function pastOf(w) { var v = findVerb(w); return v ? conjEn(v.lemma, 'past') : null; }
     function baseOf(w) { var v = findVerb(w); return v ? v.lemma : null; }
     var HOUR_PM = function (h) { return +h === 12 || +h < 6 ? 'in the afternoon' : +h < 9 ? 'in the evening' : 'at night'; };
+    // 訳の正しさの点検 第1回で見つかった、意味の変わる誤り（docs/proposals/048）
+    var CALL_NOT48 = /^(tomorrow|later|back|again|up|now|today|tonight|soon|anytime|when|if|at|on|in|for|to|before|after|as|collect|first|from|about|and|or|every|this|next|last|right|early|there|here|home|a (?:taxi|cab|doctor|ambulance|meeting|plumber|few|lot)|an ambulance|the (?:police|doctor)|yesterday|monday|tuesday|wednesday|thursday|friday|saturday|sunday|once|twice|so|because|by|out|over|sometime|please|immediately|over there)\b/i;
+    var EN_TEXT48 = [
+      // call me Tom・named him Bill・consider him a friend → … as …
+      [/\b(call|Call|Consider|calls|called|name|named|names|consider|considers|considered|think|thought|elect|elected|appointed) (me|him|her|us|them|it|myself|himself|herself|(?:my|his|her|our|their|your|the|this) (?:\w+)) (?=((?:an? |the |(?:my|his|our|their|your) )?[A-Za-z]+(?: [a-z]+)?)[.!?,]?$)/, function (m, v, o, r) {
+        if (CALL_NOT48.test(r) || /^(?:the|my|his|your|our|their) (?:next|other|same|last|first|following|way|own way|day|night|morning)\b/.test(r)) return m;
+        if (o === 'her' && !/^([A-Z]|an? |the |my |his |our |their |your )/.test(r)) return m;   // called her mother
+        var last = r.split(' ').pop(), nameLike = /^[A-Z]/.test(r), art = /^(an?|the|my|his|our|their|your) /i.test(r);
+        if (!(nameLike || art && findNoun(last.toLowerCase()) || (/^elected$/.test(v) || /^call/.test(v) && /^(me|him|us|them|myself|himself|herself)$/.test(o)) && /^[a-z]+$/.test(r) && findNoun(r) && !findAdv(r) && !findAdj(r))) return m;
+        return ({ name: 'call', names: 'calls', named: 'called' }[v] || v) + ' ' + o + ' xas ';
+      }],
+      [/^(.+?) (is|are|was|were) (?:called|named) (?=((?:an? |the )?["“]?[A-Z]\w+)["”]?[.!?]?$)/, function (m, s, b) { var o = { I: 'me', He: 'him', She: 'her', We: 'us', They: 'them' }[s] || s.replace(/^(The|His|Her|My|This|That|Our|Their|Your|It)\b/, function (x) { return x.toLowerCase(); }); return 'Someone ' + (/^w/.test(b) ? 'called' : 'calls') + ' ' + o + ' xas '; }],
+      [/\b(call|calls|called|see|saw|meet|met|visit|visited|tell|told) (me|him|her|us|them|you) (?=(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\b)/g, function (m, v, o) { return ({ call: 'phone', calls: 'phones', called: 'phoned' }[v] || v) + ' ' + o + ' on '; }],
+      [/^What (do|does|did) (you|they|we|he|she|people|[A-Z]\w+) call ([^?]+?)( in \w+)?\?$/, function (m, a, b, c, d) { return a.charAt(0).toUpperCase() + a.slice(1) + ' ' + b + ' call ' + c + ' xas xwhat' + (d || '') + '?'; }],
+      [/^What(?:'s| is| are| was) ([^?]+?) called( in \w+)?\?$/, function (m, c, d) { return 'Does someone call ' + c + ' xas xwhat' + (d || '') + '?'; }],
+      // leave: 置いていく・任せる
+      [/\b(leave|leaves|left|leaving) (it|this|that|everything|the rest|the matter|(?:the|my|your|his|her) (?:work|job|decision|cooking|matter)) (?:up )?to (?=(?:me|him|her|us|them|you|[A-Z]))/g, function (m, v, o) { return { leave: 'entrust', leaves: 'entrusts', left: 'entrusted', leaving: 'entrusting' }[v] + ' ' + o + ' to '; }],
+      [/\bLeave (it|this|that|everything|the rest) (?:up )?to (?=(?:me|him|her|us|them|you)\b)/g, 'Entrust $1 to '],
+      [/\b(leave|leaves|left|leaving) ((?:my|your|his|her|our|their|the|an?|some) (?:\w+ )?\w+) (behind|at|on|in|under|there|here)\b(?! (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|\d|noon|night|$|[.!?,]|once|time|peace|the (?:morning|afternoon|evening|end)|january|february|march|april|may|june|july|august|september|october|november|december|(?:\w+ )?o'clock))/gi, function (m, v, o, p) {
+        var n = findNoun(o.toLowerCase().split(' ').pop()), w = v.toLowerCase();
+        if (!n || n.e.pos !== 'noun' || /^(house|home|office|room|town|city|country|school|hospital|hotel|station|party|company|building|wife|husband|family|table|meeting|place|lights?|lamps?|tv|television|radio|heater|gas|engine|water)$/i.test(o.split(' ').pop())) return m;
+        return (/^L/.test(v) ? 'P' : 'p') + { leave: 'ut', leaves: 'uts', left: 'laced', leaving: 'utting' }[w] + ' ' + o + (p === 'behind' ? ' there' : ' ' + p);
+      }],
+      [/\b(plan|plans|planned|planning) on (\w+ing)\b/gi, function (m, a, b) { var v = baseOf(b); return v ? a + ' to ' + v : m; }],
+      // No problem at all・No way
+      [/^No problem(?: at all| whatsoever)?(?=[.!]*$)/i, 'No problem'], [/^No way(?=[.!]*$)/i, 'Absolutely not'],
+      // Have you got a pen?
+      [/^Have (you|they|we|I) got (?!to\b)(?=(?:an?|any|some|the|my|your|enough|time|money|\w+s)\b)/i, 'Do $1 have '], [/^Has (he|she|it|\w+) got (?!to\b)(?=(?:an?|any|some|the|my|your|enough|time|money|\w+s)\b)/i, 'Does $1 have '],
+      // a couple of days
+      [/\ba couple of (?=(?:more )?\w+s\b|people|children)/gi, 'a few '], [/\ba couple (?=(?:days|weeks|months|years|hours|minutes|times|things)\b)/gi, 'a few '],
+      // Why don't you 〜（すすめ）
+      [/^Why don't (we) (?=\w)/i, 'Let us '], [/^Why don't you (?=(?:just |all |both )?(?:come|go|join|stay|sit|take|try|ask|call|get|tell|give|let|rest|wait|stop|start|look|turn|buy|leave|talk|write|bring|put|use|relax|lie|open|be|drop|see|say|show|help|check|visit|invite|meet|change|find|wear|make|move|send|apply|consult)\b)([^?]+)\?$/i, 'You should $1.'],
+      // none of・any of
+      [/^(.*\b(?:I|you|we|they|he|she)) (know|knows|knew|like|likes|liked|want|wants|wanted|have seen|saw|read|bought|met) none of /i, function (m, s, v) { return s + ' ' + ({ know: "don't know", knows: "doesn't know", knew: "didn't know", like: "don't like", likes: "doesn't like", liked: "didn't like", want: "don't want", wants: "doesn't want", wanted: "didn't want", saw: "didn't see", bought: "didn't buy", met: "didn't meet", read: "didn't read" }[v] || "didn't " + v) + ' '; }],
+      [/(n't \w+) any of (?=them|us|these|those|the|my|his|her)/gi, '$1 ']
+    ];
     var EN_TEXT47 = [
       [/\b(\d{1,2}(?::\d\d)?) ?([ap])\.? ?m\b\.?(?= (?:every|this|in the) (?:morning|afternoon|evening)|\s+(?:tomorrow|yesterday|on|to|and|every|in|for|from|sharp|today)\b|[,?!]|\s*$|$)/gi, function (m, t, ap, at, all) {
         var rest = all.slice(at + m.length), dot = /\.$/.test(m) && !rest.trim() ? '.' : '';
@@ -7726,7 +7826,7 @@
       [/\bsorry to (?:trouble|bother|disturb) you\b/gi, 'sorry for the trouble'], [/\b(suits?|suited) (you|me|him|her)\b/gi, function (m, a, o) { return (/ed$/.test(a) ? 'looked' : /s$/i.test(a) && a.length > 4 ? 'looks' : 'look') + ' good on ' + o; }], [/^am I boring you\?/i, 'Are you bored?']
     ];
     function enText47(text) {
-      return text.split(/(?<=[.?!]["”]?) +(?=["“A-Z])/).map(function (x) { EN_TEXT47.forEach(function (r) { x = x.replace(r[0], r[1]); }); return x; }).join(' ');
+      return text.split(/(?<=[.?!]["”]?) +(?=["“A-Z])/).map(function (x) { EN_TEXT48.concat(EN_TEXT47).forEach(function (r) { x = x.replace(r[0], r[1]); }); return x; }).join(' ');
     }
     function translateEn(text) {
       text = enText47(text);
@@ -8065,8 +8165,94 @@
       return r;
     }
 
+    // 〜といいね（願い）と、人の名前のビル・ジム（建物・体育館ではない）
+    // 〜というわけではない・ないとは限らない・ないわけにはいかない: 二重の否定は、落とすと逆の意味になる（docs/proposals/048）
+    var WAKE48 = [
+      [/(ない|なかった)(?:と言う|という|って)?(?:わけ|訳)(?:では|じゃ|でも)(?:ない|ありません)(?:です)?/g, '$1のは本当ではない'], [/ない(?:わけ|訳|はず)が(?:ない|ありません)/g, 'ないのは本当ではない'], [/ないとは限(?:らない|りません)/g, 'ないのは確かではない'], [/ない(?:わけ|訳)に(?:は|も)(?:いかない|行かない|いきません|行きません)/g, 'なければならない'],
+      [/((?:誰もが|みんな|皆|すべて|全て|全部|いつも|必ず|必ずしも)[^、。]*?)(?:だ|な)?(?:と言う|という|って)(?:わけ|訳)(?:では|じゃ|でも)(?:ない|ありません)/g, '$1とは限らない'], [/(^|[、。])そう(?:いう)?(?:わけ|訳)(?:では|じゃ|でも)(?:ない|ありません)/g, '$1そうではない'],
+      [/(好き|嫌い|きれい|[一-鿿ァ-ヶー]|[一-鿿ぁ-ん]か)(?:だ|な|である)?(?:と言う|という|って|な)(?:わけ|訳)(?:では|じゃ|でも)(?:ない|ありません)/g, function (m, a, at, all) { return /誰も|みんな|皆|すべて|全て|全部|いつも|必ず/.test(all.slice(0, at)) ? m : a + 'ではない'; }], [/(?:と言う|という|って)(?:わけ|訳)(?:では|じゃ|でも)(?:ない|ありません)/g, 'わけではない'], [/([うくすつぬぶむぐるただ])(?:わけ|訳)が(?:ない|ありません)/g, '$1はずがない']
+    ];
+    function pre48(t) {
+      WAKE48.forEach(function (r) { t = t.replace(r[0], r[1]); });
+      // 〜だと思う？: 聞かれているのは相手の考え
+      var th = /^([^。]*[るうくすつぬぶむぐいただん])と(?:思う|思います|思いますか|思うか|思う\?)[？?]$/.exec(t);
+      if (th && !/あなた|君|きみ|(?:彼|彼女|彼ら|みんな|誰)[はが]/.test(th[1].slice(0, 6)) && !/たい$|どう$|、|ても|でも|^これって|^それって/.test(th[1])) t = 'あなたは' + th[1].replace(/^(私|僕|俺)(?:って|は)、?/, '$1が') + 'と思いますか？';
+      return t.replace(/(?:ワン|わん)ちゃん/g, '犬').replace(/(?:ネコ|猫|ニャン|にゃん)ちゃん/g, '猫').replace(/([^て]る|[うくすつぬぶむぐ])といい(?:です)?ね(?=[。！!]*$)/, '$1といいな')
+        .replace(/(^|[、。はがとも]|昨日|今日)(ビル|ジム)(?=(?:は|が|も)[^。]*(?:先生|学生|医者|さん|君|友|若い|背が高|来|帰|言|行(?:く|っ|き)|好|嫌|怒|笑|泣|食べ|飲|思|話|読|買|結婚|釣り|遊|知ら|知っ|待っ|父|母|兄|弟|姉|妹|学ん|勉強|寝|起き|走|泳|歌|酔|病気|疲れ|いらいら|おかし)|の(?:父|母|兄|弟|姉|妹|おじ|叔父|叔母|妻|奥|友|家族|息子|娘|両親)|に(?:会|あ[いうっ]|電話|聞|話し|手紙|言|頼|教え|好か)|と(?:呼|話|結婚|一緒に|友|彼)|を(?:呼|見失|待|好|愛|起こ)|、(?=[^。]*(?:なさい|ください|くれ|てよ|か[。？]?$))|(?:さん|君|くん)に似)/g, function (m, a, b, i, all) { return /(?:高い|古い|新しい|この|その|あの|大きな|大きい|スポーツ)$/.test(all.slice(0, i + a.length)) || /^(?:ビル|ジム)(?:さん|君|くん)/.test(all.slice(i + a.length)) ? m : a + b + 'さん'; });
+    }
+    // 慣用句: 字のとおりに訳すと意味が変わる言い方は、意味を言いかえて訳し、注意に書く（docs/proposals/048）
+    function godan48(d, s) {   // 動詞の言いかえ。d = [辞書形, た, て, ます, ない]
+      var i = /^(?:った|いた|した|んだ|た)$/.test(s) ? 1 : /^(?:って|いて|して|んで|て)$/.test(s) ? 2 : /ま(す|した|せん)$/.test(s) ? 3 : /ない$|なかった$/.test(s) ? 4 : 0;
+      return i === 3 ? d[3] + /ま(?:す|した|せん)$/.exec(s)[0] : i === 4 ? d[4] + /(?:ない|なかった)$/.exec(s)[0] : d[i];
+    }
+    var OKORU48 = ['怒る', '怒った', '怒って', '怒り', '怒ら'], WASURE48 = ['忘れる', '忘れた', '忘れて', '忘れ', '忘れ'], TETSUDAU48 = ['手伝う', '手伝った', '手伝って', '手伝い', '手伝わ'],
+      USHINAU48 = ['仕事を失う', '仕事を失った', '仕事を失って', '仕事を失い', '仕事を失わ'], GAKKARI48 = ['がっかりする', 'がっかりした', 'がっかりして', 'がっかりし', 'がっかりし'];
+    var IDIOM_JA48 = [
+      [/頭に来(る|た|て|ます|ました)/g, function (m, a) { return godan48(OKORU48, a); }],
+      [/顔が広い/g, '多くの人を知っている'], [/口が(?:堅|固)い/g, '秘密を守る'], [/口が軽い/g, '秘密を守らない'], [/口が悪い/g, '悪い言葉を話す'],
+      [/手を貸(した|して|します|しました|す|さない)(?!金)/g, function (m, a) { return a === 'す' ? '手伝う' : a === 'さない' ? '手伝わない' : godan48(TETSUDAU48, a); }],
+      [/(?:に|には)目がない/g, 'が大好きだ'], [/骨の?が?折れる(?=仕事|作業|$|。|です|の)/g, 'とても大変だ'], [/頭が切れる/g, 'とても賢い'],
+      [/猫の手も借りたい(?:ほど|くらい|ぐらい)?(?:に)?(?:忙しい)?/g, 'とても忙しい'], [/目が回る(?:ほど|くらい|ぐらい)忙しい/g, 'とても忙しい'],
+      [/気が短い/g, 'すぐに怒る'], [/朝飯前/g, 'とても簡単'], [/(?:(?:会社|仕事)を)?(?:首|クビ)にな(る|った|って|ります|りました)/g, function (m, a) { return godan48(USHINAU48, a); }],
+      [/([てで])、?(?:私は|僕は|親として)?鼻が高い/g, function (m, a) { return a + '、私は誇りに思う'; }], [/耳が早い/g, 'うわさをすぐに聞く'],
+      [/上の空だった|上の空でした/g, '注意していなかった'], [/上の空(?:だ|です)/g, '注意していない'],
+      [/^(?:今、?)?ちょっと(?:よろしい|いい)ですか(?=[。？?]*$)/, '少し話してもいいですか'], [/の(?:後|あと)をつけ(た|て|る|ました|ます)(?!て)/g, function (m, a) { return 'を' + godan48(['追う', '追った', '追って', '追い', '追わ'], a); }],
+      [/^(彼|彼女|私|僕|父|母|祖父|祖母|トム)は([^、。はが]+)に先立たれ(?:た|ました)/, '$1の$2は死んだ'], [/肩を落と(す|した|して|しました)/g, function (m, a) { return a === 'す' ? 'がっかりする' : godan48(GAKKARI48, a); }],
+      [/手を抜く(?=な)/g, '怠ける'], [/([^、。はが]+)とは?気が合(?:う|います)/g, '$1と仲がいい'], [/面の皮が厚い/g, '恥を知らない'],
+      [/水に流(す|した|して|そう|しました|しましょう)/g, function (m, a) { return a === 'そう' ? '忘れよう' : a === 'しましょう' ? '忘れましょう' : a === 'す' ? '忘れる' : godan48(WASURE48, a); }],
+      [/油を売る(?=な)/g, '怠ける'], [/猫をかぶっている/g, '良い人のふりをしている'], [/音を上げる(?=な)/g, '諦める']
+    ];
+    var IDIOM_EN48 = [
+      [/\bWhat (am|is|are|was|were) (I|you|he|she|it|we|they|[A-Z]\w+) up to\b/g, 'What $1 $2 doing'], [/\bIt(?:'s| is) up to you\b(?! to)/gi, 'You must decide'], [/\b(is|was|be|'s) a piece of cake\b/gi, '$1 very easy'], [/^Break a leg(?=[.!]*$)/i, 'Good luck'],
+      [/\b(feel|feels|felt|feeling)( \w+)? under the weather\b/gi, '$1 ill'], [/\bunder the weather\b/gi, 'a little ill'], [/\ban arm and a leg\b/gi, 'a lot of money'], [/\bcall it a day\b/gi, 'stop working today'],
+      [/\bhit the books\b/gi, 'study hard'], [/^(.*?) once in a blue moon\b/i, function (m, a) { return a.replace(/^(\w+) /, '$1 rarely '); }], [/ cats and dogs\b/gi, function (m, i, s) { return /\brain(?:s|ed|ing)?$/i.test(s.slice(0, i)) ? ' hard' : m; }],
+      [/^Beats me(?=[.!]*$)/i, 'I do not know'], [/\blet the cat out of the bag\b/gi, 'told the secret'], [/\b(?:on cloud nine|over the moon)\b/gi, 'very happy'],
+      [/\b(keep|keeps|kept|keeping) an eye on\b/gi, function (m, a) { return { keep: 'watch', keeps: 'watches', kept: 'watched', keeping: 'watching' }[a.toLowerCase()]; }], [/ (?:right )?out of the blue\b/gi, ' suddenly'], [/\bin hot water\b/gi, 'in trouble'],
+      [/^Hold your horses(?=[.!]*$)/i, 'Please wait'], [/\b(am|is|are|was|were|'m|'s|'re) off the clock\b/gi, '$1 not working'], [/^(?:It|That) works (?:for|with) me(?=[.!]*$)/i, 'That is fine'],
+      [/\b(get|gets|got) cold feet\b/gi, function (m, a) { return { get: 'become', gets: 'becomes', got: 'became' }[a.toLowerCase()] + ' afraid'; }],
+      [/^Take it easy(?=[.!]*$)/i, 'Relax'], [/\b(I'm|I am|You are|You're|We are|We're|They are|They're) broke(?=[.!,]|$)/g, function (m, a) { return a.replace(/'m| am|'re| are/, '') + ' have no money'; }], [/\b(He|She)(?:'s| is) broke(?=[.!,]|$)/g, '$1 has no money'],
+      [/\bkicked the bucket\b/gi, 'died'], [/\bmake yourself at home\b/gi, 'relax'], [/\b(I'm|I am) all ears\b/g, 'I am listening'], [/^You can say that again(?=[.!]*$)/i, 'I agree with you'], [/\ba big shot\b/gi, 'an important person'],
+      [/\b(do|does|did) (me|you|him|her|us|them) a good turn\b/gi, function (m, a, b) { return { 'do': 'help', does: 'helps', did: 'helped' }[a.toLowerCase()] + ' ' + b; }], [/\bget (?:this|the) show on the road\b/gi, 'start'],
+      [/^Keep it up(?=[.!]*$)/i, 'Continue it'], [/^(?:Knock it off|Cut it out)(?=[.!]*$)/i, 'Stop it'], [/\bfed up with\b/gi, 'tired of'], [/\bstood (me|him|her|us|them) up\b/gi, 'did not come to meet $1'], [/^(?:It|That) rings a bell(?=[.!]*$)/i, 'I think I know it']
+    ];
+    // 訳すと字のとおりになってしまう慣用句（言いかえが場面で変わるもの）: 訳は変えず、注意だけ出す
+    var IDIOM_WARN48 = [/足を洗(?:う|った|って)/, /耳が痛い/, /歯が立た(?:ない|なかった)/, /棚に上げ/, /息が合/, /手が離せ(?:ない|ません)/, /気が長い/, /頭[がの]痛い問題/, /\bpull(?:ing|ed)? (?:my|your|his|her) leg\b/i, /\bround[- ]trip\b/i, /\b(?:wait|waits|waited|waiting) on\b/i, /\bspeak of the devil\b/i, /\bgive me a break\b/i, /\blet (?:me|him|her|us|them) down\b/i];
+    function idiom48(text, notes) {
+      (/[ぁ-ん一-鿿]/.test(text) ? IDIOM_JA48 : IDIOM_EN48).forEach(function (r) {
+        var out = text.replace(r[0], r[1]);
+        if (out === text) return;
+        var hit = (text.match(r[0]) || [''])[0].trim().replace(/[。.!?？]+$/, '');
+        notes.push('慣用句「' + hit + '」は、字のとおりではなく、意味をくんで訳しました。');
+        text = out;
+      });
+      IDIOM_WARN48.forEach(function (r) { var m = r.exec(text); if (m) notes.push('「' + m[0] + '」は慣用句かもしれません。字のとおりに訳しています。'); });
+      return text;
+    }
+    // 落とさず知らせる: 元の文の否定や数が、訳のどこにも無ければ注意を出す（docs/proposals/048）
+    var NEG_OUT48 = /(?:^|\s)(?:no|nepi|noka|wipate|laleti|onuli|ulesu|tuwoto|ajio|masi|sutopo|usule)(?=[\s.,!?]|$)/;
+    var NUM_JA48 = /([0-9]+|[二三四五六七八九])(?:人|冊|個|本|枚|匹|頭|時間|日|年|分|回|週間|つ|歳|才|台|月|杯|番|倍|階|時)/g, KANJI_N48 = { 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+    var NUM_EN48 = /\b(two|three|four|five|six|seven|eight|nine|ten|twelve|twenty|thirty|[0-9]+)\b(?![:,.'-]\w)/gi, EN_N48 = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, twenty: 20, thirty: 30 };
+    function lostCheck48(text, r, l) {
+      if (!r || !r.logi || r.notes.some(function (n) { return /入れられ|未対応|解析|辞書にない/.test(n); })) return;
+      var out = ' ' + r.logi.replace(/[.,!?]/g, ' ').replace(/\s+/g, ' ') + ' ', t, m;
+      if (l === 'en') {
+        t = text.replace(/n't (?:he|she|it|you|they|we|i|there)\?|nothing but|not (?:less|more|fewer) than|not only|no (?:sooner|longer|use|doubt|one but|matter|fewer|less|more|problem|wonder)|why (?:don't|doesn't)/gi, '');
+        if (/n't\b|\b(?:not|no|never|nobody|nothing|none|nowhere|neither|nor|cannot)\b/i.test(t) && !NEG_OUT48.test(r.logi)) r.notes.push('元の文の否定が、訳に出ていないかもしれません。');
+      } else {
+        t = text.replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+        var j = t.replace(/つない|(?:みん|みんな)な?いつ|んないつ|(?:では|じゃ)ないか|ないうち|なくなっ?|亡くな|なくす|なくし|途切れ|なければ|ないと(?=。|$|な|ね|ダメ|だめ|いけ)|なくては|なくちゃ|なきゃ|かもしれ(?:ない|ません)|かも知れ(?:ない|ません)|ません(?:でした)?か|(?:くれ|もらえ|いただけ|下さら|くださら)な(?:い|かった)(?:の|です)?か?[？?。]|(?:じゃ|では)な(?:い|かった)(?:の|ん)?(?:です|でしょう|だろう)?(?:か[？?。]?|[？?])|じゃないの|に(?:違|ちが)いない|しょうがない|仕方(?:が)?ない|つまらな|くだらな|少な|危な|汚|もったいな|とんでもな|すまな|すみません|申し訳|ない(?:か|の)?[？?]|んじゃない|まもなく|間もなく|違いな|より[^。]*ない|何[^。]*ない[？?]|(?:もらえ|いただけ|くれ)ないか|(?:かま|構)わない|差し支えない|問題(?:が|は)?ない/g, '');
+        if (/(?:ない|ません|なかった|ずに|なく(?:て|、))/.test(j) && !NEG_OUT48.test(r.logi)) r.notes.push('元の文の否定が、訳に出ていないかもしれません。');
+      }
+      var re = l === 'en' ? NUM_EN48 : NUM_JA48; re.lastIndex = 0;
+      if (l !== 'en') t = t.replace(/二人とも|2人とも|[0-9二三四五六七八九]、[0-9二三四五六七八九]/g, '');
+      while ((m = re.exec(t))) {
+        var n = l === 'en' ? EN_N48[m[1].toLowerCase()] || +m[1] : KANJI_N48[m[1]] || +m[1];
+        if (n > 1 && n < 100 && !(l === 'en' && /^ (?:hundred|thousand|million|billion|or|to) /.test(t.slice(m.index + m[1].length) + ' ')) && !(l !== 'en' && /[0-9〇一二三四五六七八九十百千万,.]/.test(t.charAt(m.index - 1))) && !(l === 'en' && /[.,:$]/.test(t.charAt(m.index - 1))) && out.indexOf(' ' + numberToLogi(n).join(' ') + ' ') < 0) { r.notes.push('元の文の数（' + m[1] + '）が、訳に出ていないかもしれません。'); break; }
+      }
+    }
     function translate(text, lang) {
       text = String(text || '').trim();
+      var idNotes = [], src48 = text = idiom48(pre48(text), idNotes);
       // すみません、トイレはどこですか・Good morning, how are you?: あいさつのあとは、別の文として読む（docs/proposals/035）
       text = text.replace(/(?:(?:子供|子ども|こども)(?:の|だった)|小さい|幼い)(?:とき|時|ころ|頃)から/g, '子供の時間から').replace(/いつまでも/g, 'ずっと').replace(/([うくすつぬぶむぐる])には(?=(?:[一-鿿]+[ぁ-ん]?|[ぁ-ん]{1,4})すぎ)/g, '$1ために').replace(/(?:みんな|皆|全員|誰も)が([^、。]{1,12})[をが]好きなわけ/g, 'みんなが$1を好むわけ')
         .replace(/^(これ|それ|あれ|こちら)[がは]([^、。はが]{1,12})で、(?=(?:これ|それ|あれ|こちら)[がは])/, '$1は$2です。').replace(/([るうくすつぬぶむぐたいだ])って(?:本当|ほんと)(?:なの|ですか|か)?([？?])/g, 'のは本当ですか$2').replace(/(^|[、。])それは助か(る|ります)/g, '$1それは役に立つ').replace(/段ボール箱?/g, '箱').replace(/(^|[、。は])うち(?=[にでへ](?:た|あ|い|来|帰|遊|泊|も))/g, '$1家').replace(/もらいに(?=行|来)/g, '受け取りに').replace(/の(近く|そば|隣|前|後ろ|上|下|中|横)(?=[。]?$)/, 'の$1で')
@@ -8093,8 +8279,10 @@
         .replace(/(^|[.!?]\s+)(good (?:morning|afternoon|evening|night)|excuse me|thanks|thank you|congratulations|welcome back)(?: but)?,\s+(?=[A-Za-z]+[ ']+[A-Za-z])/gi, '$1$2. ');
       if (!text) return { lang: lang || 'ja', logi: '', items: [], notes: [], unknown: [] };
       var l = (!lang || lang === 'auto') ? detectLanguage(text) : lang;
-      if (l === 'en') return options.pending ? translateEnWithPending(text) : translateEn(text);
-      return translateJa(text);
+      var res48 = l === 'en' ? (options.pending ? translateEnWithPending(text) : translateEn(text)) : translateJa(text);
+      lostCheck48(src48, res48, l);
+      if (res48 && idNotes.length) res48.notes = idNotes.concat(res48.notes);
+      return res48;
     }
 
     return { translate: translate, detectLanguage: detectLanguage, numberToLogi: numberToLogi, kanaToLogi: kanaToLogi };
