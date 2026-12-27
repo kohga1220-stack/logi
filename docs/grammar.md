@@ -515,7 +515,7 @@ SVO + 前置詞句で代替。
 - **文末の気持ち**（〜よ・〜ね・〜な・〜わ・〜んだ・〜の）は訳さない。〜の？・〜かな・〜かしら は疑問（`ka?`）。僕・俺 = `mi`、君・お前 = `tu`、子供たち = `mene silupa`。
 - **受け身は能動文に直す**: した人（人に・〜によって・by）を主語にする。`tuka pasu piwo li.`（彼は犬に噛まれた。He was bitten by a dog）。いなければ `somena`。`somena pasu puimo temeta inute ila …`（寺は…年に建てられた）。
   持ち主の受け身は、持ち主を目的語の前に置く: `somena pasu satilo mi waleka.`（私は財布を盗まれた）。「に」が物や事なら `atute`: `somena tilo li atute pulomisa.`（彼は約束に縛られている）。〜てある は `somena pinu apelo tola.`（ドアが開けてある）。
-- **義務・助言・推量**: 〜なければならない・〜必要がある・〜に違いない = `masi`、〜べきだ・〜方がいい・〜はずだ = `sati`、〜かもしれない = `mei`、〜する必要はない・〜はずがない = `kani no`。どれも副詞の位置（法の副詞）。
+- **義務・助言・推量**: 〜なければならない・〜必要がある・〜に違いない = `masi`、〜べきだ・〜方がいい・〜はずだ = `sati`、〜かもしれない = `mei`、〜はずがない = `kani no`（〜する必要はない は、v0.54 で `no nijo` に変えた）。どれも副詞の位置（法の副詞）。
 - **人に〜してほしい**: `wonuto` + 人 + `tote` + 動名詞（使役と同じ並び）。`mi wonuto tu tote komona.`（君に来てほしい。I want you to come）。let は `koso`、allow・help・force も同じ並び。
 - **〜ても・even if**: `oluto`（〜のに と同じ）。`oluto lena pao, mi iko.`（雨が降っても行く）。
 - **〜ないで・〜ずに・without ~ing**: `wipate` + 動名詞。`mi pasu iko wipate itona putika.`（朝食を食べないで行った）。
@@ -663,6 +663,12 @@ SVO + 前置詞句で代替。
 - **〜というわけではない** = `no`: `li no pio male.`。**〜ないわけではない** = `li no pio tulue ta … no … ta`。**〜ないとは限らない** = `li no pio sule ta … no … ta`。**〜ないわけにはいかない** = `masi`。
 - **leave**: 物を置いていく = `puto`、去る = `lepo`。
 - **慣用句**は、意味を言いかえて訳す（顔が広い → 多くの人を知っている）。字のとおりに訳さない。
+
+### 引用の中の命令と、必要はない（v0.54 確定、提案049）
+- **〜て・〜てください・〜しろ と言う・頼む・命じる** = `juo` / `tano` / `olo` 人 `sati` 動詞: `li pasu tano mi sati elupo.`（彼は私に手伝ってくれと頼んだ）。**〜ないで・〜な と言う** = `sati no`: `li pasu juo mi sati no iko.`
+- **〜てはいけないと言う** = `masi no`、**〜てもいいと言う** = `kani`: `li pasu juo mi masi no juo lija.`（彼女は私にうそをついてはいけないと言った）。言われた相手が文になければ、省いたままにする。
+- **〜する必要はない・do not need to** = `no nijo` + 動名詞: `no nijo esupona.`（説明する必要はない）。`kani no` は「できない」とも読めるため使わない。
+- **〜する必要はなかった・〜なくてもよかった・did not have to** = `pasu no nijo` + 動名詞: `li pasu no nijo ikona.`（He didn't have to go）。今のことを言う 〜なくてもいい・do not have to は、`kani no` のまま。
 
 ### 仮定法
 接続詞 ipu（もし）+ 仮定マーカー wutu
@@ -922,6 +928,7 @@ v0.5 で po を **tulimo**（英 dream の音訳: d→t, r→l, 子音連続を 
 | v0.51 | 〜させてくれる・もらう、as many as・同じくらい多くの、the most N、〜するように言われた を決めた（提案046、§7）。文法の語も見出し語も増やしていない |
 | v0.52 | 〜として（`kasolu`）、めったに〜ない（`laleti`）、もうない、〜するところだった、tried not to、look as if などの日常の言い方を決めた（提案047、§7）。文法の語は増やしていない。日常語50語を追加し、23語に日本語を併記した |
 | v0.53 | 呼び名（`kolo` X `kasolu` Y）、否定の動名詞（`no` + 動名詞）、〜ないことにする、私たちはみんな（`epule misu`）、〜ないわけではない を決めた（提案048、§7）。意味が逆になる・数が変わる誤りを直し、慣用句と、否定・数の抜けを注意で知らせる。文法の語も見出し語も増やしていない |
+| v0.54 | 引用の中の命令・禁止・許可（`sati`・`masi no`・`kani`）を決め、〜する必要はない を `kani no` から `no nijo` + 動名詞に変えた（提案049、§7）。文法の語も見出し語も増やしていない |
 | v0.50 | It is ADJ that S・〜のは本当だ、being kind・正直であること、あの家より大きい家、would rather A than B、受け身や使役のあとに並ぶ動詞の主語 を決めた（提案045、§7）。文法の語も見出し語も増やしていない |
 | v0.49 | 裸の目的語の命令（Drink water.）、番号と順番（page 20・三番のバス）、next week が述語の文、誘いの 〜ない？、〜ないと、too many、いりません などを決めた（提案044、§7）。文法の語も見出し語も増やしていない |
 | v0.48 | 短い返事（In the kitchen. / 台所で。）、時の語の まで・から・ごろ、前に・あとで、高くない店、どのくらい + 形容詞、whether to を決めた（提案043、§7）。文法の語も見出し語も増やしていない |

@@ -357,8 +357,8 @@
         ['べきではなかった', 'べきじゃなかった'].forEach(function (x) { forms.push([ja + x, { modal: 'sati', neg: true, past: true }]); });
         ['必要がある', '必要があります', '必要が有る'].forEach(function (x) { forms.push([ja + x, { modal: 'masi' }]); });
         ['必要があった', '必要がありました'].forEach(function (x) { forms.push([ja + x, { modal: 'masi', past: true }]); });
-        ['必要はない', '必要がない', '必要はありません', '必要がありません'].forEach(function (x) { forms.push([ja + x, { modal: 'kani', neg: true }]); });
-        ['必要はなかった', '必要がなかった', '必要はありませんでした'].forEach(function (x) { forms.push([ja + x, { modal: 'kani', neg: true, past: true }]); });
+        ['必要はない', '必要がない', '必要はありません', '必要がありません'].forEach(function (x) { forms.push([ja + x, { aux: 'nijo', neg: true }]); });   // docs/proposals/049
+        ['必要はなかった', '必要がなかった', '必要はありませんでした', '必要がありませんでした'].forEach(function (x) { forms.push([ja + x, { aux: 'nijo', neg: true, past: true }]); });
         if (stemTa) ['ほうがいい', '方がいい', 'ほうがよい', '方がよい', '方が良い', 'ほうが良い'].forEach(function (x) { forms.push([stemTa + x, { modal: 'sati' }]); });
         var pas = ja === '来る' ? null : /する$/.test(ja) ? ja.slice(0, -2) + 'され' : potential === base + 'られ' ? potential : stemA ? stemA + 'れ' : null;
         if (pas) {
@@ -2080,6 +2080,29 @@
       if (lv.k !== 'V' || !QUESTION_VERBS[lv.e.w] || rest.length > 3 || rest.some(function (t) { return t.k === 'V' || t.k === 'KA' || t.k === 'P' && t.p === 'を'; })) return false;
       return /^(V|ADJ|ANA|COP|HOW)$/.test(pv.k) || /どうか/.test(toks[j].s || '') || toks.slice(0, j).some(function (t) { return /^(WH|HOW|DONNA|QTY)$/.test(t.k); });
     }
+    // 〜てはいけないと言った・〜てもいいと言った: 引用の中の禁止・許可（docs/proposals/049）。
+    // 言う・頼む・命じる は「だれに」を中身の主語にし（splitIndirect）、思う・書く などは中身の文のまま（splitComplement）
+    function quotedModal(toks) {
+      // 食べなくてもよかった → no nijo（kani pasu no は「できなかった」と同じ形になる）
+      var z = toks.length, z3 = toks[z - 3], z1 = toks[z - 1];
+      if (z > 2 && z3.k === 'V' && z3.tags && z3.tags.te && z3.tags.neg && toks[z - 2].k === 'P' && toks[z - 2].p === 'も' && z1.k === 'ADJ' && z1.e && z1.e.w === 'kute' && z1.tags && z1.tags.past && !z1.tags.neg && byW.nijo) return toks.slice(0, z - 3).concat([{ k: 'V', e: z3.e, s: z3.s, tags: { aux: 'nijo', neg: true, past: true } }]);
+      for (var r = 0; r < toks.length - 2; r++) {   // 来てと言った・行かないでと頼んだ → 〜するように・〜しないように言った
+        var rv = toks[r], rs = toks[r + 2];
+        if (rv.k !== 'V' || !rv.tags || rv.tags.past || !(rv.tags.te || rv.tags.without) || toks[r + 1].k !== 'P' || toks[r + 1].p !== 'と' || rs.k !== 'V' || !COMMAND_VERBS[rs.e.w]) continue;
+        return toks.slice(0, r).concat([{ k: 'V', e: rv.e, s: rv.s, tags: {} }, { k: 'NATO', modal: 'sati', neg: !!(rv.tags.without || rv.tags.neg) }], toks.slice(r + 2));
+      }
+      for (var i = 0; i < toks.length - 4; i++) {
+        var v = toks[i], p = toks[i + 1], m = toks[i + 2], to = toks[i + 3], say = toks[i + 4];
+        if (v.k !== 'V' || !v.tags || !v.tags.te || v.tags.past || p.k !== 'P' || to.k !== 'P' || to.p !== 'と' || say.k !== 'V') continue;
+        var ban = p.p === 'は' && m.k === 'PROHIB' && !v.tags.neg, may = p.p === 'も' && m.k === 'ADJ' && m.e && m.e.w === 'kute' && !(m.tags && (m.tags.neg || m.tags.past));
+        if (!ban && !may) continue;
+        var modal = ban ? 'masi' : 'kani', neg = ban || !!v.tags.neg;
+        return toks.slice(0, i).concat([{ k: 'V', e: v.e, s: v.s, tags: neg ? { modal: modal, neg: true } : { modal: modal } }],
+          COMMAND_VERBS[say.e.w] ? [{ k: 'NATO', modal: modal, neg: neg }] : [to], toks.slice(i + 4));
+      }
+      return toks;
+    }
+
     function splitIndirect(toks, question, notes, howTo) {
       var k = -1;
       var kind = null;
@@ -2119,12 +2142,15 @@
       for (var s = 0; s < embedded.length; s++) {
         if (embedded[s].k === 'P' && (embedded[s].p === 'は' || embedded[s].p === 'が')) {
           var laterSubj = embedded.slice(s + 1).some(function (t) { return t.k === 'P' && (t.p === 'は' || t.p === 'が'); });
+          // そういうことはやらないでと言った: 物は命じないので、中身の目的語（docs/proposals/049）
+          var tpE = embedded[s - 1];
+          if (kind === 'command' && embedded[s].p === 'は' && !embedded.some(function (t) { return t.k === 'P' && t.p === 'に'; }) && tpE && tpE.k === 'N' && tpE.e && /^[a-z]/.test(tpE.e.w) && !isAnimate([item(tpE.e.w)]) && !timeNounKind([item(tpE.e.w)]) && !embedded.some(function (t) { return t.k === 'P' && t.p === 'を'; })) { embedded = embedded.slice(); embedded[s] = { k: 'P', p: 'を' }; break; }
           if ((embedded[s].p === 'は' && topicIsMain) || laterSubj) { mainSubj = embedded.slice(0, s + 1); embedded = embedded.slice(s + 1); }
           break;
         }
       }
       var recipient = null;
-      if (embedded.length > 2 && (embedded[0].k === 'N' || embedded[0].k === 'PRON') && embedded[1].k === 'P' && embedded[1].p === 'に') {
+      if (embedded.length > 2 && (embedded[0].k === 'N' || embedded[0].k === 'PRON') && embedded[1].k === 'P' && embedded[1].p === 'に' && (kind !== 'command' || embedded[0].k === 'PRON' || !embedded[0].e || /^[A-Z]/.test(embedded[0].e.w) || isAnimate([item(embedded[0].e.w)]))) {
         recipient = embedded[0];
         embedded = embedded.slice(2);
         if (kind === 'command') embedded = [recipient, { k: 'P', p: 'は' }].concat(embedded);
@@ -2133,8 +2159,8 @@
         if (embedded.length && embedded[embedded.length - 1].k === 'P' && embedded[embedded.length - 1].p === 'の') embedded = embedded.slice(0, -1);
       } else {
         var pv = embedded[embedded.length - 1];
-        var negated = toks[k].k === 'NATO' || (pv.tags && pv.tags.neg);
-        embedded = embedded.slice(0, -1).concat([{ k: 'V', e: pv.e, tags: { modal: 'sati', neg: !!negated } }]);
+        var negated = toks[k].modal ? toks[k].neg : toks[k].k === 'NATO' || (pv.tags && pv.tags.neg);
+        embedded = embedded.slice(0, -1).concat([{ k: 'V', e: pv.e, tags: { modal: toks[k].modal || 'sati', neg: !!negated } }]);
       }
       // 歩くか、自転車で行くか決める: 選ぶものを o でつなぐ（docs/proposals/042）
       var altIrs = [];
@@ -3204,7 +3230,7 @@
         if (t.k === 'ADJ' && t.e.w === 'mene' && seen.moli && seen.tanute) need = [];   // 私より多くの本 → moli pupa tanute mi
         if (t.k === 'KOTO' || t.k === 'P' || t.k === 'YESNO' || t.w === 'kasolu' || (t.k === 'N' && t.e.w === 'sina' && (seen.sema || seen.aja))) need = [];
         // 〜てもいい（kani）
-        if (t.k === 'ADJ' && t.e.w === 'kute' && seen.kani && tokens[ti - 1] && tokens[ti - 1].p === 'も') need = [];
+        if (t.k === 'ADJ' && t.e.w === 'kute' && (seen.kani || seen.nijo) && tokens[ti - 1] && tokens[ti - 1].p === 'も') need = [];
         var lost = need.some(function (w) { return !seen[w] && !(SAME_VERB[w] && seen[SAME_VERB[w]]) && !(t.tags && t.tags.ambig); });
         if (!lost && t.tags && t.tags.neg && !seen.no && !seen.nepi && !(seen.onuli && tokens.some(function (x) { return x.k === 'P' && /しか$/.test(x.p); }))) lost = true;
         if (lost) out.push(t.s);
@@ -3484,6 +3510,32 @@
     var taiJa = function (v) { for (var k = 0; k < v.length - 1; k++) { var l = lemmaOf(v.slice(k)); if (l) { var f = verbForms(l).filter(function (x) { return /ます$/.test(x[0]); }).sort(function (p, q) { return p[0].length - q[0].length; })[0]; return f ? v.slice(0, k) + f[0].replace(/ます$/, 'たく') : null; } } return null; };
     // 訳の正しさの点検 第1回（docs/review/translation_check_v051.md）で見つかった、意味の変わる誤り（docs/proposals/048）
     var N48 = '[^、。はがをにでとも]+?', CNT48 = '[0-9０-９一二三四五六七八九十百]+(?:台|冊|個|本|枚|匹|頭|人|杯|羽|軒|足|着|つ|通|皿|袋|箱|切れ|脚)';
+    var JA_REWRITE49 = [
+      // 引用の中の禁止・許可の言い方をそろえる（docs/proposals/049）
+      [/([てで])(?:は(?:ならない|なりません|駄目だ?|だめだ?|ダメだ?|いけません)|[はゃ]いけない)(?=と)/g, '$1はいけない'], [/ちゃ(?:いけない|駄目だ?|だめだ?|ダメだ?)(?=と)/g, 'てはいけない'], [/じゃ(?:いけない|駄目だ?|だめだ?|ダメだ?)(?=と)/g, 'ではいけない'],
+      [/([てで])も(?:よい|良い|構わない|かまわない|大丈夫だ?)よ?(?=と)/g, '$1もいい'], [/([てで]もいい)よ(?=と)/g, '$1'],
+      // 雨が降ると彼は言った → 彼は雨が降ると言った
+      [/^「?([^「」。]*[るうくすつぬぶむぐただいん])」?と、?((?:(?:私|彼|彼女|僕|君|その|この|あの)の?)?(?:彼女|彼ら|彼|私たち|私|僕|俺|先生|医者|父|母|兄|姉|弟|妹|祖父|祖母|友達|警官|男|女|少年|少女|人|男の子|女の子|子供|みんな|[ァ-ヶー]{2,}(?:さん|君)?))[はが]((?:[^、。はがをと]{0,8}?)(?:言[^。]*|思[^。]*|信じ[^。]*|答え[^。]*|叫[^。]*|伝え[^。]*|考え[^。]*|感じ[^。]*|約束し[^。]*))$/, function (m, a, b, c) { var d = /^([^、]{1,6}に)(?=[言思信答叫伝考感約])/.exec(c); return b + 'は' + (d ? d[1] : '') + a + 'と' + (d ? c.slice(d[1].length) : c); }], [/必要のない(?=[一-鿿ァ-ヶ])/g, '必要がない'],
+      // 命令の形: 勉強しろ・来い（文末）は 〜なさい、止まれと言った（引用の中）は 〜するように言った
+      [/(?:しろ|せよ)よ?(?=[。！!]*$)/g, 'しなさい'], [/(^|[、。にへでをは]|早く|すぐ)(?:来|こ)いよ?(?=[。！!]*$)/g, '$1来なさい'],
+      [/^([^、。はが「]{1,10}?(?:ろ|れ|え|け|せ|て|ね|べ|め|げ|い|な))」?と(彼女|彼ら|彼|私|僕|先生|父|母|[ァ-ヶー]+)は(言(?:った|いました)|命じ(?:た|ました)|叫(?:んだ|びました))(?=$|。)/, '$2は$1と$3'],
+      [/挙げろ(?=」?と)/g, '上げろ'], [/「?([一-鿿ぁ-ん]*)(しろ|せよ|来い|こい|[一-鿿ぁ-ん][えけせてねべめれげろ])よ?」?と(?=言(?:っ|い|う|わ)|命じ|注意)/g, function (m, a, e) {
+        if (/^(?:しろ|せよ)$/.test(e)) return a + 'するように';
+        if (/^(?:来|こ)い$/.test(e)) return /^$|[にへで、く]$/.test(a) ? a + '来るように' : m;
+        var w = a + e, st = w.slice(0, -1), last = w.slice(-1), end = last === 'ろ' ? 'る' : E_TO_U[last].charAt(0);
+        for (var k = Math.max(0, st.length - 4); k < st.length; k++) {
+          var h = jaMap[st.slice(k) + end];
+          if (jaMap[st.slice(k) + last] && jaMap[st.slice(k) + last].k !== 'V') return m;
+          if (h && h.k === 'V' && !Object.keys(h.tags || {}).length) return st + end + 'ように';
+        }
+        return m;
+      }],
+      [/早くする(?=ように(?:言|命|注意))/g, '急ぐ'], [/(?:駄目|だめ|ダメ)だ(?=と(?:言|思))/g, '良くない'],
+      // 来てください・来てくれ・来てほしいと頼んだ → 来てと頼んだ
+      [/([てで])(?:ください|下さい|くださいませんか|くれませんか|くれないか|くれ|ちょうだい|頂戴|ほしい|欲しい|もらえないか)(?:と|って)(?=(?:言(?:っ|い|う)|頼(?:ん|む|み)|命じ))/g, '$1と'], [/((?:ない)で|[一-鿿ぁ-ん]て)って(?=(?:言(?:っ|い|う)|頼(?:ん|む|み)))/g, '$1と'],
+      // 先生に走ってはいけないと言われた: に の人が言った人
+      [/^(?:([^、はがを]+?)は、?)?((?:[^、はがを]{0,6}?)(?:先生|医者|父|母|お父さん|お母さん|兄|姉|弟|妹|祖父|祖母|両親|友達|友人|上司|部長|社長|店長|コーチ|監督|警官|警察|妻|夫|彼女|彼ら|彼|誰か|みんな|さん|君|人|[ァ-ヶー]{2,}))に、?([^。]+?(?:[てで]はいけない|[てで]もいい|なさい|[うくすつぬぶむぐる]な)と)(?:(?:よく)?言われ)(た|ました)(?=$|[。よね])/, function (m, a, b, c) { return b + 'は' + (a ? a + 'に' : '') + c + '言った'; }]
+    ];
     var JA_REWRITE48 = [
       // 1日おき（全角の数字）
       [/[１1]日おき/g, '一日おき'], [/(?:二、三|2、3|２、３|二・三)(?=日|人|回|週間|時間|分|年|か月|冊|個)/g, '数'],
@@ -3744,7 +3796,7 @@
       [/駅前に/g, '駅の前で'], [/駅前(?=[での])/g, '駅の前'], [/に(賛成|反対)(?:だ|です)(?=$|[。、がけ])/g, 'に$1する'], [/に(賛成|反対)(?:だった|でした)/g, 'に$1した'],
       [/(もっと)?([^、はがをにで]+[てで])おけば(?:よ|良)かった(?:のに|な)?/g, function (m, a, v) { var l = lemmaOf(v); return l ? (a || '') + l + 'べきだった' : m; }],
       [/^(.+?)の(?:言う|言った|言っている)(?:通り|とおり)(?:だ|です)/, '$1は正しい'],
-      [/^(?:([^、]+?)は、?)?([^、はがを]+?)に((?:[^、]+?)ように)言われた(?=$|。)/, function (m, a, b, c) { return b + 'は' + (a ? a + 'に' : '') + c + '言った'; }],
+      [/^(?:([^、]+?)は、?)?([^、はがを]+?)に((?:[^、]+?)ように)言われた(?=$|。)/, function (m, a, b, c) { if (/^(?:そこ|ここ|あそこ|.*(?:学校|家|駅|部屋|外|中|席|前|後ろ|店|所|場所))$/.test(b)) return m; return b + 'は' + (a ? a + 'に' : '') + c + '言った'; }],
       [/([^、はがを]+)になる夢がある/g, '$1になりたい'], [/この辺(?=[はがの])/g, 'ここ'], [/([うくすつぬむるぐぶ])たびに、?/g, '$1とき、いつも'], [/無事(?=で|だ|に|な)/g, '安全'],
       [/((?:店|スーパー|屋|駅|橋|道|建物|学校|病院|ビル|公園|図書館|ホテル|ご飯|夕食|朝食|昼食|夕飯|朝ご飯|昼ご飯|晩ご飯|ケーキ)が)でき(?=た|て|まし)/g, '$1作られ'], [/(友達|友だち|彼女|彼氏|恋人)ができ(?=た|て|ま|る)/g, '$1を得'],
       [/出て(?:行|い)っ(?=た|て)/g, '去っ'], [/出て(?:行|い)く/g, '去る'], [/出て(?:行|い)き/g, '去り'], [/出て(?:行|い)か/g, '去ら'],
@@ -3993,6 +4045,7 @@
       if (/^。?$/.test(tail) && /(?:^|[はがもに、])(?:どうして|なぜ|何故|なんで|何|誰|どこ|いつ|どう)[^、]*[たるいうくすつむぶぬぐ]の$/.test(b)) tail = '？';
       b = rewriteTalk(b, /[？?]/.test(tail) || question);
       b = b.replace(/「([^「」]*?)。?」/g, '$1');   // 彼は「行かない」と言った（docs/proposals/037）
+      JA_REWRITE49.forEach(function (r) { b = b.replace(r[0], r[1]); });
       JA_REWRITE48.forEach(function (r) { b = b.replace(r[0], r[1]); });
       JA_REWRITE47.forEach(function (r) { b = b.replace(r[0], r[1]); });
       JA_REWRITE34.concat(BOUND_RW, JA_REWRITE33).forEach(function (r) { b = b.replace(r[0], r[1]); });
@@ -4096,6 +4149,7 @@
           if (!toks.length) { parts.push([{ fragment: [item(answer)], notes: notes }]); return; }
         }
         if (toks.length && toks[toks.length - 1].k === 'KA') { q = true; toks.pop(); }
+        toks = quotedModal(toks);
         // 呼びかけ（トム、来て）と、は の抜けた主題（このお茶、苦い）（docs/proposals/032）
         var call = null, cl = toks.length;
         var isCallee = function (ts) { if (ts.some(function (x) { return x.k !== 'P' && !x.e; })) return false; var h = ts[ts.length - 1]; return ts.length <= 3 && (h.k === 'N' || h.k === 'PRON') && h.e && (isAnimate([item(h.e.w)]) || /^(person|name)$/.test(h.e.name || '')) && ts.every(function (x) { return isNpStart(x) || (x.k === 'P' && x.p === 'の') || (x.k === 'ADJ' && x.attr); }); };
@@ -7734,6 +7788,7 @@
     // 訳の正しさの点検 第1回で見つかった、意味の変わる誤り（docs/proposals/048）
     var CALL_NOT48 = /^(tomorrow|later|back|again|up|now|today|tonight|soon|anytime|when|if|at|on|in|for|to|before|after|as|collect|first|from|about|and|or|every|this|next|last|right|early|there|here|home|a (?:taxi|cab|doctor|ambulance|meeting|plumber|few|lot)|an ambulance|the (?:police|doctor)|yesterday|monday|tuesday|wednesday|thursday|friday|saturday|sunday|once|twice|so|because|by|out|over|sometime|please|immediately|over there)\b/i;
     var EN_TEXT48 = [
+      [/^There(?: is|'s) no need (?:for you )?to (?=\w)/i, 'You do not need to '], [/^There was no need (?:for you )?to (?=\w)/i, 'You did not need to '],
       // call me Tom・named him Bill・consider him a friend → … as …
       [/\b(call|Call|Consider|calls|called|name|named|names|consider|considers|considered|think|thought|elect|elected|appointed) (me|him|her|us|them|it|myself|himself|herself|(?:my|his|her|our|their|your|the|this) (?:\w+)) (?=((?:an? |the |(?:my|his|our|their|your) )?[A-Za-z]+(?: [a-z]+)?)[.!?,]?$)/, function (m, v, o, r) {
         if (CALL_NOT48.test(r) || /^(?:the|my|his|your|our|their) (?:next|other|same|last|first|following|way|own way|day|night|morning)\b/.test(r)) return m;
@@ -7918,7 +7973,8 @@
             if (w0 === 'you' && w1 === 'may' && w2 === 'not') { enOut.push('you', 'must', 'not'); ti += 2; }
             else if (w0 === 'you' && w1 === 'may') { enOut.push('you', 'can'); ti += 1; }
             else if ((w0 === 'do' || w0 === 'does') && w1 === 'not' && w2 === 'have' && w3 === 'to') { enOut.push('can', 'not'); ti += 3; }
-            else if ((w0 === 'do' || w0 === 'does') && w1 === 'not' && w2 === 'need' && w3 === 'to') { enOut.push('can', 'not'); ti += 3; }
+            // did not have to → no nijo（kani pasu no は「できなかった」と同じ形になる。docs/proposals/049）
+            else if (w0 === 'did' && w1 === 'not' && w2 === 'have' && w3 === 'to') { enOut.push('did', 'not', 'need', 'to'); ti += 3; }
             else if (w0 === 'need' && w1 === 'not') { enOut.push('can', 'not'); ti += 1; }
             else enOut.push(w0);
           }
