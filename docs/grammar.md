@@ -495,6 +495,7 @@ SVO + 前置詞句で代替。
 - あまり〜ない・not very・not much: 述語が形容詞なら `peli`、動詞なら `meni` を副詞の位置に置き、`no` を続ける。`li peli no pio wawe.`（あまり背が高くない）、`mi meni no ito.`（あまり食べない）。
 - 少し・a little: `sumoli` を副詞の位置に置く。`mi sumoli pio tilete.`（少し疲れている）、`mi sumoli ito.`（少し食べた）。
 - 程度の副詞（`peli`・`sumoli`・`ekisi`・`lateli`・`tui`）が、名詞を修飾する形容詞にかかるときは、形容詞の直前に置く: `peli lase usa alo.`（とても大きい家がある）。
+- a few = `sepele`（いくつかある）、few = `piue`（ほとんどない）。数えられない名詞も同じで、a little = `sumole`、little = `piue`: `li oto piue mopa.`（He has little money）（提案061）。
 - 英語の複数形に数量の語（many・most・all・few・some）がつくときは、複数形の `mene` を足さない: `piue sutua pasu komo.`（Few students came）。
 - 否定のない「あまり」は訳さない（注意を表示する）。
 
@@ -529,6 +530,9 @@ SVO + 前置詞句で代替。
 - **人に〜してほしい**: `wonuto` + 人 + `tote` + 動名詞（使役と同じ並び）。`mi wonuto tu tote komona.`（君に来てほしい。I want you to come）。let は `koso`、allow・help・force も同じ並び。
 - **相手のない 〜てほしい・〜てもらいたい** = `tu` を補う: `wonuto tu tote komona.`（来てほしい）。疑問は `mi`: `wonuto mi tote komona ka?`（来てほしいですか）。補わないと「〜したい」（`wonuto komona`）と同じ形になるため（提案060）。
 - **〜が得意・苦手** = `pio sukile atute`・`pio unise atute` + 名詞（good at・bad at と同じ）。**〜せずにはいられない・can't help 〜ing** = `kani no` + やめる + 動名詞: `mi kani pasu no alujo lapona.`（笑わずにはいられなかった）（提案060）。
+- **私のもの・mine・Tom's・誰のですか** = 持ち主 + `sina`: `iliu pupa pio mi sina.`（この本は私のだ）、`iliu kala pio kua sina ka?`（この車は誰のですか）、`mi teka pio moli lase tanute tu sina.`（bigger than yours）。`iliu pio mi.` は「これは私だ」（提案061）。
+- **ある日・ある人** = `pa` + 名詞: `li pasu tepato pa teia.`（ある日、出かけた）。**There must be N** = N + 助動詞 + `alo`: `misupa masi alo.`（誤りがあるに違いない）（提案061）。
+- **濡れた・破れた・乾いた** = `pasu pekomo` + 形容詞（〜になった）。**興奮した・感動した・満足した・がっかりした** = `pasu pio` + 形容詞。「疲れた」は今の状態で `pio tilete`（提案061）。
 - **〜ても・even if**: `oluto`（〜のに と同じ）。`oluto lena pao, mi iko.`（雨が降っても行く）。
 - **〜ないで・〜ずに・without ~ing**: `wipate` + 動名詞。`mi pasu iko wipate itona putika.`（朝食を食べないで行った）。
 - **雨が降る・It rains**: `lena pao.`、雪が降る = `sunoa pao.`。英語の it は訳さない。
@@ -999,6 +1003,7 @@ v0.5 で po を **tulimo**（英 dream の音訳: d→t, r→l, 子音連続を 
 | v0.63 | 〜したいこと（`sina ta wonuto V-na ta`）、好きと嫌いの対比、期限の「で」（`inute`）、whether の節の主語、the matter・order・find O ADJ を決め、点検 第2回の誤りを直した（提案058、§7）。語は増やしていない |
 | v0.64 | 〜なくてもいい・do not have to・need not を、`kani no` から `no nijo` + 動名詞に変えた（提案059、§4）。`kani no` は「できない」だけに使う。語は増やしていない |
 | v0.65 | 注意の出ない誤りを直した（提案060、§7）。相手のない 〜てほしい は `tu`（疑問は `mi`）を補う。文法の語も見出し語も増やしていない |
+| v0.66 | 私のもの = 持ち主 + `sina`、a few = `sepele` と few = `piue`、ある日 = `pa teia`、There must be N、濡れた・興奮した の過去を決め、注意の出ない誤りを直した（提案061、§7）。文法の語も見出し語も増やしていない |
 | v0.50 | It is ADJ that S・〜のは本当だ、being kind・正直であること、あの家より大きい家、would rather A than B、受け身や使役のあとに並ぶ動詞の主語 を決めた（提案045、§7）。文法の語も見出し語も増やしていない |
 | v0.49 | 裸の目的語の命令（Drink water.）、番号と順番（page 20・三番のバス）、next week が述語の文、誘いの 〜ない？、〜ないと、too many、いりません などを決めた（提案044、§7）。文法の語も見出し語も増やしていない |
 | v0.48 | 短い返事（In the kitchen. / 台所で。）、時の語の まで・から・ごろ、前に・あとで、高くない店、どのくらい + 形容詞、whether to を決めた（提案043、§7）。文法の語も見出し語も増やしていない |
