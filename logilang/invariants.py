@@ -22,7 +22,7 @@ from pathlib import Path
 from . import check, contracts, dafny, to_dafny
 from . import syntax as s
 from .contracts import larger
-from .diagnose import Modular, assigned, constants
+from .diagnose import Modular, assigned, constants, filled
 from .diagnose import steps as climbs
 from .errors import LogiError, Pos
 from .evaluate import Budget, Evaluator, Runner, TooDeep, Undefined, Violation
@@ -339,7 +339,7 @@ def candidates(program, method, loop, scope, types):
     called = {x.name for g in goals for x in inside(g) if isinstance(x, s.Call)}
     known = {f.name: f for f in program.items if isinstance(f, s.Function)}
     called |= {x.name for n in list(called) if n in known for x in inside(known[n].body) if isinstance(x, s.Call)}
-    for f in [f for f in program.items if isinstance(f, s.Function) and f.name in called and f.result in ("int", "bool")]:
+    for f in [f for f in program.items if isinstance(f, s.Function) and f.name in called and f.result in ("int", "bool", "real")]:
         slots = []                                                                            # 数えている値は、番号を1つずらしたものも含めて、関数の値
         for p in f.params:
             if p.type == "int":
@@ -355,7 +355,7 @@ def candidates(program, method, loop, scope, types):
                     now = s.Call(f.name, list(args), NOWHERE)
                     out += [compare(b, "==", x) for b in booleans for x in (now, s.Unary("!", now, NOWHERE))]
                     continue
-                for v in counted:
+                for v in counted if f.result == "int" else [name(n) for n in moving if types[n] == "real"]:
                     if v not in args:
                         same = compare(v, "==", s.Call(f.name, list(args), NOWHERE))
                         out.append(same)
@@ -758,6 +758,7 @@ def watch(program, method, loops):
     runs.append([tuple(larger(p.type, r, special) for p in method.params) for _ in range(300 if special else 150)])
     for choices in runs:
         for args in choices:
+            args = filled(program, method, args)
             try:
                 Watcher(program, {id(st) for st in loops}, states).call(method.name, args)
             except (Violation, Undefined, Budget, TypeError):

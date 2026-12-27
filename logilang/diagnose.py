@@ -211,6 +211,25 @@ def size(values):
     return sum(size(v) + 1 if isinstance(v, tuple) else 1 if isinstance(v, str) else abs(v) if not isinstance(v, bool) else 0 for v in values)
 
 
+def conjuncts(e):
+    return conjuncts(e.left) + conjuncts(e.right) if isinstance(e, s.Binary) and e.op == "&&" else [e]
+
+
+def filled(program, method, args):
+    """前提条件が「total == sum(a)」のように決めている引数は、ほかの引数から計算して入れる。でたらめに選んでも、まず当たらない。"""
+    env = dict(zip([p.name for p in method.params], args))
+    for e in [e for c in method.clauses if c.kind == "requires" for e in conjuncts(c.expr)]:
+        if isinstance(e, s.Compare) and [op for op, _ in e.ops] == ["=="]:
+            for x, other in (e.operands, e.operands[::-1]):
+                if isinstance(x, s.Name) and x.name in env and isinstance(other, s.Call) and x.name not in names(other):
+                    try:
+                        env[x.name] = Runner(program, 5_000).value(other, env)
+                    except (Undefined, Budget, TypeError):
+                        pass
+                    break
+    return tuple(env.values())
+
+
 def look(program, method, types, seconds=2.0, seed=0):
     """method が証明できない理由。types: method の中の名前 → 型（to_dafny の Result.types）。"""
     contracts.learn(program)
@@ -229,7 +248,7 @@ def look(program, method, types, seconds=2.0, seed=0):
             choices = list(contracts.product(*domains))
         else:
             choices = [tuple(r.choice(d) for d in domains) for _ in range(400)]
-        for args in sorted(choices, key=size):
+        for args in sorted([filled(program, method, args) for args in choices], key=size):
             if time.monotonic() > end:
                 break
             try:

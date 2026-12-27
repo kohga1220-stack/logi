@@ -282,6 +282,15 @@ mutosa ano(nu: numa) leta (ka: pemija) nijo nu >= 2 kuawo ka == epule i: 2..nu {
   nekulo i := 1;
   wailu i < |sa| { ipu sa[i] > ka { ka := sa[i]; } i := i + 1; }
 }""",
+    "前提条件が値を決めている引数": """lunaja apano(sa: semuna<wusaka>, u: numa): wusaka nijo 0 <= u <= |sa| { ipu u == 0 { 0.0 } otepi { apano(sa, u - 1) + sa[u - 1] } }
+mutosa ano(sa: semuna<wusaka>, ole: wusaka) leta (ka: numa)
+  nijo ole == apano(sa, |sa|) && ole >= 0.0
+  kuawo 0 <= ka <= |sa| && apano(sa, ka) <= ole / 2.0
+{
+  ka := 0;
+  nekulo to := 0.0;
+  wailu ka < |sa| && to + sa[ka] <= ole / 2.0 { to := to + sa[ka]; ka := ka + 1; }
+}""",
 }
 
 
