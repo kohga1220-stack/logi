@@ -93,6 +93,21 @@ def compare(a, op, b):
     return s.Compare([a, b], [(op, NOWHERE)], NOWHERE)
 
 
+def apart(e, taken):
+    """範囲の変数を、taken（本体の変数など）と違う名前にする。条件の epule i と、くり返しで数える i は、別のもの。"""
+    def change(x):
+        if not isinstance(x, s.Quantifier) or not any(r.name in taken for r in x.ranges):
+            return None
+        used, new = {y.name for y in inside(x) if isinstance(y, (s.Name, s.Range))} | set(taken), {}
+        for r in x.ranges:
+            if r.name in taken:
+                new[r.name] = next(n for n in (*"uaeo", *(f"{r.name}_{k}{v}" for k in "pnsk" for v in "aiueo")) if n not in used | set(new.values()))
+        rename = lambda y: name(new[y.name]) if isinstance(y, s.Name) and y.name in new else None      # noqa: E731
+        ranges = [s.Range(new.get(r.name, r.name), swap(r.low, rename), swap(r.high, rename), r.pos) for r in x.ranges]
+        return replace(x, ranges=ranges, body=swap(swap(x.body, rename), change))
+    return swap(e, change)
+
+
 def unnamed(e, depth=0):
     """範囲の変数の名前だけが違う条件を、同じ文字列にしたもの。"""
     def change(x):
@@ -109,6 +124,7 @@ def unnamed(e, depth=0):
 
 def candidates(program, method, loop, scope, types, strict=False):
     """loop の不変条件の候補。scope は、くり返しの前から見える名前。strict: 「番号は長さより小さい」も入れる。"""
+    method = replace(method, clauses=[replace(c, expr=apart(c.expr, {*types, *(i.name for i in program.items)})) for c in method.clauses])
     moving = sorted(n for n in assigned(loop.body) if n in scope)
     ints, arrays = ([n for n in scope if types[n].startswith(k)] for k in ("int", "seq"))
     counters = [name(n) for n in moving if n in ints] + [s.Length(name(n), NOWHERE) for n in moving if n in arrays]
@@ -553,12 +569,14 @@ class Watcher(Runner):
                 self.states.setdefault(id(st), []).append(dict(env))
             if not self.value(st.cond, env):
                 return False
-            if self.block(st.body, env):
-                return True
+            how = self.block(st.body, env)
+            if how:
+                return how == "return"
 
 
 def watch(program, method, loops):
     """小さな引数で動かして集めた、くり返しごとの途中の値。"""
+    contracts.learn(program)
     r, states, runs = random.Random(0), {}, []
     for size in contracts.SIZES[:2]:
         domains = [list(contracts.small(p.type, size)) for p in method.params]
@@ -956,6 +974,23 @@ def typed(program, method, ideas, table):
     return ideas if fine(ideas) else [i for i in ideas if fine([i])]
 
 
+def fitting(program, scope, types, found, table):
+    """型の合う候補だけ（文字・分数・配列の配列があるとき。整数だけなら、作る側が型を見ている）。"""
+    if {types[n] for n in scope} <= {"int", "bool", "seq<int>", "seq<bool>"}:
+        return found
+    t = to_dafny.Translator(program, table)
+    t.items = {i.name: i for i in program.items}
+    out = []
+    for e in found:
+        t.vars = {n: (types[n], False) for n in scope}
+        try:
+            t.want(e, "bool", "条件")
+            out.append(e)
+        except LogiError:
+            continue
+    return out
+
+
 def search(program, method, types, table, loops, states, strict=False):
     ideas = []
     for st in loops:
@@ -966,7 +1001,8 @@ def search(program, method, types, table, loops, states, strict=False):
         found = {unnamed(e): e for e in candidates(program, method, st, scope, types, strict) + lines(states[id(st)], moving, types, constants(program.items))
                  + curves(states[id(st)], moving, types, st)}
         said = {unnamed(c.expr) for c in st.clauses}
-        for e, rank in sift(program, [e for k, e in found.items() if k not in said], states[id(st)], moving, types):
+        fine = fitting(program, scope, types, [e for k, e in found.items() if k not in said], table)
+        for e, rank in sift(program, fine, states[id(st)], moving, types):
             ideas.append(Idea(st, e, Pos(0, len(ideas) + 1), rank=rank))
         for where, e in hints(program, method, st, scope, types):
             ideas.append(Idea(st, e, Pos(0, len(ideas) + 1), where))

@@ -14,6 +14,7 @@ from functools import lru_cache
 from .. import keywords
 from .. import syntax as s
 from ..errors import LogiError
+from ..unparse import unparse
 
 WORDS = {"no", "pio", "moli", "lase", "sumole", "tanute", "seme", "tote", "e", "o", "pote", "inute", "ta"}
 DIGITS = {w: n for n, w in enumerate(["ni", "pa", "to", "te", "ku", "pe", "so", "se", "wa", "ja"])}
@@ -111,7 +112,8 @@ def numeral(words):
     return total
 
 
-CONTENTS = keywords.load()["contents"]
+TABLE = keywords.load()
+CONTENTS = TABLE["contents"]
 
 
 class NotSayable(Exception):
@@ -125,6 +127,10 @@ def write_term(e, least=0):
     def go(e, least):
         if isinstance(e, s.Num):
             return e.value
+        if isinstance(e, (s.Real, s.Char, s.Text)):
+            return unparse(e)
+        if isinstance(e, s.Convert):
+            return f"{TABLE[e.type]}({go(e.value, 0)})"
         if isinstance(e, s.Name):
             return e.name
         if isinstance(e, s.Call):

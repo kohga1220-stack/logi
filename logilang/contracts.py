@@ -10,6 +10,7 @@ Dafny に、もとのプログラムに加えて、次の小さな問いを証�
 
 import copy
 from dataclasses import dataclass, field
+from fractions import Fraction
 from itertools import product
 from pathlib import Path
 
@@ -17,7 +18,7 @@ from . import dafny, to_dafny
 from . import syntax as s
 from .errors import Pos
 from .evaluate import Budget, Evaluator
-from .unparse import unparse
+from .unparse import escaped, unparse
 
 
 @dataclass
@@ -32,14 +33,40 @@ class Finding:
 SIZES = [(1, 2, 1), (3, 3, 1), (8, 3, 2)]      # 試す値: (整数の幅, 配列の長さ, 配列の要素の幅)。-幅〜幅 を全部
 
 
+letters, fractions = ["a", "b", " "], [Fraction(0), Fraction(1), Fraction(-1), Fraction(1, 2)]      # 試す文字と分数。learn が、プログラムに出てくるものを前に足す
+
+
+def learn(program):
+    """プログラムに書かれた文字と分数（と、文字の隣）を、試す値に入れる。"""
+    seen, numbers = [], []
+
+    def walk(x):
+        if isinstance(x, (s.Char, s.Text)):
+            seen.extend(x.value)
+        elif isinstance(x, s.Real):
+            numbers.append(Fraction(x.value))
+        for y in x if isinstance(x, (list, tuple)) else [getattr(x, f) for f in getattr(x, "__dataclass_fields__", ())]:
+            if isinstance(y, (list, tuple)) or hasattr(y, "__dataclass_fields__"):
+                walk(y)
+    walk(program.items)
+    beside = [chr(ord(c) + k) for c in seen for k in (1, -1) if 32 <= ord(c) + k < 127]
+    letters[:] = dict.fromkeys([*seen, "a", "b", " ", *beside])
+    fractions[:] = dict.fromkeys([Fraction(0), *numbers, Fraction(1), Fraction(-1), Fraction(1, 2), Fraction(2), *[n + k for n in numbers for k in (1, -1)]])
+
+
 def small(type_, size):
     """型の小さな値を、すべて。"""
     width, length, inner = size
+    type_ = known(type_)
+    if type_ == "char":
+        return letters[:width + 2]
+    if type_ == "real":
+        return fractions[:2 * width + 2]
     if type_ == "bool":
         return [False, True]
     if type_ == "int":
         return range(-width, width + 1)
-    elements = small(type_[4:-1], (inner, 0, 0))
+    elements = small(type_[4:-1], (inner, 1 + (length == 3 and width == 3), 1))
     return [a for n in range(length + 1) for a in product(elements, repeat=n)]
 
 
@@ -47,19 +74,41 @@ def larger(type_, r, special=()):
     """もう少し大きい、でたらめな値。小さい値だけだと、たまたま成り立つ候補が残る。
 
     special: プログラムに書かれた大きな数（60 点、80 点など）と、その前後。境目に当たるように、ときどき混ぜる。"""
+    type_ = known(type_)
     if type_ == "bool":
         return r.random() < 0.5
+    if type_ == "char":
+        return r.choice(letters)
+    if type_ == "real":
+        return r.choice(fractions) if r.random() < 0.5 else Fraction(r.randint(-12, 24), r.choice((1, 2, 4)))
     if special and r.random() < 0.5 and type_ == "int":
         return r.choice(special)
     if type_ == "int":
         return r.randint(-3, 12)
     inner = type_[4:-1]
-    return tuple(larger(inner, r) if inner == "bool" else r.choice(special) if special and r.random() < 0.6 else r.randint(-3, 3)
+    if inner[:4] == "seq<":
+        return tuple(larger(inner, r)[:r.randint(0, 6)] for _ in range(r.randint(1, 4)))
+    return tuple(larger(inner, r) if inner != "int" else r.choice(special) if special and r.random() < 0.6 else r.randint(-3, 3)
                  for _ in range(r.randint(1 if special else 4, 6)))
+
+
+def known(type_):
+    """「どの型でもよい」のところは、整数で試す。"""
+    return type_ if type_ in ("int", "bool", "char", "real") or type_[:4] == "seq<" else "int"
+
+
+def zero(type_):
+    return {"int": 0, "bool": False, "char": "a", "real": Fraction(0)}.get(known(type_), ())
 
 
 def show_value(v, table):
     """値を Logi の書き方で。"""
+    if isinstance(v, str):
+        return f"'{escaped(v, chr(39))}'"
+    if isinstance(v, Fraction):
+        return f"{v.numerator // v.denominator}.0" if v.denominator == 1 else str(float(v)) if Fraction(str(float(v))) == v and "e" not in str(float(v)) else f"{v.numerator}.0 / {v.denominator}.0"
+    if isinstance(v, tuple) and v and isinstance(v[0], str):
+        return f'"{escaped("".join(v), chr(34))}"'
     if isinstance(v, tuple):
         return "[" + ", ".join(show_value(x, table) for x in v) + "]"
     return table[str(v).lower()] if isinstance(v, bool) else str(v)
@@ -69,6 +118,7 @@ def two_results(program, method):
     """同じ引数で、契約を満たす違う結果が2つある例を、小さな値から順に探す。
 
     戻り値は (例か None, 調べ終えた段階の数)。例は (引数, 結果, 結果)。"""
+    learn(program)
     requires = [c.expr for c in method.clauses if c.kind == "requires"]
     ensures = [c.expr for c in method.clauses if c.kind == "ensures"]
     evaluator = Evaluator(program)

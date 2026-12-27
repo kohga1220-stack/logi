@@ -27,6 +27,7 @@ def recursive(f):
 
 def values(program, f, seed=0):
     """前提条件を守る引数の一覧（名前 → 値）。小さい値と、もう少し大きいでたらめな値。"""
+    contracts.learn(program)
     r, out = random.Random(seed), []
     needs = [c.expr for c in f.clauses if c.kind == "requires"]
     small = list(product(*[list(contracts.small(p.type, contracts.SIZES[1])) for p in f.params]))

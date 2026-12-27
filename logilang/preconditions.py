@@ -35,6 +35,7 @@ def shapes(program, method):
 
 def suggest(program, method, seed=0):
     """いちばんゆるい前提条件（式の一覧。最大2つ）。いらないか、見つからなければ None。"""
+    contracts.learn(program)
     r, good, bad, special = random.Random(seed), [], [], sorted(constants(program.items))
     for size in contracts.SIZES[:2] + [None]:
         domains = [list(contracts.small(p.type, size)) for p in method.params] if size else []

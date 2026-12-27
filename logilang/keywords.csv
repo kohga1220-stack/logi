@@ -11,10 +11,13 @@ else,otepi,adv,辞書,さもなければ/さもないと,otherwise,条件が成�
 while,wailu,conj,辞書,間,while,条件が成り立つ間、くり返す
 var,nekulo,verb,辞書,宣言する,declare,変数の宣言。「変数」という名詞は辞書にない
 return,letulo,verb,辞書,戻る,return,手順を終えて、呼んだところへ戻る。値は渡さない（値は結果の名前に入れる）
+break,esako,verb,辞書,逃げる/抜け出す/抜け出る,escape,いちばん内側のくり返しから、すぐに抜ける
 assert,jejo,verb,辞書,確認する,check,その場所で成り立つことを、検証器に確認させる。実行時には何もしない
 print,mowo,verb,辞書,見せる,show,値を画面に見せる
 int,numa,noun,辞書,数,number,辞書の意味は「数」。この版では整数だけを扱う。小数を足すときは見直しがいる
 bool,pemija,noun,辞書,真偽値,boolean,真実（tuluta）は「真」だけを指すので使わない
+char,salaka,noun,辞書,字/文字,character,1つの文字。文章は、文字の配列（semuna<salaka>）
+real,wusaka,noun,辞書,分数,fraction,小数点のある数。いつも分数として正確に計算するので、丸めの誤差は出ない
 true,tulue,adj,辞書,本当の,true,真
 false,lone,adj,辞書,間違った,wrong,偽。辞書に「偽」がない。嘘（lija）は話し手の意図を含むので使わない
 main,puwoja,noun,辞書,プログラム,program,この名前の手順から実行を始める

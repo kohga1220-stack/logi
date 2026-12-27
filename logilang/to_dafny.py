@@ -6,6 +6,7 @@
 この変換が Logi の意味を正しく写しているかは、Dafny では証明されない（README の「限界」）。
 """
 
+import re
 from bisect import bisect_right
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -19,9 +20,40 @@ def join(a, b):
     """2つの型をまとめた型。合わなければ None。seq<?> は、空の配列 [] のように要素の型がまだ分からないもの。"""
     if a == b:
         return a
-    if a[:4] == b[:4] and a[:4] in ("seq<", "bag<") and "?" in a + b:
-        return b if "?" in a else a
+    if "?" in (a, b):
+        return b if a == "?" else a
+    if a[:4] == b[:4] and a[:4] in ("seq<", "bag<"):
+        inner = join(a[4:-1], b[4:-1])
+        return inner and f"{a[:4]}{inner}>"
     return None
+
+
+def free_types(types):
+    """型の一覧に出てくる、「どの型でもよい」の名前。出てくる順。"""
+    return list(dict.fromkeys(n for t in types for n in re.findall(r"\w+", t) if n not in ("seq", "bag", "int", "bool", "char", "real")))
+
+
+def fitted(wanted, got, found):
+    """wanted の「どの型でもよい」のところに入る型を、got から決めて found に足す。"""
+    if wanted[:4] == got[:4] == "seq<":
+        fitted(wanted[4:-1], got[4:-1], found)
+    elif free_types([wanted]) == [wanted]:
+        found[wanted] = join(found.get(wanted, got), got) or found[wanted]
+
+
+def filled(type_, found):
+    return re.sub(r"\w+", lambda m: found.get(m.group(), m.group()), type_)
+
+
+ORDERED = ("int", "real", "char")        # 大小を比べられる型
+
+
+def letters(text, quote):
+    """文字を、Dafny の文字列の中の書き方に。"""
+    out = []
+    for c in text:
+        out.append("\\" + {"\n": "n", "\t": "t"}.get(c, c) if c in "\n\t\\" + quote else c if " " <= c <= "~" else "\\U{%04X}" % ord(c))
+    return quote + "".join(out) + quote
 
 
 @dataclass
@@ -71,6 +103,7 @@ class Translator:
         self.items = {}
         self.vars = {}          # いま見える名前 → (型, 代入できるか)
         self.seen = {}          # いまの手順・関数で宣言した名前すべて
+        self.loops = 0          # くり返しの中の深さ
         self.nested = 0         # 「すべての」「ある」の中の深さ
 
     # --- 出力 ---
@@ -93,10 +126,11 @@ class Translator:
     def word(self, type_):
         """型を Logi の語で。"""
         if type_[-1] != ">":
-            return self.table.get(type_, "型の分からない値")
-        outer, inner = type_[:-1].split("<")
-        inner = "?" if inner == "?" else self.table[inner]
-        return f"{self.table['seq']}<{inner}>" if outer == "seq" else f"{self.table['contents']}（配列の内容）"
+            return self.table.get(type_, "型の分からない値" if type_ == "?" else type_)
+        if type_[:4] == "bag<":
+            return f"{self.table['contents']}（配列の内容）"
+        inner = type_[4:-1]
+        return f"{self.table['seq']}<{'?' if inner == '?' else self.word(inner)}>"
 
     def want(self, expr, type_, what):
         got = join(self.type_of(expr), type_)
@@ -127,14 +161,28 @@ class Translator:
     def args(self, call, item):
         if len(call.args) != len(item.params):
             raise LogiError(f"「{call.name}」の引数は {len(item.params)} 個ですが、{len(call.args)} 個あります", call.pos)
+        found = {}
         for a, p in zip(call.args, item.params):
-            self.want(a, p.type, f"「{call.name}」の引数 {p.name} ")
+            fitted(p.type, self.type_of(a), found)
+        for a, p in zip(call.args, item.params):
+            self.want(a, filled(p.type, found), f"「{call.name}」の引数 {p.name} ")
+        return found
 
     def type_of(self, e):
         if isinstance(e, s.Num):
             return "int"
         if isinstance(e, s.Bool):
             return "bool"
+        if isinstance(e, s.Real):
+            return "real"
+        if isinstance(e, s.Char):
+            return "char"
+        if isinstance(e, s.Text):
+            return "seq<char>"
+        if isinstance(e, s.Convert):
+            if self.type_of(e.value) not in ORDERED:
+                raise LogiError(f"{self.table[e.type]} に変えられるのは、{'、'.join(self.table[t] for t in ORDERED)} だけです", e.value.pos)
+            return e.type
         if isinstance(e, s.Name):
             if e.name not in self.vars:
                 raise LogiError(f"名前「{e.name}」は、ここでは使えません（宣言がありません）", e.pos)
@@ -145,20 +193,19 @@ class Translator:
                 raise LogiError(f"「{e.name}」という手順も関数もありません", e.pos)
             if isinstance(item, s.Method):
                 raise LogiError(f"手順「{e.name}」は、式の中では呼べません。結果を変数に入れてから使います", e.pos)
-            self.args(e, item)
-            return item.result
+            return filled(item.result, self.args(e, item))
         if isinstance(e, s.Unary):
-            t = "int" if e.op == "-" else "bool"
+            t = ("real" if self.type_of(e.operand) == "real" else "int") if e.op == "-" else "bool"
             self.want(e.operand, t, f"{e.op} のあと")
             return t
         if isinstance(e, s.Array):
             if not e.items:
                 return "seq<?>"
             t = self.type_of(e.items[0])
-            if t not in ("int", "bool"):
-                raise LogiError(f"配列の要素は {self.table['int']} か {self.table['bool']} です", e.items[0].pos)
+            if t[:4] == "bag<":
+                raise LogiError(f"{self.word(t)} は、配列に入れられません", e.items[0].pos)
             for x in e.items:
-                self.want(x, t, "配列の要素")
+                t = self.want(x, t, "配列の要素")
             return f"seq<{t}>"
         if isinstance(e, (s.Index, s.Slice, s.Update)):
             t = self.array(e.array, "[ の左")
@@ -180,14 +227,14 @@ class Translator:
         if isinstance(e, s.Binary) and e.op == "+" and self.type_of(e.left)[:4] == "seq<":
             return self.want(e.right, self.type_of(e.left), "+ の右")
         if isinstance(e, s.Binary):
-            t = "bool" if e.op in ("&&", "||", "==>") else "int"
+            t = "bool" if e.op in ("&&", "||", "==>") else "real" if e.op != "%" and self.type_of(e.left) == "real" else "int"
             self.want(e.left, t, f"{e.op} の左")
             self.want(e.right, t, f"{e.op} の右")
             return t
         if isinstance(e, s.Compare):
-            t = "int"
-            if len(e.ops) == 1 and e.ops[0][0] in ("==", "!="):
-                t = self.type_of(e.operands[0])
+            t = self.type_of(e.operands[0])
+            if not (len(e.ops) == 1 and e.ops[0][0] in ("==", "!=")) and t not in ORDERED:
+                t = "int"
             for operand in e.operands:
                 t = self.want(operand, t, "比べる値")
             if "?" in t:
@@ -201,6 +248,17 @@ class Translator:
     def expr(self, e):
         if isinstance(e, s.Num):
             self.put(e.value.lstrip("0") or "0", e.pos)
+        elif isinstance(e, s.Real):
+            self.put(e.value, e.pos)
+        elif isinstance(e, s.Char):
+            self.put(letters(e.value, "'"), e.pos)
+        elif isinstance(e, s.Text):
+            self.put(letters(e.value, '"'), e.pos)
+        elif isinstance(e, s.Convert):
+            source = self.type_of(e.value)
+            self.put("((" if (source, e.type) in (("real", "char"), ("char", "real")) else "(", e.pos)
+            self.expr(e.value)
+            self.put({("real", "int"): ").Floor", ("real", "char"): ").Floor as char)", ("char", "real"): " as int) as real)"}.get((source, e.type), f" as {e.type})"), e.pos)
         elif isinstance(e, s.Bool):
             self.put("true" if e.value else "false", e.pos)
         elif isinstance(e, s.Name):
@@ -322,6 +380,11 @@ class Translator:
             self.types[item.name] = {name: type_ for name, (type_, _) in self.seen.items()}
         return Result("".join(self.parts), main is not None, self.marks, self.spans, self.probes, self.types)
 
+    @staticmethod
+    def generics(types):
+        names = free_types(types)
+        return "<" + ", ".join(f"{n}(==)" for n in names) + ">" if names else ""
+
     def params(self, params, assignable):
         self.put("(")
         for i, p in enumerate(params):
@@ -347,7 +410,7 @@ class Translator:
         self.vars = everything
 
     def method(self, m):
-        self.put(f"method {self.item_name(m.name)}", m.pos)
+        self.put(f"method {self.item_name(m.name)}{self.generics([p.type for p in m.params + m.results])}", m.pos)
         self.params(m.params, False)
         names = dict(self.vars)
         if m.results:
@@ -360,7 +423,7 @@ class Translator:
         self.put("}\n\n", m.end)
 
     def function(self, f):
-        self.put(f"function {f.name}", f.pos)
+        self.put(f"function {f.name}{self.generics([p.type for p in f.params] + [f.result])}", f.pos)
         self.params(f.params, False)
         self.put(f": {f.result}\n")
         self.clauses(f.clauses, "  ")
@@ -373,8 +436,8 @@ class Translator:
     def block(self, body, indent):
         outer = dict(self.vars)
         for before, stmt in zip([None, *body], body):
-            if isinstance(before, s.Return):
-                raise LogiError(f"{self.table['return']} のあとの文は、決して動きません", stmt.pos)
+            if isinstance(before, (s.Return, s.Break)):
+                raise LogiError(f"{self.table['return' if isinstance(before, s.Return) else 'break']} のあとの文は、決して動きません", stmt.pos)
             self.put(indent, stmt.pos)
             self.statement(stmt, indent)
         self.vars = outer
@@ -384,10 +447,10 @@ class Translator:
         if len(values) == 1 and isinstance(values[0], s.Call):
             item = self.items.get(values[0].name)
             if isinstance(item, s.Method):
-                self.args(values[0], item)
+                found = self.args(values[0], item)
                 if len(item.results) != count:
                     raise LogiError(f"手順「{item.name}」の結果は {len(item.results)} 個ですが、受け取る名前は {count} 個です", pos)
-                return [r.type for r in item.results]
+                return [filled(r.type, found) for r in item.results]
         if len(values) != count:
             raise LogiError(f":= の左は {count} 個ですが、右は {len(values)} 個です", pos)
         return [self.type_of(v) for v in values]
@@ -465,7 +528,9 @@ class Translator:
             self.put("\n")
             self.clauses(st.clauses, inner)
             self.put(indent + "{\n", st.pos)
+            self.loops += 1
             self.block(st.body, inner)
+            self.loops -= 1
             self.put(indent + "}\n", st.pos)
         elif isinstance(st, s.Assert):
             self.want(st.expr, "bool", "確認する条件")
@@ -478,7 +543,7 @@ class Translator:
         elif isinstance(st, s.Print):
             types = [self.type_of(v) for v in st.values]
             for v, type_ in zip(st.values, types):
-                if type_[:4] == "bag<" or "?" in type_:
+                if type_[:4] == "bag<" or "?" in type_ or "bool" in type_ and type_ not in ("bool", "seq<bool>"):
                     raise LogiError(f"{self.word(type_)} は見せられません", v.pos)
             for i, (v, type_) in enumerate(zip(st.values, types)):
                 self.put((indent if i else "") + "print " + ("\" \", " if i else ""), v.pos)
@@ -487,6 +552,11 @@ class Translator:
                     self.expr(v)
                     self.put("; for i' := 0 to |q'| { print if i' > 0 then \", \" else \"\", " + f"(if q'[i'] then \"{self.table['true']}\" else \"{self.table['false']}\")"
                              + "; } }\n" + f'{indent}print "]"', v.pos)
+                elif type_ == "char":                   # 'a' ではなく、a と見せる
+                    self.put("[", v.pos)
+                    self.expr(v)
+                    self.put("];\n", v.pos)
+                    continue
                 elif type_ == "bool":                   # 真偽値は Logi の語で見せる
                     self.put("(if ", v.pos)
                     self.expr(v)
@@ -495,6 +565,10 @@ class Translator:
                     self.expr(v)
                 self.put(";\n", v.pos)
             self.put(indent + 'print "\\n";\n', st.pos)
+        elif isinstance(st, s.Break):
+            if not self.loops:
+                raise LogiError(f"{self.table['break']} は、くり返し（{self.table['while']}）の中でだけ使えます", st.pos)
+            self.put("break;\n", st.pos)
         else:
             self.put("return;\n", st.pos)
 
