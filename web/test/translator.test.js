@@ -4412,3 +4412,110 @@ test('第41弾の語（v0.69）', () => {
     assert.deepEqual(r.unknown, [], text);
   }
 });
+
+test('提案065: 日本語の複合動詞の言いかえ', () => {
+  const rows = [
+    ["彼は部屋に取り残された。", "somena pasu lipipo li atute luma.", 'ja'],
+    ["古い橋が取り壊された。", "somena pasu puleko ole pumita.", 'ja'],
+    ["彼女は健康を取り戻した。", "li aki pasu ojopo ilapa.", 'ja'],
+    ["兄はケーキを三つに切り分けた。", "pulata pasu kato keka tote te.", 'ja'],
+    ["彼は手紙を引き裂いた。", "li pasu tipo sita.", 'ja'],
+    ["馬が柵を飛び越えた。", "oluwa pasu ewuno peneka.", 'ja'],
+    ["彼女は突然泣き出した。", "li suteni pasu sutato kulaiona.", 'ja'],
+    ["彼は家から飛び出した。", "li pasu lepo pulomute usa.", 'ja'],
+    ["私は彼を追い越した。", "mi pasu opono li.", 'ja'],
+    ["彼女は一人で町を歩き回った。", "li aloni pasu wako tona.", 'ja'],
+    ["父はいつも本を持ち歩いている。", "pama aloi konu kalo pupa.", 'ja'],
+    ["誰かが戸を押し開けた。", "somena pasu apelo tola.", 'ja'],
+  ];
+  for (const [text, want, lang] of rows) {
+    const r = translator.translate(text, lang);
+    assert.equal(r.logi, want, text);
+    assert.deepEqual(r.unknown, [], text);
+  }
+});
+
+test('提案065b: 日本語のよく出る言い方', () => {
+  const rows = [
+    ["この辞書って新しい？", "iliu tikupa pio nue ka?", 'ja'],
+    ["赤ん坊はぐっすり眠っている。", "pepa timi konu neo.", 'ja'],
+    ["昨日、駅で先生にばったり会った。", "akasi pasu mito titusa atute sutea jesutea.", 'ja'],
+    ["彼女はちっとも疲れていない。", "li komuti no pio tilete.", 'ja'],
+    ["この橋はかつて赤かった。", "iliu pumita poluli pasu pio lete.", 'ja'],
+    ["牛乳を買い忘れた。", "pasu poko puona miluka.", 'ja'],
+    ["私たちは少しずつ歩いた。", "misu suloi pasu wako.", 'ja'],
+    ["彼はこの仕事に専念した。", "li pasu ponuso tote iliu soja.", 'ja'],
+    ["弟はまだ独身です。", "pulata jeti no malo.", 'ja'],
+    ["彼女は京都出身です。", "li pasu komo pulomute Kioto.", 'ja'],
+    ["その問題をすぐに処理してください。", "pilisu, suni soluko teliu pulopa!", 'ja'],
+    ["兄は三十分遅れで着いた。", "pulata leti pasu alimo te pulu minuta.", 'ja'],
+    ["東京へようこそ。", "misu weluko tu atute Tokio.", 'ja'],
+    ["私は両方とも好きだ。", "mi laiko iliu mene sina.", 'ja'],
+    ["姉は犬と共に暮らしている。", "sula tuki konu tuwelo witute tuka.", 'ja'],
+    ["彼は切手を買いに郵便局に行った。", "li pasu iko tote posa pote puona sutima.", 'ja'],
+    ["バスは何時に出ますか。", "puwa tepato atute wata ula ka?", 'ja'],
+    ["この机、穴があいてるよ。", "ola alo iliu tesuka.", 'ja'],
+    ["父は毎週、週末に魚を釣る。", "pama anepo tosa inute wikepa epule wika.", 'ja'],
+    ["彼はもう来るまい。", "li oleti putu no komo.", 'ja'],
+    ["彼女は笑うまいとした。", "li pasu poso no lapona.", 'ja'],
+    ["時間の無駄遣いだ。", "pio taima wasupa.", 'ja'],
+    ["彼の話は疑いの余地がない。", "li taluka pio sule.", 'ja'],
+    ["あなたのおっしゃるとおりです。", "tu pio kolete.", 'ja'],
+    ["お金があればなあ。", "ipu mopa alo, pio kute.", 'ja'],
+    ["ここではどのような本を売っていますか。", "ili konu selo wata pupa ka?", 'ja'],
+    ["彼は病院の前でじっと待っていた。", "li pasu konu mato atute osa pukona.", 'ja'],
+    ["どちらでもいいです。", "no kelo.", 'ja'],
+    ["この仕事では早く寝られない。", "kani ewi no neo atute iliu soja.", 'ja'],
+    ["私はそうは考えない。", "mi no omo li.", 'ja'],
+  ];
+  for (const [text, want, lang] of rows) {
+    const r = translator.translate(text, lang);
+    assert.equal(r.logi, want, text);
+    assert.deepEqual(r.unknown, [], text);
+  }
+});
+
+test('提案065c: 英語の熟語', () => {
+  const rows = [
+    ["She is aware of the problem.", "li mo pulopa.", 'en'],
+    ["They were not aware of the danger.", "lisu pasu no mo losa.", 'en'],
+    ["My brother is dependent on his wife.", "mi pulata tepepo onute li waipa.", 'en'],
+    ["He was reluctant to help us.", "li pasu no wonuto elupona misu.", 'en'],
+    ["Children are apt to forget things.", "mene silupa opi poko mene sina.", 'en'],
+    ["We are short of water.", "misu no oto nipe jeta.", 'en'],
+    ["I got acquainted with her in Tokyo.", "mi pasu mito li atute Tokio.", 'en'],
+    ["The music kept us awake.", "misu kani pasu no neo pikosu musa.", 'en'],
+    ["She came close to falling.", "li elumi pasu pao.", 'en'],
+    ["He lost his temper again.", "li aki pasu pekomo ane.", 'en'],
+    ["Her work leaves nothing to be desired.", "li woka pio peline.", 'en'],
+    ["The twins look alike.", "mene tuwina pio sime.", 'en'],
+    ["A new problem came up.", "nue pulopa pasu emepo.", 'en'],
+    ["The bell went off.", "lela pasu lijo.", 'en'],
+    ["He presented her with a ring.", "li pasu kipo lina tote li.", 'en'],
+    ["Our school dates back to 1900.", "misu sukula pasu sutato inute ila pa mipulu ja kupulu.", 'en'],
+    ["You must abide by the law.", "tu masi polo loa.", 'en'],
+    ["She put up her hand.", "li pasu leto li ena.", 'en'],
+    ["He asked it out of curiosity.", "li pasu asuko li pikosu kijia.", 'en'],
+    ["That is out of the question.", "teliu pio imupoe.", 'en'],
+    ["My watch is out of order.", "somena puleko mi wuta.", 'en'],
+    ["We went for a walk in spite of the snow.", "misu pasu wako, oluto sunoa pasu alo.", 'en'],
+    ["There is plenty of food.", "mene puta alo.", 'en'],
+    ["The lesson is over.", "lesa pinu pino.", 'en'],
+    ["It is no use crying.", "kulaiona pio usule.", 'en'],
+    ["The story turned out to be true.", "juwola pasu pio tulue.", 'en'],
+    ["He caught hold of my arm.", "li pasu katuso mi alawa.", 'en'],
+    ["I am no match for him.", "mi kani no io li.", 'en'],
+    ["This answer doesn't make sense.", "mi kani no weko iliu anusa.", 'en'],
+    ["We were amused by his story.", "misu pasu enuso li juwola.", 'en'],
+    ["The man was taken in by a friend.", "pulena pasu tesapo mata.", 'en'],
+    ["A cat was run over by a truck.", "tuloka pasu io kata.", 'en'],
+    ["Tom is accustomed to hard work.", "Tomu pasu atijo tote aluke soja.", 'en'],
+    ["The plan was successful.", "puloa pasu mukuto.", 'en'],
+    ["Despite the rain, we went out.", "misu pasu tepato, oluto lena pasu alo.", 'en'],
+  ];
+  for (const [text, want, lang] of rows) {
+    const r = translator.translate(text, lang);
+    assert.equal(r.logi, want, text);
+    assert.deepEqual(r.unknown, [], text);
+  }
+});
