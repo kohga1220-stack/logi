@@ -16,7 +16,7 @@
 - **Suffix-based part-of-speech** — noun `-a`, verb `-o`, adjective `-e`, adverb `-i`, preposition `-te`
 - **No passive voice** — always active SVO
 - **No plural suffix** — plurality expressed via `mene` (many)
-- **3,654-word core dictionary** — machine-validated; zero homophones
+- **3,704-word core dictionary** — machine-validated; zero homophones
 - **Function words take `-u`**: a final consonant gets `-u` (`pas`→`pasu`), a consonant cluster is split by `u` (`tante`→`tanute`)
 
 ---
@@ -111,7 +111,7 @@ logi/
 ├── corpus/
 │   └── examples.csv        198 example sentences by grammar feature / 機能別例文198文
 ├── dictionary/
-│   ├── final.csv           3,654-word validated dictionary / 検証済み辞書3,654語
+│   ├── final.csv           3,704-word validated dictionary / 検証済み辞書3,704語
 │   ├── eiken3_additions.csv  Eiken grade-3 level word list added in v0.7 / 英検3級レベルの追加語リスト
 │   ├── word_review.csv     Review status of the added words (draft / ok / fix) / 追加語の確認状況
 │   ├── core_additions.csv  Everyday Japanese word list added in v0.8 / 日本語の基本語彙の追加語リスト
@@ -207,6 +207,8 @@ logi/
 | v0.63 | Second review fixes — decided in `docs/proposals/058` (M1ko delegated the choice), no new headwords: *a film I want to see* no longer comes out of Japanese as *a film that wants to see*, *in two weeks* is always `inute`, *whether he comes* can be the subject (`li komo ka no pio ime`), and *the matter*, *order soup*, *engaged in* and *I found it difficult* have their own renderings |
 | v0.64 | Not having to — decided in `docs/proposals/059` by M1ko, no new headwords: *you don't have to hurry* is `tu no nijo ulona` (no need to hurry), no longer `tu kani no ulo`, which also read as *you can't hurry* |
 | v0.65 | Silent errors, round three — decided in `docs/proposals/060` (M1ko delegated the choice), no new headwords: *it is going to rain* is no longer *rain is going to autumn*, *I don't have a car, but my sister does* keeps the verb, *I want you to come* from Japanese without a stated person uses `tu`, and *no Japanese people were there* counts people instead of owning nobody |
+| v0.66 | How sentences open — decided in `docs/proposals/061` (M1ko delegated the choice), no new headwords: *there must be a mistake* is `misupa masi alo`, *this book is mine* is `iliu pupa pio mi sina` (my thing) instead of *this book is me*, *a few* (`sepele`) and *few* (`piue`) are kept apart, *one day* from Japanese is `pa teia`, and hashes of the sentences used for tuning are published so reviewers can leave them out |
+| v0.67 | What *de* means — decided in `docs/proposals/062` (M1ko delegated the choice), 50 new content words: tools take `witute` (*cut with a knife*), causes take `pikosu` (*died of cancer*), prices take `pote`, and places keep `atute`; *Seeing me, he ran away* is no longer a command, *how many people came* no longer reads as *how did many people come*, and *works even on Sunday* no longer says *it is Sunday, but* |
 
 ---
 
