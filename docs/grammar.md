@@ -527,6 +527,8 @@ SVO + 前置詞句で代替。
   持ち主の受け身は、持ち主を目的語の前に置く: `somena pasu satilo mi waleka.`（私は財布を盗まれた）。「に」が物や事なら `atute`: `somena tilo li atute pulomisa.`（彼は約束に縛られている）。〜てある は `somena pinu apelo tola.`（ドアが開けてある）。
 - **義務・助言・推量**: 〜なければならない・〜必要がある・〜に違いない = `masi`、〜べきだ・〜方がいい・〜はずだ = `sati`、〜かもしれない = `mei`、〜はずがない = `kani no`（〜する必要はない は、v0.54 で `no nijo` に変えた）。どれも副詞の位置（法の副詞）。
 - **人に〜してほしい**: `wonuto` + 人 + `tote` + 動名詞（使役と同じ並び）。`mi wonuto tu tote komona.`（君に来てほしい。I want you to come）。let は `koso`、allow・help・force も同じ並び。
+- **相手のない 〜てほしい・〜てもらいたい** = `tu` を補う: `wonuto tu tote komona.`（来てほしい）。疑問は `mi`: `wonuto mi tote komona ka?`（来てほしいですか）。補わないと「〜したい」（`wonuto komona`）と同じ形になるため（提案060）。
+- **〜が得意・苦手** = `pio sukile atute`・`pio unise atute` + 名詞（good at・bad at と同じ）。**〜せずにはいられない・can't help 〜ing** = `kani no` + やめる + 動名詞: `mi kani pasu no alujo lapona.`（笑わずにはいられなかった）（提案060）。
 - **〜ても・even if**: `oluto`（〜のに と同じ）。`oluto lena pao, mi iko.`（雨が降っても行く）。
 - **〜ないで・〜ずに・without ~ing**: `wipate` + 動名詞。`mi pasu iko wipate itona putika.`（朝食を食べないで行った）。
 - **雨が降る・It rains**: `lena pao.`、雪が降る = `sunoa pao.`。英語の it は訳さない。
@@ -996,6 +998,7 @@ v0.5 で po を **tulimo**（英 dream の音訳: d→t, r→l, 子音連続を 
 | v0.62 | 数の付いた名詞の並び（車2台とバイク1台）と「2本のペン」を決めた（提案057、§7）。語は増やしていない |
 | v0.63 | 〜したいこと（`sina ta wonuto V-na ta`）、好きと嫌いの対比、期限の「で」（`inute`）、whether の節の主語、the matter・order・find O ADJ を決め、点検 第2回の誤りを直した（提案058、§7）。語は増やしていない |
 | v0.64 | 〜なくてもいい・do not have to・need not を、`kani no` から `no nijo` + 動名詞に変えた（提案059、§4）。`kani no` は「できない」だけに使う。語は増やしていない |
+| v0.65 | 注意の出ない誤りを直した（提案060、§7）。相手のない 〜てほしい は `tu`（疑問は `mi`）を補う。文法の語も見出し語も増やしていない |
 | v0.50 | It is ADJ that S・〜のは本当だ、being kind・正直であること、あの家より大きい家、would rather A than B、受け身や使役のあとに並ぶ動詞の主語 を決めた（提案045、§7）。文法の語も見出し語も増やしていない |
 | v0.49 | 裸の目的語の命令（Drink water.）、番号と順番（page 20・三番のバス）、next week が述語の文、誘いの 〜ない？、〜ないと、too many、いりません などを決めた（提案044、§7）。文法の語も見出し語も増やしていない |
 | v0.48 | 短い返事（In the kitchen. / 台所で。）、時の語の まで・から・ごろ、前に・あとで、高くない店、どのくらい + 形容詞、whether to を決めた（提案043、§7）。文法の語も見出し語も増やしていない |
