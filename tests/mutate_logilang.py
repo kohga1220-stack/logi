@@ -95,9 +95,9 @@ MUTANTS = [
     ("文章: 検証しないで行をすすめる", T, "        elif place:", "        elif True:\n            place = place or 'last'"),
     ("文章: 最初に置く形を試さない", T, 'for place, clauses in [("last", longer.clauses), ("first", first)]', 'for place, clauses in [("last", longer.clauses), ("first", longer.clauses)]'),
     ("文章: まとめて足すとき、書いた順のまま", T, "sorted(mine, key=lambda g: not place_of(g[0]))", "mine"),
-    ("文章: まとめて足す形を試さない", T, "        elif x.method in fine:", "        elif False:"),
+    ("文章: まとめて足す形を試さない", T, "            if together.proved(q.name):", "            if False:"),
     ("不変条件: 使った関数の誤りを見ない", I, "if confirmed(program, method, ideas, table) else None", ""),
-    ("不変条件: 動かして破れる候補を残す", I, "if not always(program, e, states):", "if False:"),
+    ("不変条件: 動かして破れる候補を残す", I, "            if Evaluator(program, 3_000).value(e, env) is not True:", "            if False:"),
     ("不変条件: 切り出しの手がかりを出さない", I, "in hints(program, method, st, scope, types):", "in []:"),
     ("不変条件: 減る値を足さない", I, "some = shrinking(program, method, some, loops, states, table)", "some = None"),
     ("不変条件: あとの代入をたどらない", I, "for e in before_tail(program, method, loop, c.expr) for p", "for e in [c.expr] for p"),
@@ -116,6 +116,10 @@ MUTANTS = [
     ("理由: プログラムに書かれた数を試さない", G, "sorted(constants(program.items))[:40]", "[]"),
     ("理由: mowo の中を見ない", E, "self.output.append([self.value(v, env) for v in st.values])", "pass"),
     ("点検: 空の配列しか試さない", K, "range(length + 1)", "range(1)"),
+    ("印: 来ない場所を、いつも来ると言う", C, "return found | visited(probed, missing) if missing else found", "return {pos for _, targets in result.probes for pos in targets}"),
+    ("理由: 決まっている引数を計算しない", G, "                if isinstance(x, s.Name) and x.name in env", "                if False and isinstance(x, s.Name) and x.name in env"),
+    ("統計: 前提条件に合わないデータでも動かす", "logilang/stats/call.py", "if fine is not True:", "if False:"),
+    ("問い: 証明できなくても「はい」と答える", "logilang/trial/dialogue.py", 'return x.status in ("proven", "assumed") or bool(x.line)', "return True"),
 ]
 
 
@@ -137,7 +141,7 @@ def run(mutant):
         target.write_text(text.replace(old, new), encoding="utf-8")
         without = {**os.environ, "PATH": os.pathsep.join(p for p in os.environ["PATH"].split(os.pathsep)
                                                        if not (Path(p) / "dafny").exists())}
-        test = {S: "test_logilang_trial", C: "test_logilang_marks", K: "test_logilang_marks test_logilang_missing", "logilang/missing.py": "test_logilang_missing", E: "test_logilang_marks test_logilang_diagnose", T: "test_logilang_speech", G: "test_logilang_diagnose", I: "test_logilang_invariants", N: "test_logilang_preconditions", F: "test_logilang test_logilang_marks"}.get(path, "test_logilang")
+        test = {S: "test_logilang_trial", C: "test_logilang_marks", K: "test_logilang_marks test_logilang_missing", "logilang/missing.py": "test_logilang_missing", E: "test_logilang_marks test_logilang_diagnose", T: "test_logilang_speech", G: "test_logilang_diagnose", I: "test_logilang_invariants", N: "test_logilang_preconditions", F: "test_logilang test_logilang_marks", "logilang/stats/call.py": "test_logilang_stats", "logilang/trial/dialogue.py": "test_logilang_dialogue"}.get(path, "test_logilang")
         if not survives(folder, without, test):
             return label, "Dafny なしで気づく"
         return label, "見逃す" if survives(folder, dict(os.environ), test) else "Dafny ありで気づく"
