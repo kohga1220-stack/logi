@@ -589,6 +589,14 @@ SVO + 前置詞句で代替。
 - **引用の中の理由・条件**: 中身の主節を先に、理由・条件をあとに置く。`omo li no komo, pikosu li pio wuje.`（彼は忙しいから来ないと思う）、`omo mana taso, wenute li pekomo lise.`（金持ちになると人は変わると思う）。
 - **〜のに驚く・怒る・感心する** = `pikosu`: `pikosu pasu paso, pio sulupe.`（合格したのに驚いた）。逆接の「のに」は `oluto` のまま。
 
+### 〜したいこと・好きと嫌い・期限の「で」（v0.63 確定、提案058）
+- **見たい映画・話したいこと** = したいことの相手: `mupa ta wonuto siona ta`、`sina ta wonuto tokona ta`。主語があれば `ta` のあとに置く（`mupa ta mi wonuto siona ta` = 私が見たい映画）。**会いたい人** = `mana ta wonuto mitona tote ta`。「行きたい人」は、したがる本人なので `mana ta li wonuto ikona`。
+- **彼は犬が好きだが、私は嫌いだ** = `li laiko tuka, patu mi amo tuka.`。「は」が人なら主語で、相手は前の文と同じ。**犬は好きだが、猫は嫌いだ** = `laiko tuka, patu amo kata.`。
+- **2週間でやる・三日で終わる** = `inute`: `topo inute to wika`。終わるまでの長さは、いつも `inute`。
+- **A は〜と思っている** = 「は」の人が思う: `pama konu omo tui pio supe.`（父は、遅すぎると思っている）。
+- **whether S が主語** = 節 + `ka`: `li komo ka no pio ime.`（It doesn't matter whether he comes.）。
+- **the matter** = 何かが起きた（`Something is the matter with him.` = `sema pasu apo tote li.`）。事柄の matter は `pulopa`。**order soup** = `meko oleja pote suma`、人に命じる order は `olo`。**find O ADJ** = O が〜だと分かる: `mi pasu paino pupa pasu pio tipike.`。
+
 ### 数の付いた名詞の並び（v0.62 確定、提案057）
 - **車2台とバイク1台** = 2台の車と1台のバイク: `to kala e pa jotola`。**コーヒー2つと紅茶1つください** = `pilisu, eno to kupa e pa tia tote mi!`。
 - **2本のペン** = `to pena`。数え方の語（本・台・匹…）は訳さない。
@@ -985,6 +993,7 @@ v0.5 で po を **tulimo**（英 dream の音訳: d→t, r→l, 子音連続を 
 | v0.60 | N をありがとう・N おめでとう（`pote N`）、よく＝しばしば（`opi`）と上手に（`poni`）の言い分け、〜しがち、以前ほど A でない を決めた（提案055、§7）。語は増やしていない |
 | v0.61 | 品物の「高い」（`ekepe`）、比べる両方が関係節の文、〜ながら〜するのを見た、〜して〜するのを手伝った を決めた（提案056、§7）。語は増やしていない |
 | v0.62 | 数の付いた名詞の並び（車2台とバイク1台）と「2本のペン」を決めた（提案057、§7）。語は増やしていない |
+| v0.63 | 〜したいこと（`sina ta wonuto V-na ta`）、好きと嫌いの対比、期限の「で」（`inute`）、whether の節の主語、the matter・order・find O ADJ を決め、点検 第2回の誤りを直した（提案058、§7）。語は増やしていない |
 | v0.50 | It is ADJ that S・〜のは本当だ、being kind・正直であること、あの家より大きい家、would rather A than B、受け身や使役のあとに並ぶ動詞の主語 を決めた（提案045、§7）。文法の語も見出し語も増やしていない |
 | v0.49 | 裸の目的語の命令（Drink water.）、番号と順番（page 20・三番のバス）、next week が述語の文、誘いの 〜ない？、〜ないと、too many、いりません などを決めた（提案044、§7）。文法の語も見出し語も増やしていない |
 | v0.48 | 短い返事（In the kitchen. / 台所で。）、時の語の まで・から・ごろ、前に・あとで、高くない店、どのくらい + 形容詞、whether to を決めた（提案043、§7）。文法の語も見出し語も増やしていない |
