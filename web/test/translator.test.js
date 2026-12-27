@@ -4519,3 +4519,163 @@ test('提案065c: 英語の熟語', () => {
     assert.deepEqual(r.unknown, [], text);
   }
 });
+
+test('第42弾の語（v0.71）', () => {
+  const rows = [
+    ["私は海産物を食べるのが大好きだ。", "mi peli laiko itona jipota.", 'ja'],
+    ["I really like eating seafood.", "mi leai laiko itona jipota.", 'en'],
+    ["決してうそをつかないことは美徳である。", "no juona lija pio liloja.", 'ja'],
+    ["It is a virtue never to tell a lie.", "li nepi pio liloja pote juona lija.", 'en'],
+    ["Let's put this in the safe.", "misu puto iliu inute sutula!", 'en'],
+    ["日本の漫画やアニメは世界中で人気がある。", "Sapanu komika e anima oto popala atute totale kanuta.", 'ja'],
+    ["Japanese manga and anime are popular around the world.", "mene Sapanu komika e anima pio popule ilate wola.", 'en'],
+    ["この段落はどういう意味なんですか？", "iliu jawata mino wata ka?", 'ja'],
+    ["What does this paragraph mean?", "iliu jawata mino wata ka?", 'en'],
+    ["ウサギが茂みから飛び出してきた。", "lapata pasu lepo pulomute muwa.", 'ja'],
+    ["Tom is applying for a visa.", "Tomu konu awalo pote jasa.", 'en'],
+    ["He gave away all his money to charity.", "li pasu kipo epule li mopa tote mawika.", 'en'],
+    ["クラシックはありません。", "kolase musa no alo.", 'ja'],
+    ["I don't have any classical music.", "mi no oto kolase musa.", 'en'],
+    ["財政的援助が彼らに与えられている。", "lisu kunano pinane supona.", 'ja'],
+    ["Financial support is given to them.", "somena kipo pinane supona tote lisu.", 'en'],
+    ["トムは口笛を吹き続けた。", "Tomu pasu konupo wisetona.", 'ja'],
+    ["Tom kept whistling.", "Tomu pasu konupo wisetona.", 'en'],
+    ["このアスピリンを飲みなさい。", "liko iliu asuna!", 'ja'],
+    ["Take this aspirin.", "teko iliu asuna!", 'en'],
+    ["私は魔女ではありません。", "mi no pio wema.", 'ja'],
+    ["I am not a witch.", "mi no pio wema.", 'en'],
+    ["Koalas are more popular than kangaroos.", "mene josa moli pio popule tanute mene kasala.", 'en'],
+    ["パンダは中国にしかいません。", "wanopa onuli oto Saina.", 'ja'],
+    ["Giant pandas live only in China.", "mene jaona wanopa onuli lipo atute Saina.", 'en'],
+    ["ピーターはそのプリンが甘すぎるといった。", "Pita pasu juo teliu netina tui pio suwike.", 'ja'],
+    ["トムには完璧なアリバイがある。", "peline alipa alo atute Tomu.", 'ja'],
+    ["彼はオペラを書いた。", "li pasu kako opepa.", 'ja'],
+    ["He wrote the score of the opera.", "li pasu kako opepa pona.", 'en'],
+    ["海賊は降伏するしかなかった。", "jimata masi pasu saleko.", 'ja'],
+    ["The pirates had no choice but to surrender.", "jimata masi pasu saleko.", 'en'],
+    ["今日は、二日酔いだよ。", "tuteia pio anopa.", 'ja'],
+    ["I have a hangover today.", "mi oto anopa tuteia.", 'en'],
+    ["彼女は庭の雑草を抜いた。", "li pasu ekino kaloma wawa.", 'ja'],
+    ["アルファベットを後ろから言ってください。", "pilisu, juo alapa pulomute lila!", 'ja'],
+    ["Please say the alphabet in reverse.", "pilisu, juo alapa inute lepepa!", 'en'],
+    ["七面鳥の日おめでとう。", "mi selepo tu pote tuluka teia.", 'ja'],
+    ["彼らは復讐として隣人の家に火をつけた。", "lisu pasu ikajo paila kasolu mepesa tote nepa usa.", 'ja'],
+    ["The plane flew at an altitude of 3,000 meters.", "palana pasu pulaio atute te mipulu metela alata.", 'en'],
+    ["君は大麦と小麦の区別ができますか。", "tu kani tosuno jama e wima ka?", 'ja'],
+    ["Can you tell wheat from barley?", "tu kani tosuno wima pulomute jama ka?", 'en'],
+    ["ボウリングは得意？", "nomina pio sukile ka?", 'ja'],
+    ["Are you good at bowling?", "tu pio kute atute nomina ka?", 'en'],
+    ["７時までにロビーに来てください。", "pilisu, komo pipolu ula se tote lewa!", 'ja'],
+    ["Please come to the lobby by 7 o'clock.", "pilisu, komo tote lewa pipolu ula se!", 'en'],
+    ["The riot was suppressed without difficulty.", "somena pasu saputo liota wipate mipika.", 'en'],
+    ["我々の中に裏切り者がいる。", "takeja alo inute misu.", 'ja'],
+    ["We have a traitor among us.", "misu oto takeja emote misu.", 'en'],
+    ["英国人は概して保守的である。", "Pulitenu mana komi pio konese.", 'ja'],
+    ["私の父は道徳的な生活をした。", "mi pama pasu topo molale lipasa.", 'ja'],
+    ["My father led a moral life.", "mi pama pasu lito molale liwa.", 'en'],
+    ["The Japanese yen is a stable currency.", "Sapanu jena pio sujawe mumena.", 'en'],
+    ["トムってロマンチックだよね？", "Tomu pio lomape ka?", 'ja'],
+    ["Tom is romantic, isn't he?", "Tomu pio lomape ka?", 'en'],
+    ["Scientific knowledge has greatly advanced since the 16th century.", "sinate nolesa lasi pinu atapo pulomute senuka pa pulu so.", 'en'],
+    ["核兵器は全人類への脅威である。", "nokila pio taweta tote epule mamuma.", 'ja'],
+    ["Nuclear weapons are a threat to all humanity.", "mene nokila pio taweta tote epule mamuma.", 'en'],
+    ["嵐で彼らは家の中に閉じ込められた。", "somena pasu sonujo lisu atute lata inute usa.", 'ja'],
+    ["A storm confined them to the house.", "lata pasu sonujo lisu tote usa.", 'en'],
+    ["Rugs absorb sound.", "mene kakopa apuso souna.", 'en'],
+    ["この単語はラテン語に由来している。", "iliu wota konu telawo pulomute Latenu lanua.", 'ja'],
+    ["This word is derived from Latin.", "iliu wota telawo pulomute Latenu.", 'en'],
+    ["私はハンカチにアイロンをかけた。", "mi pasu ujoto anewa.", 'ja'],
+    ["I ironed the handkerchief.", "mi pasu ujoto anewa.", 'en'],
+  ];
+  for (const [text, want, lang] of rows) {
+    const r = translator.translate(text, lang);
+    assert.equal(r.logi, want, text);
+    assert.deepEqual(r.unknown, [], text);
+  }
+});
+
+test('提案066: 地名・人名と、カタカナの語の言いかえ（v0.71）', () => {
+  const rows = [
+    ["アラビア語は右から左へ書きます。", "kako Alapia lanua pulomute laie sesa tote lope sesa.", 'ja'],
+    ["I speak Arabic.", "mi toko Alapia lanua.", 'en'],
+    ["マユコは視力が良い。", "Majuko easa pio kute.", 'ja'],
+    ["エスペラントを話せますか。", "kani toko Esupelanuto ka?", 'ja'],
+    ["Do you speak Esperanto?", "tu toko Esupelanuto ka?", 'en'],
+    ["I went to Saudi Arabia.", "mi pasu iko tote Sausialapia.", 'en'],
+    ["彼はハンガリー人だ。", "li pio Anukali mana.", 'ja'],
+    ["ジョーは来た。", "So pasu komo.", 'ja'],
+    ["I like classical music.", "mi laiko kolase musa.", 'en'],
+    ["クラシック音楽が好きだ。", "kolase musa pio suke.", 'ja'],
+    ["昨日怪我した。", "pasu topo inila jesutea.", 'ja'],
+    ["昨日ケガをした。", "pasu leso inila jesutea.", 'ja'],
+    ["フェンスを飛び越えた。", "pasu ewuno peneka.", 'ja'],
+    ["レースに勝った。", "pasu wino momupa.", 'ja'],
+    ["ドライブに行こう。", "misu iko atute kala tote utuwa!", 'ja'],
+    ["小麦と大麦を育てる。", "nuluko wima e jama.", 'ja'],
+    ["彼は無実だ。", "li konu no topo male sina.", 'ja'],
+    ["ボスは怒った。", "pusa pasu pekomo ane.", 'ja'],
+    ["リスクが高い。", "losa pio ile.", 'ja'],
+    ["核兵器は全人類への脅威である。", "nokila pio taweta tote epule mamuma.", 'ja'],
+    ["多くの経済学者はその事実に気づいていない。", "mene kona sotapa konu no noto teliu pakuka.", 'ja'],
+    ["He opened the safe.", "li pasu apelo sutula.", 'en'],
+    ["The safe was empty.", "sutula pasu pio eme.", 'en'],
+    ["It is safe.", "li pio sape.", 'en'],
+    ["We went camping last week.", "misu pasu iko tote kamuka sese wika.", 'en'],
+    ["There is water in the basement.", "jeta alo inute sejaja.", 'en'],
+    ["I have no option.", "mi no oto tusona.", 'en'],
+    ["How do you pronounce this word?", "tu aua juo iliu wota ka?", 'en'],
+    ["This is a wooden box.", "iliu pio wupa peka.", 'en'],
+    ["She is unmarried.", "li no malo.", 'en'],
+    ["This word was derived from Latin.", "iliu wota pasu telawo pulomute Latenu.", 'en'],
+    ["The president launched a new plan.", "putesa pasu sutato nue puloa.", 'en'],
+    ["The rocket was launched yesterday.", "somena pasu lonaso lokaka jesutea.", 'en'],
+  ];
+  for (const [text, want, lang] of rows) {
+    const r = translator.translate(text, lang);
+    assert.equal(r.logi, want, text);
+    assert.deepEqual(r.unknown, [], text);
+  }
+});
+
+test('提案066b: 漢字の語の言いかえ（v0.71）', () => {
+  const rows = [
+    ["彼女は両腕に赤ん坊を抱いていた。", "li pasu konu ako pepa tote alawa.", 'ja'],
+    ["給料日はいつですか。", "solala teia pio wena ka?", 'ja'],
+    ["彼は留学生だ。", "li pio poleke sutua.", 'ja'],
+    ["体温を測った。", "pasu misulo pota temupa.", 'ja'],
+    ["彼の年収は高い。", "li ila inuka pio ile.", 'ja'],
+    ["彼はその犯罪者を見た。", "li pasu sio teliu kumuwa.", 'ja'],
+    ["私は夜空を見た。", "mi pasu sio naita suka.", 'ja'],
+    ["拳銃は危険だ。", "kuja pio tene.", 'ja'],
+    ["彼は歯科医です。", "li pio tenuta.", 'ja'],
+    ["宇宙船が着いた。", "supesa sipa pasu alimo.", 'ja'],
+    ["招待状を受け取った。", "pasu leso inupona sita.", 'ja'],
+    ["卒業式はいつですか。", "kupatona selema pio wena ka?", 'ja'],
+    ["死刑に反対だ。", "leko tote tika wunija.", 'ja'],
+    ["彼は決意した。", "li pasu topo tetepa.", 'ja'],
+    ["彼は切手を収集している。", "li konu kolepo sutima.", 'ja'],
+    ["彼は英語に専念した。", "li pasu ponuso tote emula.", 'ja'],
+    ["彼の計画は延長された。", "somena pasu ekeko li puloa.", 'ja'],
+    ["彼は毎日勤務する。", "li woko epule teia.", 'ja'],
+    ["彼は訪日した。", "li pasu wiso Sapanu.", 'ja'],
+    ["髪をカットした。", "pasu kato upa.", 'ja'],
+    ["彼は判断を放棄した。", "li pasu ajato jutuma.", 'ja'],
+    ["ここに駐車しないでください。", "pilisu, no alujo kala tote ili!", 'ja'],
+    ["事故が発生した。", "akika pasu apo.", 'ja'],
+    ["彼は成果に満足した。", "li pasu pio satase tote leta.", 'ja'],
+    ["彼女は金髪だ。", "li pio kolome upa.", 'ja'],
+    ["一家で出かけた。", "tuki pasu tepato witute pamipa.", 'ja'],
+    ["彼は知人だ。", "li pio okea.", 'ja'],
+    ["雑貨店で果実を買った。", "pasu puo puluta atute sopa.", 'ja'],
+    ["彼は処刑された。", "somena pasu kilo li.", 'ja'],
+    ["店は閉鎖されている。", "somena kuloso sopa.", 'ja'],
+    ["その本は発行されなかった。", "somena pasu no pupalo teliu pupa.", 'ja'],
+    ["全ての人に話す。", "toko tote epule mana.", 'ja'],
+    ["核兵器は全人類への脅威である。", "nokila pio taweta tote epule mamuma.", 'ja'],
+  ];
+  for (const [text, want, lang] of rows) {
+    const r = translator.translate(text, lang);
+    assert.equal(r.logi, want, text);
+    assert.deepEqual(r.unknown, [], text);
+  }
+});
