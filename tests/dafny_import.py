@@ -1760,7 +1760,7 @@ def method_with_goal(source, wanted):
 
 def convert(source, hints=False, lengths=False):
     """(logilang のソース, 直せなかった手がかりの数)。"""
-    f = File(source, hints, lengths)
+    f = File(source.removeprefix("\ufeff"), hints, lengths)
     return f.convert(), f.lost
 
 
