@@ -16,7 +16,7 @@
 - **Suffix-based part-of-speech** — noun `-a`, verb `-o`, adjective `-e`, adverb `-i`, preposition `-te`
 - **No passive voice** — always active SVO
 - **No plural suffix** — plurality expressed via `mene` (many)
-- **3,754-word core dictionary** — machine-validated; zero homophones
+- **3,804-word core dictionary** — machine-validated; zero homophones
 - **Function words take `-u`**: a final consonant gets `-u` (`pas`→`pasu`), a consonant cluster is split by `u` (`tante`→`tanute`)
 
 ---
@@ -111,7 +111,7 @@ logi/
 ├── corpus/
 │   └── examples.csv        198 example sentences by grammar feature / 機能別例文198文
 ├── dictionary/
-│   ├── final.csv           3,754-word validated dictionary / 検証済み辞書3,754語
+│   ├── final.csv           3,804-word validated dictionary / 検証済み辞書3,804語
 │   ├── eiken3_additions.csv  Eiken grade-3 level word list added in v0.7 / 英検3級レベルの追加語リスト
 │   ├── word_review.csv     Review status of the added words (draft / ok / fix) / 追加語の確認状況
 │   ├── core_additions.csv  Everyday Japanese word list added in v0.8 / 日本語の基本語彙の追加語リスト
@@ -210,6 +210,7 @@ logi/
 | v0.66 | How sentences open — decided in `docs/proposals/061` (M1ko delegated the choice), no new headwords: *there must be a mistake* is `misupa masi alo`, *this book is mine* is `iliu pupa pio mi sina` (my thing) instead of *this book is me*, *a few* (`sepele`) and *few* (`piue`) are kept apart, *one day* from Japanese is `pa teia`, and hashes of the sentences used for tuning are published so reviewers can leave them out |
 | v0.67 | What *de* means — decided in `docs/proposals/062` (M1ko delegated the choice), 50 new content words: tools take `witute` (*cut with a knife*), causes take `pikosu` (*died of cancer*), prices take `pote`, and places keep `atute`; *Seeing me, he ran away* is no longer a command, *how many people came* no longer reads as *how did many people come*, and *works even on Sunday* no longer says *it is Sunday, but* |
 | v0.68 | Rewording unknown words — decided in `docs/proposals/063` (M1ko delegated the choice), 50 new content words: about 550 Japanese and English expressions missing from the dictionary are read as ones it has (*restroom* as *toilet*, 帰国する as *return to one's country*), *this is good news* no longer drops its noun, *one after another* is `inute jewuna` (in turn), and *asked when she would come* uses `putu` instead of the hypothetical `wutu` |
+| v0.69 | Every inflection — decided in `docs/proposals/064` (M1ko delegated the choice), 50 new content words: `tools/forms_grid.js` tries 208 Japanese verb endings, 883 adjective and noun sentences, and 247 English verb forms, and the test suite fails if more of them stop translating; bare imperatives (食べろ), *-sō*, *must be … I think*, and *and he often fell* now translate, and *two apples are left* no longer means the left-hand side |
 
 ---
 

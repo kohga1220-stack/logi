@@ -698,6 +698,16 @@ SVO + 前置詞句で代替。
 - **asked when she would come**（時制を合わせた would）= `putu`: `li pasu asuko li putu komo atute wena ka.` 仮定の would は `wutu` のまま。
 - **Why he left is a mystery.** = `awa no mo … ka`、**No other N is as A as X.** = `X pio mosi A N`。
 
+### 活用と文末の形（v0.69 確定、提案064）
+- **〜そう**（元気そう・雨が降りそう）= `simo` + 形容詞・動名詞: `lena simo paona.`
+- **〜た方がよかった / 〜なければよかった** = `sati pasu V` / `sati pasu no V`。
+- **確かさの語は引用の中にも置く**: `omo li masi pio wuje.`（忙しいに違いないと思う）、`li pasu juo selu mei pio miwe.`（元気かもしれないと言った）。〜だろうと思う には `putu` を付けない（前からの決まり）。
+- **〜ことになっている・be supposed to・was going to** = `pulao V-na`、**〜ふりをする** = `puweto selu …`、**〜かどうか疑う** = `teto … ka`。
+- **さもないと** = 命令のあとで文を切る: `ulo! ipu no topo li, telo.` **X なくして Y はない** = `ipu X no alo, Y no alo.`
+- **困ったことは〜だ・The trouble is that** = `pulopa alo.` + 次の文。
+- **残っている・be left** = `lemeno`（左の `lope` ではない）。**よく売れる** = `somena poni selo N`。
+- **彼女は歌が上手だと思う** の「思う」は話し手: `mi omo li pio sukile atute soma.`
+
 ### 短い返事（v0.48 確定、提案043）
 - **名詞・時の語**だけの返事は、その語だけを置く: `mi pulata.`（兄です）、`moloa.`（明日）。
 - **場所・相手・手段**は前置詞から始める: `atute kisena.`（台所で）、`witute pulena.`（友達と）。
@@ -1024,6 +1034,7 @@ v0.5 で po を **tulimo**（英 dream の音訳: d→t, r→l, 子音連続を 
 | v0.66 | 私のもの = 持ち主 + `sina`、a few = `sepele` と few = `piue`、ある日 = `pa teia`、There must be N、濡れた・興奮した の過去を決め、注意の出ない誤りを直した（提案061、§7）。文法の語も見出し語も増やしていない |
 | v0.67 | 「で」を分けた（道具・材料 = `witute`、わけ = `pikosu`、値段 = `pote`、場所・乗り物 = `atute`）。How many が主語の文、分詞で始まる文、日曜日でも = `olusi`、私は行こう = `mi putu iko` を決めた（提案062、§7）。内容語を50語追加（第39弾）。文法の語は増やしていない |
 | v0.68 | 辞書にない言い方を、辞書にある言い方に読みかえる表を入れた。強調の文、〜する時間だ、N歳で、順番に、〜に逆らって、時制を合わせた would を決めた（提案063、§7）。内容語を50語追加（第40弾）。文法の語は増やしていない |
+| v0.69 | 日本語と英語の活用・文末の形を総当たりで調べ、訳せない形を直した。〜そう = `simo`、〜た方がよかった = `sati pasu`、確かさの語を引用の中に置く形、さもないと、残っている = `lemeno` を決めた（提案064、§7）。内容語を50語追加（第41弾）。文法の語は増やしていない |
 | v0.50 | It is ADJ that S・〜のは本当だ、being kind・正直であること、あの家より大きい家、would rather A than B、受け身や使役のあとに並ぶ動詞の主語 を決めた（提案045、§7）。文法の語も見出し語も増やしていない |
 | v0.49 | 裸の目的語の命令（Drink water.）、番号と順番（page 20・三番のバス）、next week が述語の文、誘いの 〜ない？、〜ないと、too many、いりません などを決めた（提案044、§7）。文法の語も見出し語も増やしていない |
 | v0.48 | 短い返事（In the kitchen. / 台所で。）、時の語の まで・から・ごろ、前に・あとで、高くない店、どのくらい + 形容詞、whether to を決めた（提案043、§7）。文法の語も見出し語も増やしていない |

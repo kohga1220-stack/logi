@@ -7,7 +7,7 @@
 - 語幹が同じ: 語尾の1文字だけが違う、別の品詞の語（例: `kuka` 名詞と `kuko` 動詞）。同じ英語の別品詞なら意図した組です。そうでなければ偶然の一致なので、見分けにくくないか見てください
 - 同じ英語の語: 同じ英語の訳を持つ、別の語（同義語の候補）
 
-確認済み(ok): 3128 / 要修正(fix): 0 / 未確認(draft): 1
+確認済み(ok): 3178 / 要修正(fix): 0 / 未確認(draft): 1
 
 ## v0.7 英検3級レベルの語（487語）
 
@@ -320,7 +320,7 @@
 | konupo | 続ける/続く | continue |  | ok |
 | esako | 逃げる/抜け出す/抜け出る | escape |  | ok |
 | masuto | 習得する | master | 語幹が同じ: masuta | ok |
-| unuto | 狩る | hunt |  | ok |
+| unuto | 狩る | hunt | 語幹が同じ: unuta | ok |
 | pupeso | 押しつける | press |  | ok |
 | tamapo | 損なう | damage |  | ok |
 | kanuko | 取り消す/中止する | cancel |  | ok |
@@ -388,7 +388,7 @@
 | kalepe | 注意深い | careful / cautious / wary | 語幹が同じ: kalepi | ok |
 | ekuse | 興奮した | excited | 語幹が同じ: ekusa, ekuso | ok |
 | pulime | 親しみやすい/友好的な | friendly |  | ok |
-| miwe | 元気な | fine | 語幹が同じ: miwa | ok |
+| miwe | 元気な | fine | 語幹が同じ: miwa; 同じ英語の語: jona | ok |
 | june | おかしい | funny | 語幹が同じ: juna; 同じ英語の語: inime | ok |
 | kulate | 嬉しい/うれしい | glad / pleased |  | ok |
 | ape | 幸せな | happy | 語幹が同じ: apa, apo | ok |
@@ -451,7 +451,7 @@
 | ekate | 余分な | extra |  | ok |
 | kolete | 正しい | correct |  | ok |
 | apise | 欠席した/留守の | absent |  | ok |
-| masole | 主要な | major |  | ok |
+| masole | 主要な | major | 同じ英語の語: masopo | ok |
 | ekike | 優れた | excellent |  | ok |
 | lape | 怠惰な/怠け者の | lazy / idle | 語幹が同じ: lapa, lapo | ok |
 | pepe | 公平な | fair | 語幹が同じ: pepa | ok |
@@ -706,7 +706,7 @@
 | temeta | 寺 | temple |  | ok |
 | eluna | 年寄り | elderly | 語幹が同じ: elune | ok |
 | kukola | 戸棚 | cupboard |  | ok |
-| laneta | 土地/陸 | land |  | ok |
+| laneta | 土地/陸 | land | 語幹が同じ: laneto | ok |
 | tima | 泥棒/盗人 | thief / burglar | 語幹が同じ: time | ok |
 | komema | 仲間 | companion |  | ok |
 | lenuma | 長さ/丈 | length |  | ok |
@@ -1019,7 +1019,7 @@
 | kupe | かわいい/可愛い | cute / pretty | 語幹が同じ: kupa; 同じ英語の語: lateli | ok |
 | sukile | 上手な/上手い/うまい | skilled / good at |  | ok |
 | unise | 下手な | unskilled / poor at |  | ok |
-| enuke | 楽しい | enjoyable / fun |  | ok |
+| enuke | 楽しい | enjoyable / fun | 語幹が同じ: enuka | ok |
 | kulose | 近い | close | 語幹が同じ: kulosa, kuloso | ok |
 | jale | 遠い | far / remote / distant | 語幹が同じ: jala, jali | ok |
 | kupape | ありがたい | grateful / thankful |  | ok |
@@ -1134,9 +1134,9 @@
 |---|---|---|---|---|
 | onapi | オンラインで | online |  | ok |
 
-## Antigravity の追加語（dictionary/anti_additions.csv）（2073語）
+## Antigravity の追加語（dictionary/anti_additions.csv）（2123語）
 
-### noun（1313語）
+### noun（1350語）
 
 | Logi | 日本語 | 英語 | 手がかり | 状況 |
 |---|---|---|---|---|
@@ -2264,7 +2264,7 @@
 | emuta | 天皇/皇帝 | emperor |  | ok 第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | kiwa | 凧 | kite |  | ok 第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | jola | 鋸/のこぎり | saw |  | ok 第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
-| akusa | 斧 | axe |  | ok 第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| akusa | 斧 | axe | 語幹が同じ: akuso | ok 第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | oja | 梟/フクロウ | owl |  | ok 第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | siwawa | 燕/ツバメ | swallow | 同じ英語の語: suwawo | ok 第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | jina | 蔓 | vine |  | ok 第35弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
@@ -2453,8 +2453,45 @@
 | witata | 声明/発言 | statement / statements |  | ok 第40弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | eluta | 散髪 | haircut |  | ok 第40弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | mesa | 散らかり | mess |  | ok 第40弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| notosa | 写真家/カメラマン | photographer / photographers |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| newopa | 船員/水夫 | sailor / sailors |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| mosiwa | モスク | mosque / mosques |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| jaka | 入れ墨/刺青/タトゥー | tattoo / tattoos |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| weka | 未亡人 | widow / widows | 語幹が同じ: weko | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| unuta | 猟師/狩人/ハンター | hunter / hunters | 語幹が同じ: unuto | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| onela | 持ち主/所有者 | owner / owners | 語幹が同じ: onelo | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| miwiwa | 最小限 | minimum |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| nona | ソース | sauce / sauces |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| oluta | 軌道 | orbit / orbits |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| nusa | 木の実/ナッツ | nut / nuts |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| wusa | 手がかり | clue / clues |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| olipa | 起源 | origin / origins |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| nikaka | 被害者/犠牲者 | victim / victims |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| inota | 個人 | individual / individuals |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| ekula | 例外 | exception / exceptions |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| wonila | 意識 | consciousness |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| jileja | 偏見 | prejudice / prejudices |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| mowapa | 奴隷 | slave / slaves |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| nepeta | 弾丸 | bullet / bullets |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| nawaka | 銀河 | galaxy / galaxies |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| wopuwa | 音量 | volume |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| menika | 年金 | pension / pensions |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| asuka | アスパラガス | asparagus | 語幹が同じ: asuko | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| piola | 生物学 | biology |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| olita | オリーブ | olive / olives |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| jusa | スパイ | spy / spies | 語幹が同じ: juso | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| alina | 宇宙人 | alien / aliens |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| nowipa | 特権 | privilege / privileges |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| tojeta | 干ばつ | drought / droughts |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| ekuwa | 日食 | eclipse / eclipses |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| asuma | 喘息 | asthma |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| wipala | 外交官 | diplomat / diplomats |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| amuma | 大使 | ambassador / ambassadors |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| jona | 罰金 | fine / fines | 語幹が同じ: jono; 同じ英語の語: miwe | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| enuka | 熱意 | enthusiasm | 語幹が同じ: enuke | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| japawa | 容量 | capacity / capacities |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 
-### verb（460語）
+### verb（464語）
 
 | Logi | 日本語 | 英語 | 手がかり | 状況 |
 |---|---|---|---|---|
@@ -2488,7 +2525,7 @@
 | kunano | 与える | grant / bestow / provide |  | ok Claude【任意】既存の kipo（give/keep。保つ与える）と近い。与える = give/grant の整理は M1ko の判断 |
 | tukano | 移す/乗り換える | transfer / shift |  | ok |
 | pupito | 飼う | rear | 同じ英語の語: lila | ok |
-| onelo | 重なる | overlap |  | ok |
+| onelo | 重なる | overlap | 語幹が同じ: onela | ok |
 | satako | 重ねる | stack / layer |  | ok |
 | ejumo | 切れる | expire / snap |  | ok |
 | talupo | 暮れる | darken |  | ok |
@@ -2807,7 +2844,7 @@
 | peko | 覗く | peek | 語幹が同じ: peka | ok |
 | julujo | 肩をすくめる/竦める | shrug |  | ok |
 | nipo | 跪く | kneel | 語幹が同じ: nipa, nipe, nipi | ok |
-| jono | 欠伸する/あくびする/あくびをする | yawn |  | ok |
+| jono | 欠伸する/あくびする/あくびをする | yawn | 語幹が同じ: jona | ok |
 | salo | 溜息をつく | sigh | 語幹が同じ: sala, sale | ok |
 | tupo | 染める/染まる | dye | 語幹が同じ: tupa | ok |
 | sopo | 浸す/浸かる/濡らす/浸る | soak | 語幹が同じ: sopa, sope | ok |
@@ -2918,8 +2955,12 @@
 | lonuwo | 混乱させる | confuse |  | ok 第40弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | utomo | 引き付ける/引きつける | attract |  | ok 第40弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | nekepo | 怠る | neglect |  | ok 第40弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| akuso | 加速する | accelerate | 語幹が同じ: akusa | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| laneto | 着陸する | land | 語幹が同じ: laneta | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| winuno | ウインクする | wink |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| masopo | 専攻する | major | 同じ英語の語: masole | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 
-### adj（251語）
+### adj（260語）
 
 | Logi | 日本語 | 英語 | 手がかり | 状況 |
 |---|---|---|---|---|
@@ -3174,6 +3215,15 @@
 | milume | 温暖な | mild |  | ok 第40弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | upime | 動揺した | upset |  | ok 第40弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | umake | 不快な | uncomfortable |  | ok 第40弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| kolome | 金色の | golden |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| wesupe | 西洋の | western |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| lekeke | 規則的な/規則正しい | regular |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| pusame | 実用的な/実際的な/現実的な | practical |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| tipepe | 典型的な | typical |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| pesuse | 個人的な | personal |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| setite | 着実な | steady |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| ulile | 不運な | unlucky |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| punete | 頻繁な | frequent |  | ok 第41弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 
 ### adv（49語）
 
