@@ -73,10 +73,11 @@ $ python -m logilang.trial tell logilang/examples/ok/10_satuso.logi 文章.txt
 | 場所が配列の中なら、その点は目当ての数と同じ | `unusu` | 間違い。プログラムを動かして、同じでない例を具体的な値で示す |
 | このプログラムは速い | `unusu` | プログラムの条件として読めない |
 
-使い方は3つです。
+使い方は4つです。
 
 - `python -m logilang.trial say ファイル.logi`: 契約を文にして読み上げ、証明の結果の印を付ける。書くのは式のままでよい。例題13本の契約の条件37個は、すべて文になる。1個（真偽の値が、比較の結果と同じ、という条件）は、「本当なら〜」「間違いなら〜」の2文に分ける。
 - `python -m logilang.trial complete ファイル.logi 文章.txt`: 契約のないプログラムと文章から、契約と証明の行が入ったプログラムを書き出す（下の「文章から、契約に足りない行を見つける」）。
+- `python -m logilang.trial ask ファイル.logi 問い.txt`: 「〜か？」（`… ka?`）に、証明の結果の印を付けて Logi で答える（下の「『〜か？』と尋ねると」）。
 - `python -m logilang.trial tell ファイル.logi 文章.txt`: 人が書いた文章の印を確かめる。`--write` で、認められる印に直す。
 
 ### 印の決まり
@@ -214,6 +215,36 @@ lunaja totala(i: numa): numa nijo i >= 0
 
 できないこと: 文にしなかったことは、足りないとは言いません。何を保証したいかを決めるのは、人です。
 
+### 「〜か？」と尋ねると、Logi で答える
+
+`ask` は、プログラムについての疑問文（`… ka?`）に、Logi の文で答えます。答えの文にも印が付き、`pulonu`（証明済み）は、答える側の道具が検証器に尋ねて、証明できたときだけ付きます。
+
+```
+$ cat 問い.txt
+satuso:
+apano(pona_semuna) pio tulue asumu.
+|pona_semuna| pio moli lase tanute ni asumu.
+posipa pio moli lase tanute |pona_semuna| ka?
+ipu posipa pio moli lase tanute ni, pona_semuna[0] pio moli sumole tanute talosa_numa ka?
+posipa pio seme tote ni ka?
+iliu puwoja pio pasute ka?
+
+$ python -m logilang.trial ask logilang/examples/ok/10_satuso.logi 問い.txt
+```
+
+| 問い | 答え方 | 答え |
+|---|---|---|
+| 場所は、列の長さより大きいか | いつも成り立たない | `no, posipa no pio moli lase tanute \|pona_semuna\| pulonu.` |
+| 場所が0より後ろなら、最初の点は目当ての数より小さいか | いつも成り立つ | `jesu, ipu posipa … pulonu.` |
+| 場所は0か | 場合による | `ipu 値, posipa pio seme tote ni …` と、反対の例を1つずつ |
+| このプログラムは速いか | 分からない | `mi no mo unusu.` |
+
+- 証明できた答えには、`pikosu`（なぜなら）で、**段落の仮定のうち、その証明に本当に要るものだけ**を付けます。1つずつ外して証明し直し、通らなくなるものだけを残します。上の例では「点が順に並んでいる」だけが残り、「列は空でない」は「この答えに要らない仮定」と出ます。
+- 「場合による」の2つの例は、プログラムを動かして見つけたものです。例の値を入れた文も検証器に尋ね、証明できたものだけが `pulonu` になります。
+- 前提を言っていないとき、プログラムそのものが間違っているときは、「はい」とも「いいえ」とも言わず、足りないものを言います。
+
+決まった英語で書いた文章に、決まった英語の問いで尋ね、証明して答える道具には、先例があります。Attempto Controlled English の証明器 RACE は、答えの理由も同じ英語で示します（Fuchs, 2012）。言語モデルがコードについて出した答えを、形式的な証明で確かめる研究もあります（Sistla et al., 2025）。ここで違うのは、答えの根拠がプログラムの動きの証明であることと、確かさが、答えの文の中の語（`pulonu` など）で言われることです。調べたのは一部で、「初めて」とは言えません。
+
 ### 得るものはあるか
 
 **あります。ただし、広く話すための印にはなりません。**
@@ -271,10 +302,12 @@ Li, Z., & Song, C. (2026). *Natural Language based Specification and Verificatio
 - Corvidae Coding Projects. (n.d.). *Thermite*. GitHub. https://github.com/Corvidae-Coding-Projects/Thermite
 - De Lon, A., Koepke, P., Lorenzen, A., Marti, A., Schütz, M., & Wenzel, M. (2021). The Isabelle/Naproche Natural Language Proof Assistant. *Automated Deduction – CADE 28*, 614–624. https://doi.org/10.1007/978-3-030-79876-5_36
 - Doré, M., & Broda, K. (2018). *The Elfe System: Verifying mathematical proofs of undergraduate students*. arXiv. https://arxiv.org/abs/1801.10513
+- Fuchs, N. E. (2012). First-Order Reasoning for Attempto Controlled English. *Controlled Natural Language (CNL 2010)*, Springer.
 - Gordon, C. S., & Matskevich, S. (2023). *Trustworthy Formal Natural Language Specifications*. arXiv. https://arxiv.org/abs/2310.03885
 - Kuhn, T., & Bergel, A. (2014). *Verifiable Source Code Documentation in Controlled Natural Language*. arXiv. https://arxiv.org/abs/1311.2702
 - Loughridge, C., Sun, Q., Ahrenbach, S., Cassano, F., Sun, C., Sheng, Y., Mudide, A., Misu, M. R. H., Amin, N., & Tegmark, M. (2024). *DafnyBench: A Benchmark for Formal Software Verification*. arXiv. https://arxiv.org/abs/2406.08467
 - Silva, Á., Amaral, I., Martins, R., & Mendes, A. (n.d.). *DafnyCert: Certifying Specification Strength in Dafny*. arXiv. https://arxiv.org/pdf/2611.15548
+- Sistla, M., Balakrishnan, G., Rondon, P., Cambronero, J., Tufano, M., & Chandra, S. (2025). *Towards Verified Code Reasoning by LLMs*. arXiv. https://arxiv.org/abs/2509.26546
 - The Logical Language Group. (n.d.). *The Complete Lojban Language* (v1.1), 13.11 Evidentials. https://lojban.org/publications/cll/cll_v1.1_xhtml-section-chunks/section-evidentials.html
 - Wenzel, M. (2019). *Interaction with Formal Mathematical Documents in Isabelle/PIDE*. arXiv. https://arxiv.org/abs/1905.01735
 - Tomb, A. (2023, October 27). *Identifying specification problems in Dafny programs*. Dafny Blog. https://dafny.org/blog/2023/10/27/proof-dependencies/

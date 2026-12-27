@@ -47,12 +47,12 @@ def expression(text):
 
 
 @real
-def test_dafny_and_the_evaluator_agree(tmp_path, capsys):
+def test_dafny_and_the_evaluator_agree(tmp_path, capfd):
     """証明して動かした結果と、反例探しに使う計算の結果が同じ。"""
     path = tmp_path / "a.logi"
     path.write_text(VALUES, encoding="utf-8")
     assert main(["run", str(path)]) == 0
-    shown = capsys.readouterr().out.splitlines()
+    shown = capfd.readouterr().out.splitlines()
     runner = Runner(parse(VALUES, TABLE))
     runner.call("puwoja", [])
 

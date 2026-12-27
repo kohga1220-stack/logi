@@ -35,7 +35,7 @@ def test_candidates_come_from_the_goal_and_survive_running():
     found = invariants.candidates(program, method, loop, ["sa", "ka", "posipa"], types)
     kept = [e for e, _ in invariants.sift(program, found, states, ["posipa"], types)]
     texts = [unparse(e) for e in kept]
-    assert "posipa <= |sa|" in texts and "epule i: 0..posipa { sa[i] != ka }" in texts
+    assert "posipa <= |sa|" in texts and any(x in texts for x in ("epule i: 0..posipa { sa[i] != ka }", "epule u: 0..posipa { sa[u] != ka }"))
     assert "posipa == 0" in [unparse(e) for e in found] and "posipa == 0" not in texts
     assert all(Evaluator(program).holds([e], env) for e in kept for env in states)
 
@@ -132,7 +132,7 @@ def test_half_written_invariants_are_kept_and_completed():
     assert len(kept) == len(lines) - 1
     program, method, types, _ = pieces("\n".join(kept), "lase_pona")
     assert [invariants.line(i, TABLE) for i in invariants.suggest(program, method, types, TABLE)] == [
-        "aloi epule posipa: 0..koto { pona_semuna[posipa] <= lase_numa }"]
+        "aloi epule u: 0..koto { pona_semuna[u] <= lase_numa }"]
 
 
 @real
