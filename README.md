@@ -200,6 +200,7 @@ logi/
 | v0.56 | Words before a noun and what a quote covers — decided in `docs/proposals/051` (M1ko delegated the choice): *the sleeping baby* is a relative clause (`pepa ta li neo`), *a waiting room* is gerund + noun (`matona luma`), and in *I think he won't come because he is busy* the reason belongs to the thought (`omo li no komo, pikosu li pio wuje`; until now the Japanese sentence came out as *he thinks*) |
 | v0.57 | Silent errors — decided in `docs/proposals/052` (M1ko delegated the choice), no new headwords: found by reading translations that raised no warning. *The path is broken* is `loka sanelo`, *I'll pick you up* is `iko pote welukona`, *used to cut bread* is `juso … pote`, *an accident happened* is `apo` (not *woke up*), and *nearly fell* is `noki pasu pao` |
 | v0.58 | Names and in-laws — decided in `docs/proposals/053` (M1ko delegated the choice), no new headwords: *mother-in-law* is `malona mama` (mother by marriage), the word after *Mr.*/*Ms.* is always a name (*Mr. Hill* is `Ilu`, not a hill), and more silent errors are fixed (*She is already back* is `li oleti pinu letulo`) |
+| v0.59 | Nested quotes and multiples — decided in `docs/proposals/054` (M1ko delegated the choice), no new headwords: *Tom said he thought Mary would come* keeps both verbs from Japanese too (`Tomu pasu juo li pasu omo Meali komo`), *twice the size of* and *10% off* work in Japanese, and *Boiled eggs are good* is no longer read as a command |
 
 ---
 
