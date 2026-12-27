@@ -197,6 +197,7 @@ logi/
 | v0.53 | Meaning errors — decided in `docs/proposals/048` (M1ko delegated the choice), no new headwords: *call me Tom* is `kolo mi kasolu Tomu`, *私たちは離婚しないことにした* is `misu pasu poso no tipokona`, *all of us* is `epule misu`. Fixes the reversed or shifted meanings found in `docs/review/translation_check_v051.md`, and adds notes for idioms and for negations or numbers that may be missing from the output |
 | v0.54 | Reported commands — decided in `docs/proposals/049` (M1ko delegated the choice), no new headwords: *she told me not to go* / *行かないでと言った* is `li pasu juo mi sati no iko`, *〜てはいけないと言った* keeps `masi no`. *Do not need to* / *〜する必要はない* is now `no nijo` + verbal noun instead of `kani no`, which also reads as "cannot" |
 | v0.55 | Large numbers — decided in `docs/proposals/050` (M1ko delegated the choice): one million and above count in `mimia` (*3.5 million* is `te mimia pe kupulu mipulu`, up to 999 trillion), decimals read digit by digit after `pina` (*3.14* is `te pina pa ku`), a number can stand without a noun (*the answer is 5* is `anusa pio pe`), and sums use existing verbs. Adds 50 everyday words (batch 38) |
+| v0.56 | Words before a noun and what a quote covers — decided in `docs/proposals/051` (M1ko delegated the choice): *the sleeping baby* is a relative clause (`pepa ta li neo`), *a waiting room* is gerund + noun (`matona luma`), and in *I think he won't come because he is busy* the reason belongs to the thought (`omo li no komo, pikosu li pio wuje`; until now the Japanese sentence came out as *he thinks*) |
 
 ---
 

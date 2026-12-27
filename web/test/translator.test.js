@@ -2665,3 +2665,53 @@ test('提案050: 大きな数・小数・名詞のない数・計算', () => {
     assert.deepEqual(r.unknown, [], text);
   }
 });
+
+test('提案051: 名詞を前から飾る動詞の形・引用の中の理由と条件', () => {
+  const rows = [
+    ["The sleeping baby is cute.", "pepa ta li neo pio kupe.", 'en'],
+    ["The running man is my father.", "mata ta li lano pio mi pama.", 'en'],
+    ["Look at the sleeping dog.", "sio tuka ta li neo!", 'en'],
+    ["I heard a crying child.", "mi pasu oo silupa ta li kulaio.", 'en'],
+    ["They saved us from the burning house.", "lisu pasu sepo misu pulomute usa ta li pupuno.", 'en'],
+    ["All living things will eventually die.", "epule sina ta li lipo epani putu taio.", 'en'],
+    ["This is a smoking area.", "iliu pio sumokona ala.", 'en'],
+    ["She has a walking stick.", "li oto wakona setika.", 'en'],
+    ["Where is the waiting room?", "matona luma alo atute wela ka?", 'en'],
+    ["I bought a washing machine.", "mi pasu puo lonuna masina.", 'en'],
+    ["He fixed the broken window.", "li pasu pikuso winuta ta somena pasu puleko ta.", 'en'],
+    ["The stolen car was found.", "somena pasu paino kala ta somena pasu satilo ta.", 'en'],
+    ["The broken window of the house is big.", "usa winuta ta somena pasu puleko ta pio lase.", 'en'],
+    ["He repaired the broken window of my house.", "li pasu lepelo mi usa winuta ta somena pasu puleko ta.", 'en'],
+    ["Is the broken clock yours?", "wuta ta somena pasu puleko ta pio tu ka?", 'en'],
+    ["It's a rented car.", "li pio kala ta somena pasu popo ta.", 'en'],
+    ["It's no use crying over spilt milk.", "kulaiona okete miluka ta somena pasu sipilo ta pio usule.", 'en'],
+    ["He is a retired teacher.", "li pio titusa ta li pasu lemilo.", 'en'],
+    ["I walked on the fallen leaves.", "mi pasu wako onute mene lika ta li pasu pao.", 'en'],
+    ["We're a married couple.", "misu pio kupupa ta li pasu malo.", 'en'],
+    ["English is a means of communication.", "emula pio tekeka minoja.", 'en'],
+    ["彼は忙しいから来ないと思う。", "omo li no komo, pikosu li pio wuje.", 'ja'],
+    ["彼は忙しいから行けないと言った。", "li pasu juo selu kani no iko, pikosu li pio wuje.", 'ja'],
+    ["忙しいので行けないと思う。", "omo kani no iko, pikosu pio wuje.", 'ja'],
+    ["金持ちになると人は変わると思う。", "omo mana taso, wenute li pekomo lise.", 'ja'],
+    ["彼は雨が降ると来ないと思う。", "omo li no komo, wenute lena pao.", 'ja'],
+    ["雨が降れば道が濡れると言った。", "pasu juo loka pekomo wete, ipu lena pao.", 'ja'],
+    ["雨が降ったら行かないと彼は言った。", "li pasu juo selu no iko, wenute lena pasu pao.", 'ja'],
+    ["もし雨が降ったら家にいると思う。", "omo alo atute usa, ipu lena pao.", 'ja'],
+    ["バスが遅れたから彼は来ないと思う。", "omo li no komo, pikosu puwa pasu telo.", 'ja'],
+    ["トムは病気だから休むと言っていた。", "Tomu pasu konu juo selu lesuno, pikosu Tomu pio wisisa.", 'ja'],
+    ["彼女は若いから大丈夫だと思っている。", "li konu omo pio oke, pikosu li pio jowe.", 'ja'],
+    ["私は彼が来たら帰ると言った。", "mi pasu juo selu letulo, wenute li pasu komo.", 'ja'],
+    ["合格したのに驚いた。", "pikosu pasu paso, pio sulupe.", 'ja'],
+    ["彼が来たのには驚いた。", "pikosu li pasu komo, pio sulupe.", 'ja'],
+    ["彼女が英語を話すのに感心した。", "pikosu li toko emula, pasu otumo.", 'ja'],
+    ["努力したのに失敗した。", "oluto pasu topo ejola, pasu pelo.", 'ja'],
+    ["本を半額で買った。", "pasu puo pupa atute alema pelika.", 'ja'],
+    ["二割の人が賛成した。", "to pulu pepuka mana pasu topo ajuna.", 'ja'],
+    ["皿を1枚割った。", "pasu suposo pa pula.", 'ja'],
+  ];
+  for (const [text, want, lang] of rows) {
+    const r = translator.translate(text, lang);
+    assert.equal(r.logi, want, text);
+    assert.deepEqual(r.unknown, [], text);
+  }
+});
