@@ -238,3 +238,68 @@ def test_bound_names_do_not_make_two_candidates():
     same = key("epule i: 0..|sa| { alo u: 0..|ka| { ka[u] == sa[i] } }")
     assert same == key("epule pusi: 0..|sa| { alo i: 0..|ka| { ka[i] == sa[pusi] } }")
     assert same != key("epule i: 0..|sa| { alo u: 0..|ka| { ka[i] == sa[u] } }")
+
+
+FOUND = {
+    "見つかったら抜ける、二重の探し物": """mutosa ano(sa: semuna<numa>, ka: numa) leta (pa: numa, to: numa)
+  nijo alo i: 0..|sa|, u: i + 1..|sa| { sa[i] + sa[u] == ka }
+  kuawo 0 <= pa && pa < to && to < |sa| && sa[pa] + sa[to] == ka
+{
+  pa := 0;
+  wailu pa < |sa| {
+    to := pa + 1;
+    wailu to < |sa| {
+      ipu sa[pa] + sa[to] == ka { letulo; }
+      to := to + 1;
+    }
+    pa := pa + 1;
+  }
+}""",
+    "関数で言った素数": """lunaja wale(i: numa, u: numa): pemija nijo i >= 1 { u % i == 0 }
+mutosa ano(nu: numa) leta (ka: pemija) nijo nu >= 2 kuawo ka == epule i: 2..nu { !wale(i, nu) } {
+  nekulo koto := 2;
+  wailu koto < nu {
+    ipu nu % koto == 0 { ka := lone; letulo; }
+    koto := koto + 1;
+  }
+  ka := tulue;
+}""",
+    "3乗の和": """mutosa ano(nu: numa) leta (ka: numa) nijo nu >= 0 kuawo 4 * ka == nu * nu * (nu + 1) * (nu + 1) {
+  ka := 0;
+  nekulo i := 1;
+  wailu i <= nu { ka := ka + i * i * i; i := i + 1; }
+}""",
+    "切った列をつなぐ": """mutosa ano(sa: semuna<numa>) leta (nue: semuna<numa>) kuawo kojuja(nue) == kojuja(sa) tekupo |sa| {
+  ipu |sa| == 0 {
+    nue := [];
+  } otepi {
+    nue := ano(sa[1..]);
+    nue := nue + [sa[0]];
+  }
+}""",
+    "条件と本体で同じ名前の番号": """mutosa ano(sa: semuna<numa>) leta (ka: numa) nijo |sa| > 0 kuawo epule i: 0..|sa| { sa[i] <= ka } kuawo alo i: 0..|sa| { sa[i] == ka } {
+  ka := sa[0];
+  nekulo i := 1;
+  wailu i < |sa| { ipu sa[i] > ka { ka := sa[i]; } i := i + 1; }
+}""",
+}
+
+
+@real
+@pytest.mark.parametrize("what", FOUND)
+def test_ideas_added_after_the_outside_programs(what):
+    """外の題材で足りなかった形。題材そのものではなく、同じ形を短く書き直したもの。"""
+    program = parse(FOUND[what])
+    method = program.items[-1]
+    assert invariants.suggest(program, method, translate(program).types["ano"], TABLE)
+
+
+@real
+def test_asking_one_by_one_keeps_only_what_the_proof_used():
+    program, method, types, loop = pieces((LOOPS / "sakasi.logi").read_text(encoding="utf-8"))
+    texts = ["posipa <= |sa|", "0 <= posipa", "posipa + 1 <= |sa| + 1", "epule i: 0..posipa { sa[i] != ka }", "posipa < |sa|"]
+    given = [parse(f"mutosa ano(sa: semuna<numa>, ka: numa, posipa: numa) {{ jejo {t}; }}").conditions[0].expr for t in texts]
+    ideas = [invariants.Idea(loop, e, invariants.Pos(0, n)) for n, e in enumerate(given, 1)]
+    ok, left = invariants.apiece(program, method, ideas, TABLE)
+    kept = [unparse(i.expr) for i in left]
+    assert ok and texts[3] in kept and texts[4] not in kept and len(kept) < 4, kept

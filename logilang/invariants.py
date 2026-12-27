@@ -764,7 +764,7 @@ def watch(program, method, loops):
                 continue
     out = {}
     for k, v in states.items():
-        inner = set.intersection(*[set(env) for env in v])                       # くり返しの中で宣言した名前は、始めの回にはない
+        inner = set.intersection(*[{n for n, x in env.items() if x is not None} for env in v])                       # くり返しの中で宣言した名前は、始めの回にはない
         out[k] = [{n: env[n] for n in env if n in inner} for env in r.sample(v, min(len(v), 300))]
     return out
 
