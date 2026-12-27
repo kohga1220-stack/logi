@@ -1150,7 +1150,7 @@ test('人名・地名（docs/proposals/029）', () => {
     ['トムは学生だ。', 'Tomu pio sutua.'],
     ['トムさんは日本人です。', 'Tomu pio Sapanu mana.'],
     ['彼女はフランス語を話す。', 'li toko Pulanusu lanua.'],
-    ['日本の車は高い。', 'Sapanu kala pio ile.'],
+    ['日本の車は高い。', 'Sapanu kala pio ekepe.'],
     ['田中さんは東京に住んでいる。', 'Tanaka lipo atute Tokio.'],
     ['私は英語を話す。', 'mi toko emula.'],
     ['彼は明るい。', 'li pio pulaite.'],           // 明（あきら）と読まない
@@ -1827,7 +1827,7 @@ test('提案038: 前の節の主語・AかB・比べ方・知りたい など', 
     ["He will be back by ten at the latest.", "li putu letulo pipolu ula pa pulu."],
     ["空は暗いので、家で本を読む。", "pikosu suka pio take, loto pupa atute usa."],
     ["この川は深いので、泳いではいけない。", "pikosu iliu lipa pio time, tu masi no suwimo."],
-    ["この服は高いから買わない。", "pikosu iliu kulosa pio ile, no puo iliu kulosa."],
+    ["この服は高いから買わない。", "pikosu iliu kulosa pio ekepe, no puo iliu kulosa."],
     ["I don't know what to give her.", "mi no mo sati kipo wata tote li ka."],
   ];
   rows.forEach(([text, logi]) => {
@@ -2300,7 +2300,7 @@ test('提案047: 基本の言い方の抜け（もうない・だろうと思う
     ["その後、彼は帰った。", "e li pasu letulo.", 'ja'],
     ["彼は寝坊した。", "li pasu ojeso.", 'ja'],
     ["シャツが破れた。", "sota pio tolune.", 'ja'],
-    ["その時計は高い。", "teliu wuta pio ile.", 'ja'],
+    ["その時計は高い。", "teliu wuta pio ekepe.", 'ja'],
     ["その時間は忙しい。", "teliu taima pio wuje.", 'ja'],
     ["彼はよくしゃべる。", "li poni toko.", 'ja'],
     ["お金が無くなった。", "mopa oleti no alo.", 'ja'],
@@ -2912,6 +2912,49 @@ test('提案055: 〜をありがとう・よく＝しばしば・〜がち・時
     ["トムありがとう。", "Tomu. mi tanako tu.", 'ja'],
     ["彼女はよくピアノを弾く。", "li opi puleo niana.", 'ja'],
     ["彼は撫でない。", "li no mutupo.", 'ja'],
+  ];
+  for (const [text, want, lang] of rows) {
+    const r = translator.translate(text, lang);
+    assert.equal(r.logi, want, text);
+    assert.deepEqual(r.unknown, [], text);
+  }
+});
+
+test('提案056: 品物の高い・両方が関係節の比べる文・並んだ動詞の のを見た', () => {
+  const rows = [
+    ["さよなら。", "kupaju.", 'ja'],
+    ["この車は高い。", "iliu kala pio ekepe.", 'ja'],
+    ["この車は私の車より高い。", "iliu kala pio moli ekepe tanute mi kala.", 'ja'],
+    ["この服は高すぎる。", "iliu kulosa tui pio ekepe.", 'ja'],
+    ["この時計はあまり高くない。", "iliu wuta peli no pio ekepe.", 'ja'],
+    ["高い車を買った。", "pasu puo ekepe kala.", 'ja'],
+    ["この本は高いですか？", "iliu pupa pio ekepe ka?", 'ja'],
+    ["この車は高いので買わない。", "pikosu iliu kala pio ekepe, no puo iliu kala.", 'ja'],
+    ["この山は高い。", "iliu mota pio ile.", 'ja'],
+    ["高い山を見た。", "pasu sio ile mota.", 'ja'],
+    ["高い建物が見える。", "kani sio ile nuila.", 'ja'],
+    ["彼が買った車は彼女が買った車より速い。", "kala ta li pasu puo ta pio moli pasute tanute kala ta li pasu puo ta.", 'ja'],
+    ["彼が書いた本は私が書いた本より面白い。", "pupa ta li pasu kako ta pio moli inime tanute pupa ta mi pasu kako ta.", 'ja'],
+    ["彼が書いた本は私が書いた本ほど面白くない。", "pupa ta li pasu kako ta no pio seme inime tote pupa ta mi pasu kako ta.", 'ja'],
+    ["私が書いた本は彼が書いた本と同じくらい面白い。", "pupa ta mi pasu kako ta pio seme inime tote pupa ta li pasu kako ta.", 'ja'],
+    ["彼が買った車は私が買った車より高い。", "kala ta li pasu puo ta pio moli ekepe tanute kala ta mi pasu puo ta.", 'ja'],
+    ["母が作るケーキは姉が作るケーキよりおいしい。", "keka ta mama meko ta pio moli telise tanute keka ta sula meko ta.", 'ja'],
+    ["彼が書いた本はこの本より面白い。", "pupa ta li pasu kako ta pio moli inime tanute iliu pupa.", 'ja'],
+    ["彼が歌いながら踊るのを見た。", "pasu sio li sino e li tanuso.", 'ja'],
+    ["彼女が泣きながら歩くのを見た。", "pasu sio li kulaio e li wako.", 'ja'],
+    ["彼が食べながら話すのを聞いた。", "pasu oo li ito e li toko.", 'ja'],
+    ["母が料理して掃除するのを手伝った。", "pasu elupo mama pote kukona, e pasu elupo mama pote kulenona.", 'ja'],
+    ["私は父が部屋を掃除して夕食を作るのを手伝った。", "mi pasu elupo pama pote kulenona luma, e mi pasu elupo pama pote mekona tinepa.", 'ja'],
+    ["母が料理するのを手伝った。", "pasu elupo mama pote kukona.", 'ja'],
+    ["彼が歌って踊るのを見た。", "pasu sio li sino e li tanuso.", 'ja'],
+    ["本棚が高い。", "lukoja pio ile.", 'ja'],
+    ["この本を高い所に置いた。", "pasu puto iliu pupa onute ile pupaka.", 'ja'],
+    ["彼女が歩くのを助けた。", "pasu elupo li pote wakona.", 'ja'],
+    ["もっと値段が高い時計を買いたい。", "moli wonuto puona wuta ta li pelika pio ile.", 'ja'],
+    ["彼が高い車を買った。", "li pasu puo ekepe kala.", 'ja'],
+    ["友達が引っ越すのを手伝います。", "elupo pulena pote lelomona.", 'ja'],
+    ["I saw him open the window and look outside.", "mi pasu sio li apelo winuta, e mi pasu sio li sio atute utuwa.", 'en'],
+    ["He looked outside.", "li pasu sio atute utuwa.", 'en'],
   ];
   for (const [text, want, lang] of rows) {
     const r = translator.translate(text, lang);

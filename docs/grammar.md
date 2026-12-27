@@ -589,6 +589,11 @@ SVO + 前置詞句で代替。
 - **引用の中の理由・条件**: 中身の主節を先に、理由・条件をあとに置く。`omo li no komo, pikosu li pio wuje.`（彼は忙しいから来ないと思う）、`omo mana taso, wenute li pekomo lise.`（金持ちになると人は変わると思う）。
 - **〜のに驚く・怒る・感心する** = `pikosu`: `pikosu pasu paso, pio sulupe.`（合格したのに驚いた）。逆接の「のに」は `oluto` のまま。
 
+### 品物の「高い」・並んだ動詞の「のを見た」（v0.61 確定、提案056）
+- **品物が高い** = 値段が高い: `iliu kala pio ekepe.`（この車は高い）。山・建物・木は `ile` のまま。
+- **A が V ながら W するのを見た** = `pasu sio li sino e li tanuso.`。**A が V して W するのを手伝った** = `pasu elupo mama pote kukona, e pasu elupo mama pote kulenona.`。
+- **比べる両方が関係節の名詞**のときも、主語は は の前の名詞: `pupa ta li pasu kako ta pio moli inime tanute pupa ta mi pasu kako ta.`。
+
 ### お礼・お祝いの理由、よく＝しばしば（v0.60 確定、提案055）
 - **N をありがとう** = `mi tanako tu pote N`、**N おめでとう** = `mi selepo tu pote N`: `mi tanako tu pote tela.`（お電話ありがとう）、`mi selepo tu pote malona.`（ご結婚おめでとう）。
 - **よく** = 回数なら `opi`、程度・上手さなら `poni`: `li opi liko kupa.`（よくコーヒーを飲む）、`li poni toko emula.`（英語をよく話す）。**〜しがちだ** も `opi V`。
@@ -974,6 +979,7 @@ v0.5 で po を **tulimo**（英 dream の音訳: d→t, r→l, 子音連続を 
 | v0.58 | 義理の家族（`malona mama`）、敬称のあとの名前、雨・雪 が降る（`pao`）を決め、注意の出ない誤りの残りを直した（提案053、§7）。語は増やしていない |
 | v0.59 | 引用が2重の文（思った人は言った人と同じ）、B の N倍の大きさ、N割引き、文頭の過去分詞（Boiled eggs …）を決めた（提案054、§7）。語は増やしていない |
 | v0.60 | N をありがとう・N おめでとう（`pote N`）、よく＝しばしば（`opi`）と上手に（`poni`）の言い分け、〜しがち、以前ほど A でない を決めた（提案055、§7）。語は増やしていない |
+| v0.61 | 品物の「高い」（`ekepe`）、比べる両方が関係節の文、〜ながら〜するのを見た、〜して〜するのを手伝った を決めた（提案056、§7）。語は増やしていない |
 | v0.50 | It is ADJ that S・〜のは本当だ、being kind・正直であること、あの家より大きい家、would rather A than B、受け身や使役のあとに並ぶ動詞の主語 を決めた（提案045、§7）。文法の語も見出し語も増やしていない |
 | v0.49 | 裸の目的語の命令（Drink water.）、番号と順番（page 20・三番のバス）、next week が述語の文、誘いの 〜ない？、〜ないと、too many、いりません などを決めた（提案044、§7）。文法の語も見出し語も増やしていない |
 | v0.48 | 短い返事（In the kitchen. / 台所で。）、時の語の まで・から・ごろ、前に・あとで、高くない店、どのくらい + 形容詞、whether to を決めた（提案043、§7）。文法の語も見出し語も増やしていない |
