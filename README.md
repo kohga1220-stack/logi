@@ -194,6 +194,7 @@ logi/
 | v0.50 | Facts, comparisons and shared subjects — decided in `docs/proposals/045` (M1ko delegated the choice), no new headwords: *It is strange that he came* is `li pio sutape ta li pasu komo ta`, *あの家より大きい家* is `usa ta li pio moli lase tanute teliu usa`, *being kind* is `piona kaie`, and in *He was scolded and cried* the one who cried is now `li`, not `somena` |
 | v0.51 | Letting and amounts — decided in `docs/proposals/046` (M1ko delegated the choice), no new headwords: *父は車を使わせてくれた* is `pama pasu koso mi tote jusona kala`, *twice as many books as I do* is `to taima seme mene pupa tote mi`, *Tom has the most books* is `Tomu mosi oto pupa` |
 | v0.52 | Everyday gaps — decided in `docs/proposals/047` (M1ko delegated the choice): *as* is `kasolu` (`misu lekuko li kasolu ime mata` *we regard him as an important man*), `laleti` *rarely* takes no extra `no`, `li suni pasu neo` *she was about to sleep*, `mi pasu ajio lapona` *I tried not to laugh*. 50 everyday words added |
+| v0.53 | Meaning errors — decided in `docs/proposals/048` (M1ko delegated the choice), no new headwords: *call me Tom* is `kolo mi kasolu Tomu`, *私たちは離婚しないことにした* is `misu pasu poso no tipokona`, *all of us* is `epule misu`. Fixes the reversed or shifted meanings found in `docs/review/translation_check_v051.md`, and adds notes for idioms and for negations or numbers that may be missing from the output |
 
 ---
 
