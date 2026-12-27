@@ -16,7 +16,7 @@
 - **Suffix-based part-of-speech** — noun `-a`, verb `-o`, adjective `-e`, adverb `-i`, preposition `-te`
 - **No passive voice** — always active SVO
 - **No plural suffix** — plurality expressed via `mene` (many)
-- **3,554-word core dictionary** — machine-validated; zero homophones
+- **3,604-word core dictionary** — machine-validated; zero homophones
 - **Function words take `-u`**: a final consonant gets `-u` (`pas`→`pasu`), a consonant cluster is split by `u` (`tante`→`tanute`)
 
 ---
@@ -111,7 +111,7 @@ logi/
 ├── corpus/
 │   └── examples.csv        198 example sentences by grammar feature / 機能別例文198文
 ├── dictionary/
-│   ├── final.csv           3,554-word validated dictionary / 検証済み辞書3,554語
+│   ├── final.csv           3,604-word validated dictionary / 検証済み辞書3,604語
 │   ├── eiken3_additions.csv  Eiken grade-3 level word list added in v0.7 / 英検3級レベルの追加語リスト
 │   ├── word_review.csv     Review status of the added words (draft / ok / fix) / 追加語の確認状況
 │   ├── core_additions.csv  Everyday Japanese word list added in v0.8 / 日本語の基本語彙の追加語リスト
@@ -193,6 +193,7 @@ logi/
 | v0.49 | Imperatives and numbered things — decided in `docs/proposals/044` (M1ko delegated the choice), no new headwords: *Drink water.* is `liko jeta!`, *page 20* / *三番のバス* is `laka semuna to pulu` / `puwa semuna te`, *Too many people came* is `tui mene mana pasu komo`, *カフェに行かない？* is `misu iko tote kupa sopa!` |
 | v0.50 | Facts, comparisons and shared subjects — decided in `docs/proposals/045` (M1ko delegated the choice), no new headwords: *It is strange that he came* is `li pio sutape ta li pasu komo ta`, *あの家より大きい家* is `usa ta li pio moli lase tanute teliu usa`, *being kind* is `piona kaie`, and in *He was scolded and cried* the one who cried is now `li`, not `somena` |
 | v0.51 | Letting and amounts — decided in `docs/proposals/046` (M1ko delegated the choice), no new headwords: *父は車を使わせてくれた* is `pama pasu koso mi tote jusona kala`, *twice as many books as I do* is `to taima seme mene pupa tote mi`, *Tom has the most books* is `Tomu mosi oto pupa` |
+| v0.52 | Everyday gaps — decided in `docs/proposals/047` (M1ko delegated the choice): *as* is `kasolu` (`misu lekuko li kasolu ime mata` *we regard him as an important man*), `laleti` *rarely* takes no extra `no`, `li suni pasu neo` *she was about to sleep*, `mi pasu ajio lapona` *I tried not to laugh*. 50 everyday words added |
 
 ---
 

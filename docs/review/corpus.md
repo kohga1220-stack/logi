@@ -339,7 +339,7 @@
 - **66** `kelosu, mi laiko apa.`  
   kelosu=こんにちは(interj) mi=私(pronoun) laiko=好む/気に入る(verb) apa=リンゴ/りんご/林檎(noun)
 - **67** `kupaju.`  
-  kupaju=さようなら(interj)
+  kupaju=さようなら/さよなら(interj)
 - **68** `pilisu, iliu pio kute.`  
   pilisu=どうぞ(interj) iliu=これ（この）(pronoun) pio=です(verb) kute=良い(adj)
 - **69** `ito apa!`  
@@ -511,7 +511,7 @@
 - **152** `mi pasu leso pupa pulomute li.`  
   mi=私(pronoun) pasu=過去(marker) leso=受け取る/受ける(verb) pupa=本(noun) pulomute=から(prep) li=彼/彼女/それ(pronoun)
 - **153** `mama pasu puo kulosa pote mi.`  
-  mama=母/母親/ママ/お母さん(noun) pasu=過去(marker) puo=買う(verb) kulosa=服/洋服(noun) pote=のために(prep) mi=私(pronoun)
+  mama=母/母親/ママ/お母さん(noun) pasu=過去(marker) puo=買う(verb) kulosa=服/洋服/衣服(noun) pote=のために(prep) mi=私(pronoun)
 - **154** `pulena pasu elupo mi.`  
   pulena=友達/友人/親友(noun) pasu=過去(marker) elupo=助ける/手伝う(verb) mi=私(pronoun)
 - **155** `pulena pasu loto pupa pote mi.`  
@@ -519,7 +519,7 @@
 - **156** `mi pasu elupo li.`  
   mi=私(pronoun) pasu=過去(marker) elupo=助ける/手伝う(verb) li=彼/彼女/それ(pronoun)
 - **157** `li pasu no puo kulosa pote mi.`  
-  li=彼/彼女/それ(pronoun) pasu=過去(marker) no=否定(marker) puo=買う(verb) kulosa=服/洋服(noun) pote=のために(prep) mi=私(pronoun)
+  li=彼/彼女/それ(pronoun) pasu=過去(marker) no=否定(marker) puo=買う(verb) kulosa=服/洋服/衣服(noun) pote=のために(prep) mi=私(pronoun)
 - **158** `mi pinu loto pupa.`  
   mi=私(pronoun) pinu=完了(marker) loto=読む(verb) pupa=本(noun)
 - **159** `mi nepi pinu ito tosa.`  
