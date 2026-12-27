@@ -502,8 +502,30 @@ function numbers(lang) {
   }
   return out;
 }
+// 名詞を前から飾る動詞の形・引用の中の理由と条件（docs/proposals/051）× 文の形
+function attributes(lang) {
+  const out = [];
+  if (lang === 'en') {
+    const rows = [['sleeping', 'baby', 'pepa ta li neo'], ['running', 'man', 'mata ta li lano'], ['crying', 'child', 'silupa ta li kulaio'], ['broken', 'window', 'winuta ta somena pasu puleko ta'],
+      ['stolen', 'car', 'kala ta somena pasu satilo ta'], ['burning', 'house', 'usa ta li pupuno'], ['escaped', 'prisoner', 'numima ta li pasu esako'], ['waiting', 'room', 'matona luma'], ['washing', 'machine', 'lonuna masina'], ['walking', 'stick', 'wakona setika']];
+    for (const [v, n, w] of rows) for (const d of ['The', 'My', 'This']) {
+      const f = d + ' ' + v + ' ' + n, g = f.toLowerCase();
+      out.push([v, f + ' is big.', w + ' pio lase', '']);
+      out.push([v, 'I saw ' + g + '.', 'pasu sio ' + w, '']);
+      out.push([v, 'He looked at ' + g + '.', w, '']);
+      out.push([v, 'Is ' + g + ' big?', w + ' pio lase ka', '']);
+    }
+    return out;
+  }
+  const subs = [['忙しいから', 'pikosu pio wuje'], ['寒いので', 'pikosu pio kole'], ['雨が降れば', 'ipu lena pao'], ['雨が降ると', 'wenute lena pao'], ['時間がないから', 'pikosu taima no alo'], ['バスが遅れたら', 'puwa']];
+  const mains = [['彼は来ない', 'li no komo'], ['行けない', 'kani no iko'], ['人は困る', 'mana'], ['道が濡れる', 'loka pekomo wete']];
+  const says = [['と思う', 'omo'], ['と思った', 'pasu omo'], ['と言った', 'pasu juo'], ['と聞いた', 'pasu oo']];
+  for (const [s, sw] of subs) for (const [m, mw] of mains) for (const [q, qw] of says) out.push(['引用' + q, s + m + q + '。', [qw, mw, sw].join(' '), '']);
+  for (const [v, w] of [['彼が来た', 'li komo'], ['彼が笑う', 'li lapo'], ['合格した', 'paso'], ['彼女が英語を話す', 'li toko emula']]) for (const f of ['驚いた', 'がっかりした', '感心した']) out.push(['のに', v + 'のに' + f + '。', 'pikosu ' + w, '']);
+  return out;
+}
 const ALL = { 'words-en': () => wordList('en'), 'words-ja': () => wordList('ja'), 'verbs-en': verbsEn, 'verbs-ja': verbsJa, 'patterns-en': () => PE, 'patterns-ja': () => PJ, 'adj-en': () => adjList('en'), 'adj-ja': () => adjList('ja'),
-  'adjunct-en': adjunctEn, 'adjunct-ja': adjunctJa, 'clause-en': clauseEn, 'clause-ja': clauseJa, 'rel-en': relEn, 'rel-ja': relJa, 'voice-en': voiceEn, 'voice-ja': voiceJa, 'benefit-ja': benefitJa, 'ask-en': () => askCompare('en'), 'ask-ja': () => askCompare('ja'), 'whose-en': () => partOf('en'), 'whose-ja': () => partOf('ja'), 'wh-en': () => whInside('en'), 'wh-ja': () => whInside('ja'), 'polite-en': () => politeFocus('en'), 'polite-ja': () => politeFocus('ja'), 'coord-en': () => coordVerbs('en'), 'coord-ja': () => coordVerbs('ja'), 'question-en': () => asking('en'), 'question-ja': () => asking('ja'), 'time-en': () => timeWords('en'), 'time-ja': () => timeWords('ja'), 'short-en': () => shortAnswers('en'), 'short-ja': () => shortAnswers('ja'), 'imp-en': imperatives, 'number-en': () => numbered('en'), 'number-ja': () => numbered('ja'), 'than-en': () => compared('en'), 'than-ja': () => compared('ja'), 'fact-en': () => factual('en'), 'fact-ja': () => factual('ja'), 'share-en': () => sharing('en'), 'share-ja': () => sharing('ja'), 'grant-ja': granting, 'amount-en': () => amounts('en'), 'amount-ja': () => amounts('ja'), 'daily-en': () => daily('en'), 'daily-ja': () => daily('ja'), 'sense-en': () => sense('en'), 'sense-ja': () => sense('ja'), 'quote-en': () => quoting('en'), 'quote-ja': () => quoting('ja'), 'num-en': () => numbers('en'), 'num-ja': () => numbers('ja') };
+  'adjunct-en': adjunctEn, 'adjunct-ja': adjunctJa, 'clause-en': clauseEn, 'clause-ja': clauseJa, 'rel-en': relEn, 'rel-ja': relJa, 'voice-en': voiceEn, 'voice-ja': voiceJa, 'benefit-ja': benefitJa, 'ask-en': () => askCompare('en'), 'ask-ja': () => askCompare('ja'), 'whose-en': () => partOf('en'), 'whose-ja': () => partOf('ja'), 'wh-en': () => whInside('en'), 'wh-ja': () => whInside('ja'), 'polite-en': () => politeFocus('en'), 'polite-ja': () => politeFocus('ja'), 'coord-en': () => coordVerbs('en'), 'coord-ja': () => coordVerbs('ja'), 'question-en': () => asking('en'), 'question-ja': () => asking('ja'), 'time-en': () => timeWords('en'), 'time-ja': () => timeWords('ja'), 'short-en': () => shortAnswers('en'), 'short-ja': () => shortAnswers('ja'), 'imp-en': imperatives, 'number-en': () => numbered('en'), 'number-ja': () => numbered('ja'), 'than-en': () => compared('en'), 'than-ja': () => compared('ja'), 'fact-en': () => factual('en'), 'fact-ja': () => factual('ja'), 'share-en': () => sharing('en'), 'share-ja': () => sharing('ja'), 'grant-ja': granting, 'amount-en': () => amounts('en'), 'amount-ja': () => amounts('ja'), 'daily-en': () => daily('en'), 'daily-ja': () => daily('ja'), 'sense-en': () => sense('en'), 'sense-ja': () => sense('ja'), 'quote-en': () => quoting('en'), 'quote-ja': () => quoting('ja'), 'num-en': () => numbers('en'), 'num-ja': () => numbers('ja'), 'attr-en': () => attributes('en'), 'attr-ja': () => attributes('ja') };
 const pick = process.argv[2];
 if (pick && !ALL[pick]) { console.error('使い方: node tools/grid_check.js [' + Object.keys(ALL).join('|') + '] [件数]'); process.exit(1); }
 (pick ? [pick] : Object.keys(ALL)).forEach(k => run(k, ALL[k](), pick ? parseInt(process.argv[3] || '3', 10) : 0));
