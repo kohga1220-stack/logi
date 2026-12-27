@@ -68,7 +68,7 @@ def test_questions_without_a_procedure_are_not_guessed():
 
 
 @pytest.mark.parametrize("value, text", [
-    (3, "3"), (-2, "-2"), (Fraction(-3, 2), "-(3.0 / 2.0)"), (Fraction(2), "2.0"), ("a", "'a'"), (("k", "a"), '"ka"'), ((), "[]"), (((1,), ()), "[[1], []]")])
+    (3, "te"), (12, "12"), (-2, "-2"), (Fraction(-3, 2), "-(3.0 / 2.0)"), (Fraction(2), "2.0"), ("a", "'a'"), (("k", "a"), '"ka"'), ((), "[]"), (((1,), ()), "[[1], []]")])
 def test_values_are_written_back(value, text):
     assert sentence.write_term(dialogue.literal(value)) == text
 
