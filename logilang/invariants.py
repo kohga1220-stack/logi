@@ -878,7 +878,7 @@ def sift(program, found, states, moving, types):
         for env in shaken:
             try:
                 out.append(Evaluator(program, 3_000).value(e, env))
-            except (Undefined, Budget, TypeError):
+            except (Undefined, Budget, TypeError, KeyError):
                 out.append(None)
         return tuple(out)
     kept, plain = {}, set()
