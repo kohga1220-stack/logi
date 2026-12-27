@@ -589,6 +589,14 @@ SVO + 前置詞句で代替。
 - **引用の中の理由・条件**: 中身の主節を先に、理由・条件をあとに置く。`omo li no komo, pikosu li pio wuje.`（彼は忙しいから来ないと思う）、`omo mana taso, wenute li pekomo lise.`（金持ちになると人は変わると思う）。
 - **〜のに驚く・怒る・感心する** = `pikosu`: `pikosu pasu paso, pio sulupe.`（合格したのに驚いた）。逆接の「のに」は `oluto` のまま。
 
+### 似た形の言い分け（v0.57 確定、提案052）
+- **もう少しで・危うく 〜するところだった** = `noki pasu V`: `li noki pasu taio.`（彼は危うく死ぬところだった）。英語の nearly は `noki`、almost は、これまでどおり `elumi`。
+- **is broken（だれが壊したか言わない）** = `sanelo`: `loka sanelo.`。by があれば、その人を主語にする: `Tomu pasu puleko winuta.`。
+- **事故・地震・問題 が起きる** = `apo`、**人が起きる** = `oko`: `akika pasu apo jesutea.` / `li pasu oko atute ula se.`。
+- **人を迎えに行く・pick me up** = `iko pote welukona`、**物を拾う** = `piko`。
+- **be used to V（手段）** = `somena juso N pote Vna`、**used to V（昔の習慣）** = `poluli pasu V`、**be used to Ving（慣れ）** = `pinu atijo tote Vna`。
+- **わけだけの文** = `pikosu …`: `pikosu pama teli pasu konu woko.`（父がそこで働いていたからだ）。**〜ないように。** で終わる文は禁止: `no tumupo!`。
+
 ### 関係節の補い・否定の と・誰も〜ない（v0.43 確定、提案037）
 - **〜ないと思う・〜ないと言う**は、否定の文が中身になる: 彼は来ないと思う → `omo li no komo.`。思う・言う などが続かない「〜ないと」は条件（`ipu ewi no iko, telo.`）。
 - **私は誰も〜ない・誰にも・誰とも** = `awa` を目的語や前置詞の後ろに置く: `mi no mo awa.`、`li pasu no toko witute awa.`。
@@ -946,6 +954,7 @@ v0.5 で po を **tulimo**（英 dream の音訳: d→t, r→l, 子音連続を 
 | v0.54 | 引用の中の命令・禁止・許可（`sati`・`masi no`・`kani`）を決め、〜する必要はない を `kani no` から `no nijo` + 動名詞に変えた（提案049、§7）。文法の語も見出し語も増やしていない |
 | v0.55 | 100万以上の数（`mimia` がいくつ）、小数（`pina` のあとに1けたずつ）、名詞のない数、気温の度（`tekila`）、足す・引く・かける・割る を決めた（提案050、§5）。文法の語は増やしていない。日常語50語を追加した |
 | v0.56 | 名詞を前から飾る動詞の形（the sleeping baby・a waiting room・the broken window）、引用の中の理由と条件の順（中身の主節が先）、「〜のに驚く」（`pikosu`）を決めた（提案051、§7）。語は増やしていない |
+| v0.57 | もう少しで〜するところだった（`noki pasu V`）、is broken（`sanelo`）、起きる の2つの意味（`apo` と `oko`）、used to の3つの意味、わけだけの文 を決め、注意の出ない誤りを直した（提案052、§7）。語は増やしていない |
 | v0.50 | It is ADJ that S・〜のは本当だ、being kind・正直であること、あの家より大きい家、would rather A than B、受け身や使役のあとに並ぶ動詞の主語 を決めた（提案045、§7）。文法の語も見出し語も増やしていない |
 | v0.49 | 裸の目的語の命令（Drink water.）、番号と順番（page 20・三番のバス）、next week が述語の文、誘いの 〜ない？、〜ないと、too many、いりません などを決めた（提案044、§7）。文法の語も見出し語も増やしていない |
 | v0.48 | 短い返事（In the kitchen. / 台所で。）、時の語の まで・から・ごろ、前に・あとで、高くない店、どのくらい + 形容詞、whether to を決めた（提案043、§7）。文法の語も見出し語も増やしていない |
