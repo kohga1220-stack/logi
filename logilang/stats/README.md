@@ -18,7 +18,7 @@ python -m logilang.stats 記述 logilang/stats/example.csv 前 後
 ```
 
 `example.csv` は、試すために作った**作り物のデータ**です。入れ方（Dafny など）は [logilang の README](../README.md) と同じです。
-初めの1回だけ、全部の証明に時間がかかります。2回目からは、プログラムも道具も Dafny も同じなら、前の結果を使います（置き場所は `~/.cache/logilang`。環境変数 `LOGI_CACHE` で変えられます）。
+初めの1回だけ、全部の証明に時間がかかります。2回目からは、プログラムも道具も Dafny も同じなら、前の結果を使います（置き場所は `~/.cache/logilang`。環境変数 `LOGI_CACHE` で変えられます）。3,558行の作り物のデータで、2回目からの記述・相関・信頼性は1秒ほど、符号検定は5秒ほどでした（Linux で1回計った値）。
 
 | 書き方 | すること |
 |---|---|
