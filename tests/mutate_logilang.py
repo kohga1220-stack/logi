@@ -95,7 +95,7 @@ MUTANTS = [
     ("文章: 検証しないで行をすすめる", T, "        elif place:", "        elif True:\n            place = place or 'last'"),
     ("文章: 最初に置く形を試さない", T, 'for place, clauses in [("last", longer.clauses), ("first", first)]', 'for place, clauses in [("last", longer.clauses), ("first", longer.clauses)]'),
     ("文章: まとめて足すとき、書いた順のまま", T, "sorted(mine, key=lambda g: not place_of(g[0]))", "mine"),
-    ("文章: まとめて足す形を試さない", T, "            if together.proved(q.name):", "            if False:"),
+    ("文章: まとめて足す形を試さない", T, "        elif x.method in fine and id(x) not in skipped:", "        elif False:"),
     ("不変条件: 使った関数の誤りを見ない", I, "if confirmed(program, method, ideas, table) else None", ""),
     ("不変条件: 動かして破れる候補を残す", I, "            if Evaluator(program, 3_000).value(e, env) is not True:", "            if False:"),
     ("不変条件: 切り出しの手がかりを出さない", I, "in hints(program, method, st, scope, types):", "in []:"),
