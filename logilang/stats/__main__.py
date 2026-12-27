@@ -1,0 +1,177 @@
+"""証明つきの統計の計算を、CSV のデータで動かす。
+
+  python -m logilang.stats 記述 データ.csv 列…           個数・平均・分散・標準偏差・中央値・最小・最大
+  python -m logilang.stats 度数 データ.csv 列…           出てきた値と、その個数
+  python -m logilang.stats 相関 データ.csv 列 列         共分散・相関係数
+  python -m logilang.stats 回帰 データ.csv x y           y = 切片 + 傾き * x
+  python -m logilang.stats 前後 データ.csv 前 後         同じ人の前と後を比べる（符号検定。p値は両側）
+  python -m logilang.stats 群   データ.csv 値 組         2つの組の平均の差・効果量（並べかえ検定。p値は両側）
+  python -m logilang.stats 信頼性 データ.csv 列 列…      クロンバックのアルファ
+"""
+
+import argparse
+import csv
+import sys
+from fractions import Fraction
+from math import comb
+
+from ..errors import ToolMissing
+from .call import Library, NotAllowed
+
+LIMIT = 200_000                 # 並べかえ検定で試す、分け方の数の上限
+
+
+def number(text):
+    """小数の文字を、そのままの分数にする。0.1 は、ちょうど 1/10。"""
+    return Fraction(text.strip())
+
+
+def columns(path, names, text=()):
+    """選んだ列を、行をそろえて読む。どれかが空の行は除く。戻り値は (列の一覧, 除いた行の数)。"""
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        reader = csv.DictReader(f)
+        missing = [n for n in names if n not in (reader.fieldnames or [])]
+        if missing:
+            raise NotAllowed(f"列「{missing[0]}」がない。ある列: {'、'.join(reader.fieldnames or [])}")
+        rows, dropped = [], 0
+        for k, row in enumerate(reader, 2):
+            values = [row[n] or "" for n in names]
+            if not all(v.strip() for v in values):
+                dropped += 1
+                continue
+            try:
+                rows.append([v.strip() if n in text else number(v) for n, v in zip(names, values)])
+            except (ValueError, ZeroDivisionError):
+                raise NotAllowed(f"{k}行目に、数として読めない値がある: {'、'.join(values)}") from None
+    if not rows:
+        raise NotAllowed("使える行がない")
+    return [list(c) for c in zip(*rows)], dropped
+
+
+def show(x, exact=True):
+    """見せるときだけ、小数第6位までに丸める。ちょうどその値でないとき（exact が偽のときも）は「約」を付ける。"""
+    if isinstance(x, int):
+        return str(x)
+    text = f"{x.numerator / x.denominator:.6f}" if abs(x) < 10**9 else f"{float(x):.6g}"
+    exact = exact and Fraction(text) == x
+    text = text.rstrip("0").rstrip(".") if "." in text else text
+    return ("" if exact else "約 ") + text
+
+
+def line(label, value, note=""):
+    print(f"  {label}: {value if isinstance(value, str) else show(value)}{note}")
+
+
+def describe(lib, name, xs):
+    print(f"{name}（{len(xs)}個）")
+    middle, ordered = lib.call("newia", xs)
+    if len(xs) > 1:
+        deviation, variance, mean = lib.call("nejea", xs)
+        line("平均", mean)
+        line("分散（個数 - 1 で割る）", variance)
+        line("標準偏差", show(deviation, deviation ** 2 == variance))
+    else:
+        line("平均", lib.call("amosa", xs)[0])
+    line("中央値", middle)
+    line("最小", ordered[0])
+    line("最大", ordered[-1])
+
+
+def frequency(lib, name, xs):
+    print(f"{name}（{len(xs)}個）")
+    for value, count in sorted(zip(*lib.call("musewa", xs))):
+        line(show(value), f"{count}個（{show(Fraction(100 * count, len(xs)))}%）")
+
+
+def correlation(lib, names, xs, ys):
+    r, squared, _ = lib.call("jonela", xs, ys)
+    print(f"{names[0]} と {names[1]}（{len(xs)}組）")
+    line("共分散（個数 - 1 で割る）", lib.call("mopama", xs, ys)[0])
+    line("相関係数 r", show(r, r ** 2 == squared))
+    line("r の2乗", squared)
+
+
+def regression(lib, names, xs, ys):
+    slope, intercept = lib.call("sulola", xs, ys)
+    print(f"{names[1]} = 切片 + 傾き * {names[0]}（{len(xs)}組）")
+    line("傾き", slope)
+    line("切片", intercept)
+
+
+def paired(lib, names, xs, ys):
+    p, up, down = lib.call("jouma_ekuka", xs, ys)
+    print(f"{names[0]} から {names[1]} への変化（{len(xs)}組）")
+    line("増えた", f"{up}組")
+    line("減った", f"{down}組")
+    line("同じ（検定では使わない）", f"{len(xs) - up - down}組")
+    line("p値（符号検定・両側）", p)
+    print("  この p値は、「増えるのと減るのは半々で、組どうしは関係がない」と仮定したときの確率。仮定が合うかは、証明していない")
+
+
+def groups(lib, names, xs, labels):
+    kinds = sorted(set(labels))
+    if len(kinds) != 2:
+        raise NotAllowed(f"組は、ちょうど2つ要る（{len(kinds)}つある: {'、'.join(kinds[:5])}）")
+    one, two = ([x for x, k in zip(xs, labels) if k == kind] for kind in kinds)
+    if comb(len(xs), len(one)) > LIMIT:
+        raise NotAllowed(f"分け方が {comb(len(xs), len(one)):,} 通りあり、全部は試せない（{LIMIT:,} 通りまで）")
+    p, extreme, every, gap = lib.call("wewuma_ekuka", one, two)
+    print(f"{names[0]} を {names[1]} で比べる（{kinds[0]} {len(one)}個、{kinds[1]} {len(two)}個）")
+    line(f"平均の差（{kinds[0]} - {kinds[1]}）", gap)
+    if len(set(one)) > 1 or len(set(two)) > 1:
+        d, square, *_ = lib.call("ejewa", one, two)
+        line("効果量 d（差 ÷ 2組を合わせた標準偏差）", show(d, d ** 2 == square))
+    line("p値（並べかえ検定・両側）", p, f"（{every:,} 通りの分け方のうち {extreme:,} 通り）")
+    print("  この p値は、「どちらの組に入ったかは、値と関係がない」と仮定したときの確率。仮定が合うかは、証明していない")
+
+
+def reliability(lib, names, items):
+    alpha, _ = lib.call("lejoa", items)
+    print(f"{'、'.join(names)}（{len(items)}問、{len(items[0])}人）")
+    line("クロンバックのアルファ", alpha)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="python -m logilang.stats", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("what", choices=["記述", "度数", "相関", "回帰", "前後", "群", "信頼性"])
+    ap.add_argument("file")
+    ap.add_argument("columns", nargs="+")
+    args = ap.parse_args(argv)
+    names = args.columns
+    if args.what in ("相関", "回帰", "前後", "群") and len(names) != 2 or args.what == "信頼性" and len(names) < 2:
+        print(f"「{args.what}」に渡す列は、{'2つ以上' if args.what == '信頼性' else 'ちょうど2つ'}", file=sys.stderr)
+        return 2
+    try:
+        if args.what in ("記述", "度数"):                       # 1列ずつ、空の所だけを除く
+            data = [columns(args.file, [n]) for n in names]
+        else:
+            data = [columns(args.file, names, text=names[1:] if args.what == "群" else ())]
+        lib = Library(say=lambda text: print(text, file=sys.stderr))
+        for k, (values, dropped) in enumerate(data):
+            if args.what == "記述":
+                describe(lib, names[k], values[0])
+            elif args.what == "度数":
+                frequency(lib, names[k], values[0])
+            elif args.what == "信頼性":
+                reliability(lib, names, values)
+            else:
+                {"相関": correlation, "回帰": regression, "前後": paired, "群": groups}[args.what](lib, names, *values)
+            if dropped:
+                print(f"  （空の値がある {dropped}行は除いた）")
+        return 0
+    except NotAllowed as e:
+        print(e, file=sys.stderr)
+        return 1
+    except OSError as e:
+        print(f"読めません: {e}", file=sys.stderr)
+        return 2
+    except ToolMissing as e:
+        print(e, file=sys.stderr)
+        return 3
+    except RuntimeError as e:
+        print(e, file=sys.stderr)
+        return 4
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -29,7 +29,8 @@ from . import parser, sentence
 
 DICTIONARY = Path(__file__).resolve().parents[2] / "dictionary" / "final.csv"
 HEADING = re.compile(r"[ \t]*([a-z_]+):[ \t]*")
-END = re.compile(r"(?<!\.)\.(?!\.)|[!?]")
+END = re.compile(r"(?<!\.)\.(?![.\d])|[!?]")
+QUOTED = re.compile(r"'(?:[^'\\\n]|\\.)'|\"(?:[^\"\\\n]|\\.)*\"")
 
 
 @dataclass
@@ -45,6 +46,7 @@ class Spoken:
     notes: list = field(default_factory=list)
     loops: list = field(default_factory=list)      # 一緒に足す不変条件と手がかり [invariants.Idea]（手順ごとに同じもの）
     line: str = ""            # 契約に足せば検証を通る行
+    example: tuple | None = None                   # 動かすと破れる引数の値（間違いのとき）
     place: str | None = None  # その行の場所: last / first / None（ほかの行の後ろ）
 
 
@@ -93,7 +95,7 @@ def split(source, words):
         if heading:
             method, start = heading.group(1), end_of_line
             continue
-        stop = END.search(source, start)
+        stop = END.search(QUOTED.sub(lambda m: "_" * len(m.group()), source), start)
         if not stop:
             raise LogiError("文の終わりの記号（. ! ?）がありません", place(start))
         body = source[start:stop.start()].rstrip()
@@ -302,6 +304,7 @@ def advise(program, table, spoken, unknown, known_of, search):
         place = place_of(here)
         if found and found.pos == here:
             values = {**dict(zip([p.name for p in m.params], found.args)), **found.env}
+            x.example = tuple(found.args) if found.what == "ensures" else None
             example = "、".join(f"{p.name} = {contracts.show_value(values[p.name], table)}" for p in m.params + m.results if p.name in values)
             x.why = f"間違い。動かすと破れる: {example}" + ("" if found.what == "ensures" else f"（{found.what}）")
             if id(x) in missing:
@@ -385,6 +388,7 @@ def calling(node, old, new):
 
 def allowed(program, method, known, goal, table):
     """known がすべて成り立ち、goal が成り立たない値の例。小さな値を総当たりする。なければ None。"""
+    contracts.learn(program)
     params, evaluator = method.params + method.results, Evaluator(program, 100_000)
     try:
         for size in contracts.SIZES[:2]:

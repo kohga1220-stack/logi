@@ -28,6 +28,7 @@ class Gap:
 
 def runs(program, method, seed=0):
     """[(引数, 結果)]。"""
+    contracts.learn(program)
     r, out, special = random.Random(seed), [], sorted(constants(program.items))
     names = [p.name for p in method.params], [p.name for p in method.results]
     for size in contracts.SIZES[:2] + [None]:
@@ -50,8 +51,13 @@ def runs(program, method, seed=0):
 
 def near(value, type_, r):
     """value を少しだけ変えた値。"""
+    type_ = contracts.known(type_)
     if type_ == "bool":
         return not value
+    if type_ == "char":
+        return r.choice([x for x in contracts.letters if x != value])
+    if type_ == "real":
+        return value + r.choice([-2, -1, 1, 2])
     if type_ == "int":
         return value + r.choice([-3, -2, -1, 1, 2, 3])
     value, kind = list(value), r.randrange(4)
@@ -63,7 +69,7 @@ def near(value, type_, r):
     elif kind == 2 and value:
         value.pop(r.randrange(len(value)))
     else:
-        value.insert(r.randint(0, len(value)), r.random() < 0.5 if type_ == "seq<bool>" else r.randint(-2, 3))
+        value.insert(r.randint(0, len(value)), r.randint(-2, 3) if type_ == "seq<int>" else r.choice(contracts.small(type_[4:-1], (1, 1, 1))))
     return tuple(value)
 
 

@@ -2,6 +2,7 @@
 
 import operator
 from collections import Counter
+from fractions import Fraction
 
 from . import syntax as s
 
@@ -38,6 +39,14 @@ class Evaluator:
             return int(e.value)
         if isinstance(e, s.Bool):
             return e.value
+        if isinstance(e, s.Real):
+            return Fraction(e.value)
+        if isinstance(e, s.Char):
+            return e.value
+        if isinstance(e, s.Text):
+            return tuple(e.value)
+        if isinstance(e, s.Convert):
+            return self.converted(e.type, self.value(e.value, env, depth), e.pos)
         if isinstance(e, s.Name):
             return env[e.name]
         if isinstance(e, s.Unary):
@@ -84,9 +93,25 @@ class Evaluator:
         if e.op in "/%":
             if b == 0:
                 raise Undefined(e.pos, "0 で割る")
+            if isinstance(a, Fraction):
+                return a / b
             rest = a % abs(b)
             return rest if e.op == "%" else (a - rest) // b
         return OPS[e.op](a, b)
+
+    @staticmethod
+    def converted(type_, v, pos=None):
+        """文字は長さ1の str、分数は Fraction、整数は int で持つ。"""
+        if type_ == "real":
+            return Fraction(ord(v) if isinstance(v, str) else v)
+        if type_ == "int":
+            return ord(v) if isinstance(v, str) else v.__floor__()
+        if isinstance(v, str):
+            return v
+        code = v.__floor__()
+        if not (0 <= code < 0xD800 or 0xE000 <= code < 0x110000):
+            raise Undefined(pos, f"{code} 番の文字はない")
+        return chr(code)
 
     @staticmethod
     def element(array, i, pos=None):
@@ -129,7 +154,7 @@ class Runner(Evaluator):
 
     def __init__(self, program, budget=300_000):
         super().__init__(program, budget)
-        self.program, self.output = program, []
+        self.program, self.output, self.visited = program, [], set()
         self.methods = {m.name: m for m in program.items if isinstance(m, s.Method)}
 
     def demand(self, clauses, kind, env):
@@ -158,7 +183,7 @@ class Runner(Evaluator):
         return [self.value(v, env) for v in values]
 
     def block(self, body, env):
-        """途中で letulo に当たったら True。"""
+        """途中で letulo に当たったら "return"、esako に当たったら "break"。最後まで動いたら None。"""
         for st in body:
             if isinstance(st, s.Var):
                 env.update(zip([n for n, _, _ in st.params], self.right(st.values, env)))
@@ -171,24 +196,31 @@ class Runner(Evaluator):
             elif isinstance(st, s.CallStmt):
                 self.right([st.call], env)
             elif isinstance(st, s.If):
-                if self.block(st.then if self.value(st.cond, env) else st.other or [], env):
-                    return True
+                how = self.block(st.then if self.value(st.cond, env) else st.other or [], env)
+                if how:
+                    return how
             elif isinstance(st, s.While):
                 if self.loop(st, env):
-                    return True
+                    return "return"
             elif isinstance(st, s.Assert):
                 if not self.value(st.expr, env):
                     raise Violation("assert", st.pos, dict(env))
             elif isinstance(st, s.Print):
                 self.output.append([self.value(v, env) for v in st.values])
+            elif isinstance(st, s.Probe):
+                self.visited.update(st.targets)
             elif isinstance(st, s.Return):
-                return True
-        return False
+                return "return"
+            elif isinstance(st, s.Break):
+                return "break"
+        return None
 
     def loop(self, st, env):
+        """手順を終えたら True。"""
         while True:
             self.demand(st.clauses, "invariant", env)
             if not self.value(st.cond, env):
                 return False
-            if self.block(st.body, env):
-                return True
+            how = self.block(st.body, env)
+            if how:
+                return how == "return"

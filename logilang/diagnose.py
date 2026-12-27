@@ -13,6 +13,7 @@
 import random
 import time
 from dataclasses import dataclass, field
+from fractions import Fraction
 
 from . import contracts
 from . import syntax as s
@@ -79,9 +80,15 @@ class Modular(Runner):
 
     def near(self, value, env, type_):
         """type_ の型の、value に近い小さな値。"""
-        r = self.random
+        r, type_ = self.random, contracts.known(type_)
         if type_ == "bool":
             return r.random() < 0.5
+        if type_ == "char":
+            others = [v for v in env.values() if isinstance(v, str)] + [x for v in env.values() if isinstance(v, tuple) for x in v if isinstance(x, str)]
+            return r.choice([value, *contracts.letters[:6], *others[:6]])
+        if type_ == "real":
+            others = [v for v in env.values() if isinstance(v, Fraction)]
+            return r.choice([value, value + 1, value - 1, value / 2, *contracts.fractions[:4], *others])
         if type_ != "int":
             kind, value, inner = r.randrange(6), list(value), type_[4:-1]
             peers = [v for n, v in env.items() if self.types.get(n) == type_ and v is not None]
@@ -94,7 +101,7 @@ class Modular(Runner):
                 value = list(r.choice(peers))
                 value = value[:r.randint(0, len(value))]
             elif kind == 3:
-                sample = value or [x for p in peers for x in p] or [0]
+                sample = value or [x for p in peers for x in p] or [contracts.zero(inner)]
                 value = [self.near(r.choice(sample), {}, inner) for _ in range(r.randint(0, 3))]
             elif kind == 4:
                 value = [self.near(x, {}, inner) for x in value]
@@ -147,8 +154,9 @@ class Modular(Runner):
         env.update(new)
         if not self.value(st.cond, env):
             return False
-        if self.block(st.body, env):
-            return True
+        how = self.block(st.body, env)
+        if how:
+            return how == "return"
         self.demand(st.clauses, "invariant", env)
         raise Skip                                           # くり返しの1回分は調べ終わった
 
@@ -200,11 +208,31 @@ def constants(node):
 
 def size(values):
     """小さい例を選ぶための大きさ。"""
-    return sum(size(v) + 1 if isinstance(v, tuple) else abs(v) if not isinstance(v, bool) else 0 for v in values)
+    return sum(size(v) + 1 if isinstance(v, tuple) else 1 if isinstance(v, str) else abs(v) if not isinstance(v, bool) else 0 for v in values)
+
+
+def conjuncts(e):
+    return conjuncts(e.left) + conjuncts(e.right) if isinstance(e, s.Binary) and e.op == "&&" else [e]
+
+
+def filled(program, method, args):
+    """前提条件が「total == sum(a)」のように決めている引数は、ほかの引数から計算して入れる。でたらめに選んでも、まず当たらない。"""
+    env = dict(zip([p.name for p in method.params], args))
+    for e in [e for c in method.clauses if c.kind == "requires" for e in conjuncts(c.expr)]:
+        if isinstance(e, s.Compare) and [op for op, _ in e.ops] == ["=="]:
+            for x, other in (e.operands, e.operands[::-1]):
+                if isinstance(x, s.Name) and x.name in env and isinstance(other, s.Call) and x.name not in names(other):
+                    try:
+                        env[x.name] = Runner(program, 5_000).value(other, env)
+                    except (Undefined, Budget, TypeError):
+                        pass
+                    break
+    return tuple(env.values())
 
 
 def look(program, method, types, seconds=2.0, seed=0):
     """method が証明できない理由。types: method の中の名前 → 型（to_dafny の Result.types）。"""
+    contracts.learn(program)
     r, end, tried, slow = random.Random(seed), time.monotonic() + seconds / 2, 0, None
     legal, special = [], sorted(constants(program.items))[:40]
     arrays = special and any(p.type == "seq<int>" for p in method.params)              # 配列の中身も、プログラムに書かれた数の境目に当てる
@@ -220,7 +248,7 @@ def look(program, method, types, seconds=2.0, seed=0):
             choices = list(contracts.product(*domains))
         else:
             choices = [tuple(r.choice(d) for d in domains) for _ in range(400)]
-        for args in sorted(choices, key=size):
+        for args in sorted([filled(program, method, args) for args in choices], key=size):
             if time.monotonic() > end:
                 break
             try:

@@ -18,6 +18,35 @@ class Bool:
 
 
 @dataclass
+class Real:
+    """小数点のある数（分数として、正確に計算する）。"""
+    value: str
+    pos: Pos
+
+
+@dataclass
+class Char:
+    """1つの文字。'a'"""
+    value: str
+    pos: Pos
+
+
+@dataclass
+class Text:
+    """文字の列。"abc" は ['a', 'b', 'c'] と同じ配列。"""
+    value: str
+    pos: Pos
+
+
+@dataclass
+class Convert:
+    """型を変える。numa('a') = 97、salaka(97) = 'a'、wusaka(3) = 3.0、numa(3.7) = 3（それを超えない、いちばん大きい整数）。"""
+    type: str
+    value: object
+    pos: Pos
+
+
+@dataclass
 class Name:
     name: str
     pos: Pos
@@ -127,7 +156,7 @@ class Quantifier:
 @dataclass
 class Param:
     name: str
-    type: str         # int / bool / seq<int> / seq<bool>
+    type: str         # int / bool / char / real / seq<…>（中は、どの型でもよい）
     pos: Pos
 
 
@@ -214,6 +243,12 @@ class Print:
 
 @dataclass
 class Return:
+    pos: Pos
+
+
+@dataclass
+class Break:
+    """いちばん内側のくり返しを、すぐに終える。"""
     pos: Pos
 
 

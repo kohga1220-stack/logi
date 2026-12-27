@@ -3,6 +3,7 @@
   python -m logilang.trial verify ファイル.logi              # python -m logilang と同じ使い方（run、mark なども）
   python -m logilang.trial say ファイル.logi                 # 契約を Logi の文で読み上げ、証明の結果の印を付ける
   python -m logilang.trial tell ファイル.logi 文章.txt       # 文章の印が、証明の結果に合うかを確かめる（--write で直す）
+  python -m logilang.trial ask ファイル.logi 問い.txt        # 「〜か？」（… ka?）に、証明の結果の印を付けて Logi で答える
   python -m logilang.trial complete ファイル.logi 文章.txt   # 文章から、契約と不変条件を足したプログラムを作って出す
 """
 
@@ -13,7 +14,7 @@ from pathlib import Path
 from .. import keywords
 from ..__main__ import main, report
 from ..errors import LogiError, ToolMissing
-from . import complete, speech
+from . import complete, dialogue, speech
 from .parser import parse
 
 WHERE = re.compile(r"そのものが、(?=\d+行目)")
@@ -29,6 +30,10 @@ def talk(command, args):
             source, where = Path(rest[0]).read_text(encoding="utf-8"), rest[0]
         if command == "complete":
             return write_program(path, rest[0], table)
+        if command == "ask":
+            answers = dialogue.ask(program, table, source, keywords.load_marks())
+            print("\n".join(dialogue.show(a, keywords.load_marks()) for a in answers))
+            return 0 if answers and all(a.kind != "unknown" for a in answers) else 1
         return speech.main([command, *rest], program, table)
     except LogiError as e:
         report(where, source, e.pos, e.message)
@@ -63,7 +68,7 @@ def write_program(path, prose, table):
 
 if __name__ == "__main__":
     command, count = (sys.argv[1:2] or [""])[0], len(sys.argv) - 2
-    if command in ("say", "tell", "complete"):
+    if command in ("say", "tell", "ask", "complete"):
         if count < (1 if command == "say" else 2):
             sys.exit(__doc__)
         sys.exit(talk(command, sys.argv[2:]))

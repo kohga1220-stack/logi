@@ -94,3 +94,11 @@ def test_running_here_prints_what_random_programs_should_print():
         runner.call("puwoja", [])
         assert "".join(" ".join(map(show, line)) + "\n" for line in runner.output) \
             == expected.replace("true", TABLE["true"]).replace("false", TABLE["false"])
+
+
+def test_arguments_decided_by_the_precondition_are_computed():
+    """total == sum(a) のような引数は、でたらめに選ぶと、まず当たらない。計算して入れれば、間違いも見つかる。"""
+    source = """lunaja apano(sa: semuna<numa>): numa { ipu |sa| == 0 { 0 } otepi { 7 * apano(sa[1..]) + sa[0] * sa[0] + 100 } }
+mutosa ano(sa: semuna<numa>, ole: numa) leta (ka: numa) nijo ole == apano(sa) kuawo ka <= 600 { ka := ole; }"""
+    found, _ = look(source, "ano")
+    assert found.kind == "間違い" and found.args[1] > 600

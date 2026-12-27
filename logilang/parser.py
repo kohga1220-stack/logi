@@ -11,9 +11,10 @@ from . import syntax as s
 from .errors import LogiError, Pos
 
 TOKEN = re.compile(r"""
-    (?P<space>[ \t\r\n]+) | (?P<comment>//[^\n]*) | (?P<number>[0-9]+) | (?P<word>[^\W\d]\w*)
+    (?P<space>[ \t\r\n]+) | (?P<letter>'(?:[^'\\\n]|\\[nt'"\\])') | (?P<string>"(?:[^"\\\n]|\\[nt'"\\])*") | (?P<comment>//[^\n]*) | (?P<decimal>[0-9]+\.[0-9]+) | (?P<number>[0-9]+) | (?P<word>[^\W\d]\w*)
   | (?P<op>==>|:=|==|!=|<=|>=|&&|\|\||\.\.|[-+*/%<>!(){},:;|\[\]])
 """, re.VERBOSE)
+ESCAPES = {"n": "\n", "t": "\t", "'": "'", '"': '"', "\\": "\\"}
 UP, DOWN = {"<", "<=", "=="}, {">", ">=", "=="}
 
 
@@ -43,7 +44,7 @@ def tokenize(source, table, pattern=TOKEN):
                 tokens.append(Token("name", text, pos))
             else:
                 raise LogiError(f"名前「{text}」は、Logi の音の規則（子音 p t k m n s l w j + 母音 a e i o u）に合いません", pos)
-        elif kind in ("number", "op"):
+        elif kind in ("number", "decimal", "letter", "string", "op"):
             tokens.append(Token(kind, text, pos))
         if "\n" in text:
             line += text.count("\n")
@@ -60,6 +61,7 @@ class Parser:
         self.i = 0
         self.marks = keywords.load_marks()
         self.conditions = []
+        self.generic = set()      # いま読んでいる手順・関数の、どの型でもよいところの名前
         self.item = None          # いま読んでいる手順・関数の名前
 
     # --- 道具 ---
@@ -107,19 +109,25 @@ class Parser:
                                 f"「{self.tok.text}」は書けません", self.tok.pos)
         return s.Program(items, self.conditions)
 
+    def any_type(self):
+        """名前のあとの <ta>: どの型でもよい、という印。同じ名前のところには、同じ型が入る。"""
+        self.generic = set()
+        if self.take("<"):
+            self.generic = {t.text for t in self.comma(lambda: self.expect("name", "どの型でもよい、の名前"))}
+            self.expect(">", "型の名前の終わり")
+
     def type(self):
         if self.take("seq"):
             self.expect("<", "配列の型")
-            element = self.simple_type()
+            element = self.type()
             self.expect(">", "配列の型の終わり")
             return f"seq<{element}>"
-        return self.simple_type(f"、{self.table['seq']}<{self.table['int']}>、{self.table['seq']}<{self.table['bool']}>")
-
-    def simple_type(self, others=""):
-        if self.at("int", "bool"):
+        if self.at("int", "bool", "char", "real"):
             return self.next().kind
-        raise LogiError(f"{'型' if others else '配列の要素の型'}は {self.table['int']} か {self.table['bool']}{others} です。"
-                        f"「{self.tok.text}」は使えません", self.tok.pos)
+        if self.tok.text in self.generic:
+            return self.next().text
+        simple = "、".join(self.table[k] for k in ("int", "bool", "char", "real"))
+        raise LogiError(f"型は {simple} か、その配列（{self.table['seq']}<{self.table['int']}> など）です。「{self.tok.text}」は使えません", self.tok.pos)
 
     def param(self):
         name = self.expect("name", "引数")
@@ -172,6 +180,7 @@ class Parser:
         self.next()
         name = self.expect("name", "手順")
         self.item = name.text
+        self.any_type()
         params = self.params()
         results = self.params() if self.take("returns") else []
         clauses = self.clauses("requires", "ensures", "decreases")
@@ -183,6 +192,7 @@ class Parser:
         self.next()
         name = self.expect("name", "関数")
         self.item = name.text
+        self.any_type()
         params = self.params()
         self.expect(":", "関数の引数のあと")
         result = self.type()
@@ -237,6 +247,8 @@ class Parser:
             return s.Print(self.comma(self.expr), t.pos)
         if t.kind == "return":
             return s.Return(t.pos)
+        if t.kind == "break":
+            return s.Break(t.pos)
         if t.kind == "name":
             if self.at("("):
                 return s.CallStmt(self.call(t), t.pos)
@@ -244,13 +256,13 @@ class Parser:
             while self.take(","):
                 targets.append(self.target(self.expect("name", "代入の左側")))
             op = self.expect(":=", "代入する名前のあと")
-            return s.Assign(targets, self.comma(self.expr), op.pos)
+            return shallow(targets, self.comma(self.expr), op.pos)
         raise LogiError(f"ここに「{t.text}」は書けません", t.pos)
 
     def target(self, name):
         """代入の左側: 名前か、配列の1つの要素。"""
         node = s.Name(name.text, name.pos)
-        if self.take("["):
+        while self.take("["):
             node = s.Index(node, self.expr(), name.pos)
             self.expect("]", "要素の番号のあと")
         return node
@@ -318,6 +330,13 @@ class Parser:
             self.expect("]", "角括弧の終わり")
         return node
 
+    def convert(self, t):
+        """numa(c) のように、型の名前を関数の形で書いて、型を変える。"""
+        self.expect("(", f"型を変える「{t.text}」のあと")
+        e = self.expr()
+        self.expect(")", "括弧の終わり")
+        return s.Convert(t.kind, e, t.pos)
+
     def range(self):
         name = self.expect("name", "範囲")
         self.expect(":", "範囲の名前のあと")
@@ -341,6 +360,13 @@ class Parser:
         t = self.next()
         if t.kind == "number":
             return s.Num(t.text, t.pos)
+        if t.kind == "decimal":
+            return s.Real(t.text, t.pos)
+        if t.kind in ("int", "real", "char"):
+            return self.convert(t)
+        if t.kind in ("letter", "string"):
+            value = re.sub(r"\\(.)", lambda m: ESCAPES[m.group(1)], t.text[1:-1])
+            return (s.Char if t.kind == "letter" else s.Text)(value, t.pos)
         if t.kind in ("true", "false"):
             return s.Bool(t.kind == "true", t.pos)
         if t.kind == "name":
@@ -370,6 +396,49 @@ class Parser:
         if t.kind in ("forall", "exists"):
             return s.Quantifier(t.kind, self.comma(self.range), self.braced(), t.pos)
         raise LogiError(f"式が必要ですが、「{t.text}」があります", t.pos)
+
+
+def shallow(targets, values, pos):
+    """a[i][o] := v を、a[i] := a[i][o := v] に直す（配列は値なので、同じ意味）。番号と値は、どれも、入れる前の値で計算する。"""
+    deep = [t for t in targets if isinstance(t, s.Index) and isinstance(t.array, s.Index)]
+    if not deep or len(values) != len(targets):
+        if deep:
+            raise LogiError("手順の結果は、配列の要素に直接は入れられません。いったん変数に入れます", deep[0].pos)
+        return s.Assign(targets, values, pos)
+
+    def path(t):
+        out = []
+        while isinstance(t, s.Index):
+            out.append(t.index)
+            t = t.array
+        return t, out[::-1]
+
+    def put(base, way, v):
+        return v if not way else s.Update(base, way[0], put(s.Index(base, way[0], pos), way[1:], v), pos)
+    from .unparse import unparse
+    rows, out = {}, []
+    for t, v in zip(targets, values):
+        root, way = path(t)
+        if not way:
+            out.append((t, v))
+            continue
+        rows.setdefault(root.name, []).append((root, way, v))
+    for found in rows.values():
+        root = found[0][0]
+        if len({unparse(way[0]) for _, way, _ in found}) == 1 and all(len(way) > 1 for _, way, _ in found):     # 同じ行の中だけを書きかえる
+            row = s.Index(root, found[0][1][0], root.pos)
+            new = row
+            for _, way, v in found:
+                new = put(new, way[1:], v)
+            out.append((row, new))
+        elif all(len(way) == 1 for _, way, _ in found):
+            out += [(s.Index(root, way[0], root.pos), v) for _, way, v in found]
+        else:
+            new = root
+            for _, way, v in found:
+                new = put(new, way, v)
+            out.append((root, new))
+    return s.Assign([t for t, _ in out], [v for _, v in out], pos)
 
 
 def parse(source, table=None):

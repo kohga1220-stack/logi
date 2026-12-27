@@ -35,7 +35,7 @@ def test_candidates_come_from_the_goal_and_survive_running():
     found = invariants.candidates(program, method, loop, ["sa", "ka", "posipa"], types)
     kept = [e for e, _ in invariants.sift(program, found, states, ["posipa"], types)]
     texts = [unparse(e) for e in kept]
-    assert "posipa <= |sa|" in texts and "epule i: 0..posipa { sa[i] != ka }" in texts
+    assert "posipa <= |sa|" in texts and any(x in texts for x in ("epule i: 0..posipa { sa[i] != ka }", "epule u: 0..posipa { sa[u] != ka }"))
     assert "posipa == 0" in [unparse(e) for e in found] and "posipa == 0" not in texts
     assert all(Evaluator(program).holds([e], env) for e in kept for env in states)
 
@@ -132,7 +132,7 @@ def test_half_written_invariants_are_kept_and_completed():
     assert len(kept) == len(lines) - 1
     program, method, types, _ = pieces("\n".join(kept), "lase_pona")
     assert [invariants.line(i, TABLE) for i in invariants.suggest(program, method, types, TABLE)] == [
-        "aloi epule posipa: 0..koto { pona_semuna[posipa] <= lase_numa }"]
+        "aloi epule u: 0..koto { pona_semuna[u] <= lase_numa }"]
 
 
 @real
@@ -238,3 +238,85 @@ def test_bound_names_do_not_make_two_candidates():
     same = key("epule i: 0..|sa| { alo u: 0..|ka| { ka[u] == sa[i] } }")
     assert same == key("epule pusi: 0..|sa| { alo i: 0..|ka| { ka[i] == sa[pusi] } }")
     assert same != key("epule i: 0..|sa| { alo u: 0..|ka| { ka[i] == sa[u] } }")
+
+
+FOUND = {
+    "見つかったら抜ける、二重の探し物": """mutosa ano(sa: semuna<numa>, ka: numa) leta (pa: numa, to: numa)
+  nijo alo i: 0..|sa|, u: i + 1..|sa| { sa[i] + sa[u] == ka }
+  kuawo 0 <= pa && pa < to && to < |sa| && sa[pa] + sa[to] == ka
+{
+  pa := 0;
+  wailu pa < |sa| {
+    to := pa + 1;
+    wailu to < |sa| {
+      ipu sa[pa] + sa[to] == ka { letulo; }
+      to := to + 1;
+    }
+    pa := pa + 1;
+  }
+}""",
+    "関数で言った素数": """lunaja wale(i: numa, u: numa): pemija nijo i >= 1 { u % i == 0 }
+mutosa ano(nu: numa) leta (ka: pemija) nijo nu >= 2 kuawo ka == epule i: 2..nu { !wale(i, nu) } {
+  nekulo koto := 2;
+  wailu koto < nu {
+    ipu nu % koto == 0 { ka := lone; letulo; }
+    koto := koto + 1;
+  }
+  ka := tulue;
+}""",
+    "3乗の和": """mutosa ano(nu: numa) leta (ka: numa) nijo nu >= 0 kuawo 4 * ka == nu * nu * (nu + 1) * (nu + 1) {
+  ka := 0;
+  nekulo i := 1;
+  wailu i <= nu { ka := ka + i * i * i; i := i + 1; }
+}""",
+    "切った列をつなぐ": """mutosa ano(sa: semuna<numa>) leta (nue: semuna<numa>) kuawo kojuja(nue) == kojuja(sa) tekupo |sa| {
+  ipu |sa| == 0 {
+    nue := [];
+  } otepi {
+    nue := ano(sa[1..]);
+    nue := nue + [sa[0]];
+  }
+}""",
+    "条件と本体で同じ名前の番号": """mutosa ano(sa: semuna<numa>) leta (ka: numa) nijo |sa| > 0 kuawo epule i: 0..|sa| { sa[i] <= ka } kuawo alo i: 0..|sa| { sa[i] == ka } {
+  ka := sa[0];
+  nekulo i := 1;
+  wailu i < |sa| { ipu sa[i] > ka { ka := sa[i]; } i := i + 1; }
+}""",
+    "前提条件が値を決めている引数": """lunaja apano(sa: semuna<wusaka>, u: numa): wusaka nijo 0 <= u <= |sa| { ipu u == 0 { 0.0 } otepi { apano(sa, u - 1) + sa[u - 1] } }
+mutosa ano(sa: semuna<wusaka>, ole: wusaka) leta (ka: numa)
+  nijo ole == apano(sa, |sa|) && ole >= 0.0
+  kuawo 0 <= ka <= |sa| && apano(sa, ka) <= ole / 2.0
+{
+  ka := 0;
+  nekulo to := 0.0;
+  wailu ka < |sa| && to + sa[ka] <= ole / 2.0 { to := to + sa[ka]; ka := ka + 1; }
+}""",
+}
+
+
+@real
+@pytest.mark.parametrize("what", FOUND)
+def test_ideas_added_after_the_outside_programs(what):
+    """外の題材で足りなかった形。題材そのものではなく、同じ形を短く書き直したもの。"""
+    program = parse(FOUND[what])
+    method = program.items[-1]
+    assert invariants.suggest(program, method, translate(program).types["ano"], TABLE)
+
+
+@real
+def test_asking_one_by_one_keeps_only_what_the_proof_used():
+    program, method, types, loop = pieces((LOOPS / "sakasi.logi").read_text(encoding="utf-8"))
+    texts = ["posipa <= |sa|", "0 <= posipa", "posipa + 1 <= |sa| + 1", "epule i: 0..posipa { sa[i] != ka }", "posipa < |sa|"]
+    given = [parse(f"mutosa ano(sa: semuna<numa>, ka: numa, posipa: numa) {{ jejo {t}; }}").conditions[0].expr for t in texts]
+    ideas = [invariants.Idea(loop, e, invariants.Pos(0, n)) for n, e in enumerate(given, 1)]
+    ok, left = invariants.apiece(program, method, ideas, TABLE)
+    kept = [unparse(i.expr) for i in left]
+    assert ok and texts[3] in kept and texts[4] not in kept and len(kept) < 4, kept
+
+
+def test_a_candidate_with_an_unseen_name_does_not_crash():
+    """始めの何回かには値のない名前を使う候補は、落ちずに、捨てるか後回しにする。"""
+    program = parse("mutosa ano(nu: numa) leta (ka: numa) { ka := nu; }")
+    hidden = parse("mutosa ano(nu: numa) leta (ka: numa) kuawo nu == 1 || eno == 2 { ka := nu; }").items[0].clauses[0].expr
+    states = [{"nu": 1, "ka": 1}] * 5
+    assert isinstance(invariants.sift(program, [hidden], states, ["nu"], {"nu": "int", "ka": "int"}), list)

@@ -2,6 +2,7 @@
 
   python tests/fuzz_speech.py text        # 文を壊す（2分ほど）
   python tests/fuzz_speech.py program     # プログラムを壊す（1分ほど）
+  python tests/fuzz_speech.py ask 0 4     # 壊した文を「〜か？」の問いにして、答えを確かめる。4つに分けた0番目（長い）
 
 例題の契約を読み上げた文を、1語ずつ変えて（大きい ↔ 小さい、no を足す・消す、名前の入れかえなど）、全部に
 「証明済み」と書いた文章を作る。印を直させたあと、「証明済み」が残った文を、手順を小さな引数で実際に動かして
@@ -21,10 +22,10 @@ import break_examples  # noqa: E402
 
 from logilang import check, dafny, keywords  # noqa: E402
 from logilang import syntax as s  # noqa: E402
-from logilang.errors import LogiError  # noqa: E402
+from logilang.errors import LogiError, Pos  # noqa: E402
 from logilang.evaluate import Budget, Runner, Undefined, Violation  # noqa: E402
 from logilang.to_dafny import translate  # noqa: E402
-from logilang.trial import speech  # noqa: E402
+from logilang.trial import dialogue, speech  # noqa: E402
 from logilang.trial.parser import parse  # noqa: E402
 
 TABLE, WORDS = keywords.load(), keywords.load_marks()
@@ -139,7 +140,61 @@ def one(job):
     return count, lies
 
 
+def asked(job):
+    """文（変えたものも）を問いにして答えさせ、答えの文を、1つずつ動かして確かめる。"""
+    name, source, change, twist = job
+    program = parse(source, TABLE)
+    text = []
+    for m, needs, said in outline(program):
+        names = {}
+        for p in m.params + m.results:
+            names.setdefault(p.type, []).append(p.name)
+        claims = dict.fromkeys(x for line in said for x in [line, *(twisted(line, names) if twist else [])])
+        text += [f"{m.name}:", *[f"{x} {WORDS['assumed']}." for x in needs], *[f"{x} ka?" for x in claims if x not in needs]]
+    program = parse(change or source, TABLE)
+    methods, count, lies = {m.name: m for m in program.items}, Counter(), []
+    for a in dialogue.ask(program, TABLE, "\n".join(text) + "\n", WORDS):
+        count[a.kind] += 1
+        for claim, status in a.said:
+            expr = condition(claim, program, a.question.method)
+            if status == "proven" and truth(program, methods[a.question.method], expr) is not None:
+                lies.append((name, a.question.text, claim))
+        if a.kind == "both":                                     # 例は、証明できていなくても、動かした結果と合っていなければならない
+            lies += [(name, a.question.text, c) for c, _ in a.said if truth(program, methods[a.question.method], condition(c, program, a.question.method)) is not None]
+        count["答えの文"] += len(a.said)
+        count["証明済みの文"] += sum(status == "proven" for _, status in a.said)
+        count["要らないと分かった仮定"] += len(a.spare)
+    return count, lies
+
+
+def condition(claim, program, name):
+    x = speech.Spoken(claim, Pos(1, 1), name, None, (0, 0))
+    speech.link(x, claim, program, TABLE, frozenset())
+    return x.expr
+
+
+def ask(k, n):
+    jobs = []
+    for path in sorted((break_examples.EXAMPLES / "ok").glob("*.logi")):
+        source = path.read_text(encoding="utf-8")
+        jobs.append((path.stem, source, None, True))
+        jobs += [(f"{path.stem} {change}", source, text, False) for change, text in list(break_examples.broken(source))[::8]]
+    total, lies = Counter(), []
+    for job in jobs[k::n]:
+        try:
+            count, found = asked(job)
+        except LogiError:
+            continue
+        total.update(count)
+        lies += found
+        print(job[0], dict(count), found, flush=True)
+    print("合わせて", dict(total), "嘘:", len(lies))
+    return 1 if lies else 0
+
+
 def main():
+    if sys.argv[1:2] == ["ask"]:
+        return ask(int(sys.argv[2]), int(sys.argv[3]))
     jobs = []
     for path in sorted((break_examples.EXAMPLES / "ok").glob("*.logi")):
         source = path.read_text(encoding="utf-8")

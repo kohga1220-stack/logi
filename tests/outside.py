@@ -1,7 +1,7 @@
 """ほかの人が書いた題材（DafnyBench）で、道具の成績を測る（手で回す道具。規則は logilang/trial/LOG.md の21巡目）。
 
   python tests/outside.py count  test.json            # 直せる題材の数と、直せない理由（両方の組）
-  python tests/outside.py run    test.json 組 番号 分ける数 出力.jsonl [測り方…]    # 組: fix（直す組）か final（最後まで開かない組）
+  python tests/outside.py run    test.json 組 番号 分ける数 出力.jsonl [測り方…]    # 組: fix（直す組）か final（最後まで開かない組）。+ をつけると、21巡目には書けなかったものだけ
   python tests/outside.py one    test.json 題材の番号 測り方                 # 1件だけ。できたソースと理由も出す
   python tests/outside.py broken test.json 番号 分ける数 件数   # 中身を1か所ずつ壊して、嘘の条件が入らないかを、動かして確かめる
   python tests/outside.py table  出力.jsonl…           # まとめ
@@ -11,6 +11,7 @@ human = 元の人の手がかりつき。test.json はリポジトリに入れ�
 番号ごとの結果は tests/outside_results.csv（old_ は直す前の道具）。
 """
 
+import csv
 import hashlib
 import json
 import os
@@ -52,6 +53,12 @@ def load(path):
 
 def side(item):
     return "fix" if hashlib.sha256(item["ground_truth"].encode()).hexdigest()[0] in "01234567" else "final"
+
+
+def measured():
+    """21巡目に測った題材の番号。"""
+    with (ROOT / "tests" / "outside_results.csv").open(encoding="utf-8") as f:
+        return {r["id"] for r in csv.DictReader(f) if r.get("round", "21") == "21"}
 
 
 def ready(items):
@@ -198,7 +205,7 @@ def main():
         prose_programs.check_broken(able[:many][part::whole], TABLE, WORDS, seeds=1)
     elif how == "run":
         group, part, whole, out, *only = rest[1:]
-        good = [x for x, _ in ready(items)[0] if side(x) == group]
+        good = [x for x, _ in ready(items)[0] if side(x) == group.rstrip("+") and (group[-1] != "+" or x["test_ID"] not in measured())]
         done = {(r["id"], r["way"]) for r in map(json.loads, Path(out).read_text(encoding="utf-8").splitlines())} if Path(out).exists() else set()
         with open(out, "a", encoding="utf-8") as f:
             for x in good[int(part)::int(whole)]:

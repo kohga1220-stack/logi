@@ -14,6 +14,7 @@ from functools import lru_cache
 from .. import keywords
 from .. import syntax as s
 from ..errors import LogiError
+from ..unparse import unparse
 
 WORDS = {"no", "pio", "moli", "lase", "sumole", "tanute", "seme", "tote", "e", "o", "pote", "inute", "ta"}
 DIGITS = {w: n for n, w in enumerate(["ni", "pa", "to", "te", "ku", "pe", "so", "se", "wa", "ja"])}
@@ -65,6 +66,9 @@ DECIDED = CLAUSES + [
     ("TEXT", ["ipu", "OR", ",", "TEXT"], IF), ("TEXT", ["OR"], SAME),
     ("TEXT", ["pote", "epule", "TERM", "inute", "RANGE", ",", "TEXT"], EVERY),
     ("C", ["TERM", "ta", "OR", "alo", "inute", "RANGE"], SOME),
+    # 「ある」の中身の終わりにだけ、「すべての」を1つ置ける。alo で閉じるので、どこまでかかるかは1通り
+    ("C", ["TERM", "ta", "ALL", "alo", "inute", "RANGE"], SOME), ("C", ["TERM", "ta", "AND", "e", "ALL", "alo", "inute", "RANGE"], lambda x, ta, a, e, b, alo, inute, r: SOME(x, ta, _join("&&")(a, e, b), alo, inute, r)),
+    ("ALL", ["pote", "epule", "TERM", "inute", "RANGE", ",", "OR"], EVERY), ("ALL", ["pote", "epule", "TERM", "inute", "RANGE", ",", "ALL"], EVERY),
     ("OR", ["OR", "o", "AND"], _join("||")), ("OR", ["AND"], SAME),
     ("AND", ["AND", "e", "C"], _join("&&")), ("AND", ["C"], SAME),
 ]
@@ -111,7 +115,8 @@ def numeral(words):
     return total
 
 
-CONTENTS = keywords.load()["contents"]
+TABLE = keywords.load()
+CONTENTS = TABLE["contents"]
 
 
 class NotSayable(Exception):
@@ -125,6 +130,10 @@ def write_term(e, least=0):
     def go(e, least):
         if isinstance(e, s.Num):
             return e.value
+        if isinstance(e, (s.Real, s.Char, s.Text)):
+            return unparse(e)
+        if isinstance(e, s.Convert):
+            return f"{TABLE[e.type]}({go(e.value, 0)})"
         if isinstance(e, s.Name):
             return e.name
         if isinstance(e, s.Call):
@@ -182,14 +191,27 @@ def write(e):
         if isinstance(e, (s.Name, s.Call, s.Index)):
             return 3, f"{write_term(e)} pio tulue"
         if isinstance(e, s.Quantifier):
-            level, said = text(e.body)
+            level, said = text(e.body) if e.kind == "forall" else inner(e.body)
             if e.kind == "exists" and level == 0:
-                raise NotSayable("「ある」の中に、もし や すべての は入れられない")
+                raise NotSayable("「ある」の中に、もし や、途中の すべての は入れられない")
             for r in reversed(e.ranges):
                 limits = f"{write_term(r.low, 1)}..{write_term(r.high, 1)}"
                 said = f"pote epule {r.name} inute {limits}, {said}" if e.kind == "forall" else f"{r.name} ta {said} alo inute {limits}"
             return 0 if e.kind == "forall" else 3, said
         raise NotSayable("真偽の値そのものは、文にならない")
+
+    def inner(e):
+        """「ある」の中身。終わりにだけ「すべての」を1つ置ける（その中に、もし は入れられない）。"""
+        front, last = (e.left, e.right) if isinstance(e, s.Binary) and e.op == "&&" else (None, e)
+        if not (isinstance(last, s.Quantifier) and last.kind == "forall"):
+            return text(e)
+        body = last.body
+        while isinstance(body, s.Quantifier) and body.kind == "forall":
+            body = body.body
+        level, said = text(front) if front else (2, "")
+        if level < 2 or text(body)[0] == 0:
+            return 0, ""
+        return 2, f"{said} e {text(last)[1]}" if front else text(last)[1]
     return text(e)[1]
 
 
@@ -352,5 +374,5 @@ def some(e):
         return e
     groups = [[some(negated(x)) for x in group] for group in clauses(e.body, False)]
     if any(isinstance(x, s.Quantifier) and x.kind == "forall" for g in groups for x in g) or not all(groups):
-        raise NotSayable("「ある」の中に、もし や すべての は入れられない")
+        raise NotSayable("「ある」の中に、もし や、途中の すべての は入れられない")
     return s.Quantifier("exists", e.ranges, joined([joined(g, "&&") for g in groups], "||"), e.pos)
