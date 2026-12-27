@@ -2153,7 +2153,7 @@ test('提案044: 命令・番号と順番・会話の決まった形', () => {
     ["助かった、ありがとう。", "somena pasu elupo. mi tanako tu."],
     ["この漢字、何て読むの？", "aua loto iliu kanesa ka?"],
     ["先に帰ってていいよ。", "tu kani pusi letulo."],
-    ["掃除当番は誰？", "kulenona tulunona kua ka?"],
+    ["掃除当番は誰？", "kulenona jewuna kua ka?"],
     ["テレビがつかない。", "tipia no mujo."],
     ["お大事に。", "pilisu, ewi pekomo kute!"],
     ["冬は寒いから嫌いだ。", "pikosu pio kole, amo winapa."],
