@@ -179,7 +179,14 @@
     function markNames(text, made) {
       if (!nameRe) return text;
       var initialAt = function (src, at) { return !src.slice(0, at).replace(/[\s"'(]+$/, '') || /[.!?:;]\s*["'(]*$/.test(src.slice(0, at)); };
-      text = text.replace(/\b(Mr|Mrs|Ms|Dr|Miss|Prof)\.?\s+(?=[A-Z][a-z])/g, '');
+      var soundKey = function (m) {
+        var w = spellToLogi(m), key = nameKey(m);
+        if (!NAME_BY_KEY[key]) NAME_BY_KEY[key] = soundName(w, '', m);
+        made.push(m + ' → ' + NAME_BY_KEY[key].w);
+        return key;
+      };
+      // Mr. Hill・Ms. King の Hill・King は、ふつうの名詞や形容詞ではなく名前（docs/proposals/053）
+      text = text.replace(/\b(?:Mr|Mrs|Ms|Dr|Miss|Prof)\.?\s+([A-Z][a-z]+)\b/g, function (m, n) { return own(NAME_EN, n) || own(ADJ_EN, n) || !knownToTranslator(n.toLowerCase()) ? n : soundKey(n); });
       var CAPS_AFTER = /^\s+(is|was|has|had|will|can|could|would|must|should|may|and|does|did|says|said|likes|[a-z]+ed|[a-z]+s)\b/;
       text = text.replace(nameRe, function (m, pl, at, src) {
         if (typeof at !== 'number') return m;
@@ -198,7 +205,7 @@
         if (pl) return key + ' people';
         if (nextW && !BE[nextW] && !PREPS[nextW] && !AUX_START[nextW] && nextW !== 'and' && nextW !== 'or' && (findNoun(nextW) || findAdj(nextW)) && !findAdv(nextW)) return key;
         var before = src.slice(0, at);
-        if (/\b(an?|the|am|are|was|were)\s+$/i.test(before) || (/\b(he|she|who|i|not)\s+(is|am|was)?\s*(not\s+)?$/i.test(before) || /xnm[a-z]+\s+(is|was)\s+$/.test(before)) || /\bis\s+$/.test(before) && !/\b(this|that|it|language)\s+is\s+$/i.test(before)) return key + ' person';
+        if (/\b(an?|the|am|are|was|were)\s+$/i.test(before) || (/\b(he|she|who|i|not)\s+(is|am|was)?\s*(not\s+)?$/i.test(before) || /\b(he|she|i|you|we|they) (?:isn't|aren't|wasn't|weren't|am not|is not|are not)\s+$/i.test(before) || /xnm[a-z]+\s+(is|was)\s+$/.test(before)) || /\bis\s+$/.test(before) && !/\b(this|that|it|language)\s+is\s+$/i.test(before)) return key + ' person';
         return key + ' language';
       });
       // in Japan（場所の名前）は、日本語の「日本で」と同じ atute（docs/proposals/029）
@@ -210,11 +217,7 @@
         var low = m.toLowerCase();
         if (m.length < 2 || knownToTranslator(low) || own(MONTHS, low) || own(EN_ABSORBED, low)) return m;
         if (initialAt(src, at) && !(/^(?:(?:[kgsztdnhbpmyrwjf]|sh|ch|ts|ky|ry)?[aiueo]n?){2,}$/i.test(m) && CAPS_AFTER.test(src.slice(at + m.length)))) return m;
-        var w = spellToLogi(m);
-        var key = nameKey(m);
-        if (!NAME_BY_KEY[key]) NAME_BY_KEY[key] = soundName(w, '', m);
-        made.push(m + ' → ' + NAME_BY_KEY[key].w);
-        return key;
+        return soundKey(m);
       });
     }
     function unmarkNames(x) {
@@ -3678,6 +3681,15 @@
       [/(?:どうぞ|どうか)?、?(?:お体を)?(?:お)?大事に(?:なさって|して)(?:下さい|ください)/g, '体に気をつけてください'],
       [/^(?:では|じゃあ?|それでは)?、?また近いうちに(?=[。！!]?$)/g, 'またすぐに会いましょう'],
       [/^(それ|これ|あれ|そんなこと|そのこと)は(?=[^、。はがを]+(?:たくない|たくありません|たくなかった))/g, '$1を'],
+      [/よく((?:雨|雪)が)(?=降)|((?:雨|雪)が)よく(?=降)/g, function (m, a, b) { return (a || b) + 'しばしば'; }],
+      [/義理の(?=(?:お?母|お?父|兄|弟|姉|妹|息子|娘|両親))/g, '結婚の'], [/義(母|父|兄|弟|姉|妹|両親)(?!理|務)/g, '結婚の$1'],
+      [/((?:^|[、。])(?:ここ|そこ|この(?:町|街|国|村|辺り?|地方)|日本|東京|京都|大阪|北海道|山))は(?=(?:よく|あまり|めったに|冬に|夏に|たくさん)?(?:雨|雪)が)/g, '$1では'],
+      [/今に(?=[^、。]*(?:後悔|分か|わか|見て|見つか|泣|困|慣れ|良くな|よくな)[^、。]*[るいうくすつぬむぶぐ](?:ぞ|よ|さ|わ|だろう|でしょう)?[。！!]?$)/g, 'そのうち'],
+      [/(元気|やる気|食欲|自信|勇気)がなくな(った|りました)/g, function (m, n, v) { return n === '元気' ? 'もう元気ではない' : n + 'を失' + (v === 'った' ? 'った' : 'いました'); }],
+      [/(帰って|戻って)おいで(?:よ|ね)?(?=[。！!]?$)/g, '$1きて'], [/(こっち|こちら|ここ|そば)(へ|に)おいで(?:よ|ね)?(?=[。！!]?$)/g, '$1$2来なさい'],
+      [/(て|で)いるのを見て取(った|る|りました)/g, function (m, t, v) { return t + 'いるのに気づ' + ({ 'った': 'いた', 'る': 'く', 'りました': 'きました' })[v]; }],
+      [/が、?(?:無駄|むだ|だめ|駄目)だった(?=[。]?$)/g, 'が失敗した'], [/(た|ない)いものだ(?=[。！!]?$)/g, '$1い'],
+      [/激しく(雨|雪)が降/g, '、$1が激しく降'], [/((?:雨|雪)が(?:激しく|強く|ひどく|たくさん|少し|よく|しばしば)?)降(りました|ります|りません)/g, function (m, a, v) { return a + ({ 'りました': '降った', 'ります': '降る', 'りません': '降らない' })[v]; }], [/((?:家|部屋|庭|車|店|窓|壁|屋根)に)(?=[^、。に]+を[^、。に]+(?:て|で)もら)/g, function (m, a) { return a.slice(0, -1) + 'で'; }],
       [/お?釣り(?=(?:は|を)(?:取って|とって|いらな|要ら|もら|くださ|下さ|渡))|お釣り/g, '残ったお金'], [/(事故|地震|災難|台風)に(?:あ|遭)(?=っ|い)/g, '$1に会'],
       [/([るうくすつぬむぶぐい])と(?:固く|堅く)?決心(し(?:た|て|ました|ている)|する)/g, function (m, a, v) { return a + 'ことに' + (v === 'している' ? 'した' : v); }],
       [/がないと(?=[。！!]?$)/g, 'が必要だ'], [/((?:小|中|高)?学校|大学|高校|中学|塾|教室|ジム|[ァ-ヶー]{3,})に通って(?=い?(?:る|ます|た|まし))/g, '$1に行って'],
@@ -4721,6 +4733,12 @@
         .replace(/\b(a|an|the|no|any|every|other|only|best|same|some|good|useful|important|effective|of|what|which|his|her|my|your|our|their) means\b(?! (?:that|to say|he|she|it|you|they|we|I)\b)/gi, '$1 xmeans').replace(/\bmeans of\b/gi, 'xmeans of').replace(/\b(counts?|counted|counting) up to (?=\w)/gi, '$1 to ')
         // docs/proposals/052: almost all → most、a good many → many、in a day → in one day、if you want me to leave, I will → … I will leave
         .replace(/\b(?:almost|nearly) all (?:of )?(?=(?:the|my|your|his|her|our|their|these|those) )/gi, 'most of ').replace(/\b(?:almost|nearly) all (?!of\b|the\b)(?=[a-z]+s\b)/gi, 'most ')
+        .replace(/\bby (\d{1,2}(?::\d\d)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) (a\.?m\.?|p\.?m\.?)(?= |[.,!?]|$)/gi, function (m, n, x) { return 'before ' + n + (/^a/i.test(x) ? ' in the morning' : ' in the afternoon'); })
+        .replace(/\b(pick|picks|picked|picking) on (?=(?:me|you|him|her|us|them|my|the|weak|other|small)\b)/gi, function (m, v) { return { pick: 'bully ', picks: 'bullies ', picked: 'bullied ', picking: 'bullying ' }[v.toLowerCase()]; })
+        .replace(/\b(What|what) (are|is|was|were) (you|he|she|they) driving at\b/g, function (m, w, b, s1) { return w + ' ' + (/^w/i.test(b) ? 'did' : /^(he|she)$/.test(s1) ? 'does' : 'do') + ' ' + s1 + ' mean'; })
+        .replace(/\b(have|has|had|'ve|'s) had it with\b/gi, function (m, h) { return (h[0] === "'" ? ' ' : '') + (/^(has|'s)$/i.test(h) ? 'is' : /^had$/i.test(h) ? 'was' : 'am') + ' tired of'; })
+        .replace(/\b(keep|keeps|kept) (a|an|two|three|some|many) (dogs?|cats?|birds?|rabbits?|cows?|horses?|pigs?|chickens?|pets?|hens?)\b/gi, function (m, v, a, n) { return { keep: 'have ', keeps: 'has ', kept: 'had ' }[v.toLowerCase()] + a + ' ' + n; })
+        .replace(/\b(mother|father|sister|brother|son|daughter|parent)(s?)[- ]in[- ]law(s?)\b/gi, 'marriage $1$2$3')
         .replace(/\ba (?:good|great) many (?=[a-z])/gi, 'many ').replace(/\bas a matter of fact\b/gi, 'in fact')
         .replace(/(?:\b(?:am|are|is)|'m|'re|'s) (?:all |already )?done with (?=[a-z])/gi, ' have finished ').replace(/\b(he|she|it|[A-Z][a-z]+) have finished\b/g, '$1 has finished')
         .replace(/(?:\b(am|are|is|was|were)|'m|'re|'s) broke(?=\s*(?:[.,!?]|$|and\b|but\b|so\b|now\b))/gi, function (m, b) { return (b ? '' : ' ') + (/^(was|were)$/i.test(b || '') ? 'did' : /^is$/i.test(b || '') || /^'s/.test(m) ? 'does' : 'do') + ' not have money'; })
@@ -7120,7 +7138,7 @@
       [/\b(\w+est|most \w+|best|worst) (?:of|in) all$/, '$1'], [/\b(choose|take|pick|eat|do|buy|use|get|order) whichever (?=(?:i|you|he|she|we|they) )/, '$1 what '],
       [/^since when have\b/, 'how long have'], [/^even ((?:an? |the |my |his |her )?\w+) (?=can |could |knows? |will |would |has |is |was )/, '$1 also '],
       [/\ba little (?:longer|more)$/, 'a little'], [/\bwith your mouth full\b/, 'while you eat'],
-      [/\b(will|would|can|could|to|must|should|may) be back\b/, '$1 return'], [/\b(is|am|are) back$/, 'returned'],
+      [/\b(will|would|can|could|to|must|should|may) be back\b/, '$1 return'], [/\b(is|am|are) back$/, 'returned'], [/\b(?:is|am|are) (already|now) back$/, 'has already returned'], [/\b(?:is|am|are) back (now|already|again|home)$/, 'returned $1'],
       [/^what is the matter with (\w+)$/, 'what happened to $1'], [/^what is the matter$/, 'what happened'], [/\b(is|am|are|was|were) single$/, '$1 not married'],
       [/\ball (day|night|week|month|year|morning|afternoon|evening|summer|winter)(?: long)?\b/, 'the whole $1'],
       [/\bnot as (\w+) as (i|we) (?:had )?(?:expected|thought|imagined|hoped)\b/, 'not $1 like $2 thought'],
