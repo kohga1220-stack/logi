@@ -647,6 +647,14 @@ SVO + 前置詞句で代替。
 - **一番多く V** = `mosi` + 動詞: `Tomu mosi oto pupa.`。
 - **〜するように言われた** = `somena pasu juo` + 人 + `sati` + 動詞。
 
+### 日常の言い方の抜け（v0.52 確定、提案047）
+- **regard A as B・B として** = `kasolu` B: `misu lekuko li kasolu ime mata.`（私たちは彼を重要な人だとみなす）、`somena mo li kasolu sinela.`（歌手として知られている）。
+- **めったに〜ない** = `laleti` + 肯定の文（`no` を重ねない）: `li laleti sio tipia.`。**もうない・ほとんどない** = `oleti no alo`・`elumi no alo`。
+- **〜するところだった** = `suni pasu` + 動詞: `li suni pasu neo.`。**〜するつもりはなかった** = `pasu no wonuto` + 動名詞。
+- **〜しないようにした・tried not to V** = `ajio` + 動名詞: `mi pasu ajio lapona.`。**V するのをやめようとした** = `tolo sutopona` + 動名詞。
+- **まるで〜のように見える・look as if** = `simo` + 節: `li simo li pasu pinu sio osupa.`。**〜が原因で・due to** = `pikosu` + 名詞。
+- **2つの動詞をつないだ動詞**（見上げる・立ち止まる）は、近い既存の動詞にする（`sio`・`sutopo`）。
+
 ### 仮定法
 接続詞 ipu（もし）+ 仮定マーカー wutu
 - ipu mi wutu pio pata, mi wutu pulaio.（もし鳥なら、飛ぶのに）
@@ -903,6 +911,7 @@ v0.5 で po を **tulimo**（英 dream の音訳: d→t, r→l, 子音連続を 
 | v0.45 | 名詞の述語に付く時・場所・期間、〜たため・〜限り・〜たびに、〜と聞く、〜たいもの、彼は父が医者だ、〜なさいと言う、受け身や使役に続く たい・つもり を決めた（提案039、§7）。文法の語は増やしていない。`tools/grid_check.js` に、節のつなぎ・時や場所・関係節・受け身と使役・授受の点検を足した |
 | v0.46 | 持ち主のかかる節（目が青い猫・whose）、文の中の疑問（What do you think …・〜かは秘密だ）、雨の日は + 動詞、倍と半分の比べ方 を決めた（提案040、§7）。敬語をふつうの動詞に直して訳し、X だけが・さえ の置き方を決めた（提案041、§7）。文法の語は増やしていない。`tools/grid_check.js` に8つの点検を足した |
 | v0.51 | 〜させてくれる・もらう、as many as・同じくらい多くの、the most N、〜するように言われた を決めた（提案046、§7）。文法の語も見出し語も増やしていない |
+| v0.52 | 〜として（`kasolu`）、めったに〜ない（`laleti`）、もうない、〜するところだった、tried not to、look as if などの日常の言い方を決めた（提案047、§7）。文法の語は増やしていない。日常語50語を追加し、23語に日本語を併記した |
 | v0.50 | It is ADJ that S・〜のは本当だ、being kind・正直であること、あの家より大きい家、would rather A than B、受け身や使役のあとに並ぶ動詞の主語 を決めた（提案045、§7）。文法の語も見出し語も増やしていない |
 | v0.49 | 裸の目的語の命令（Drink water.）、番号と順番（page 20・三番のバス）、next week が述語の文、誘いの 〜ない？、〜ないと、too many、いりません などを決めた（提案044、§7）。文法の語も見出し語も増やしていない |
 | v0.48 | 短い返事（In the kitchen. / 台所で。）、時の語の まで・から・ごろ、前に・あとで、高くない店、どのくらい + 形容詞、whether to を決めた（提案043、§7）。文法の語も見出し語も増やしていない |
