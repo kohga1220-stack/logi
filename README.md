@@ -201,6 +201,7 @@ logi/
 | v0.57 | Silent errors — decided in `docs/proposals/052` (M1ko delegated the choice), no new headwords: found by reading translations that raised no warning. *The path is broken* is `loka sanelo`, *I'll pick you up* is `iko pote welukona`, *used to cut bread* is `juso … pote`, *an accident happened* is `apo` (not *woke up*), and *nearly fell* is `noki pasu pao` |
 | v0.58 | Names and in-laws — decided in `docs/proposals/053` (M1ko delegated the choice), no new headwords: *mother-in-law* is `malona mama` (mother by marriage), the word after *Mr.*/*Ms.* is always a name (*Mr. Hill* is `Ilu`, not a hill), and more silent errors are fixed (*She is already back* is `li oleti pinu letulo`) |
 | v0.59 | Nested quotes and multiples — decided in `docs/proposals/054` (M1ko delegated the choice), no new headwords: *Tom said he thought Mary would come* keeps both verbs from Japanese too (`Tomu pasu juo li pasu omo Meali komo`), *twice the size of* and *10% off* work in Japanese, and *Boiled eggs are good* is no longer read as a command |
+| v0.60 | Thanks, congratulations and *often* — decided in `docs/proposals/055` (M1ko delegated the choice), no new headwords: Japanese *N wo arigatou* / *N omedetou* keep their reason (`mi tanako tu pote tela`, `mi selepo tu pote malona`), and *yoku* before *drink, watch, read…* now means *often* (`opi`) instead of *well* (`poni`) |
 
 ---
 
