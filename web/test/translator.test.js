@@ -2707,7 +2707,7 @@ test('提案051: 名詞を前から飾る動詞の形・引用の中の理由と
     ["彼女が英語を話すのに感心した。", "pikosu li toko emula, pasu otumo.", 'ja'],
     ["努力したのに失敗した。", "oluto pasu topo ejola, pasu pelo.", 'ja'],
     ["本を半額で買った。", "pasu puo pupa atute alema pelika.", 'ja'],
-    ["二割の人が賛成した。", "to pulu pepuka mana pasu topo ajuna.", 'ja'],
+    ["二割の人が賛成した。", "to pulu pepuka mana pasu akulo.", 'ja'],
     ["皿を1枚割った。", "pasu suposo pa pula.", 'ja'],
   ];
   for (const [text, want, lang] of rows) {
