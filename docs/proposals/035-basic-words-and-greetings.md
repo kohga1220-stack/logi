@@ -51,5 +51,5 @@
 ## 5. この提案に含まれないもの
 
 - 省かれた主語を補うかどうか（提案034 §5 と同じ。M1ko が決める）。
-- 道具の「で」（`atute naipa`）と with（`witute naipa`）が別の訳になること。
+- 道具の「で」（`atute naipa`）と with（`witute naipa`）が別の訳になること。（→ 提案062 で `witute` にそろえた）
 - `allergic`、`out of battery`、fan（愛好者）の意味。

@@ -680,6 +680,16 @@ SVO + 前置詞句で代替。
 - **A か、B する** = `A, o B`。**A か B か 分からない** = `A o B ka`: `mi no weko iko o no iko ka.`。
 - **〜なくなった** = `naui no V`: `silupa naui no ito weja.`（子供が野菜を食べなくなった）。
 
+### 「で」の分け方と、分詞で始まる文（v0.67 確定、提案062）
+- **道具・材料・中身の「で」** = `witute`: `li pasu kato pana witute naipa.`（ナイフでパンを切った）、`luma pio pule witute mana.`（人でいっぱい）。
+- **わけの「で」・die of・because of** = `pikosu` + 名詞: `li pasu taio pikosu nanuka.`（癌で死んだ）。
+- **値段の「で」** = `pote`: `puo pupa pote pe tokapa.`（5ドルで本を買う）。
+- **場所・乗り物・電話・言語の「で」** = `atute`（変わらない）。**材料から作る** = `somena meko N pulomute 材料`。
+- **日曜日でも・even on Sunday** = `olusi`: `li olusi woko onute sunuta.`
+- **How many + 名詞 + 動詞** = `aua mene mana pasu komo ka?`（主語の位置に置く）。受け身は `somena pasu kilo aua mene mana ka?`。
+- **分詞で始まる英文**は節にする: `wenute`（とき）・`wailu`（間）・`pikosu`（わけ）・`aputi`（having + 過去分詞）。
+- **私は〜しよう** = `mi putu` + 動詞。**N に M が与えられた** = `somena pasu kunano M tote N`。
+
 ### 短い返事（v0.48 確定、提案043）
 - **名詞・時の語**だけの返事は、その語だけを置く: `mi pulata.`（兄です）、`moloa.`（明日）。
 - **場所・相手・手段**は前置詞から始める: `atute kisena.`（台所で）、`witute pulena.`（友達と）。
@@ -1004,6 +1014,7 @@ v0.5 で po を **tulimo**（英 dream の音訳: d→t, r→l, 子音連続を 
 | v0.64 | 〜なくてもいい・do not have to・need not を、`kani no` から `no nijo` + 動名詞に変えた（提案059、§4）。`kani no` は「できない」だけに使う。語は増やしていない |
 | v0.65 | 注意の出ない誤りを直した（提案060、§7）。相手のない 〜てほしい は `tu`（疑問は `mi`）を補う。文法の語も見出し語も増やしていない |
 | v0.66 | 私のもの = 持ち主 + `sina`、a few = `sepele` と few = `piue`、ある日 = `pa teia`、There must be N、濡れた・興奮した の過去を決め、注意の出ない誤りを直した（提案061、§7）。文法の語も見出し語も増やしていない |
+| v0.67 | 「で」を分けた（道具・材料 = `witute`、わけ = `pikosu`、値段 = `pote`、場所・乗り物 = `atute`）。How many が主語の文、分詞で始まる文、日曜日でも = `olusi`、私は行こう = `mi putu iko` を決めた（提案062、§7）。内容語を50語追加（第39弾）。文法の語は増やしていない |
 | v0.50 | It is ADJ that S・〜のは本当だ、being kind・正直であること、あの家より大きい家、would rather A than B、受け身や使役のあとに並ぶ動詞の主語 を決めた（提案045、§7）。文法の語も見出し語も増やしていない |
 | v0.49 | 裸の目的語の命令（Drink water.）、番号と順番（page 20・三番のバス）、next week が述語の文、誘いの 〜ない？、〜ないと、too many、いりません などを決めた（提案044、§7）。文法の語も見出し語も増やしていない |
 | v0.48 | 短い返事（In the kitchen. / 台所で。）、時の語の まで・から・ごろ、前に・あとで、高くない店、どのくらい + 形容詞、whether to を決めた（提案043、§7）。文法の語も見出し語も増やしていない |
