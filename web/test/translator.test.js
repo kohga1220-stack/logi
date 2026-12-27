@@ -1068,7 +1068,7 @@ test('既存語に併記した日常語（17語）', () => {
     ['私は仕事を始めた。', 'mi pasu sutato soja.'],
     ['夕暮れに歩く。', 'wako inute ipa.'],
     ['水を注ぐ。', 'pumo jeta.'],
-    ['包丁で肉を切る。', 'kato mita atute naipa.'],
+    ['包丁で肉を切る。', 'kato mita witute naipa.'],
     ['彼は優しくない。', 'li no pio kaie.'],
     ['温かいスープを飲む。', 'liko wome suma.'],
   ];
@@ -1229,7 +1229,7 @@ test('提案030: 話しことばの文末・受け身・義務と推量', () => 
     ['It is raining.', 'lena konu pao.'],
     ["I'm going to eat.", 'mi putu ito.'],
     ['It must be done.', 'somena masi topo li.'],
-    ['The letter was written by hand.', 'somena pasu kako sita atute ena.'],
+    ['The letter was written by hand.', 'somena pasu kako sita witute ena.'],
   ];
   ja.forEach(([src, logi]) => { const r = translator.translate(src, 'ja'); assert.strictEqual(r.logi, logi, src); assert.deepStrictEqual(r.unknown, [], src); });
   en.forEach(([src, logi]) => { const r = translator.translate(src, 'en'); assert.strictEqual(r.logi, logi, src); assert.deepStrictEqual(r.unknown, [], src); });
@@ -3220,7 +3220,7 @@ test('提案060: 注意の出ない誤り（もしかすると・てほしい・
     ["What did you go there for?", "tu waia teli pasu iko ka?", 'en'],
     ["この国には日本人は一人もいませんでした。", "epule Sapanu mana pasu no alo atute iliu kanuta.", 'ja'],
     ["この町には医者が一人もいない。", "epule toka no alo atute iliu tona.", 'ja'],
-    ["カップは水でいっぱいだ。", "kapa pio pule atute jeta.", 'ja'],
+    ["カップは水でいっぱいだ。", "kapa pio pule witute jeta.", 'ja'],
     ["どの席もいっぱいであった。", "epule seta pasu pio pule.", 'ja'],
     ["My brother put on his coat.", "mi pulata pasu kio li kuta.", 'en'],
     ["It is not going to snow.", "sunoa putu no pao.", 'en'],
