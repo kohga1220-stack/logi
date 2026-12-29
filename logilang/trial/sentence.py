@@ -111,23 +111,29 @@ def _names(node):
             yield from _names(x)
 
 
+def _span(a):
+    """(配列, 番号の範囲)。a[..k] や a[k..] は、切り取らずに、元の配列の番号の範囲にする（証明しやすく、読みやすい）。"""
+    if isinstance(a, s.Slice):
+        return a.array, a.low or s.Num("0", a.pos), a.high or s.Length(a.array, a.pos)
+    return a, s.Num("0", a.pos), s.Length(a, a.pos)
+
+
 def _inside(x, b):
     """x が、配列 b の中にある。"""
-    n = _free(x, b)[0]
-    return s.Quantifier("exists", [s.Range(n, s.Num("0", b.pos), s.Length(b, b.pos), b.pos)], s.Compare([s.Index(b, s.Name(n, b.pos), b.pos), x], [("==", b.pos)], b.pos), b.pos)
+    n, (whole, low, high) = _free(x, b)[0], _span(b)
+    return s.Quantifier("exists", [s.Range(n, low, high, b.pos)], s.Compare([s.Index(whole, s.Name(n, b.pos), b.pos), x], [("==", b.pos)], b.pos), b.pos)
 
 
 def _each(_, __, ___, a, holds):
-    n = _free(a, *holds.terms)[0]
-    one = s.Index(a, s.Name(n, a.pos), a.pos)
-    return s.Quantifier("forall", [s.Range(n, s.Num("0", a.pos), s.Length(a, a.pos), a.pos)], holds.of(one), a.pos)
+    n, (whole, low, high) = _free(a, *holds.terms)[0], _span(a)
+    return s.Quantifier("forall", [s.Range(n, low, high, a.pos)], holds.of(s.Index(whole, s.Name(n, a.pos), a.pos)), a.pos)
 
 
 def _different(_, __, ___, a, *____):
-    i, u = _free(a)
+    (i, u), (whole, low, high) = _free(a), _span(a)
     first, second = s.Name(i, a.pos), s.Name(u, a.pos)
-    return s.Quantifier("forall", [s.Range(i, s.Num("0", a.pos), s.Length(a, a.pos), a.pos), s.Range(u, s.Binary("+", first, s.Num("1", a.pos), a.pos), s.Length(a, a.pos), a.pos)],
-                        s.Compare([s.Index(a, first, a.pos), s.Index(a, second, a.pos)], [("!=", a.pos)], a.pos), a.pos)
+    return s.Quantifier("forall", [s.Range(i, low, high, a.pos), s.Range(u, s.Binary("+", first, s.Num("1", a.pos), a.pos), high, a.pos)],
+                        s.Compare([s.Index(whole, first, a.pos), s.Index(whole, second, a.pos)], [("!=", a.pos)], a.pos), a.pos)
 
 
 class _Holds:

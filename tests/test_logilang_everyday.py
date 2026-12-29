@@ -77,6 +77,8 @@ def read(text, made=ODD):
     ("sa pio eme, o epule numa inute su pio pa", lambda sa, su: not sa or all(x == 1 for x in su)),
     ("ipu sa pio eme, su pio eme", lambda sa, su: bool(sa) or not su),
     ("sa no pio eme", lambda sa, su: bool(sa)),
+    ("epule numa inute sa[..|sa|] alo inute su[0..]", lambda sa, su: all(x in su for x in sa)), ("sa pio eme, o epule numa inute sa[1..] pio tipe", lambda sa, su: len(set(sa[1:])) == len(sa[1:])),
+    ("sa pio eme, o sa[0] no alo inute sa[1..]", lambda sa, su: not sa or sa[0] not in sa[1:]), ("ipu |su| no pio moli lase tanute |sa|, epule numa inute sa[..|su|] pio ni", lambda sa, su: len(su) > len(sa) or not any(sa[:len(su)])),
 ])
 def test_the_reading_says_what_the_sentence_says(text, meaning):
     e = read(text)

@@ -122,9 +122,9 @@ MUTANTS = [
     ("問い: 証明できなくても「はい」と答える", "logilang/trial/dialogue.py", 'return x.status in ("proven", "assumed") or bool(x.line)', "return True"),
     # 自分で作る型・補題・番号を使わない言い方（24巡目）
     ("形容詞の条件を落とす", S, 's.Binary("==>", _is(name)(x), holds.of(x), x.pos)', "holds.of(x)", "test_logilang_everyday"),
-    ("「中にある」を「すべてが同じ」にする", S, 'return s.Quantifier("exists", [s.Range(n, s.Num("0", b.pos)', 'return s.Quantifier("forall", [s.Range(n, s.Num("0", b.pos)', "test_logilang_everyday"),
+    ("「中にある」を「すべてが同じ」にする", S, 'return s.Quantifier("exists", [s.Range(n, low, high, b.pos)', 'return s.Quantifier("forall", [s.Range(n, low, high, b.pos)', "test_logilang_everyday"),
     ("「すべてより大きい」の向きを逆にする", S, "_Holds(lambda one: _compare(op)(x, one), x)", "_Holds(lambda one: _compare(op)(one, x), x)", "test_logilang_everyday"),
-    ("「すべて違う」で、となりだけを見る", S, 's.Range(u, s.Binary("+", first, s.Num("1", a.pos), a.pos), s.Length(a, a.pos), a.pos)', 's.Range(u, s.Binary("+", first, s.Num("1", a.pos), a.pos), s.Binary("+", first, s.Num("1", a.pos), a.pos), a.pos)', "test_logilang_everyday"),
+    ("「すべて違う」で、となりだけを見る", S, 's.Range(u, s.Binary("+", first, s.Num("1", a.pos), a.pos), high, a.pos)', 's.Range(u, s.Binary("+", first, s.Num("1", a.pos), a.pos), s.Binary("+", first, s.Num("1", a.pos), a.pos), a.pos)', "test_logilang_everyday"),
     ("「a と b の中にある」を、片方だけにする", S, 's.Binary("&&", _inside(x, a), _inside(x, b), x.pos)', "_inside(x, a)", "test_logilang_everyday"),
     ("文から作る番号の名前が、プログラムとぶつかる", "logilang/trial/parser.py", "sentence.named(found[0], self.taken)", "sentence.named(found[0], set())", "test_logilang_everyday"),
     ("ipu の文でも、「, o」のコンマを飛ばす", "logilang/trial/parser.py", 'and not any(k in ("ipu", "pote") for k, _ in tokens)', "", "test_logilang_everyday"),

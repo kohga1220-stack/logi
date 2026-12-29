@@ -1,0 +1,3 @@
+papa:
+pape no pio eme asumu.
+papi pio seme tote pape[1..] pulonu.
