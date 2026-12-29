@@ -18,7 +18,7 @@ from itertools import product
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from logilang import check, contracts, keywords  # noqa: E402
+from logilang import check, contracts, keywords, kinds  # noqa: E402
 from logilang import syntax as s  # noqa: E402
 from logilang.errors import LogiError  # noqa: E402
 from logilang.evaluate import Budget, Runner, Undefined, Violation  # noqa: E402
@@ -54,6 +54,7 @@ def broken(source):
 
 def behaviour(program):
     """入口と、契約つきの手順を小さな引数で動かす。(引数ごとの結果, 破れた条件の位置)"""
+    kinds.register(program)
     results, bad = {}, set()
     for m in program.items:
         if not isinstance(m, s.Method):
