@@ -36,3 +36,10 @@ def test_requests():
     japanese = [r for r in data if r["japanese_enough"]]
     same = sum(r["japanese_enough"] == r["japanese_no_more"] == "はい" for r in japanese)
     assert f"{len(japanese)}件のうち{same}件で、日本語から作った条件が" in LOG
+
+
+def test_programs_written_by_others():
+    data = [r for r in rows("outside_results.csv") if r["round"] == "24" and r["side"] == "final"]
+    assert len(data) == 13
+    for what, key, form in (("Dafny だけ", "alone", "{}"), ("元の人の証明つき", "human", "{}"), ("道具が証明を探す", "given", "**{}**"), ("文章だけから", "prose", "**{}**")):
+        assert f"| {what} | {form.format(sum(r[key] == '通った' for r in data))} |\n" in LOG
