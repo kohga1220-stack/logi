@@ -7,7 +7,7 @@
 - 語幹が同じ: 語尾の1文字だけが違う、別の品詞の語（例: `kuka` 名詞と `kuko` 動詞）。同じ英語の別品詞なら意図した組です。そうでなければ偶然の一致なので、見分けにくくないか見てください
 - 同じ英語の語: 同じ英語の訳を持つ、別の語（同義語の候補）
 
-確認済み(ok): 3269 / 要修正(fix): 0 / 未確認(draft): 1
+確認済み(ok): 3269 / 要修正(fix): 0 / 未確認(draft): 35
 
 ## v0.7 英検3級レベルの語（487語）
 
@@ -867,7 +867,7 @@
 | lakola | 録音 | recording |  | ok |
 | nekuta | ネクタイ | necktie |  | ok |
 | pumuka | 基礎 | foundation |  | ok |
-| inuta | 興味/関心 | interest | 語幹が同じ: inute | ok |
+| inuta | 興味/関心 | interest | 語幹が同じ: inute, inuto | ok |
 | lana | 範囲 | range | 語幹が同じ: lano | ok |
 
 ### verb（134語）
@@ -1134,9 +1134,9 @@
 |---|---|---|---|---|
 | onapi | オンラインで | online |  | ok |
 
-## Antigravity の追加語（dictionary/anti_additions.csv）（2214語）
+## Antigravity の追加語（dictionary/anti_additions.csv）（2248語）
 
-### noun（1402語）
+### noun（1421語）
 
 | Logi | 日本語 | 英語 | 手がかり | 状況 |
 |---|---|---|---|---|
@@ -2542,8 +2542,27 @@
 | kunuta | 対策 | countermeasure |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
 | episa | 効率 | efficiency |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
 | jakosa | 予防接種 | vaccination |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| notiwa | 掲示板 | noticeboard |  |  |
+| jomewa | 解説 | commentary |  |  |
+| nasona | アンケート | questionnaire / survey | 同じ英語の語: seluno |  |
+| wajana | 保証書 | warranty |  |  |
+| jepewa | 不具合 | defect |  |  |
+| jema | チャイム | chime |  |  |
+| jemika | ゼミ | seminar |  |  |
+| ipota | 仮説 | hypothesis |  |  |
+| tosoja | 不信感 | distrust |  |  |
+| itusa | 熱中症 | heatstroke | 語幹が同じ: ituse |  |
+| noneja | 結露 | condensation |  |  |
+| wasima | 通帳 | passbook |  |  |
+| isika | 氷柱/つらら | icicle |  |  |
+| oina | 塗り薬 | ointment |  |  |
+| weuwa | 再会 | reunion |  |  |
+| jitisa | 副作用 | side effect |  |  |
+| nosala | 郷愁 | nostalgia |  |  |
+| wipena | 出荷 | shipment |  |  |
+| jopona | 割引券 | coupon |  |  |
 
-### verb（482語）
+### verb（489語）
 
 | Logi | 日本語 | 英語 | 手がかり | 状況 |
 |---|---|---|---|---|
@@ -2676,7 +2695,7 @@
 | onuno | 祭る | enshrine / deify |  | ok |
 | wututo | 跨ぐ/またがる/跨る | straddle |  | ok |
 | sotalo | 見詰める/見つめる | stare |  | ok |
-| seluno | 見渡す | survey / overlook / scan |  | ok Claude【任意】overlook は「見落とす」の意味もあり逆。別名から外す |
+| seluno | 見渡す | survey / overlook / scan | 同じ英語の語: nasona | ok Claude【任意】overlook は「見落とす」の意味もあり逆。別名から外す |
 | pumipo | 捲る | flip |  | ok |
 | ileno | 儲ける/稼ぐ/儲かる | earn / profiteer |  | ok Claude【任意】儲ける は make a profit。profiteer は不当な利益で否定的。別名から外す |
 | wikeno | 弱める/弱る | weaken / attenuate |  | ok |
@@ -3029,8 +3048,15 @@
 | somo | むせる | choke | 語幹が同じ: soma, some, somi | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
 | puwapo | 校正する | proofread |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
 | lewo | 中継する | relay | 語幹が同じ: lewa | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| wulano | 書き写す | transcribe |  |  |
+| pokuko | 揺れ動く | fluctuate |  |  |
+| kalapo | 詰め込む | cram |  |  |
+| lejuwo | 言い換える | rephrase |  |  |
+| osejo | 圧倒する | overwhelm |  |  |
+| meteo | 仲介する | mediate |  |  |
+| inuto | 交流する | interact | 語幹が同じ: inuta, inute |  |
 
-### adj（281語）
+### adj（288語）
 
 | Logi | 日本語 | 英語 | 手がかり | 状況 |
 |---|---|---|---|---|
@@ -3315,8 +3341,15 @@
 | lulale | 田舎の | rural |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
 | owupe | 任意の | optional |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
 | susose | 慢性の | chronic |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| pumeme | 柔軟な | flexible |  |  |
+| susele | 表面的な | superficial |  |  |
+| patewe | 情けない | pathetic |  |  |
+| mutoe | 相互の | mutual |  |  |
+| asoke | 匿名の | anonymous |  |  |
+| ajike | 急性の | acute |  |  |
+| otuwe | 高度な | advanced |  |  |
 
-### adv（49語）
+### adv（50語）
 
 | Logi | 日本語 | 英語 | 手がかり | 状況 |
 |---|---|---|---|---|
@@ -3369,6 +3402,7 @@
 | paleki | 裸足で | barefoot |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | sumuki | 順調に | smoothly | 語幹が同じ: sumuke | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | lekuti | 定期的に/規則的に | regularly |  | ok 第40弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| unini | 思わず | unintentionally |  |  |
 
 ## v0.10 機能語（指示詞・はい／いいえ）（4語）
 
