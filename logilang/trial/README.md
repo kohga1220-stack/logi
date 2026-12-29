@@ -41,6 +41,21 @@ kuawo: ipu ila % 4 pio seme tote ni e ila % 100 no pio seme tote ni o ila % 400 
 | `pote epule i inute 0..5, …` | 0..5 の中のすべての i について、… |
 | `i ta … alo inute 0..5` | …である i が、0..5 の中にある |
 
+番号（`i` など）を使わない言い方も、読めます。配列の中身や、自分で作った型の値について、ふだんの言い方に近い形で書けます。
+
+| 言い方 | 意味 |
+|---|---|
+| `x alo inute sa` / `x no alo inute sa` | x は、sa の中にある / ない |
+| `epule numa inute sa alo inute su` | sa の中のすべての数は、su の中にある |
+| `epule numa inute sa pio tipe` | sa の中の数は、すべて違う |
+| `epule numa inute sa pio moli lase tanute ni e alo inute su` | sa の中のすべての数は、0 より大きく、su の中にある |
+| `x pio moli lase tanute epule numa inute sa` | x は、sa の中のすべての数より大きい |
+| `sa pio eme` / `sa no pio eme` | sa は空だ / 空でない |
+| `epule lula numa inute sa alo inute su` | sa の中の、`lula` な数はすべて、su の中にある |
+| `x pio lula` | x は `lula` だ |
+
+最後の2つの `lula` は、自分で作った条件（引数が1つで、結果が真偽の関数）の名前です。`lunaja lula(ila: numa): pemija { ila % 2 == 1 }` と決めれば、「奇数」のように使えます。「すべてより大きい」を打ち消した文は、2通りに取れるので読みません。
+
 `python -m logilang.trial.compare` は、式で書いた条件から文を作って比べます。文で書いたファイルは、`python -m logilang.trial run ファイル.logi` のように、最小版と同じコマンドで使えます。例は `examples/sentences/` にあります。
 
 ## 一通りに読めるか

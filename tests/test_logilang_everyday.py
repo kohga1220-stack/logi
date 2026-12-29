@@ -17,7 +17,7 @@ import human_sentences                                                # noqa: E4
 from logilang import keywords                                         # noqa: E402
 from logilang import syntax as s                                      # noqa: E402
 from logilang.errors import LogiError                                 # noqa: E402
-from logilang.trial import parser                                     # noqa: E402
+from logilang.trial import complete, parser                                     # noqa: E402
 
 TABLE = keywords.load()
 ODD = "lunaja lula(ni_na: numa): pemija { ni_na % 2 == 1 }\n"
@@ -170,3 +170,12 @@ def test_the_comma_after_if_keeps_its_place():
         assert bool(holds(e, {"sa": sa, "su": su, "ila": ila})) == ((bool(sa) and bool(su)) or ila == 0)
     with pytest.raises(LogiError):
         read("ipu sa pio eme, o su pio eme, ila pio ni")
+
+
+@pytest.mark.skipif(not shutil.which("dafny"), reason="Dafny がない")
+def test_prose_without_indices_makes_a_proven_program():
+    """番号を1つも書かない文章3つから、くり返しの条件まで足して、検証を通す。"""
+    folder = ROOT / "logilang" / "trial" / "examples" / "prose"
+    source, prose = [(folder / f"sutape.{x}").read_text(encoding="utf-8") for x in ("logi", "txt")]
+    made, spoken, outcome = complete.complete(source, prose, TABLE, keywords.load_marks())
+    assert outcome.clean and made.count("kuawo") == 3 and "aloi" in made and "aloi" not in source

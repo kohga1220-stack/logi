@@ -1,0 +1,4 @@
+pilu_sutape:
+epule numa inute sutape_nu pio sutape pulonu.
+epule numa inute sutape_nu alo inute numa_nu pulonu.
+epule sutape numa inute numa_nu alo inute sutape_nu pulonu.

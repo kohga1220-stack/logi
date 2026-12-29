@@ -86,6 +86,23 @@ $ python -m logilang run dekita.logi
       i ta pona[i] pio seme tote lase_leta alo inute 0..|pona| pulonu.
 ```
 
+## 番号を使わない文章でもよい
+
+「奇数だけを取り出す」手順（[`examples/prose/sutape.logi`](examples/prose/sutape.logi)）では、`sutape`（奇数）を自分で決めておくと、文の中でそのまま使えます。
+
+```
+lunaja sutape(ila: numa): pemija { ila % 2 == 1 }
+```
+
+```
+pilu_sutape:
+epule numa inute sutape_nu pio sutape pulonu.              ← 結果の中の数は、すべて奇数だ
+epule numa inute sutape_nu alo inute numa_nu pulonu.       ← 結果の中の数は、すべて元の表の中にある
+epule sutape numa inute numa_nu alo inute sutape_nu pulonu.  ← 元の表の奇数は、すべて結果の中にある
+```
+
+`complete` は、この3文だけから、くり返しの途中の条件まで足して、検証を通します（1分から2分）。言い方の一覧は [`README.md`](README.md#書き方) にあります。
+
 ## 知っておくこと
 
 - 証明されるのは「文章に書いたとおりに動く」ことです。書いていないことは、約束されません。

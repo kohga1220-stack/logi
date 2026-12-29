@@ -1,0 +1,17 @@
+// 奇数だけを取り出す。結果の条件と、くり返しの条件は、同じ名前の .txt の文章から作る。sutape は、自分で決めた条件。
+lunaja sutape(ila: numa): pemija { ila % 2 == 1 }
+
+mutosa pilu_sutape(numa_nu: semuna<numa>) leta (sutape_nu: semuna<numa>)
+{
+  sutape_nu := [];
+  nekulo koto := 0;
+  wailu koto < |numa_nu| {
+    ipu sutape(numa_nu[koto]) { sutape_nu := sutape_nu + [numa_nu[koto]]; }
+    koto := koto + 1;
+  }
+}
+
+mutosa puwoja() {
+  nekulo leta_nu := pilu_sutape([3, 8, 5, 5, 0, -7]);
+  mowo leta_nu;
+}
