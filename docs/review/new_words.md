@@ -7,7 +7,7 @@
 - 語幹が同じ: 語尾の1文字だけが違う、別の品詞の語（例: `kuka` 名詞と `kuko` 動詞）。同じ英語の別品詞なら意図した組です。そうでなければ偶然の一致なので、見分けにくくないか見てください
 - 同じ英語の語: 同じ英語の訳を持つ、別の語（同義語の候補）
 
-確認済み(ok): 3269 / 要修正(fix): 0 / 未確認(draft): 35
+確認済み(ok): 3303 / 要修正(fix): 0 / 未確認(draft): 1
 
 ## v0.7 英検3級レベルの語（487語）
 
@@ -2542,25 +2542,25 @@
 | kunuta | 対策 | countermeasure |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
 | episa | 効率 | efficiency |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
 | jakosa | 予防接種 | vaccination |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
-| notiwa | 掲示板 | noticeboard |  |  |
-| jomewa | 解説 | commentary |  |  |
-| nasona | アンケート | questionnaire / survey | 同じ英語の語: seluno |  |
-| wajana | 保証書 | warranty |  |  |
-| jepewa | 不具合 | defect |  |  |
-| jema | チャイム | chime |  |  |
-| jemika | ゼミ | seminar |  |  |
-| ipota | 仮説 | hypothesis |  |  |
-| tosoja | 不信感 | distrust |  |  |
-| itusa | 熱中症 | heatstroke | 語幹が同じ: ituse |  |
-| noneja | 結露 | condensation |  |  |
-| wasima | 通帳 | passbook |  |  |
-| isika | 氷柱/つらら | icicle |  |  |
-| oina | 塗り薬 | ointment |  |  |
-| weuwa | 再会 | reunion |  |  |
-| jitisa | 副作用 | side effect |  |  |
-| nosala | 郷愁 | nostalgia |  |  |
-| wipena | 出荷 | shipment |  |  |
-| jopona | 割引券 | coupon |  |  |
+| notiwa | 掲示板 | noticeboard |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| jomewa | 解説 | commentary |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| nasona | アンケート | questionnaire / survey | 同じ英語の語: seluno | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| wajana | 保証書 | warranty |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| jepewa | 不具合 | defect |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| jema | チャイム | chime |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| jemika | ゼミ | seminar |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| ipota | 仮説 | hypothesis |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| tosoja | 不信感 | distrust |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| itusa | 熱中症 | heatstroke | 語幹が同じ: ituse | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| noneja | 結露 | condensation |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| wasima | 通帳 | passbook |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| isika | 氷柱/つらら | icicle |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| oina | 塗り薬 | ointment |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| weuwa | 再会 | reunion |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| jitisa | 副作用 | side effect |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| nosala | 郷愁 | nostalgia |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| wipena | 出荷 | shipment |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| jopona | 割引券 | coupon |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
 
 ### verb（489語）
 
@@ -3048,13 +3048,13 @@
 | somo | むせる | choke | 語幹が同じ: soma, some, somi | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
 | puwapo | 校正する | proofread |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
 | lewo | 中継する | relay | 語幹が同じ: lewa | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
-| wulano | 書き写す | transcribe |  |  |
-| pokuko | 揺れ動く | fluctuate |  |  |
-| kalapo | 詰め込む | cram |  |  |
-| lejuwo | 言い換える | rephrase |  |  |
-| osejo | 圧倒する | overwhelm |  |  |
-| meteo | 仲介する | mediate |  |  |
-| inuto | 交流する | interact | 語幹が同じ: inuta, inute |  |
+| wulano | 書き写す | transcribe |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| pokuko | 揺れ動く | fluctuate |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| kalapo | 詰め込む | cram |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| lejuwo | 言い換える | rephrase |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| osejo | 圧倒する | overwhelm |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| meteo | 仲介する | mediate |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| inuto | 交流する | interact | 語幹が同じ: inuta, inute | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
 
 ### adj（288語）
 
@@ -3341,13 +3341,13 @@
 | lulale | 田舎の | rural |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
 | owupe | 任意の | optional |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
 | susose | 慢性の | chronic |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
-| pumeme | 柔軟な | flexible |  |  |
-| susele | 表面的な | superficial |  |  |
-| patewe | 情けない | pathetic |  |  |
-| mutoe | 相互の | mutual |  |  |
-| asoke | 匿名の | anonymous |  |  |
-| ajike | 急性の | acute |  |  |
-| otuwe | 高度な | advanced |  |  |
+| pumeme | 柔軟な | flexible |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| susele | 表面的な | superficial |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| patewe | 情けない | pathetic |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| mutoe | 相互の | mutual |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| asoke | 匿名の | anonymous |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| ajike | 急性の | acute |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| otuwe | 高度な | advanced |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
 
 ### adv（50語）
 
@@ -3402,7 +3402,7 @@
 | paleki | 裸足で | barefoot |  | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | sumuki | 順調に | smoothly | 語幹が同じ: sumuke | ok 第39弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | lekuti | 定期的に/規則的に | regularly |  | ok 第40弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
-| unini | 思わず | unintentionally |  |  |
+| unini | 思わず | unintentionally |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
 
 ## v0.10 機能語（指示詞・はい／いいえ）（4語）
 
