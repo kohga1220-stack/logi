@@ -223,8 +223,15 @@ class Assign:
 
 
 @dataclass
+class Any:
+    """補題を呼ぶときの「_」。どの値でも、という意味。type は、書いてあるときの型。"""
+    type: str | None
+    pos: Pos
+
+
+@dataclass
 class CallStmt:
-    call: Call
+    call: Call        # 補題を呼ぶときは、引数に Any も書ける
     pos: Pos
 
 

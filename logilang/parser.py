@@ -11,7 +11,7 @@ from . import syntax as s
 from .errors import LogiError, Pos
 
 TOKEN = re.compile(r"""
-    (?P<space>[ \t\r\n]+) | (?P<letter>'(?:[^'\\\n]|\\[nt'"\\])') | (?P<string>"(?:[^"\\\n]|\\[nt'"\\])*") | (?P<comment>//[^\n]*) | (?P<decimal>[0-9]+\.[0-9]+) | (?P<number>[0-9]+) | (?P<word>[^\W\d]\w*) | (?P<dot>\.(?=[^\W\d]))
+    (?P<space>[ \t\r\n]+) | (?P<letter>'(?:[^'\\\n]|\\[nt'"\\])') | (?P<string>"(?:[^"\\\n]|\\[nt'"\\])*") | (?P<comment>//[^\n]*) | (?P<decimal>[0-9]+\.[0-9]+) | (?P<number>[0-9]+) | (?P<any>_(?!\w)) | (?P<word>[^\W\d]\w*) | (?P<dot>\.(?=[^\W\d]))
   | (?P<op>==>|:=|==|!=|<=|>=|&&|\|\||\.\.|[-+*/%<>!(){},:;|\[\]?=])
 """, re.VERBOSE)
 ESCAPES = {"n": "\n", "t": "\t", "'": "'", '"': '"', "\\": "\\"}
@@ -44,7 +44,7 @@ def tokenize(source, table, pattern=TOKEN):
                 tokens.append(Token("name", text, pos))
             else:
                 raise LogiError(f"名前「{text}」は、Logi の音の規則（子音 p t k m n s l w j + 母音 a e i o u）に合いません", pos)
-        elif kind in ("number", "decimal", "letter", "string", "dot", "op"):
+        elif kind in ("number", "decimal", "letter", "string", "dot", "any", "op"):
             tokens.append(Token(kind, text, pos))
         if "\n" in text:
             line += text.count("\n")
@@ -296,13 +296,23 @@ class Parser:
             return s.Break(t.pos)
         if t.kind == "name":
             if self.at("("):
-                return s.CallStmt(self.call(t), t.pos)
+                self.next()
+                args = [] if self.at(")") else self.comma(self.given)
+                self.expect(")", "呼び出しの終わり")
+                return s.CallStmt(s.Call(t.text, args, t.pos), t.pos)
             targets = [self.target(t)]
             while self.take(","):
                 targets.append(self.target(self.expect("name", "代入の左側")))
             op = self.expect(":=", "代入する名前のあと")
             return shallow(targets, self.comma(self.expr), op.pos)
         raise LogiError(f"ここに「{t.text}」は書けません", t.pos)
+
+    def given(self):
+        """手順に渡す値。「_」は、補題を呼ぶときの「どの値でも」（「_: 型」とも書ける）。"""
+        if not self.at("any"):
+            return self.expr()
+        pos = self.next().pos
+        return s.Any(self.type() if self.take(":") else None, pos)
 
     def target(self, name):
         """代入の左側: 名前か、配列の1つの要素。"""

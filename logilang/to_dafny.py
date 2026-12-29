@@ -13,7 +13,7 @@ from dataclasses import dataclass
 
 from . import keywords, kinds
 from . import syntax as s
-from .errors import LogiError
+from .errors import LogiError, Pos
 
 
 def join(a, b):
@@ -30,6 +30,19 @@ def join(a, b):
         inner = join(a[4:-1], b[4:-1])
         return inner and f"{a[:4]}{inner}>"
     return None
+
+
+def renamed_to(e, by, pos):
+    """名前を、by の式に置きかえた写し。位置は、全部 pos にする。"""
+    if isinstance(e, s.Name) and e.name in by:
+        return by[e.name]
+    if isinstance(e, (list, tuple)) and not isinstance(e, Pos):
+        return type(e)(renamed_to(x, by, pos) for x in e)
+    if isinstance(e, Pos):
+        return pos
+    if hasattr(e, "__dataclass_fields__"):
+        return type(e)(**{f: renamed_to(getattr(e, f), by, pos) for f in e.__dataclass_fields__})
+    return e
 
 
 def free_types(types):
@@ -207,6 +220,41 @@ class Translator:
         for a, p in zip(call.args, item.params):
             self.want(a, filled(p.type, found), f"「{call.name}」の引数 {p.name} ")
         return found
+
+    def everywhere(self, st, item, indent):
+        """補題を「どの値でも」（_）使う。Dafny の forall 文にする。"""
+        if item.name not in self.lemmas:
+            raise LogiError(f"「_」（どの値でも）は、補題（証明のためだけの手順）にだけ渡せます。「{item.name}」は、動かす手順です", st.pos)
+        if len(st.call.args) != len(item.params):
+            raise LogiError(f"「{item.name}」の引数は {len(item.params)} 個ですが、{len(st.call.args)} 個あります", st.pos)
+        found, everything, by, new = {}, self.vars, {}, []
+        for a, p in zip(st.call.args, item.params):
+            if not isinstance(a, s.Any) or a.type:
+                fitted(p.type, a.type if isinstance(a, s.Any) else self.type_of(a), found)
+        for a, p in zip(st.call.args, item.params):
+            type_ = filled(p.type, found)
+            if not isinstance(a, s.Any):
+                self.want(a, type_, f"「{item.name}」の引数 {p.name} ")
+                by[p.name] = a
+                continue
+            if a.type and a.type != type_:
+                raise LogiError(f"「{item.name}」の引数 {p.name} の型は {kinds.spell(type_, self.table)} です", a.pos)
+            if not a.type and set(free_types([p.type])) - set(found):
+                raise LogiError(f"ここの「_」の型が決まりません。「_: 型」と書いてください", a.pos)
+            by[p.name] = s.Name(f"{p.name}'{len(new)}", a.pos)
+            new.append((by[p.name].name, type_))
+        self.vars = everything | {n: (t, False) for n, t in new}
+        self.put("forall " + ", ".join(f"{n}: {plain(t)}" for n, t in new), st.pos)
+        for kind, word in (("requires", " | "), ("ensures", f"\n{indent}  ensures ")):
+            for i, c in enumerate([c for c in item.clauses if c.kind == kind]):
+                self.put(" && (" if i and kind == "requires" else word + "(" * (kind == "requires"), st.pos)
+                self.expr(renamed_to(c.expr, by, st.pos))
+                self.put(")" * (kind == "requires"))
+        self.put(" {\n" + indent + "  ")
+        self.expr(s.Call(item.name, [by[p.name] for p in item.params], st.pos))
+        self.put(";\n" + indent + "}\n", st.pos)
+        self.vars = everything
+        return None
 
     def type_of(self, e):
         if isinstance(e, s.Num):
@@ -598,6 +646,8 @@ class Translator:
             item = self.items.get(st.call.name)
             if not isinstance(item, s.Method):
                 raise LogiError(f"「{st.call.name}」という手順はありません", st.pos)
+            if any(isinstance(a, s.Any) for a in st.call.args):
+                return self.everywhere(st, item, indent)
             self.args(st.call, item)
             if item.results:
                 raise LogiError(f"手順「{item.name}」の結果を、受け取る名前がありません", st.pos)

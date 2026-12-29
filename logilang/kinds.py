@@ -46,6 +46,11 @@ def filled(type_, found):
     return re.sub(r"(?<![@\w])\w+", lambda m: found.get(m.group(), m.group()), type_)
 
 
+def spell(type_, table):
+    """型の、ソースでの書き方。"""
+    return re.sub(r"@?\w+", lambda m: m.group()[1:] if m.group()[0] == "@" else table.get(m.group(), m.group()) if m.group() in ("seq", "int", "bool", "char", "real") else m.group(), type_)
+
+
 def forms(type_):
     """型の、それぞれの形と、その部分の型。[(s.Form, [型])]"""
     name, inner = split(type_)

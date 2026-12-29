@@ -206,6 +206,8 @@ class Runner(Evaluator):
                 for t, i, v in zip(st.targets, places, values):         # 右側と番号は、入れる前の値で計算してある
                     name = t.name if i is None else t.array.name
                     env[name] = v if i is None else self.replaced(env[name], i, v, t.pos)
+            elif isinstance(st, s.CallStmt) and any(isinstance(a, s.Any) for a in st.call.args):
+                continue                                                # 「どの値でも」は、証明のためだけ
             elif isinstance(st, s.CallStmt):
                 self.right([st.call], env)
             elif isinstance(st, s.If):

@@ -8,7 +8,7 @@ import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from .. import check, contracts, diagnose, facts, invariants, proofs, to_dafny
+from .. import check, contracts, diagnose, discover, facts, invariants, proofs, to_dafny
 from .. import syntax as s
 from ..errors import Pos
 from ..unparse import unparse
@@ -87,6 +87,11 @@ def made(source, prose, table, words):
                 if found:
                     needed.append((m.start, found[0], True))
                     source = insert(source, [(m.start, found[0], True), (m.start, found[1], False)] if found[1] else [(m.start, found[0], True)])
+                    continue
+                found = discover.suggest(program, m, table)                                       # いまある補題では足りない: 足りない補題を考える
+                if found:
+                    needed.append((m.start, found[1], True))
+                    source = insert(source, [(m.start, found[1], True), (m.pos, found[0], False)])
                 continue
             if any(isinstance(x, s.While) for x in invariants.inside(m.body)) or invariants.splits(m, result.types[n]):
                 lines = loop_lines(invariants.suggest(program, m, result.types[n], table) or [], table)
