@@ -41,7 +41,7 @@ MUTANTS = [
     ("&& を || にする", D, 'self.put(f" {e.op} ", e.pos)', 'self.put(f" {\'||\' if e.op == \'&&\' else e.op} ", e.pos)'),
     ("/ と % を取り違える", D, 'self.put(f" {e.op} ", e.pos)', 'self.put(f" {\'%\' if e.op == \'/\' else e.op} ", e.pos)'),
     ("! を捨てる", D, 'self.put("(" + e.op, e.pos)', 'self.put("(" + e.op.replace("!", ""), e.pos)'),
-    ("引数の順を逆にする", D, "self.commas(e.args)", "self.commas(e.args[::-1])"),
+    ("引数の順を逆にする", D, 'self.item_name(e.name) + "(", e.pos)\n            self.commas(e.args)', 'self.item_name(e.name) + "(", e.pos)\n            self.commas(e.args[::-1])'),
     ("letulo を捨てる", D, '"return;\\n"', '"{}\\n"'),
     ("while を if にする", D, 'self.put("while "', 'self.put("if "'),
     ("終了コードを見ない", F, "done.returncode == 0 and not diagnostics", "not diagnostics"),
@@ -132,6 +132,11 @@ MUTANTS = [
     ("「どの値でも」で、補題の前提を落とす", D, 'for kind, word in (("requires", " | "), ("ensures",', 'for kind, word in (("ensures",', "test_logilang_lemmas"),
     ("「どの値でも」を、動かす手順にも許す", D, "if item.name not in self.lemmas:", "if False:", "test_logilang_lemmas"),
     ("a.eme? を、いつも真にする", E, "return self.value(e.value, env, depth).form == e.form", "return True", "test_logilang_lemmas"),
+    ("日本語: 「かつ」と「または」の強さを逆にする", "logilang/trial/kikitoru.py", '("OR", ["OR", "または", "AND"], lambda a, _, b: s.Binary("||", a, b, a.pos)), ("OR", ["AND"], SAME_AS),\n         ("AND", ["AND", "かつ", "ONE"], lambda a, _, b: s.Binary("&&", a, b, a.pos))', '("OR", ["OR", "かつ", "AND"], lambda a, _, b: s.Binary("&&", a, b, a.pos)), ("OR", ["AND"], SAME_AS),\n         ("AND", ["AND", "または", "ONE"], lambda a, _, b: s.Binary("||", a, b, a.pos))', "test_logilang_kikitoru"),
+    ("日本語: 「なら」の前と後ろを入れかえる", "logilang/trial/kikitoru.py", 'lambda a, _, b: s.Binary("==>", a, b, a.pos)', 'lambda a, _, b: s.Binary("==>", b, a, a.pos)', "test_logilang_kikitoru"),
+    ("日本語: 前提を、証明してほしい文にする", "logilang/trial/kikitoru.py", 'words["assumed" if lead', 'words["proven" if lead', "test_logilang_kikitoru"),
+    ("日本語: 「ある値」を「どの値も」と読む", "logilang/trial/kikitoru.py", '_all("exists", a, h)', '_all("forall", a, h)', "test_logilang_kikitoru"),
+    ("日本語: 「3 + ila の 2 倍」を受け付ける", "logilang/trial/kikitoru.py", '(^|[ぁ-ん」] ?)([A-Za-z0-9_]+', '(^|.)([A-Za-z0-9_]+', "test_logilang_kikitoru"),
 ]
 
 
