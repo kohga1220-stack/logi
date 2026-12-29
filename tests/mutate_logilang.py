@@ -120,6 +120,17 @@ MUTANTS = [
     ("理由: 決まっている引数を計算しない", G, "                if isinstance(x, s.Name) and x.name in env", "                if False and isinstance(x, s.Name) and x.name in env"),
     ("統計: 前提条件に合わないデータでも動かす", "logilang/stats/call.py", "if fine is not True:", "if False:"),
     ("問い: 証明できなくても「はい」と答える", "logilang/trial/dialogue.py", 'return x.status in ("proven", "assumed") or bool(x.line)', "return True"),
+    # 自分で作る型・補題・番号を使わない言い方（24巡目）
+    ("形容詞の条件を落とす", S, 's.Binary("==>", _is(name)(x), holds.of(x), x.pos)', "holds.of(x)", "test_logilang_everyday"),
+    ("「中にある」を「すべてが同じ」にする", S, 'return s.Quantifier("exists", [s.Range(n, s.Num("0", b.pos)', 'return s.Quantifier("forall", [s.Range(n, s.Num("0", b.pos)', "test_logilang_everyday"),
+    ("「すべてより大きい」の向きを逆にする", S, "_Holds(lambda one: _compare(op)(x, one), x)", "_Holds(lambda one: _compare(op)(one, x), x)", "test_logilang_everyday"),
+    ("「すべて違う」で、となりだけを見る", S, 's.Range(u, s.Binary("+", first, s.Num("1", a.pos), a.pos), s.Length(a, a.pos), a.pos)', 's.Range(u, s.Binary("+", first, s.Num("1", a.pos), a.pos), s.Binary("+", first, s.Num("1", a.pos), a.pos), a.pos)', "test_logilang_everyday"),
+    ("「a と b の中にある」を、片方だけにする", S, 's.Binary("&&", _inside(x, a), _inside(x, b), x.pos)', "_inside(x, a)", "test_logilang_everyday"),
+    ("文から作る番号の名前が、プログラムとぶつかる", "logilang/trial/parser.py", "sentence.named(found[0], self.taken)", "sentence.named(found[0], set())", "test_logilang_everyday"),
+    ("ipu の文でも、「, o」のコンマを飛ばす", "logilang/trial/parser.py", 'and not any(k in ("ipu", "pote") for k, _ in tokens)', "", "test_logilang_everyday"),
+    ("「どの値でも」で、補題の前提を落とす", D, 'for kind, word in (("requires", " | "), ("ensures",', 'for kind, word in (("ensures",', "test_logilang_lemmas"),
+    ("「どの値でも」を、動かす手順にも許す", D, "if item.name not in self.lemmas:", "if False:", "test_logilang_lemmas"),
+    ("a.eme? を、いつも真にする", E, "return self.value(e.value, env, depth).form == e.form", "return True", "test_logilang_lemmas"),
 ]
 
 
@@ -129,7 +140,7 @@ def survives(folder, env, test):
 
 
 def run(mutant):
-    label, path, old, new = mutant
+    label, path, old, new, *own = mutant
     with tempfile.TemporaryDirectory() as folder:
         for part in ("logilang", "tests", "dictionary", "corpus", "pyproject.toml"):
             source = ROOT / part
@@ -141,7 +152,7 @@ def run(mutant):
         target.write_text(text.replace(old, new), encoding="utf-8")
         without = {**os.environ, "PATH": os.pathsep.join(p for p in os.environ["PATH"].split(os.pathsep)
                                                        if not (Path(p) / "dafny").exists())}
-        test = {S: "test_logilang_trial", C: "test_logilang_marks", K: "test_logilang_marks test_logilang_missing", "logilang/missing.py": "test_logilang_missing", E: "test_logilang_marks test_logilang_diagnose", T: "test_logilang_speech", G: "test_logilang_diagnose", I: "test_logilang_invariants", N: "test_logilang_preconditions", F: "test_logilang test_logilang_marks", "logilang/stats/call.py": "test_logilang_stats", "logilang/trial/dialogue.py": "test_logilang_dialogue"}.get(path, "test_logilang")
+        test = {S: "test_logilang_trial", C: "test_logilang_marks", K: "test_logilang_marks test_logilang_missing", "logilang/missing.py": "test_logilang_missing", E: "test_logilang_marks test_logilang_diagnose", T: "test_logilang_speech", G: "test_logilang_diagnose", I: "test_logilang_invariants", N: "test_logilang_preconditions", F: "test_logilang test_logilang_marks", "logilang/stats/call.py": "test_logilang_stats", "logilang/trial/dialogue.py": "test_logilang_dialogue"}.get(path, "test_logilang") if not own else own[0]
         if not survives(folder, without, test):
             return label, "Dafny なしで気づく"
         return label, "見逃す" if survives(folder, dict(os.environ), test) else "Dafny ありで気づく"

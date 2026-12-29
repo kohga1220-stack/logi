@@ -137,6 +137,11 @@ class _Holds:
         self.of, self.terms = of, terms
 
 
+def _than_all(op):
+    """〜は、a の中のすべての数より大きい（小さい）。"""
+    return lambda *r: lambda x: _each(None, None, None, r[-1], _Holds(lambda one: _compare(op)(x, one), x))
+
+
 def _both(a, b):
     return _Holds(lambda x: s.Binary("&&", _inside(x, a), _inside(x, b), x.pos), a, b)
 
@@ -167,6 +172,16 @@ EVERYDAY = [("C", ["epule", "MADE", "THING", "inute", "TERM", "HOLDS"], _each_su
 for no in ([], ["no"]):
     for op, words in (("<", ["moli", "sumole", "tanute"]), (">", ["moli", "lase", "tanute"]), ("==", ["seme", "tote"])):
         EVERYDAY.append(("HOLD", [*no, "pio", *words, "TERM"], lambda *r, op=op: _Holds(lambda x: _compare(op)(x, *r), r[-1])))
+EMPTY = lambda a: s.Compare([s.Length(a, a.pos), s.Num("0", a.pos)], [("==", a.pos)], a.pos)      # noqa: E731
+for op, word in (("<", "sumole"), (">", "lase")):                                      # 否定（すべてより大きいのではない）は、2通りに取れるので読まない
+    words = ["pio", "moli", word, "tanute", "epule", "THING", "inute", "TERM"]
+    EVERYDAY += [("C", ["TERM", *words], lambda x, *r, op=op: _than_all(op)(*r)(x)), ("HOLD", words, lambda *r, op=op: _Holds(_than_all(op)(*r), r[-1]))]
+for no in ([], ["no"]):
+    for words, of in ((["pio", "ekoe", "tote", "TERM"], lambda y: lambda x: _compare("==")(x, y)), (["pio", "TERM"], lambda y: lambda x: _compare("==")(x, y)),
+                      (["pio", "THING", "inute", "TERM"], lambda a: lambda x: _inside(x, a))):
+        EVERYDAY += [("C", ["TERM", *no, *words], lambda x, *r, of=of: (_not(of(r[-1])) if "no" in r else of(r[-1]))(x)),
+                     ("HOLD", [*no, *words], lambda *r, of=of: _Holds(_not(of(r[-1])) if "no" in r else of(r[-1]), r[-1]))]
+    EVERYDAY.append(("C", ["TERM", *no, "pio", "eme"], lambda a, *r: s.Unary("!", EMPTY(a), a.pos) if "no" in r else EMPTY(a)))      # 配列が空
 DECIDED = DECIDED + EVERYDAY
 UNDECIDED = CLAUSES + [
     ("TEXT", ["S"], SAME), ("S", ["C"], SAME), ("S", ["ipu", "S", ",", "S"], IF),

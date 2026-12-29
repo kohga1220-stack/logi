@@ -53,16 +53,16 @@ class TrialParser(parser.Parser):
             t = self.tok
             if t.kind not in ("name", "number", "decimal", "letter", "string", "int", "char", "real", "op", "if", "true", "false", "forall", "exists", "contents") or t.text in ("{", "}", ";", ":"):
                 raise LogiError("文の終わりの「.」がありません", t.pos)
-            if tokens and tokens[-1][0] in ("epule", "MADE") and t.kind in ("int", "char", "real") and self.tokens[self.i + 1].text == "inute":
+            if tokens and tokens[-1][0] in ("epule", "MADE", "pio") and t.kind in ("int", "char", "real") and self.tokens[self.i + 1].text == "inute":
                 tokens.append(("THING", self.next().kind))                             # epule numa inute sa …（sa の中のすべての数は…）
             elif t.text in self.adjectives and self.tokens[self.i + 1].text != "(" and tokens and tokens[-1][0] in ("pio", "epule"):
                 tokens.append(("MADE", self.next()))
-            elif t.text == "tipe" and tokens and tokens[-1][0] == "pio":
-                tokens.append(("tipe", self.next().text))
+            elif t.text in ("tipe", "ekoe", "eme") and t.text not in self.forms and tokens and tokens[-1][0] == "pio":
+                tokens.append((t.text, self.next().text))
             elif t.text in self.forms and tokens and tokens[-1][0] == "pio":           # a pio eme（a は空だ）
                 tokens.append(("FORM", self.next().text))
-            elif t.text == "," and self.tokens[self.i + 1].text == "e" and not any(k in ("ipu", "pote") for k, _ in tokens):
-                self.next()                                                            # 「〜, e 〜」のコンマ。ipu・pote の文では、コンマに区切りの役目があるので飛ばさない
+            elif t.text == "," and self.tokens[self.i + 1].text in ("e", "o") and not any(k in ("ipu", "pote") for k, _ in tokens):
+                self.next()                                                            # 「〜, e 〜」「〜, o 〜」のコンマ。ipu・pote の文では、コンマに区切りの役目があるので飛ばさない
             elif t.text in sentence.WORDS or t.text == ",":
                 tokens.append((self.next().text, t.text))
             elif t.kind in ("forall", "exists"):
