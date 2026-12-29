@@ -46,7 +46,7 @@ python -m logilang.stats 記述 logilang/stats/example.csv 前 後
 | `sulola` | 回帰直線 | 正規方程式が成り立つ。**どんな直線でも、ずれの2乗の合計は、これより小さくならない**（`sulola_mosi`） |
 | `ejewa` | 効果量（コーエンの d） | 2乗は定義どおり（差の2乗 ÷ 2組を合わせた分散）。符号は、差と同じ |
 | `apano`・`newia` | 並べかえ・中央値 | 小さい順に並び、値が増えも減りもしない。中央値は、その真ん中 |
-| `musewa` | 度数 | 個数は定義どおり。同じ値は2回出ず、もとの値はどれも出てくる |
+| `jokeka` | 度数 | 個数は定義どおり。同じ値は2回出ず、もとの値はどれも出てくる |
 | `jouma_ekuka` | 符号検定 | p値は、硬貨を投げたときの**全部の並びを数えた割合** |
 | `wewuma_ekuka` | 並べかえ検定 | p値は、2つの組への**分け方を全部試して数えた割合**。0 より大きく 1 以下 |
 | `lejoa` | クロンバックのアルファ | 定義の式と同じ |
@@ -90,12 +90,14 @@ amosa:
 | `nejea` | 標準偏差（ずれ） | deviation |
 | `mopama` | 共分散 | covariance |
 | `jonela` | 相関 | correlation |
-| `ineta` | 切片 | intercept |
-| `musewa` | 度数 | frequency |
-| `luwopa` | 確率 | probability |
+| `iputa` | 切片 | intercept |
+| `jokeka` | 度数 | frequency |
+| `natopa` | 確率 | probability |
 | `wewuma` | 並べかえ（全部の場合） | permutation |
 | `kimiwa` | 選び方の数 | combination |
 | `lejoa` | 信頼性 | reliability |
+
+2026-12-30 に、3語の形を変えました。前の `ineta`（切片）・`musewa`（度数）・`luwopa`（確率）は、辞書ではそれぞれ「知性」「予言」「生存者」だったためです。いまの12語が辞書にないことは、テストで確かめます。
 
 辞書の語: `totala`（合計）、`koto`（数える）、`lusa`（根）、`sulola`（坂・傾き）、`sukua`（2乗。四角）、`apano`（並べる）、`jouma`（硬貨）、`mululo`（掛ける）、`ekuka`（試験）、`tipeka`（違い）、`misupa`（誤り）、`ejewa`（効果）、`mosi`（最も）など。
 

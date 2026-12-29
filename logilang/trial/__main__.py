@@ -34,6 +34,8 @@ def talk(command, args):
             outcome = complete.checked(source, table)
             by_place = {(c.pos.line, c.pos.col): st for c, st in zip(outcome.conditions, outcome.statuses)}
             print(nihongo.contract(program, table, lambda c: nihongo.SURE[by_place[c.pos.line, c.pos.col]]))
+            if found := nihongo.meanings(program):
+                print("名前に使われている辞書の語: " + "、".join(f"{w} = {ja}" for w, ja in found))
             return 0 if outcome.verdict.ok else 1
         if command == "complete":
             return write_program(path, rest[0], kikitoru.to_logi(source, program, table, keywords.load_marks()), table)

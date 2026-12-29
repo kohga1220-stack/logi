@@ -109,3 +109,9 @@ def test_the_command_shows_what_was_proven():
     good, bad = done("ok/9_apano.logi"), done("stop/7_ano_semuna.logi")
     assert good.returncode == 0 and "小さい順に並んでいる（同じ値が続いてもよい）。［証明済み］" in good.stdout
     assert bad.returncode == 1 and "証明できていない" in bad.stdout
+
+
+def test_the_meanings_of_the_names_come_from_the_dictionary():
+    program = parse((ROOT / "logilang" / "examples" / "ok" / "10_satuso.logi").read_text(encoding="utf-8"), TABLE)
+    found = dict(nihongo.meanings(program))
+    assert found["apano"] == "並べる" and found["posipa"] == "位置" and "nue" not in found
