@@ -145,7 +145,7 @@ class Book:
         self.memo = {}
 
     def add(self, some):
-        for r in some:
+        for r in oneway(self, some):
             self.rules.setdefault(r.left[:2], []).append(r)
         self.memo = {}
 
@@ -358,7 +358,7 @@ def first(book, left, right, types, when, start, v, names, deep):
         new = names.new(("var", v), form, form.params)
         by = {v: ("make", form.name, *(("var", n) for n in new))}
         small = {("var", n) for n, p in zip(new, parts) if p == types[v]}
-        idea = smaller(left, right, when, types, v, by, small) if small else []
+        idea = smaller(book, left, right, when, types, v, by, small) if small else []
         got = solve(book, filled(left, by), filled(right, by), [filled(x, by) for x in start], [note(by), *idea], dict(types) | dict(zip(new, parts)), small, names, budget, deep)
         if got is None:
             return None
@@ -366,7 +366,7 @@ def first(book, left, right, types, when, start, v, names, deep):
     return Proof([], ways)
 
 
-def smaller(left, right, when, types, v, by, small):
+def smaller(book, left, right, when, types, v, by, small):
     """帰納法の仮定。左の式に出てこない引数は、いまの値のまま使う。"""
     out = []
     for a, b in ((right, left), (left, right)):
@@ -375,7 +375,24 @@ def smaller(left, right, when, types, v, by, small):
         now = {n: ("var", f"~{n}") if n in variables(a) else by.get(n, ("var", n)) for n in types}                 # ~ は、当てはめてよい名前の印
         out.append(Rule(filled(a, now), filled(b, now), [f"~{n}" for n in types if n in variables(a)], ME, when and filled(when, now), {f"~{v}": small},
                         tuple(now[n] for n in types), {f"~{n}": by.get(n, ("var", n)) for n in types}))
+    return oneway(book, out)
+
+
+def oneway(book, out):
+    """f(x::xs) のように、ひらけば進む側があれば、そちらへ向けて使う。両方の向きを置くと、ひらく書きかえと行ったり来たりする。"""
+    ways = [r for r in out if not starts(book, r.left)]
+    if len(out) == 2 and len(ways) == 1:
+        ways[0].shrinks = ways[0].shrinks or not starts(book, ways[0].left) and weight(ways[0].right) <= weight(ways[0].left)
+        return ways
     return out
+
+
+def starts(book, t):
+    """関数を1回ひらくと、最初の場合分けが決まるか。"""
+    if t[0] != "call" or t[1] not in book.functions:
+        return False
+    params, body = book.functions[t[1]]
+    return body[0] == "if" and book.normal(filled(body[2], dict(zip(params, t[2:]))))[0][0] == "bool"
 
 
 def solve(book, left, right, needs, extra, types, small, names, budget, deep):

@@ -365,7 +365,7 @@ class Explorer:
     # --- 書きかえで見込みをつけてから、Dafny に尋ねる ---
     def by_rewriting(self):
         """(足す補題, 中身) か None。自分で作った型のとき。見込みは1つ 0.01 秒ほどで分かるので、たくさんの案を試せる。"""
-        self.guessed, self.book, self.stuck, self.turn, self.judged = {}, rewrite.Book(self.functions), [], 0, {}
+        self.guessed, self.book, self.stuck, self.turn, self.judged, self.tries = {}, rewrite.Book(self.functions), [], 0, {}, {}
         answer, waiting, last = self.closed(), None, {}
         if answer:
             return answer
@@ -381,6 +381,7 @@ class Explorer:
                 continue
             depths = (1, 3) if f not in last else (1, 3, 5)                            # 初めは浅く。補題が増えても通らなければ、もう少し深く
             last[f] = len(self.known)
+            self.tries[f] = self.tries.get(f, 0) + 1
             a, b, when = (x if x is None else rewrite.term(x) for x in (f.left, f.right, f.when))
             if when is None and self.book.normal(a)[0] == self.book.normal(b)[0]:       # もう分かっていることから出てくる
                 self.dropped(f, waiting)
@@ -404,7 +405,7 @@ class Explorer:
             if waiting is None:
                 return None
         for some, again in ways:
-            new = next((f for f in some if (last.get(f, now) < now if again else f not in last)), None)
+            new = next((f for f in some if (f in last and last[f] + max(1, 2 * self.tries[f] - 3) <= now if again else f not in last)), None)      # くり返し通らない見当は、補題がたまるまで待つ
             if new is not None:
                 return new
         return None
@@ -438,8 +439,25 @@ class Explorer:
                             f = self.widened(f)
                             f = self.guessed.setdefault(" ".join(unparse(x) for x in (f.left, f.right, f.when) if x is not None), f)       # 前に出た案なら、そちらを使い続ける
                             f.near = f.near or bool(base) and f.when is not None
+                            g = self.merged(f)
+                            if g is not None:
+                                self.guessed.setdefault(" ".join(unparse(x) for x in (g.left, g.right)), g).near = True
                     if self.judged[key]:
                         break
+
+    def merged(self, f):
+        """「g(a) == g(b) ならば P(a, b)」から、a と b を同じにして前提をなくした P(a, a) を作る。前提は、多くの場合これを使えば要らない。"""
+        w = rewrite.term(f.when) if f.when is not None else ("",)
+        if w[0] != "same":
+            return None
+        for one, two in [(x, y) for x, k in f.vars for y, z in f.vars if x < y and k == z]:
+            left, right, *sides = (rewrite.exchanged(x, ("var", one), ("var", two)) for x in (rewrite.term(f.left), rewrite.term(f.right), *w[2:]))
+            g = self.guess(left, right, (), dict(f.vars)) if left != right and sides[0] == sides[1] else None
+            if g is not None and self.fair(g):
+                g = self.widened(g)
+                g.near = True
+                return g
+        return None
 
     def widened(self, f):
         """式の一部を名前に置きかえても成り立つなら、その広い文にする。長い式からためす。"""
