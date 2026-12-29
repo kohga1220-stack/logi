@@ -99,6 +99,28 @@ def test_reliability_agrees_with_the_textbook_formula(lib):
     assert lib.call("lejoa", items) == [alpha, tuple(totals)]
 
 
+def test_example_agrees_with_r(lib):
+    """docs/review/stats_r_values.md（R 4.5.3、Antigravity が Mac で計算）の値と合うか。分数は12桁まで、平方根が入るものは 0.000001 まで。
+
+    問3 の中央値だけは、記録の 3.25 を使わない。12個の整数の中央値は 0.5 の倍数にしかならず、並べると真ん中は 3 と 3。
+    """
+    data, _ = cli.columns(EXAMPLE, ["前", "後", "問1", "問2", "問3", "問4"])
+    exact = Fraction(1, 10 ** 12)
+    for xs, (mean, variance, deviation, middle, low, high) in zip(data, [
+            ("55.75", "75.113636363636", "8.666812353088", "56", 43, 70), ("59.833333333333", "71.424242424242", "8.451286436055", "58.5", 47, 78),
+            ("3", "1.272727272727", "1.128152149636", "3", 1, 5), ("3.25", "0.931818181818", "0.965307299163", "3", 2, 5),
+            ("3.25", "1.477272727273", "1.215431087011", "3", 1, 5), ("3.25", "1.659090909091", "1.288057028664", "3.5", 1, 5)]):
+        sd, var, average = lib.call("nejea", xs)
+        assert abs(average - Fraction(mean)) <= exact and abs(var - Fraction(variance)) <= exact and abs(sd - Fraction(deviation)) <= MICRO
+        median, ordered = lib.call("newia", xs)
+        assert (median, ordered[0], ordered[-1]) == (Fraction(middle), low, high)
+    before, after = data[:2]
+    assert abs(lib.call("mopama", before, after)[0] - Fraction("64.318181818182")) <= exact
+    assert abs(lib.call("jonela", before, after)[0] - Fraction("0.878115299635")) <= MICRO
+    slope, intercept = lib.call("sulola", before, after)
+    assert abs(slope - Fraction("0.856278366112")) <= exact and abs(intercept - Fraction("12.095814422592")) <= exact
+
+
 def test_data_outside_the_contract_is_refused(lib):
     """証明は、前提条件が成り立つときの約束。合わないデータでは動かさない。"""
     for name, args in [("amosa", [[]]), ("jatoa", [[Fraction(1)]]), ("sulola", [[Fraction(1)] * 3, [Fraction(1), Fraction(2), Fraction(3)]]),
