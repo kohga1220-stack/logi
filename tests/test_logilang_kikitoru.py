@@ -62,6 +62,8 @@ SAYINGS = [
     ("sa が空のときは、ila は 0 と等しい。", "|sa| == 0 ==> ila == 0"),
     ("sa は昇順に並んでいる。", "epule i: 0..|sa|, u: i + 1..|sa| { sa[i] <= sa[u] }"),
     ("ila は、sa の長さの 2 倍より大きい。", "ila > 2 * |sa|"), ("もしsaの長さが1より大きいなら、saの最初の値は0。", "|sa| > 1 ==> sa[0] == 0"),
+    ("ｉｌａ は ３ より小さい。", "ila < 3"),
+    ("sa は空ではない、かつ、「もし ila が 0 なら、leta_ila は真」。", "|sa| > 0 && (ila == 0 ==> leta_ila)"),
     ("ila は偶数。", "ila == 0 || ila == 2"), ("ila は奇数。", "!(ila == 0 || ila == 2)"),
     ("sa の中のある値が 0 より小さい。", "alo i: 0..|sa| { sa[i] < 0 }"),
     ("po は、sa を逆順にしたもの。", "|po| == |sa| && epule i: 0..|sa| { po[i] == sa[|sa| - 1 - i] }"),
@@ -130,6 +132,8 @@ def test_assumptions_are_marked_as_assumed_and_other_lines_stay():
     "sa の中の値は 0 より大きい。",                      # 「すべて」か「ある」か、書いていない
     "sa の中の lula な値は、0 より大きい。",
     "ila は 3 + ila の 2 倍。",                            # 3 + (ila の 2 倍) か、(3 + ila) の 2 倍か、分からない
+    "sa は空ではない、かつ、もし ila が 0 なら、leta_ila は真。",
+    "ila は 0 より大きくない。", "sa の中の値は、すべて su の中にあるわけではない。",
     "sa をきれいに並べる。", "sa の合計は 10。", "ila は大きい。", "ila は、とても 0 より大きい。", "「ila は 0。", "ila は 0 と同じ、または、ila は 1 と同じ、のとき、sa は空、なら。",
 ])
 def test_what_is_not_clear_is_refused(japanese):
