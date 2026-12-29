@@ -9,6 +9,7 @@ DECIDED は、この試作で使う文法。UNDECIDED は、docs/grammar.md に�
 e（と）o（または）pote（〜のために）epule（すべての）alo（ある）inute（〜の中に）ta（関係節）ipu（もし）tulue（本当の）lone（間違った）。計算の式は記号のまま、1つの名詞句として文に入れる。
 """
 
+from dataclasses import replace
 from functools import lru_cache
 
 from .. import keywords
@@ -78,13 +79,32 @@ DECIDED = CLAUSES + [
 # --- 人がよく使う言い方（番号を使わない）---
 # 「epule numa inute sa alo inute su」（sa の中のすべての数は、su の中にある）。述語は、いまの1つ（X）についての条件を作る関数で持つ
 def _free(*terms):
-    """式に出てこない、番号の名前を2つ。"""
+    """式に出てこない、番号の仮の名前を2つ。本当の名前は、文を読み終えてから named が付ける。"""
     used = {x for t in terms for x in _names(t)}
-    return [n for n in ("i", "u", "ila", "ulo", "ikilu", "umolo") if n not in used][:2]
+    return [n for n in ("?0", "?1", "?2", "?3", "?4", "?5", "?6") if n not in used][:2]
+
+
+def named(expr, taken):
+    """仮の名前を、taken にも式にもない名前に置きかえる。"""
+    taken, by = taken | set(_names(expr)), {}
+    fresh = (n for n in (*("i", "u", "ila", "ulo", "ikilu", "umolo"), *(f"i_{k}" for k in ("pa", "to", "te", "ku", "pe", "so", "se", "wa", "ja"))) if n not in taken)
+
+    def go(x):
+        if isinstance(x, (list, tuple)):
+            return type(x)(go(y) for y in x)
+        if not hasattr(x, "__dataclass_fields__"):
+            return x
+        new = {f: go(getattr(x, f)) for f in x.__dataclass_fields__ if f != "pos"}
+        if isinstance(x, (s.Name, s.Range)) and x.name.startswith("?"):
+            if x.name not in by:
+                by[x.name] = next(fresh)
+            new["name"] = by[x.name]
+        return replace(x, **new)
+    return go(expr) if any(n.startswith("?") for n in _names(expr)) else expr
 
 
 def _names(node):
-    if isinstance(node, s.Name):
+    if isinstance(node, (s.Name, s.Range)):
         yield node.name
     for f in getattr(node, "__dataclass_fields__", ()):
         for x in (v if isinstance(v := getattr(node, f), (list, tuple)) else [v]):
@@ -117,13 +137,31 @@ class _Holds:
         self.of, self.terms = of, terms
 
 
+def _both(a, b):
+    return _Holds(lambda x: s.Binary("&&", _inside(x, a), _inside(x, b), x.pos), a, b)
+
+
 def _not(of):
     return lambda x: s.Unary("!", of(x), x.pos)
 
 
-EVERYDAY = [("C", ["epule", "THING", "inute", "TERM", "HOLDS"], _each), ("C", ["epule", "THING", "inute", "TERM", "pio", "tipe"], _different),
+def _is(name):
+    return lambda x: s.Call(name.text, [x], name.pos)
+
+
+def _each_such(every, name, thing, inute, a, holds):
+    """epule 名前 numa inute a …（a の中の、〜な数はすべて…）。名前は、自分で作った、引数1つの条件。"""
+    return _each(every, thing, inute, a, _Holds(lambda x: s.Binary("==>", _is(name)(x), holds.of(x), x.pos), *holds.terms))
+
+
+EVERYDAY = [("C", ["epule", "MADE", "THING", "inute", "TERM", "HOLDS"], _each_such),
+            ("C", ["TERM", "pio", "MADE"], lambda x, _, name: _is(name)(x)), ("C", ["TERM", "no", "pio", "MADE"], lambda x, *r: s.Unary("!", _is(r[-1])(x), x.pos)),
+            ("HOLD", ["pio", "MADE"], lambda _, name: _Holds(_is(name))), ("HOLD", ["no", "pio", "MADE"], lambda *r: _Holds(_not(_is(r[-1])))),
+            ("C", ["epule", "THING", "inute", "TERM", "HOLDS"], _each), ("C", ["epule", "THING", "inute", "TERM", "pio", "tipe"], _different),
             ("C", ["TERM", "alo", "inute", "TERM"], lambda x, _, __, b: _inside(x, b)), ("C", ["TERM", "no", "alo", "inute", "TERM"], lambda x, *r: s.Unary("!", _inside(x, r[-1]), x.pos)),
             ("HOLDS", ["HOLDS", "e", "HOLD"], lambda a, _, b: _Holds(lambda x: s.Binary("&&", a.of(x), b.of(x), x.pos), *a.terms, *b.terms)), ("HOLDS", ["HOLD"], SAME),
+            ("C", ["TERM", "alo", "inute", "TERM", "e", "TERM"], lambda x, _, __, a, ___, b: _both(a, b).of(x)),      # 〜は、a と b の、両方の中にある
+            ("HOLD", ["alo", "inute", "TERM", "e", "TERM"], lambda _, __, a, ___, b: _both(a, b)),
             ("HOLD", ["alo", "inute", "TERM"], lambda _, __, b: _Holds(lambda x: _inside(x, b), b)),
             ("HOLD", ["no", "alo", "inute", "TERM"], lambda *r: _Holds(_not(lambda x: _inside(x, r[-1])), r[-1]))]
 for no in ([], ["no"]):

@@ -123,7 +123,7 @@ def link(spoken, source, program, table, forbidden):
     first = sum(len(x) + 1 for x in source.split("\n")[:spoken.pos.line - 1]) + spoken.pos.col - 1
     blank = re.sub(r"[^\n]", " ", source[:first])            # 位置をそのままにして、この文だけを読む
     try:
-        p = parser.TrialParser(blank + spoken.text + " .", table, program.types)
+        p = parser.TrialParser(blank + spoken.text + " .", table, program.types, [f for f in program.items if isinstance(f, s.Function)], {n for n, _ in parser.names(program)})
         expr = p.sentence()
         p.expect(".", "文の終わり")
         t = to_dafny.Translator(program, table)

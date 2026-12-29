@@ -14,11 +14,22 @@ TOKEN = re.compile(parser.TOKEN.pattern.replace("[-+*/%", "[-.+*/%"), re.VERBOSE
 
 
 class TrialParser(parser.Parser):
-    def __init__(self, source, table=None, types=()):
-        """types: 文だけを読むとき、プログラムで作った型（s.Data）。"""
+    def __init__(self, source, table=None, types=(), made=(), taken=()):
+        """types・made・taken: 文だけを読むとき、プログラムで作った型（s.Data）、関数（s.Function）、もう使ってある名前。"""
         self.in_sentence = False
         super().__init__(source, table, TOKEN)
         self.forms = self.forms | {f.name for d in types for f in d.forms}
+        self.taken = {t.text for t in self.tokens if t.kind == "name"} | set(taken)      # 文から作る番号に、使わない名前
+        self.adjectives = {f.name for f in made if len(f.params) == 1 and f.result == "bool"} | set(self.one_condition())
+
+    def one_condition(self):
+        """引数が1つで、結果が真偽の関数の名前。「x pio 名前」「epule 名前 numa inute a …」のように、形容詞として使える。"""
+        t = self.tokens
+        for i, x in enumerate(t):
+            if x.kind == "function" and t[i + 1].kind == "name" and t[i + 2].text == "(":
+                end = next((j for j in range(i, len(t)) if t[j].text == ")"), len(t))
+                if [y.text for y in t[i:end]].count(":") == 1 and [y.kind for y in t[end + 2:end + 3]] == ["bool"]:
+                    yield t[i + 1].text
 
     # --- 条件 ---
     def condition(self, kind, pos):
@@ -42,12 +53,16 @@ class TrialParser(parser.Parser):
             t = self.tok
             if t.kind not in ("name", "number", "decimal", "letter", "string", "int", "char", "real", "op", "if", "true", "false", "forall", "exists", "contents") or t.text in ("{", "}", ";", ":"):
                 raise LogiError("文の終わりの「.」がありません", t.pos)
-            if tokens and tokens[-1][0] == "epule" and t.kind in ("int", "char", "real") and self.tokens[self.i + 1].text == "inute":
+            if tokens and tokens[-1][0] in ("epule", "MADE") and t.kind in ("int", "char", "real") and self.tokens[self.i + 1].text == "inute":
                 tokens.append(("THING", self.next().kind))                             # epule numa inute sa …（sa の中のすべての数は…）
+            elif t.text in self.adjectives and self.tokens[self.i + 1].text != "(" and tokens and tokens[-1][0] in ("pio", "epule"):
+                tokens.append(("MADE", self.next()))
             elif t.text == "tipe" and tokens and tokens[-1][0] == "pio":
                 tokens.append(("tipe", self.next().text))
             elif t.text in self.forms and tokens and tokens[-1][0] == "pio":           # a pio eme（a は空だ）
                 tokens.append(("FORM", self.next().text))
+            elif t.text == "," and self.tokens[self.i + 1].text == "e" and not any(k in ("ipu", "pote") for k, _ in tokens):
+                self.next()                                                            # 「〜, e 〜」のコンマ。ipu・pote の文では、コンマに区切りの役目があるので飛ばさない
             elif t.text in sentence.WORDS or t.text == ",":
                 tokens.append((self.next().text, t.text))
             elif t.kind in ("forall", "exists"):
@@ -72,7 +87,7 @@ class TrialParser(parser.Parser):
             odd = next((b for (k, _), (j, b) in zip(tokens, tokens[1:]) if k == j == "TERM" and isinstance(b, s.Name)), None)      # 値が2つ並ぶ: 知らない語
             why = f"。「{odd.name}」の前後が、つながりません（「または」は o、「かつ」は e）" if odd else ""
             raise LogiError("この文は、条件の文として読めません" + why if not found else f"この文は、{len(found)}通りに読めます", first.pos)
-        return found[0]
+        return sentence.named(found[0], self.taken)
 
     def atom(self):
         """文の中では、数詞（ni、pa kupulu など）も数として読む。"""
