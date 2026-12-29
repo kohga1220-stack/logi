@@ -7,7 +7,7 @@
 - 語幹が同じ: 語尾の1文字だけが違う、別の品詞の語（例: `kuka` 名詞と `kuko` 動詞）。同じ英語の別品詞なら意図した組です。そうでなければ偶然の一致なので、見分けにくくないか見てください
 - 同じ英語の語: 同じ英語の訳を持つ、別の語（同義語の候補）
 
-確認済み(ok): 3228 / 要修正(fix): 0 / 未確認(draft): 42
+確認済み(ok): 3269 / 要修正(fix): 0 / 未確認(draft): 1
 
 ## v0.7 英検3級レベルの語（487語）
 
@@ -2525,23 +2525,23 @@
 | mawa | ダム | dam |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | liota | 暴動 | riot |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | takeja | 裏切り者 | traitor |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
-| nipoka | 聖書 | bible |  |  |
-| etuna | 民族 | ethnicity |  |  |
-| lawama | 薬剤師 | pharmacist |  |  |
-| jowaka | 停電 | blackout / outage |  |  |
-| puluka | 電球 | bulb |  |  |
-| esula | 通路 | aisle |  |  |
-| lakaja | 包装 | packaging |  |  |
-| unupa | 地下道 | underpass | 語幹が同じ: unupe |  |
-| wikoma | 平日 | weekday |  |  |
-| lonewa | 混雑 | congestion |  |  |
-| netama | 屋台 | stall |  |  |
-| akena | 議題 | agenda | 語幹が同じ: akeno |  |
-| jenana | 緊張 | tension |  |  |
-| jikesa | 後任 | successor |  |  |
-| kunuta | 対策 | countermeasure |  |  |
-| episa | 効率 | efficiency |  |  |
-| jakosa | 予防接種 | vaccination |  |  |
+| nipoka | 聖書 | bible |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| etuna | 民族 | ethnicity |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| lawama | 薬剤師 | pharmacist |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| jowaka | 停電 | blackout / outage |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| puluka | 電球 | bulb |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| esula | 通路 | aisle |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| lakaja | 包装 | packaging |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| unupa | 地下道 | underpass | 語幹が同じ: unupe | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| wikoma | 平日 | weekday |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| lonewa | 混雑 | congestion |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| netama | 屋台 | stall |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| akena | 議題 | agenda | 語幹が同じ: akeno | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| jenana | 緊張 | tension |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| jikesa | 後任 | successor |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| kunuta | 対策 | countermeasure |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| episa | 効率 | efficiency |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| jakosa | 予防接種 | vaccination |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
 
 ### verb（482語）
 
@@ -3017,18 +3017,18 @@
 | telawo | 由来する | derive |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | ujoto | アイロンをかける | iron | 同じ英語の語: ilowa | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | lonaso | 打ち上げる | launch |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
-| leno | 更新する | renew | 語幹が同じ: lena |  |
-| lewumo | 補充する | replenish / refill |  |  |
-| pepio | 優先する | prioritize |  |  |
-| kusoko | 詰まる | clog | 同じ英語の語: kusoma |  |
-| pusemo | にぎわう | bustle |  |  |
-| kumujo | まとめる | compile |  |  |
-| takuno | 取り掛かる | tackle |  |  |
-| umajo | 共感する | empathize |  |  |
-| punelo | 処方する | prescribe |  |  |
-| somo | むせる | choke | 語幹が同じ: soma, some, somi |  |
-| puwapo | 校正する | proofread |  |  |
-| lewo | 中継する | relay | 語幹が同じ: lewa |  |
+| leno | 更新する | renew | 語幹が同じ: lena | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| lewumo | 補充する | replenish / refill |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| pepio | 優先する | prioritize |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| kusoko | 詰まる | clog | 同じ英語の語: kusoma | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| pusemo | にぎわう | bustle |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| kumujo | まとめる | compile |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| takuno | 取り掛かる | tackle |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| umajo | 共感する | empathize |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| punelo | 処方する | prescribe |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| somo | むせる | choke | 語幹が同じ: soma, some, somi | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| puwapo | 校正する | proofread |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| lewo | 中継する | relay | 語幹が同じ: lewa | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
 
 ### adj（281語）
 
@@ -3303,18 +3303,18 @@
 | lomape | ロマンチックな | romantic |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | sinate | 科学的な | scientific |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | nukute | 核の | nuclear |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
-| tepeke | 不良の | defective / faulty |  |  |
-| uwese | 不要な | unnecessary / needless |  |  |
-| sekone | 中古の | secondhand |  |  |
-| ajue | 毎年の | annual / yearly |  |  |
-| titupe | 使い捨ての | disposable |  |  |
-| watele | 防水の | waterproof |  |  |
-| ipoke | 室内の | indoor |  |  |
-| utole | 屋外の | outdoor |  |  |
-| ulaje | 都市の | urban |  |  |
-| lulale | 田舎の | rural |  |  |
-| owupe | 任意の | optional |  |  |
-| susose | 慢性の | chronic |  |  |
+| tepeke | 不良の | defective / faulty |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| uwese | 不要な | unnecessary / needless |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| sekone | 中古の | secondhand |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| ajue | 毎年の | annual / yearly |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| titupe | 使い捨ての | disposable |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| watele | 防水の | waterproof |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| ipoke | 室内の | indoor |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| utole | 屋外の | outdoor |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| ulaje | 都市の | urban |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| lulale | 田舎の | rural |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| owupe | 任意の | optional |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| susose | 慢性の | chronic |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
 
 ### adv（49語）
 
