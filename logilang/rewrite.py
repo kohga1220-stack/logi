@@ -6,6 +6,7 @@
 """
 
 from dataclasses import dataclass, field
+from functools import lru_cache
 
 from . import kinds
 from . import syntax as s
@@ -61,6 +62,7 @@ def tree(t, pos):
     return s.Binary(x, *inner, pos) if kind == "op" else make[kind]()
 
 
+@lru_cache(400_000)
 def weight(t):
     return 1 + sum(map(weight, t[2:]))
 
@@ -220,7 +222,7 @@ class Run:
             tags = set() if r.tag is None else {(r.tag, tuple(filled(x, by) for x in r.args))}
             if r.when is not None:
                 need = filled(r.when, by)
-                if self.asking >= 2 or weight(need) > weight(t) + 2:                   # 前提を確かめるために、また前提を…と続くのを止める
+                if self.asking >= 2 or weight(need) > weight(t) + (12 if r.tag is ME else 4):                   # 前提を確かめるために、また前提を…と続くのを止める
                     continue
                 self.asking += 1
                 ok, more = self.normal(need)
@@ -293,7 +295,7 @@ class Names:
     """場合分けで出てきた部分につける名前。何の部分かを覚えておく。"""
 
     def __init__(self):
-        self.origin, self.stuck = {}, None
+        self.origin, self.stuck, self.deep = {}, None, 0
 
     def new(self, parent, form, params):
         out = [f"{len(self.origin) + i}'" for i in range(len(params))]
@@ -324,14 +326,14 @@ class Proof:
         return here + [x for cond, p in self.ways for x in p.flat(names, (*path, *([names.plain(cond)] if cond else [])))]
 
 
-def prove(book, left, right, types, when=None, stuck=None):
+def prove(book, left, right, types, when=None, stuck=None, depths=(1, 3, DEEP)):
     """左右が同じになるか。types: 名前 → 型。使った文の [(条件の一覧, 印, 引数)]。できなければ None。
     stuck: 一覧を渡すと、行きづまったところの (左, 右, 前提, 名前 → 型) を足す。足りない補題の手がかりになる。"""
     start = [t for t in (when,) if t is not None]
-    for deep in (1, 3, DEEP):
+    for deep in depths:
         for v in [None, *(v for v, t in types.items() if t[0] == "@" and kinds.recursive(t))]:
             names = Names()
-            names.stuck = stuck if deep < DEEP else None
+            names.stuck, names.deep = stuck if deep < DEEP else None, deep
             try:
                 got = first(book, left, right, types, when, start, v, names, deep)
             except (Tired, RecursionError):
@@ -356,7 +358,7 @@ def first(book, left, right, types, when, start, v, names, deep):
         new = names.new(("var", v), form, form.params)
         by = {v: ("make", form.name, *(("var", n) for n in new))}
         small = {("var", n) for n, p in zip(new, parts) if p == types[v]}
-        idea = rules(filled(left, other), filled(right, other), [f"~{n}" for n in types], ME, when and filled(when, other), {f"~{v}": small}, {f"~{n}": by.get(n, ("var", n)) for n in types}) if small else []
+        idea = smaller(left, right, when, types, v, by, small) if small else []
         got = solve(book, filled(left, by), filled(right, by), [filled(x, by) for x in start], [note(by), *idea], dict(types) | dict(zip(new, parts)), small, names, budget, deep)
         if got is None:
             return None
@@ -364,16 +366,31 @@ def first(book, left, right, types, when, start, v, names, deep):
     return Proof([], ways)
 
 
+def smaller(left, right, when, types, v, by, small):
+    """帰納法の仮定。左の式に出てこない引数は、いまの値のまま使う。"""
+    out = []
+    for a, b in ((right, left), (left, right)):
+        if v not in variables(a) or a[0] in ("var", "bool"):
+            continue
+        now = {n: ("var", f"~{n}") if n in variables(a) else by.get(n, ("var", n)) for n in types}                 # ~ は、当てはめてよい名前の印
+        out.append(Rule(filled(a, now), filled(b, now), [f"~{n}" for n in types if n in variables(a)], ME, when and filled(when, now), {f"~{v}": small},
+                        tuple(now[n] for n in types), {f"~{n}": by.get(n, ("var", n)) for n in types}))
+    return out
+
+
 def solve(book, left, right, needs, extra, types, small, names, budget, deep):
     """Proof。だめなら None。"""
     run, used = Run(book, extra, budget), set()
     known = []
-    for n in needs:                                                                    # 前提: 成り立たない場合は、もう済んでいる
-        got, more = run.normal(n)
+    todo = list(needs)
+    while todo:                                                                        # 前提: 成り立たない場合は、もう済んでいる
+        got, more = Run(book, [*extra, *[r for k in known for r in assumed(k)]], budget).normal(todo.pop(0))
         used |= more
         if got == FALSE:
             return Proof(sorted(used, key=repr))
-        if got != TRUE:
+        if got[:2] == ("op", "&&"):
+            todo = [*got[2:], *todo]
+        elif got != TRUE:
             known.append(got)
     here = [r for k in known for r in assumed(k)]
     plain = [r for r in extra if r.tag is not ME] + here
@@ -382,7 +399,7 @@ def solve(book, left, right, needs, extra, types, small, names, budget, deep):
             one = r.own | dict.fromkeys(r.allowed, low)
             (x, more), when = Run(book, plain, budget).normal(filled(r.left, one)), r.when and filled(r.when, one)
             if x[0] not in ("bool", "var") and x != filled(r.left, one):
-                here.append(Rule(x, filled(r.right, one), [], ME, when, None, tuple(one[f"~{k[1:]}"] for k in r.slots)))
+                here.append(Rule(x, filled(r.right, one), [], ME, when, None, tuple(filled(y, one) for y in r.args)))
                 used |= more
     if here:
         run = Run(book, [*extra, *here], budget)
@@ -390,7 +407,7 @@ def solve(book, left, right, needs, extra, types, small, names, budget, deep):
     used |= more | other
     if a == b:
         return Proof(sorted(used, key=repr) + also(book, plain, names, budget))
-    bent = turned(book, run, a, b)
+    bent = turned(book, run, a, b) if names.deep - deep < 3 else None
     if bent is not None:
         return Proof(sorted(used | bent, key=repr) + also(book, plain, names, budget))
     if names.stuck is not None and len(names.stuck) < 60:
@@ -402,7 +419,13 @@ def solve(book, left, right, needs, extra, types, small, names, budget, deep):
             except (Tired, RecursionError):
                 continue
             if r is None or (x, y) != (a, b):
-                names.stuck.append((x, y, [*known, *split], types))
+                names.stuck.append((x, y, [*known, *split], types, []))
+        if deep >= 2:                                                                  # 帰納法の仮定そのものを、前提にした文も
+            for r in [r for r in extra if r.tag is ME and r.own and r.right != ("note", "")]:
+                for low in sorted(small, key=repr)[:2]:
+                    one = r.own | dict.fromkeys(r.allowed, low)
+                    x, y = filled(r.left, one), filled(r.right, one)
+                    names.stuck.append((a, b, [*known, *split], types, [x if y == TRUE else ("same", "==", x, y)]))
     if not deep:
         return None
     found = list(dict.fromkeys(x for t in (a, b, *known) for x in blocked(t, run)))
@@ -431,7 +454,7 @@ def turned(book, run, a, b):
     tried = []
     for t in dict.fromkeys(x for side in (a, b) for x in inner(side)):
         for r in [*run.extra, *book.rules.get(t[:2], ())]:
-            if r.shrinks or r in tried or len(tried) >= 8 or r.left[:2] != t[:2] or not fits(r.left, t, dict.fromkeys(r.slots), r.allowed):
+            if r.shrinks or r in tried or len(tried) >= 5 or r.left[:2] != t[:2] or not fits(r.left, t, dict.fromkeys(r.slots), r.allowed):
                 continue
             tried.append(r)
             try:

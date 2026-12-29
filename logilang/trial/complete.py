@@ -38,6 +38,13 @@ def insert(source, lines):
     return "\n".join(text)
 
 
+def before(source, m, table):
+    """手順の見出しの始まり（m.pos は名前の位置）。"""
+    text = source.split("\n")
+    n = next(n for n in range(m.pos.line, 0, -1) if table["method"] in text[n - 1][:m.pos.col - 1 if n == m.pos.line else None])
+    return Pos(n, text[n - 1][:m.pos.col - 1 if n == m.pos.line else None].rindex(table["method"]) + 1)
+
+
 def complete(source, prose, table, words):
     """(できたソース, 文ごとの結果, 検証の結果)。"""
     invariants.until = time.monotonic() + LONGEST
@@ -88,7 +95,7 @@ def made(source, prose, table, words):
                     found = way()
                     if found:
                         needed += [(m.start, found.body, True)]
-                        source = insert(source, [(m.start, found.body, True), (m.start, found.falls, False), (m.pos, found.lemmas, False)])
+                        source = insert(source, [(m.start, found.body, True), (m.start, found.falls, False), (before(source, m, table), found.lemmas, False)])
                         break
                 continue
             if any(isinstance(x, s.While) for x in invariants.inside(m.body)) or invariants.splits(m, result.types[n]):

@@ -54,6 +54,7 @@ class Fact:
     method: object = None            # 証明できたときの補題
     needs: list = field(default_factory=list)
     hint: bool = False              # 行きづまりから作った案か
+    near: bool = False              # 帰納法の仮定を前提にした案か（元の文に、いちばん近い）
 
 
 class Explorer:
@@ -378,12 +379,13 @@ class Explorer:
                 if not self.asked(waiting):
                     return None
                 continue
+            depths = (1, 3) if f not in last else (1, 3, 5)                            # 初めは浅く。補題が増えても通らなければ、もう少し深く
             last[f] = len(self.known)
             a, b, when = (x if x is None else rewrite.term(x) for x in (f.left, f.right, f.when))
             if when is None and self.book.normal(a)[0] == self.book.normal(b)[0]:       # もう分かっていることから出てくる
                 self.dropped(f, waiting)
                 continue
-            got = rewrite.prove(self.book, a, b, dict(f.vars), when, self.stuck if f.hint else None)
+            got = rewrite.prove(self.book, a, b, dict(f.vars), when, self.stuck if f.hint else None, depths)
             if got is not None:
                 self.dropped(f, waiting)
                 self.learn(f, got)
@@ -393,12 +395,12 @@ class Explorer:
         return None
 
     def next(self, waiting, last):
-        """次に確かめる文。まだ試していない見当、試した見当（補題が増えたとき、短い10個）、まだ試していない式、試した式、の順。"""
-        hints, now = sorted([f for f in self.guessed.values() if f.hint], key=lambda f: (f.when is not None) * 4 + f.size), len(self.known)
+        """次に確かめる文。短い見当（補題が増えたら、もう一度）、まだ試していない見当、試した見当、まだ試していない式、試した式、の順。"""
+        hints, now = sorted([f for f in self.guessed.values() if f.hint], key=lambda f: f.size + (-8 if f.near else 4 * (f.when is not None))), len(self.known)
         self.turn += 1
-        ways = [(hints[:80], False), (hints[:10], True), (waiting or [], False), (waiting or [], True)]
+        ways = [(hints[:6], True), (hints[:80], False), (hints[:20], True), (waiting or [], False), (waiting or [], True)]
         if self.turn > 25 and self.turn % 4:                                           # 見当だけを追いかけて、同じ形を長くし続けることがあるので、交代で試す
-            ways = ways[2:] + ways[:2]
+            ways = ways[3:] + ways[:3]
             if waiting is None:
                 return None
         for some, again in ways:
@@ -415,13 +417,17 @@ class Explorer:
     def hints(self):
         """行きづまったところの左右を、そのまま、または共通の部分を名前に置きかえて、新しい文の案にする（Ireland & Bundy, 1996 の、失敗を手がかりにする考え方）。"""
         found, self.stuck = self.stuck, []
-        for a, b, known, types in found if len(self.guessed) < 300 else []:
+        for a, b, known, types, base in found if len(self.guessed) < 300 else []:
             shared = [x for x in dict.fromkeys(rewrite.inner(a)) if len(x) > 2 and x[0] != "make" and x in set(rewrite.inner(b))]
             ways = [(a, b, known)]
             for x in shared[:3]:
                 ways.append(tuple(rewrite.exchanged(y, x, ("var", "'")) if not isinstance(y, list) else [rewrite.exchanged(k, x, ("var", "'")) for k in y] for y in (a, b, known)) + (x,))
+            if base:                                                                   # 帰納法の仮定と共通の部分を名前にして、「〜のときは」の文にする
+                whole = [x for y in (a, b) for x in rewrite.inner(y)]
+                ways = [(rewrite.exchanged(a, x, ("var", "'")), rewrite.exchanged(b, x, ("var", "'")), [rewrite.exchanged(base[0], x, ("var", "'"))], x)
+                        for x in dict.fromkeys(rewrite.inner(base[0])) if len(x) > 2 and x[0] == "call" and x in whole and x != base[0]][:3]
             for left, right, needs, *out in ways:
-                for when in ([], needs) if needs else ([],):
+                for when in dict.fromkeys([(), *((n,) for n in needs[-3:]), tuple(needs)]):       # 前提は、要るものだけ
                     f = self.guess(left, right, when, types, *out)
                     if f is None:
                         continue
@@ -429,9 +435,29 @@ class Explorer:
                     if key not in self.judged:                                         # 同じ案は、何度も出てくる
                         self.judged[key] = self.fair(f)
                         if self.judged[key]:
-                            self.guessed[key] = f
+                            f = self.widened(f)
+                            f = self.guessed.setdefault(" ".join(unparse(x) for x in (f.left, f.right, f.when) if x is not None), f)       # 前に出た案なら、そちらを使い続ける
+                            f.near = f.near or bool(base) and f.when is not None
                     if self.judged[key]:
                         break
+
+    def widened(self, f):
+        """式の一部を名前に置きかえても成り立つなら、その広い文にする。長い式からためす。"""
+        tries = 0
+        while True:
+            left, right, *when = (rewrite.term(x) for x in (f.left, f.right, f.when) if x is not None)
+            some = [x for x in dict.fromkeys(x for y in (left, right, *when) for x in rewrite.inner(y)) if x[0] in ("make", "call") and x not in (left, right, *when)]
+            for x in sorted(some, key=rewrite.weight, reverse=True):
+                tries += 1
+                if tries > 12:
+                    return f
+                now = [rewrite.exchanged(y, x, ("var", "'")) for y in (left, right, *when)]
+                wide = self.guess(now[0], now[1], now[2:], dict(f.vars), x) if now[0] != now[1] else None
+                if wide is not None and self.fair(wide):
+                    f = wide
+                    break
+            else:
+                return f
 
     def guess(self, left, right, needs, types, shared=None):
         """行きづまりの左右 → Fact。込み入ったものは None。"""
@@ -441,7 +467,8 @@ class Explorer:
                 break
             (left, right), = differ
         inside = [x for y in (left, right, *needs) for x in rewrite.inner(y)]
-        if len(needs) > 2 or len(inside) > 22 or any(x[0] in ("part", "if") or x[0] == "is" and x[2][0] != "var" for x in inside):
+        needs = list(needs)
+        if len(needs) > 2 or len(inside) > 22 or left in needs or right in needs or any(x[0] in ("part", "if") or x[0] == "is" and x[2][0] != "var" for x in inside):
             return None
         kinds_of, by = dict(types), {}
         if shared is not None:

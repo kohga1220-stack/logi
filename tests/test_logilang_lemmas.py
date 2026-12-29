@@ -139,7 +139,8 @@ def test_anywhere_does_nothing_when_run():
 
 @real
 def test_anywhere_does_not_prove_a_wrong_sentence():
-    source = LIST + WRONG + TWICE.replace("{\n}", "{\n  ojosa_ano(_: saluna<ta>, _);\n}")
+    wrong = "mutosa ojosa_a<ta>(a: saluna<ta>)\n  kuawo ojosa(a) == a\n{\n}\n"
+    source = LIST + wrong + TWICE.replace("{\n}", "{\n  ojosa_a(_: saluna<ta>);\n}")
     assert not complete.checked(source, TABLE).verdict.ok
 
 
