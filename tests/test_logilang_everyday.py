@@ -47,7 +47,7 @@ def holds(e, env):
             return not go(x.operand, env)
         if isinstance(x, s.Binary):
             a = go(x.left, env)
-            return {"&&": lambda: a and go(x.right, env), "||": lambda: a or go(x.right, env), "==>": lambda: not a or go(x.right, env), "+": lambda: a + go(x.right, env), "-": lambda: a - go(x.right, env)}[x.op]()
+            return {"&&": lambda: a and go(x.right, env), "||": lambda: a or go(x.right, env), "==>": lambda: not a or go(x.right, env), "+": lambda: a + go(x.right, env), "-": lambda: a - go(x.right, env), "*": lambda: a * go(x.right, env), "%": lambda: a % go(x.right, env)}[x.op]()
         if isinstance(x, s.Compare):
             values = [go(y, env) for y in x.operands]
             return all(getattr(operator, NAMES[op])(a, b) for (op, _), a, b in zip(x.ops, values, values[1:]))

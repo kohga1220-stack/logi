@@ -115,6 +115,19 @@ epule sutape numa inute numa_nu alo inute sutape_nu pulonu.  ← 元の表の奇
 
 `complete` は、この3文だけから、くり返しの途中の条件まで足して、検証を通します（1分から2分）。言い方の一覧は [`README.md`](README.md#書き方) にあります。
 
+## 日本語で書いてもよい
+
+文章の行は、決まった言い方の日本語でも書けます。上の「奇数だけを取り出す」文章は、次の3行と同じです（[`examples/prose/nihongo.txt`](examples/prose/nihongo.txt)）。
+
+```
+pilu_sutape:
+sutape_nu の中の値は、すべて sutape。
+sutape_nu の中のどの値も、numa_nu の中にある。
+numa_nu の中の sutape な値は、すべて sutape_nu の中にある。
+```
+
+`complete` は、はじめに日本語の行を Logi の文に直し、その文も見せます。直した文だけを見るときは `python -m logilang.trial logi sutape.logi nihongo.txt` です。使える言い方は、[`README.md`](README.md#条件を日本語で書く) にあります。自由な日本語は読めません。
+
 ## 知っておくこと
 
 - 証明されるのは「文章に書いたとおりに動く」ことです。書いていないことは、約束されません。

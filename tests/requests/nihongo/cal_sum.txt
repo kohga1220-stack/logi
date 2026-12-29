@@ -1,0 +1,3 @@
+papa:
+前提: pape は 0 以上。
+papi は pape * (pape + 1) / 2。

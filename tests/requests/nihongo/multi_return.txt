@@ -1,0 +1,3 @@
+papa:
+papo は pape + papi。
+papu は pape - papi。

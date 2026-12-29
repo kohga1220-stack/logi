@@ -61,6 +61,11 @@ SAYINGS = [
     ("ila は sa の中にあり、su の中にない。", "(alo i: 0..|sa| { sa[i] == ila }) && !(alo i: 0..|su| { su[i] == ila })"),
     ("sa が空のときは、ila は 0 と等しい。", "|sa| == 0 ==> ila == 0"),
     ("sa は昇順に並んでいる。", "epule i: 0..|sa|, u: i + 1..|sa| { sa[i] <= sa[u] }"),
+    ("ila は、sa の長さの 2 倍より大きい。", "ila > 2 * |sa|"), ("もしsaの長さが1より大きいなら、saの最初の値は0。", "|sa| > 1 ==> sa[0] == 0"),
+    ("ila は偶数。", "ila == 0 || ila == 2"), ("ila は奇数。", "!(ila == 0 || ila == 2)"),
+    ("sa の中のある値が 0 より小さい。", "alo i: 0..|sa| { sa[i] < 0 }"),
+    ("po は、sa を逆順にしたもの。", "|po| == |sa| && epule i: 0..|sa| { po[i] == sa[|sa| - 1 - i] }"),
+    ("sa の中の数がすべて 1 以下で 0 以上のとき、leta_ila は真。", "(epule i: 0..|sa| { 0 <= sa[i] <= 1 }) ==> leta_ila"),
     ("ila は 1 以上で、sa の長さ以下。", "1 <= ila <= |sa|"),
 ]
 
@@ -81,6 +86,15 @@ def test_other_ways_of_saying_it_mean_what_they_should(japanese, condition):
     assert seen == {True, False}
 
 
+def test_the_requests_written_in_japanese_are_all_read():
+    """人が書いた頼みごと（25巡目の題材）を日本語にした103文。元の条件と同じ意味かは、tests/requests.py nihongo で確かめる（題材はリポジトリにない）。"""
+    files = sorted((ROOT / "tests" / "requests" / "nihongo").glob("*.txt"))
+    lines = [line for f in files for line in f.read_text(encoding="utf-8").splitlines()[1:]]
+    assert (len(files), len(lines)) == (38, 103)
+    for line in lines:
+        kikitoru.to_logi(line, PROGRAM, TABLE, MARKS)
+
+
 def test_adjectives_the_user_made():
     assert kikitoru.to_logi("ila は lula。", PROGRAM, TABLE, MARKS) == "lula(ila) pio tulue pulonu."
     assert kikitoru.to_logi("sa の中の lula な数は、すべて po の中にある。", PROGRAM, TABLE, MARKS) == (
@@ -95,6 +109,8 @@ def test_assumptions_are_marked_as_assumed_and_other_lines_stay():
 
 @pytest.mark.parametrize("japanese", [
     "sa の中の値は 0 より大きい。",                      # 「すべて」か「ある」か、書いていない
+    "sa の中の lula な値は、0 より大きい。",
+    "ila は 3 + ila の 2 倍。",                            # 3 + (ila の 2 倍) か、(3 + ila) の 2 倍か、分からない
     "sa をきれいに並べる。", "sa の合計は 10。", "ila は大きい。", "ila は、とても 0 より大きい。", "「ila は 0。", "ila は 0 と同じ、または、ila は 1 と同じ、のとき、sa は空、なら。",
 ])
 def test_what_is_not_clear_is_refused(japanese):

@@ -1,0 +1,5 @@
+papa:
+papo の長さは、pape の長さ以下で、papi の長さ以下。
+papo は、pape のはじめから番号 |papo| の手前までと同じ。
+papo は、papi のはじめから番号 |papo| の手前までと同じ。
+papo の長さは pape の長さと同じ、または、papo の長さは papi の長さと同じ、または、pape[|papo|] は papi[|papo|] と違う。

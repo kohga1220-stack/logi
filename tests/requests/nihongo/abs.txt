@@ -1,0 +1,3 @@
+papa:
+pape が 0 より大きいなら、papi は pape と同じ。
+pape が 0 以下なら、papi は -pape と同じ。

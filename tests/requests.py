@@ -2,6 +2,7 @@
 
   python tests/requests.py heads 題材のフォルダ 名前…       # 説明と、手順の頭だけを見せる（条件と中身は見せない）
   python tests/requests.py one 題材のフォルダ 名前          # tests/requests/名前.txt の文を、1件だけ調べる（JSON）
+  python tests/requests.py nihongo 題材のフォルダ 名前      # tests/requests/nihongo/名前.txt の日本語の文が、元の条件と同じ意味か（証明は試さない）
 
 題材は CloverBench の textbook_algo（Sun ら, 2024）。規則は logilang/trial/LOG.md の25巡目。説明とプログラムは、リポジトリに入れない。
 
@@ -28,7 +29,7 @@ from logilang import keywords                                # noqa: E402
 from logilang import syntax as s                             # noqa: E402
 from logilang.errors import LogiError                        # noqa: E402
 from logilang.parser import parse                            # noqa: E402
-from logilang.trial import complete, sentence                # noqa: E402
+from logilang.trial import complete, kikitoru, sentence                # noqa: E402
 from logilang.trial.parser import TrialParser, names         # noqa: E402
 from logilang.unparse import unparse                         # noqa: E402
 
@@ -112,6 +113,14 @@ def one(folder, name):
     return out
 
 
+def nihongo(folder, name):
+    """日本語の文から作った条件と、元の人が書いた条件が、同じ意味か。"""
+    source, _ = dafny_import.convert(program(folder, name))
+    text = kikitoru.to_logi((HERE / "nihongo" / f"{name}.txt").read_text(encoding="utf-8"), parse(source, TABLE), TABLE, WORDS)
+    said, bad = conditions(source, "\n".join(line.replace(". ", ".\n") for line in text.split("\n")))
+    return {"name": name, "read": not bad, "bad": bad} | ({} if bad else {key: follows(source, said, forward).verdict.ok for key, forward in (("enough", True), ("no_more", False))})
+
+
 def bare_of(source):
     """手順の条件を消したソース。"""
     p = parse(source, TABLE)
@@ -123,6 +132,6 @@ if __name__ == "__main__":
     what, folder, *some = sys.argv[1:]
     for name in some:
         try:
-            print(f"== {name}\n{heads(folder, name)}" if what == "heads" else json.dumps(one(folder, name), ensure_ascii=False), flush=True)
+            print(f"== {name}\n{heads(folder, name)}" if what == "heads" else json.dumps({"one": one, "nihongo": nihongo}[what](folder, name), ensure_ascii=False), flush=True)
         except dafny_import.Unsupported as e:
             print(f"== {name}\n書けない: {e}" if what == "heads" else json.dumps({"name": name, "why": f"書けない: {e}"}, ensure_ascii=False), flush=True)

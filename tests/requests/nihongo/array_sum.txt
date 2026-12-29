@@ -1,0 +1,4 @@
+papa:
+前提: pape の長さは papi の長さと同じ。
+papo の長さは pape の長さと同じ。
+0 以上 pape の長さ未満のどの番号 i についても、papo[i] は pape[i] + papi[i] と同じ。

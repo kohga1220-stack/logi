@@ -1,0 +1,9 @@
+papa:
+前提: papi は 0 以上。
+前提: papi + papu は pape の長さ以下。
+前提: papu は 0 以上で、papo の長さ以下。
+前提: pata は 0 以上で、papi 以下。
+pate の長さは pape の長さと同じ。
+0 以上 papu 未満のどの番号 i についても、pate[pata + i] は papo[i] と同じ。
+0 以上 pata 未満のどの番号 i についても、pate[i] は pape[i] と同じ。
+pata 以上 papi 未満のどの番号 i についても、pate[i + papu] は pape[i] と同じ。

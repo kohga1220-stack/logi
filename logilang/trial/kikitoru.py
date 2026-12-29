@@ -23,17 +23,19 @@ SAME = [
     (r"(?:小さい順|昇順)(?:に並んでいる|に並ぶ)?", "昇順"), (r"(?:大きい順|降順)(?:に並んでいる|に並ぶ)?", "降順"),
     (r"順番を見なければ ?中身が", "中身が"), (r"すべて違う値", "全部違う"),
     (r" ?の(?:中の)?(?:値|要素|数|文字)は ?(?:すべて|全部|どれも) ?違う", " は 全部違う"), (r"(?:すべて|どれも) ?違う", "全部違う"),
-    (r"([A-Za-z_]\w*) ?な(?:値|要素|数|文字)[はも] ?(?:すべて|全部|どれも)? ?", r"\1 な値も "),
-    (r"の(?:中の)?(?:値|要素|数|文字)は ?(?:すべて|全部|どれも) ?", "の中のどの値も "), (r"(?:すべての|どの)(?:値|要素|数|文字)[はも]", "どの値も "),
+    (r"([A-Za-z_][A-Za-z0-9_]*) ?な(?:値|要素|数|文字)(?:も|は ?(?:すべて|全部|どれも)) ?", r"\1 な値も "),
+    (r"の(?:中の)?(?:値|要素|数|文字)[はが] ?(?:すべて|全部|どれも) ?", "の中のどの値も "), (r"(?:すべての|どの)(?:値|要素|数|文字)[はも]", "どの値も "),
     (r"(?:すべての|どの)(?:値|要素|数|文字)より(?:も)?", "どの値より"), (r"(?:すべての|どの)(?:要素|数|文字)", "どの値"), (r"ある(?:要素|数|文字)", "ある値"),
-    (r"([A-Za-z_]\w*) ?の(?:最初|はじめ)の(?:値|要素|数|文字)", r"\1[0]"), (r"([A-Za-z_]\w*) ?の最後の(?:値|要素|数|文字)", r"\1[|\1| - 1]"),
-    (r"(\w+(?:\[[^\]]*\])?) ?の(?:長さ|個数)", r"|\1|"),
+    (r"([A-Za-z_][A-Za-z0-9_]*) ?の(?:最初|はじめ)の(?:値|要素|数|文字)", r"\1[0]"), (r"([A-Za-z_][A-Za-z0-9_]*) ?の最後の(?:値|要素|数|文字)", r"\1[|\1| - 1]"),
+    (r"([A-Za-z0-9_]+(?:\[[^\]]*\])?) ?の(?:長さ|個数)", r"|\1|"),
+    (r"(^|[ぁ-ん」] ?)([A-Za-z0-9_]+(?:\[[^][]*\])?|\([^()]*\)|\|[^|]*\|) ?の ?(\d+) ?倍", r"\1\3 * (\2)"),
     (r"の?とき ?(?:そのとき)?だけ|の?ときに限る", "のとき限り"), (r"の?ときは|の?とき(?= |$)|なら(?!ば)", "ならば"), (r"もし ?", ""),
+    (r"を逆(?:順)?にしたもの", "の逆順"),
     (r"(?:と)?等しい|と同じ値|と同じである", "と同じ"), (r"空でない|空じゃない", "空ではない"),
     (r"含まれている|含まれる|入っている", "ある"), (r"含まれていない|含まれない|入っていない", "ない"),
 ]
 WORDS = sorted(["は", "が", "も", "と", "の中の", "の中に", "あり", "なく", "か", "どの値より", "な値も", "どの値", "ある値", "どの番号", "ある番号", "についても", "について", "より", "小さい", "大きい", "小さく", "大きく", "以上で", "以下で", "以上", "以下", "未満の", "未満で", "未満",
-                "と同じ", "と違う", "ある", "ない", "空ではない", "空", "真", "偽", "かつ", "または", "ならば", "なのは", "のとき限り", "ではない", "「", "」", "中身が", "同じ", "違う",
+                "と同じ", "と違う", "ある", "ない", "空ではない", "空", "真", "偽", "かつ", "または", "ならば", "なのは", "のとき限り", "ではない", "「", "」", "の逆順", "偶数", "奇数", "中身が", "同じ", "違う",
                 "昇順", "降順", "狭義昇順", "狭義降順", "全部違う", "はじめから", "終わりまで", "番号", "から", "の手前まで", "の", "いつも成り立つ", "決して成り立たない"], key=len, reverse=True)
 LINES = """x は 5 より大きい・5 以上・5 と同じ・5 と違う
 x は 0 以上で 10 より小さい
@@ -119,6 +121,19 @@ def _between(op, x, y, rest):
     return s.Binary("&&", _compare(op)(x, y), rest, x.pos)
 
 
+def _rest(x, left):
+    """x を 2 で割った余りが left。"""
+    return _compare("==")(s.Binary("%", x, s.Num("2", x.pos), x.pos), s.Num(left, x.pos))
+
+
+def _reversed(x, y):
+    i = sentence._free(x, y)[0]
+    n, here = s.Length(y, y.pos), s.Name(i, x.pos)
+    back = s.Binary("-", s.Binary("-", n, s.Num("1", x.pos), x.pos), here, x.pos)
+    return s.Binary("&&", _compare("==")(s.Length(x, x.pos), n),
+                    s.Quantifier("forall", [s.Range(i, s.Num("0", x.pos), n, x.pos)], _compare("==")(s.Index(x, here, x.pos), s.Index(y, back, x.pos)), x.pos), x.pos)
+
+
 def _not(e):
     return s.Unary("!", e, e.pos)
 
@@ -144,6 +159,7 @@ RULES = [("TEXT", ["ANY"], SAME_AS), ("ANY", ["OR"], SAME_AS), ("ANY", ["OR", "�
          ("ANY", ["QUANT"], SAME_AS),
          ("ONE", ["X", "の中の", "TERM", "な値も", "IS"], lambda a, _, f, __, h: _all("forall", a, H(lambda x: s.Binary("==>", _compare("==")(x, f), h.of(x), x.pos), *h.terms))),
          ("ONE", ["X", "の中の", "どの値", "も", "IS"], lambda a, _, __, ___, h: _all("forall", a, h)),
+         ("ONE", ["X", "の中の", "ある値", "が", "IS"], lambda a, _, __, ___, h: _all("exists", a, h)),
          ("ONE", ["X", "と", "X", "は", "中身が", "同じ"], lambda a, _, b, *__: s.Compare([s.Contents(a, a.pos), s.Contents(b, b.pos)], [("==", a.pos)], a.pos)),
          ("ONE", ["X", "と", "X", "は", "中身が", "違う"], lambda a, _, b, *__: s.Compare([s.Contents(a, a.pos), s.Contents(b, b.pos)], [("!=", a.pos)], a.pos))]
 for word, op, strict in (("昇順", "<=", False), ("降順", ">=", False), ("狭義昇順", "<", True), ("狭義降順", ">", True), ("全部違う", "!=", True)):
@@ -158,6 +174,9 @@ for word, op in (("大きい", ">"), ("小さい", "<")):
 RULES += [("IS", ["TERM", "ではない"], lambda y, _: H(lambda x: _compare("!=")(x, y), y)), ("IS", ["TERM", "か", "TERM"], lambda y, _, z: H(lambda x: s.Binary("||", _compare("==")(x, y), _compare("==")(x, z), x.pos), y, z)),
           ("IS", ["X", "の中に", "あり", "IS"], lambda b, _, __, h: H(lambda x: s.Binary("&&", sentence._inside(x, b), h.of(x), x.pos), b, *h.terms)),
           ("IS", ["X", "の中に", "なく", "IS"], lambda b, _, __, h: H(lambda x: s.Binary("&&", _not(sentence._inside(x, b)), h.of(x), x.pos), b, *h.terms)),
+          ("IS", ["PART", "と同じ"], lambda y, _: H(lambda x: _compare("==")(x, y), y)), ("IS", ["PART"], lambda y: H(lambda x: _compare("==")(x, y), y)),
+          ("IS", ["偶数"], lambda _: H(lambda x: _rest(x, "0"))), ("IS", ["奇数"], lambda _: H(lambda x: _not(_rest(x, "0")))),
+          ("IS", ["TERM", "の逆順"], lambda y, _: H(lambda x: _reversed(x, y), y)), ("IS", ["TERM", "の逆順", "と同じ"], lambda y, *_: H(lambda x: _reversed(x, y), y)),
           ("IS", ["TERM"], lambda y: H(lambda x: _compare("==")(x, y), y)), ("IS", ["X", "の中に", "ある"], lambda b, *_: H(lambda x: sentence._inside(x, b), b)), ("IS", ["X", "の中に", "ない"], lambda b, *_: H(lambda x: _not(sentence._inside(x, b)), b)),
           ("IS", ["空"], lambda _: H(lambda x: sentence.EMPTY(x))), ("IS", ["空ではない"], lambda _: H(lambda x: _compare(">")(s.Length(x, x.pos), s.Num("0", x.pos)))),
           ("IS", ["真"], lambda _: H(lambda x: x)), ("IS", ["偽"], lambda _: H(_not))]

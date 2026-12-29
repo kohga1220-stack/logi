@@ -1,0 +1,5 @@
+papa:
+前提: pape は小さい順に並んでいる。
+pata は 0 以上で、pape の長さ以下。
+pape のはじめから番号 pata の手前までの値は、すべて papi より小さい。
+pape の番号 pata から終わりまでの値は、すべて papi 以上。

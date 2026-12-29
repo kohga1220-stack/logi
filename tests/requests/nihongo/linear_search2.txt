@@ -1,0 +1,5 @@
+papa:
+前提: papi は pape の中にある。
+papu は 0 以上で、pape の長さ未満。
+pape[papu] は papi と同じ。
+papi は、pape のはじめから番号 papu の手前までの中にない。
