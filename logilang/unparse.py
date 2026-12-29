@@ -40,6 +40,12 @@ def unparse(e, table=None):
             return e.name, ATOM
         if isinstance(e, s.Call):
             return f"{e.name}({commas(e.args)})", ATOM
+        if isinstance(e, s.Make):
+            return f"{e.form}({commas(e.args)})" if e.args else e.form, ATOM
+        if isinstance(e, s.Is):
+            return f"{at(e.value, POSTFIX)}.{e.form}?", POSTFIX
+        if isinstance(e, s.Part):
+            return f"{at(e.value, POSTFIX)}.{e.name}", POSTFIX
         if isinstance(e, s.Array):
             return f"[{commas(e.items)}]", ATOM
         if isinstance(e, s.Length):

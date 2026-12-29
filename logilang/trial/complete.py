@@ -8,7 +8,7 @@ import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from .. import check, contracts, diagnose, facts, invariants, to_dafny
+from .. import check, contracts, diagnose, facts, invariants, proofs, to_dafny
 from .. import syntax as s
 from ..errors import Pos
 from ..unparse import unparse
@@ -82,6 +82,12 @@ def made(source, prose, table, words):
         for n in sorted([i.name for i in program.items if isinstance(i, s.Method) and failed & set(range(*result.spans[i.name]))], key=lambda n: len(uses[n])):
             program = parse(source, table)
             m = next(i for i in program.items if i.name == n)
+            if n in to_dafny.lemmas(program, table["main"]) and not m.body:                          # 補題: 証明の中身を探す
+                found = proofs.suggest(program, m, result.types[n], table)
+                if found:
+                    needed.append((m.start, found[0], True))
+                    source = insert(source, [(m.start, found[0], True), (m.start, found[1], False)] if found[1] else [(m.start, found[0], True)])
+                continue
             if any(isinstance(x, s.While) for x in invariants.inside(m.body)) or invariants.splits(m, result.types[n]):
                 lines = loop_lines(invariants.suggest(program, m, result.types[n], table) or [], table)
                 needed += lines

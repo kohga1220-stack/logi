@@ -6,13 +6,13 @@
 import re
 from dataclasses import dataclass
 
-from . import keywords
+from . import keywords, kinds
 from . import syntax as s
 from .errors import LogiError, Pos
 
 TOKEN = re.compile(r"""
-    (?P<space>[ \t\r\n]+) | (?P<letter>'(?:[^'\\\n]|\\[nt'"\\])') | (?P<string>"(?:[^"\\\n]|\\[nt'"\\])*") | (?P<comment>//[^\n]*) | (?P<decimal>[0-9]+\.[0-9]+) | (?P<number>[0-9]+) | (?P<word>[^\W\d]\w*)
-  | (?P<op>==>|:=|==|!=|<=|>=|&&|\|\||\.\.|[-+*/%<>!(){},:;|\[\]])
+    (?P<space>[ \t\r\n]+) | (?P<letter>'(?:[^'\\\n]|\\[nt'"\\])') | (?P<string>"(?:[^"\\\n]|\\[nt'"\\])*") | (?P<comment>//[^\n]*) | (?P<decimal>[0-9]+\.[0-9]+) | (?P<number>[0-9]+) | (?P<word>[^\W\d]\w*) | (?P<dot>\.(?=[^\W\d]))
+  | (?P<op>==>|:=|==|!=|<=|>=|&&|\|\||\.\.|[-+*/%<>!(){},:;|\[\]?=])
 """, re.VERBOSE)
 ESCAPES = {"n": "\n", "t": "\t", "'": "'", '"': '"', "\\": "\\"}
 UP, DOWN = {"<", "<=", "=="}, {">", ">=", "=="}
@@ -44,7 +44,7 @@ def tokenize(source, table, pattern=TOKEN):
                 tokens.append(Token("name", text, pos))
             else:
                 raise LogiError(f"名前「{text}」は、Logi の音の規則（子音 p t k m n s l w j + 母音 a e i o u）に合いません", pos)
-        elif kind in ("number", "decimal", "letter", "string", "op"):
+        elif kind in ("number", "decimal", "letter", "string", "dot", "op"):
             tokens.append(Token(kind, text, pos))
         if "\n" in text:
             line += text.count("\n")
@@ -63,6 +63,23 @@ class Parser:
         self.conditions = []
         self.generic = set()      # いま読んでいる手順・関数の、どの型でもよいところの名前
         self.item = None          # いま読んでいる手順・関数の名前
+        self.datas, self.forms = self.look_ahead()      # 自分で作る型と、その形の名前（使うところより後ろに書いてもよい）
+        self.types = []
+
+    def look_ahead(self):
+        """型の宣言を先に読んで、名前だけを集める。"""
+        datas, forms, t = set(), set(), self.tokens
+        for i, x in enumerate(t):
+            if x.kind == "datatype" and t[i + 1].kind == "name":
+                datas.add(t[i + 1].text)
+                depth = 0
+                for a, b in zip(t[i + 2:], t[i + 3:]):
+                    depth += (a.text == "(") - (a.text == ")")
+                    if a.text == ";":
+                        break
+                    if a.text in ("=", "|") and not depth and b.kind == "name":
+                        forms.add(b.text)
+        return datas, forms
 
     # --- 道具 ---
     @property
@@ -104,10 +121,32 @@ class Parser:
                 items.append(self.method())
             elif self.at("function"):
                 items.append(self.function())
+            elif self.at("datatype"):
+                self.types.append(self.data())
             else:
-                raise LogiError(f"いちばん外側には {self.table['method']} か {self.table['function']} を書きます。"
+                raise LogiError(f"いちばん外側には {self.table['method']} か {self.table['function']} か {self.table['datatype']} を書きます。"
                                 f"「{self.tok.text}」は書けません", self.tok.pos)
-        return s.Program(items, self.conditions)
+        return s.Program(items, self.conditions, self.types)
+
+    def data(self):
+        """sola lisuta<ta> = pusa | kono(lase: ta, leta: lisuta<ta>);"""
+        self.next()
+        name = self.expect("name", "型")
+        self.generic = []
+        if self.take("<"):
+            self.generic = [t.text for t in self.comma(lambda: self.expect("name", "どの型でもよい、の名前"))]
+            self.expect(">", "型の名前の終わり")
+        generic = self.generic
+        self.expect("=", "型の名前のあと")
+        forms = [self.form()]
+        while self.take("|"):
+            forms.append(self.form())
+        self.expect(";", "型の終わり")
+        return s.Data(name.text, generic, forms, name.pos)
+
+    def form(self):
+        name = self.expect("name", "型の形")
+        return s.Form(name.text, self.params() if self.at("(") else [], name.pos)
 
     def any_type(self):
         """名前のあとの <ta>: どの型でもよい、という印。同じ名前のところには、同じ型が入る。"""
@@ -126,6 +165,12 @@ class Parser:
             return self.next().kind
         if self.tok.text in self.generic:
             return self.next().text
+        if self.tok.kind == "name" and self.tok.text in self.datas:
+            name, inner = self.next().text, []
+            if self.take("<"):
+                inner = self.comma(self.type)
+                self.expect(">", "型の終わり")
+            return kinds.made(name, inner)
         simple = "、".join(self.table[k] for k in ("int", "bool", "char", "real"))
         raise LogiError(f"型は {simple} か、その配列（{self.table['seq']}<{self.table['int']}> など）です。「{self.tok.text}」は使えません", self.tok.pos)
 
@@ -318,8 +363,12 @@ class Parser:
     def postfix(self):
         """a[i]、a[lo..hi]、a[i := v]。続けて書ける。"""
         node = self.atom()
-        while self.at("["):
+        while self.at("[", "dot"):
             pos = self.next().pos
+            if self.tokens[self.i - 1].kind == "dot":
+                name = self.expect("name", "「.」のあと").text
+                node = s.Is(node, name, pos) if self.take("?") else s.Part(node, name, pos)
+                continue
             low = None if self.at("..") else self.expr()
             if self.take(".."):
                 node = s.Slice(node, low, None if self.at("]") else self.expr(), pos)
@@ -369,6 +418,8 @@ class Parser:
             return (s.Char if t.kind == "letter" else s.Text)(value, t.pos)
         if t.kind in ("true", "false"):
             return s.Bool(t.kind == "true", t.pos)
+        if t.kind == "name" and t.text in self.forms:
+            return s.Make(t.text, self.call(t).args if self.at("(") else [], t.pos)
         if t.kind == "name":
             return self.call(t) if self.at("(") else s.Name(t.text, t.pos)
         if t.kind == "op" and t.text == "(":

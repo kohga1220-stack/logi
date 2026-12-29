@@ -105,7 +105,7 @@ def suggest(program, table):
     for _ in range(10):                                                           # 証明できないものを捨てることを、減らなくなるまでくり返す
         if not any(found.values()):
             return {}
-        full = s.Program([replace(f, clauses=f.clauses + found.get(f.name, [])) for f in functions])
+        full = s.Program([replace(f, clauses=f.clauses + found.get(f.name, [])) for f in functions], types=program.types)
         result = to_dafny.translate(full, table)
         with tempfile.TemporaryDirectory() as folder:
             dfy = Path(folder) / "facts.dfy"

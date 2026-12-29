@@ -20,9 +20,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from logilang import keywords                      # noqa: E402
+from logilang import keywords, kinds               # noqa: E402
 from logilang import syntax as s                   # noqa: E402
 from logilang.errors import Pos                    # noqa: E402
+from logilang.to_dafny import fitted               # noqa: E402
 from logilang.trial import sentence, speech        # noqa: E402
 from logilang.unparse import unparse               # noqa: E402
 
@@ -163,11 +164,156 @@ class Decl:
     body: object = None
     problem: str = None
     generic: list = field(default_factory=list)
+    lost: bool = False
 
 
 class Reader:
     def __init__(self, tokens):
         self.t, self.i, self.aliases, self.consts, self.generic = tokens, 0, {}, {}, []
+        # 自分で作る型。型の中では「@D0<…>」と書く（nat や array を含む名前だと、型の書きかえで壊れるため）
+        self.kinds = {b.text: f"D{n}" for n, (a, b) in enumerate(zip(tokens, tokens[1:])) if a.text == "datatype" and b.kind == "name"}
+        self.datas, self.forms = {}, {}                  # D0 → (名前, 総称, [(形, [(部分, 型)])])、形の名前 → D0
+        self.shapes = {n: k for k, names in self.outline().items() for n in names}       # 宣言より前で使ってもよい
+
+    def outline(self):
+        """型ごとの、形の名前だけ。"""
+        out = {}
+        for i, x in enumerate(self.t):
+            if x.text != "datatype" or self.t[i + 1].text not in self.kinds:
+                continue
+            j, depth, mine = i + 2, 0, []
+            while self.t[j].kind != "end" and not (depth == 0 and self.t[j].kind == "name" and self.t[j].text in HEADS | MODIFIERS):
+                depth += (self.t[j].text in ("(", "<")) - (self.t[j].text in (")", ">"))
+                if self.t[j].text in ("=", "|") and not depth and self.t[j + 1].kind == "name":
+                    mine.append(self.t[j + 1].text)
+                j += 1
+            out[self.kinds[self.t[i + 1].text]] = mine
+        return out
+
+    def datatype(self):
+        name = self.name()
+        self.generic = []
+        if self.take("<"):
+            while not self.take(">"):
+                word = self.next()
+                if word.kind == "name":
+                    self.generic.append(word.text)
+                elif word.text not in (",", "+", "-", "!", "*"):
+                    if word.text != "(":
+                        raise Unsupported("読めない形（型の宣言）")
+                    while not self.take(")"):
+                        self.next()
+        generic = self.generic
+        self.expect("=")
+        self.take("|")
+        forms = [self.form()]
+        while self.take("|"):
+            forms.append(self.form())
+        self.take(";")
+        if self.at("{"):
+            raise Unsupported("データ型の中の手順")
+        me = self.kinds[name]
+        if any("nat" in t for _, parts in forms for _, t in parts):
+            raise Unsupported("データ型の中の nat")
+        self.datas[me] = name, generic, forms
+        return Decl("datatype", name)
+
+    def form(self):
+        while self.at(*MODIFIERS):
+            self.next()
+        name, parts = self.name(), []
+        if self.take("("):
+            while not self.take(")"):
+                while self.at("ghost"):
+                    self.next()
+                label = None
+                if self.t[self.i + 1].text == ":":
+                    label = self.name()
+                    self.next()
+                parts.append((label or f"{name} {len(parts)}", self.type().replace("array", "seq")))
+                self.take(",")
+        if self.shapes.get(name) is None or list(n for names in self.outline().values() for n in names).count(name) > 1:
+            raise Unsupported("同じ名前の形が、2つの型にある")
+        return name, parts
+
+    # --- 場合分け（match）は、「その形か」と「中の部分」で書いた もし に直す ---
+    def pattern(self):
+        """("any",)、("name", 名前)、("value", 式)、("form", 形, [中の模様])、("tuple", [中の模様])"""
+        if self.tok.kind == "name" and self.tok.text not in ("true", "false"):
+            name = self.name()
+            while self.take("."):
+                name = self.name()
+            if self.at("("):
+                self.next()
+                inner = [] if self.at(")") else self.comma(self.pattern)
+                self.expect(")")
+                return "form", name, inner
+            if self.take(":"):
+                self.type()
+            return ("form", name, []) if name in self.shapes else ("any",) if name == "_" else ("name", name)
+        if self.take("("):
+            inner = self.comma(self.pattern)
+            self.expect(")")
+            return ("tuple", inner) if len(inner) > 1 else inner[0]
+        return "value", self.unary()
+
+    def fits(self, pattern, value):
+        """(当てはまる条件の一覧, 名前 → 式)。value は、式か、式の組（一覧）。"""
+        how = pattern[0]
+        if how == "any":
+            return [], {}
+        if how == "name":
+            if isinstance(value, list):
+                raise Unsupported("組か名前のない関数")
+            return [], {pattern[1]: value}
+        if how == "value":
+            return [s.Compare([value, pattern[1]], [("==", P)], P)], {}
+        if how == "tuple":
+            if not isinstance(value, list) or len(value) != len(pattern[1]):
+                raise Unsupported("組か名前のない関数")
+            pairs = list(zip(pattern[1], value))
+            tests, by = [], {}
+        else:
+            name, inner = pattern[1:]
+            data = next((d for d in self.datas.values() for n, _ in d[2] if n == name), None)
+            if data is None:
+                raise Unsupported("データ型")
+            parts = next(p for n, p in data[2] if n == name)
+            if len(parts) != len(inner):
+                raise Unsupported("読めない形（match の形）")
+            tests, by = ([s.Is(value, name, P)] if len(data[2]) > 1 else []), {}
+            pairs = [(x, s.Part(value, n, P)) for x, (n, _) in zip(inner, parts)]
+        for x, v in pairs:
+            more, names = self.fits(x, v)
+            tests, by = tests + more, by | names
+        return tests, by
+
+    def subject(self):
+        """match のすぐあと。組なら、式の一覧。"""
+        start = self.i
+        if self.take("("):
+            values = self.comma(self.expr)
+            if len(values) > 1 and self.take(")"):
+                return values
+            self.i = start
+        return self.expr()
+
+    def cases(self, body):
+        """[(条件の一覧, 名前 → 式, 中身)]。"""
+        value, out = self.subject(), []
+        braces = bool(self.take("{"))
+        while self.take("case"):
+            ways = [self.pattern()]
+            while self.take("|"):
+                ways.append(self.pattern())
+            self.expect("=>")
+            inside = body()
+            out += [(*self.fits(w, value), inside) for w in ways]
+        if braces:
+            self.expect("}")
+        if not out:
+            raise Unsupported("読めない形（match）")
+        return out
 
     @property
     def tok(self):
@@ -272,13 +418,13 @@ class Reader:
             self.consts[name] = self.expr()
             self.take(";")
             return Decl("const", name)
+        if kind == "datatype":
+            return self.datatype()
         if kind not in ("method", "function", "predicate", "lemma"):
             what = {"class": "クラス", "datatype": "データ型", "codatatype": "データ型", "module": "モジュール", "trait": "クラス"}
             raise Unsupported(what.get(kind, f"{kind} の宣言"))
         self.take("method")                          # function method（古い書き方）
         d = Decl(kind, self.name())
-        if kind == "lemma":
-            raise Unsupported("補題")
         if self.take("<"):
             d.generic = []
             while not self.take(">"):
@@ -290,7 +436,7 @@ class Reader:
                         self.next()
         self.generic = d.generic
         d.params = self.params()
-        if kind == "method":
+        if kind in ("method", "lemma"):
             if self.take("returns"):
                 d.results = self.params()
         elif self.take(":"):
@@ -306,6 +452,13 @@ class Reader:
         if self.take("{"):
             if kind == "method":
                 d.body = self.statements()
+            elif kind == "lemma":                        # 証明の中身。読めなければ、手がかりを1つ失ったことにする
+                start = self.i
+                try:
+                    d.body = self.statements()
+                except Unsupported:
+                    self.i, d.body, d.lost = start - 1, [], True
+                    self.braces()
             else:
                 d.body = self.expr()
                 self.expect("}")
@@ -354,6 +507,20 @@ class Reader:
             if inner.startswith("array"):
                 raise Unsupported("配列の配列")
             return f"{name.rstrip('?')}<{inner}>"
+        if name in self.kinds:
+            inner = []
+            if self.take("<"):
+                inner = self.comma(self.type)
+                self.expect(">")
+            missing = len(self.datas.get(self.kinds[name], ("", [], []))[1]) - len(inner)       # 省いた型は、その関数の「どの型でもよい」を順に当てる
+            if missing > 0 and not inner:
+                self.generic += ["Any"][len(self.generic):missing] if len(self.generic) < missing else []
+                inner = self.generic[:missing]
+            if any("nat" in t for t in inner):
+                raise Unsupported("データ型の中の nat")
+            if self.at("->", "~"):
+                raise Unsupported("関数の型")
+            return f"@{self.kinds[name]}" + (f"<{', '.join(inner)}>" if inner else "")
         known = {"set": "集合", "iset": "集合", "map": "写像", "imap": "写像",
                  "multiset": "多重集合の値", "object": "クラス"}
         raise Unsupported(known.get(name) or ("2次元の配列" if re.fullmatch(r"array\d\??", name) else "ビット列" if re.fullmatch(r"bv\d+", name)
@@ -510,12 +677,25 @@ class Reader:
                 raise Unsupported("forall の一斉の代入")
             self.braces()
             return []
+        if self.at("match"):
+            self.next()
+
+            def inside():
+                out = []
+                while not self.at("case", "}"):
+                    out += self.statement()
+                return out
+            found = None
+            for tests, by, body in reversed(self.cases(inside)):
+                body = [("var", [(n, None)], [v]) for n, v in by.items() if used(n, body)] + body
+                found = body if found is None else [("if", conj_of(tests), body, found)] if tests else body
+            return [("block", found)]
         if self.at("break"):
             self.next()
             if not self.take(";"):
                 raise Unsupported("外側のくり返しまで抜ける break")
             return [("break",)]
-        for word, why in (("continue", "continue"), ("label", "break"), ("match", "データ型"), ("assume", "assume"),
+        for word, why in (("continue", "continue"), ("label", "break"), ("assume", "assume"),
                           ("expect", "expect"), ("modify", "modify"), ("yield", "iterator")):
             if self.at(word):
                 raise Unsupported(why)
@@ -678,19 +858,32 @@ class Reader:
                     self.next()
                     e = s.Convert("int", e, P)
                 else:
-                    raise Unsupported("クラスかデータ型の中身")
+                    if self.tok.kind != "name" or not self.kinds:
+                        raise Unsupported("クラスかデータ型の中身")
+                    word = self.next().text
+                    if isinstance(e, s.Name) and e.name in self.kinds and word in self.shapes:
+                        e = s.Make(word, self.arguments() if self.at("(") else [], P)
+                    elif word.endswith("?") and word[:-1] in self.shapes:
+                        e = s.Is(e, word[:-1], P)
+                    else:
+                        e = s.Part(e, word, P)
             elif self.at("<") and isinstance(e, s.Name) and self.t[self.i + 1].kind == "name" and self.t[self.i + 2].text == ">" and self.t[self.i + 3].text == "(" \
                     and self.t[self.i + 1].text in ("int", "nat", "bool", "char", "real", "string", *self.generic):       # f<int>(…)。型は、引数から決まる
                 self.i += 3
             elif self.at("(") and isinstance(e, s.Name):
-                self.next()
-                args = [] if self.at(")") else self.comma(self.expr)
-                self.expect(")")
-                e = s.Call(e.name, args, P)
+                e = s.Call(e.name, self.arguments(), P)
+            elif self.at("(") and isinstance(e, s.Make) and not e.args:
+                e = s.Make(e.form, self.arguments(), P)
             elif self.at("`", "@"):
                 raise Unsupported("ヒープの細かい指定")
             else:
                 return e
+
+    def arguments(self):
+        self.expect("(")
+        args = [] if self.at(")") else self.comma(self.expr)
+        self.expect(")")
+        return args
 
     def atom(self):
         t = self.next()
@@ -770,14 +963,37 @@ class Reader:
         if t.text in ("set", "iset", "map", "imap"):
             raise Unsupported("集合" if "set" in t.text else "写像")
         if t.text == "match":
-            raise Unsupported("データ型")
+            def inside():
+                e = self.expr()
+                self.take(";") if self.at(";") and self.t[self.i + 1].text in ("case", "}") else None
+                return e
+            found = None
+            for tests, by, e in reversed(self.cases(inside)):
+                e = replace(e, by)
+                found = e if found is None or not tests else s.IfExpr(conj_of(tests), e, found, P)
+            return found
         if t.text in ("this", "unchanged", "allocated"):
             raise Unsupported("クラス")
         if t.text in ("assert", "calc", "reveal", "assume"):
             raise Unsupported("式の中の証明")
         if self.at("=>"):
             raise Unsupported("名前のない関数")
-        return s.Name(t.text, P)
+        return s.Make(t.text, [], P) if t.text in self.shapes else s.Name(t.text, P)
+
+
+def conj_of(tests):
+    out = tests[0]
+    for x in tests[1:]:
+        out = s.Binary("&&", out, x, P)
+    return out
+
+
+def used(name, body):
+    """文の一覧のどこかに、その名前が出てくるか。"""
+    if isinstance(body, s.Name):
+        return body.name == name
+    parts = body if isinstance(body, (list, tuple)) else [getattr(body, f) for f in getattr(body, "__dataclass_fields__", ())]
+    return any(used(name, x) for x in parts)
 
 
 def unescaped(text):
@@ -825,7 +1041,10 @@ def replace(e, by):
     if isinstance(e, s.Name):
         return by.get(e.name, e)
     if isinstance(e, Quant):
-        by = {k: v for k, v in by.items() if k not in {n for n, _ in e.vars}}
+        mine = {n for n, _ in e.vars}
+        by = {k: v for k, v in by.items() if k not in mine}
+        if mine & {n for k, v in by.items() if k in names(e) for n in names(v)}:
+            raise Unsupported("範囲の変数と同じ名前")
     return walk(e, lambda x: replace(x, by))
 
 
@@ -979,6 +1198,14 @@ class Method:
             return s.Bool(not inner.value, P) if isinstance(inner, s.Bool) else s.Unary("!", inner, P)
         if isinstance(x, s.Contents):
             return s.Contents(go(x.array), P)
+        if isinstance(x, (s.Make, s.Is)):
+            self.file.data(self.file.reader.shapes[x.form])
+            word = self.file.word_for(f"{x.form} form")
+            return s.Make(word, [go(a) for a in x.args], P) if isinstance(x, s.Make) else s.Is(go(x.value), word, P)
+        if isinstance(x, s.Part):
+            if not any(n == x.name for _, _, forms in self.file.datas.values() for _, parts in forms for n, _ in parts):
+                raise Unsupported("クラスかデータ型の中身")
+            return s.Part(go(x.value), self.file.part(x.name), P)
         return walk(x, go)
 
     def values(self, x, env, contract):
@@ -1199,7 +1426,7 @@ class Method:
         if kind == "assign":
             return self.assign(x[1], x[2], depth)
         if kind == "call":
-            if x[1].name in self.file.lemmas:
+            if x[1].name in self.file.lemmas and not (self.file.proving and x[1].name in self.file.methods):
                 return
             return self.call([], x[1], depth)
         if kind == "return":
@@ -1308,9 +1535,14 @@ class Method:
         return isinstance(v, s.Call) and v.name in self.file.methods
 
     def default(self, type_):
+        if type_[0] == "@":
+            raise Unsupported("データ型の、始めの値")
         return {"int": "0", "bool": TABLE["false"], "char": "' '", "real": "0.0"}.get(type_, "[]")
 
     def spell(self, type_):
+        if type_[0] == "@":
+            name, inner = kinds.split(type_)
+            return self.file.data(name) + (f"<{', '.join(self.spell(x) for x in inner)}>" if inner else "")
         if self.d and type_ in self.d.generic:
             return self.file.word_for(f"{self.d.name}<{type_}>")
         return f"{TABLE['seq']}<{self.spell(type_[4:-1])}>" if type_.startswith("seq") else TABLE[type_]
@@ -1384,6 +1616,23 @@ class Method:
         if isinstance(e, s.Index):
             base = self.guess(None, e.array)
             return re.sub(r"^\w+<(.+)>$", r"\1", base) if base else None
+        if isinstance(e, s.Is):
+            return "bool"
+        if isinstance(e, s.Part):
+            base = self.guess(None, e.value)
+            if not base or base[0] != "@":
+                return None
+            name, inner = kinds.split(base)
+            _, generic, forms = self.file.datas[name]
+            found = next((t for _, parts in forms for n, t in parts if self.file.part(n) == e.name), None)
+            return found and kinds.filled(found, dict(zip(generic, inner)))
+        if isinstance(e, s.Make):
+            name = next(d for d, (_, _, forms) in self.file.datas.items() for n, _ in forms if self.file.word_for(f"{n} form") == e.form)
+            _, generic, forms = self.file.datas[name]
+            parts, found = next(p for n, p in forms if self.file.word_for(f"{n} form") == e.form), {}
+            for a, (_, t) in zip(e.args, parts):
+                fitted(t, self.guess(None, a) or t, found)
+            return kinds.made(name, [found[g] for g in generic]) if all(g in found for g in generic) else None
         if isinstance(e, (s.Real, s.Char, s.Text)):
             return {s.Real: "real", s.Char: "char", s.Text: "seq<char>"}[type(e)]
         if isinstance(e, s.Convert):
@@ -1521,7 +1770,14 @@ class Method:
         self.emit(0, "{")
         for x in start:
             self.emit(1, x)
-        self.block(d.body, 1)
+        kept = len(self.lines)
+        try:
+            self.block(d.body, 1)
+        except Unsupported:
+            if not self.file.proving:
+                raise
+            self.file.lost += 1                                  # 元の人の証明が直せないときは、中身を空にする
+            del self.lines[kept:]
         self.emit(0, "}")
         return "\n".join(self.lines)
 
@@ -1650,15 +1906,18 @@ def modified(d):
 class File:
     def __init__(self, source, hints, lengths):
         self.hints, self.lengths, self.lost = hints, lengths, 0
-        reader = Reader(tokenize(source))
+        self.reader = reader = Reader(tokenize(source))
+        self.datas, self.shown = reader.datas, {}
         decls = reader.file()
         self.consts, self.counts = reader.consts, {}
         self.problems = {d.name: d.problem for d in decls if d.problem}
         self.lemmas = {d.name for d in decls if d.kind in ("lemma", "greatest", "least", "twostate")}
         self.whole = next((d.problem for d in decls if d.kind in ("module", "class", "trait") and d.problem), None)
-        good = [d for d in decls if not d.problem]
+        proofs = [d for d in decls if d.kind == "lemma"]
+        self.problems |= {d.name: "補題" for d in proofs}
+        good = [d for d in decls if not d.problem and d.kind != "lemma"]
         self.methods = {d.name: d for d in good if d.kind == "method"}
-        self.funcs = {d.name: d for d in good if d.kind != "method"}
+        self.funcs = {d.name: d for d in good if d.kind not in ("method", "datatype")}
         self.order = [d.name for d in good]
         self.given = {}
         self.functions, self.returns, self.filled = Lazy(self), {}, {}
@@ -1666,7 +1925,31 @@ class File:
         taken = sentence.RESERVED | speech.pronouns() | set(TABLE.values()) | set(keywords.load_marks().values())
         syllables = ["".join(p) for p in itertools.product("ptkmnslwj", "aeiou")]
         self.words = (w for w in ("".join(p) for p in itertools.product(syllables, syllables)) if w not in taken)
-        self.has_target(decls, source)
+        self.proving = False
+        try:
+            self.has_target(decls, source)
+        except NoTarget:                                        # 手順がなければ、補題を題材にする
+            self.only_lemmas(proofs, source)
+            self.order = [d.name for d in decls if d.name in self.funcs or d.name in self.methods]
+
+    def only_lemmas(self, proofs, source):
+        """結果の条件のある補題。1つでも読めないものがあれば、理由つきで外す。"""
+        for d in proofs:
+            if d.problem and method_with_goal(source, {d.name}, "lemma"):
+                raise Unsupported(d.problem)
+        self.proving = True
+        self.targets = [d for d in proofs if not d.problem and any(k == "ensures" for k, _ in d.clauses)]
+        if not self.targets:
+            raise NoTarget()
+        if any(d.body is None for d in self.targets):
+            raise Unsupported("本体がない")
+        self.methods = {d.name: d for d in proofs if not d.problem}
+        for d in self.methods.values():
+            self.problems.pop(d.name, None)
+            if not self.hints:
+                d.body = []
+            elif d.lost:
+                self.lost += 1
 
     def has_target(self, decls, source):
         """結果の条件のある手順が読めなかったときは、理由つきで外す。"""
@@ -1682,6 +1965,30 @@ class File:
 
     def word(self):
         return next(self.words)
+
+    def part(self, name):
+        return self.word_for(f"{name} part")
+
+    def data(self, name):
+        """自分で作った型の、新しい名前。使ったものだけ、宣言を出す。"""
+        if name not in self.datas:
+            raise Unsupported("データ型")
+        original, generic, forms = self.datas[name]
+        me = self.word_for(f"{original} type")
+        if name not in self.shown:
+            self.shown[name] = ""
+            words = {g: self.word_for(f"{original}<{g}>") for g in generic}
+
+            def spell(t):
+                if t in words:
+                    return words[t]
+                if t[0] == "@":
+                    inner = kinds.split(t)[1]
+                    return self.data(kinds.split(t)[0]) + (f"<{', '.join(map(spell, inner))}>" if inner else "")
+                return f"{TABLE['seq']}<{spell(t[4:-1])}>" if t.startswith("seq") else TABLE[t]
+            text = " | ".join(self.word_for(f"{n} form") + (f"({', '.join(f'{self.part(k)}: {spell(t)}' for k, t in parts)})" if parts else "") for n, parts in forms)
+            self.shown[name] = f"{TABLE['datatype']} {me}{f'<{chr(44).join(words.values())}>' if words else ''} = {text};"
+        return me
 
     def word_for(self, name):
         if name not in self.given:
@@ -1725,7 +2032,7 @@ class File:
                 self.done[name] = Method(self, self.funcs[name]).run_function()
         if not goal:
             raise NoTarget()
-        parts = [text for _, text in [*self.filled.values(), *self.counts.values()]] + [self.done[n] for n in self.order if n in self.done]
+        parts = list(self.shown.values()) + [text for _, text in [*self.filled.values(), *self.counts.values()]] + [self.done[n] for n in self.order if n in self.done]
         return "\n\n".join(parts) + "\n"
 
 
@@ -1747,10 +2054,10 @@ class Lazy:
         return new
 
 
-def method_with_goal(source, wanted):
+def method_with_goal(source, wanted, kind="method"):
     """読めなかった手順のうち、ensures のあるものがあるか（字面で見る）。"""
     text = strip_comments(source)
-    heads = [(m.start(), m.group(1)) for m in re.finditer(r"\bmethod\s+(?:\{:[^}]*\}\s*)*([\w'?]+)", text)]
+    heads = [(m.start(), m.group(1)) for m in re.finditer(rf"\b{kind}\s+(?:\{{:[^}}]*\}}\s*)*([\w'?]+)", text)]
     for n, (start, name) in enumerate(heads):
         end = heads[n + 1][0] if n + 1 < len(heads) else len(text)
         if name in wanted and re.search(r"\bensures\b", text[start:end]):

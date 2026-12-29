@@ -75,7 +75,7 @@ def reached(program, table):
                 break
             for first, last in result.spans.values():            # もう答えの出た手順は、2回目には調べない
                 if not any(first <= line < last for line in left):
-                    text[first - 1] = re.sub(r"^(method|function) ", r"\1 {:verify false} ", text[first - 1])
+                    text[first - 1] = re.sub(r"^(method|lemma|function) ", r"\1 {:verify false} ", text[first - 1])
     found = {pos for line, targets in result.probes if line in lines for pos in targets}
     missing = [name for name, (first, last) in result.spans.items() if any(first <= line < last for line in left)]
     return found | visited(probed, missing) if missing else found

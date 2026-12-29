@@ -29,7 +29,7 @@ from . import parser, sentence
 
 DICTIONARY = Path(__file__).resolve().parents[2] / "dictionary" / "final.csv"
 HEADING = re.compile(r"[ \t]*([a-z_]+):[ \t]*")
-END = re.compile(r"(?<!\.)\.(?![.\d])|[!?]")
+END = re.compile(r"(?<!\.)\.(?![.\d]|(?<=[\w)\]]\.)[^\W\d])|[!?](?![\w)\]])")
 QUOTED = re.compile(r"'(?:[^'\\\n]|\\.)'|\"(?:[^\"\\\n]|\\.)*\"")
 
 
@@ -161,7 +161,7 @@ class Questions:
         return name
 
     def run(self):
-        result = to_dafny.translate(s.Program(self.program.items + self.asked), self.table)
+        result = to_dafny.translate(replace(self.program, items=self.program.items + self.asked), self.table)
         with tempfile.TemporaryDirectory() as folder:
             dfy = Path(folder) / "speech.dfy"
             dfy.write_text(result.text, encoding="utf-8")

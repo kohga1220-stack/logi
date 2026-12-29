@@ -6,6 +6,23 @@ from .errors import Pos
 
 
 @dataclass
+class Form:
+    """自分で作る型の、1つの形。kono(lase: numa, leta: lisuta)"""
+    name: str
+    params: list
+    pos: Pos
+
+
+@dataclass
+class Data:
+    """自分で作る型。sola lisuta<ta> = pusa | kono(lase: ta, leta: lisuta<ta>);"""
+    name: str
+    generic: list         # どの型でもよいところの名前
+    forms: list           # [Form]
+    pos: Pos
+
+
+@dataclass
 class Num:
     value: str
     pos: Pos
@@ -56,6 +73,30 @@ class Name:
 class Call:
     name: str
     args: list
+    pos: Pos
+
+
+@dataclass
+class Make:
+    """自分で作った型の値。kono(1, pusa)"""
+    form: str
+    args: list
+    pos: Pos
+
+
+@dataclass
+class Is:
+    """値がその形か。sa.kono?"""
+    value: object
+    form: str
+    pos: Pos
+
+
+@dataclass
+class Part:
+    """値の中の、名前のついた部分。sa.lase。その名前のない形の値では、使えない。"""
+    value: object
+    name: str
     pos: Pos
 
 
@@ -156,7 +197,7 @@ class Quantifier:
 @dataclass
 class Param:
     name: str
-    type: str         # int / bool / char / real / seq<…>（中は、どの型でもよい）
+    type: str         # int / bool / char / real / seq<…>（中は、どの型でもよい）/ @名前<…>（自分で作った型）
     pos: Pos
 
 
@@ -278,3 +319,4 @@ class Function:
 class Program:
     items: list = field(default_factory=list)
     conditions: list = field(default_factory=list)      # 書かれた順
+    types: list = field(default_factory=list)           # [Data]

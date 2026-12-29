@@ -11,7 +11,7 @@ from bisect import bisect_right
 from contextlib import contextmanager
 from dataclasses import dataclass
 
-from . import keywords
+from . import keywords, kinds
 from . import syntax as s
 from .errors import LogiError
 
@@ -22,6 +22,10 @@ def join(a, b):
         return a
     if "?" in (a, b):
         return b if a == "?" else a
+    if a[0] == b[0] == "@":
+        (one, mine), (two, yours) = kinds.split(a), kinds.split(b)
+        inner = [join(x, y) for x, y in zip(mine, yours)] if one == two else [None]
+        return None if None in inner else kinds.made(one, inner)
     if a[:4] == b[:4] and a[:4] in ("seq<", "bag<"):
         inner = join(a[4:-1], b[4:-1])
         return inner and f"{a[:4]}{inner}>"
@@ -30,19 +34,26 @@ def join(a, b):
 
 def free_types(types):
     """型の一覧に出てくる、「どの型でもよい」の名前。出てくる順。"""
-    return list(dict.fromkeys(n for t in types for n in re.findall(r"\w+", t) if n not in ("seq", "bag", "int", "bool", "char", "real")))
+    return list(dict.fromkeys(n for t in types for n in re.findall(r"(?<![@\w])\w+", t) if n not in ("seq", "bag", "int", "bool", "char", "real")))
 
 
 def fitted(wanted, got, found):
     """wanted の「どの型でもよい」のところに入る型を、got から決めて found に足す。"""
     if wanted[:4] == got[:4] == "seq<":
         fitted(wanted[4:-1], got[4:-1], found)
+    elif wanted[0] == got[0] == "@":
+        for a, b in zip(kinds.split(wanted)[1], kinds.split(got)[1]):
+            fitted(a, b, found)
     elif free_types([wanted]) == [wanted]:
         found[wanted] = join(found.get(wanted, got), got) or found[wanted]
 
 
-def filled(type_, found):
-    return re.sub(r"\w+", lambda m: found.get(m.group(), m.group()), type_)
+filled = kinds.filled
+
+
+def plain(type_):
+    """Dafny での型の書き方。"""
+    return type_.replace("@", "")
 
 
 ORDERED = ("int", "real", "char")        # 大小を比べられる型
@@ -94,9 +105,35 @@ def member(e):
     return None
 
 
+def statements(body):
+    """中の文も含めて、すべての文。"""
+    for st in body:
+        yield st
+        for part in ("then", "other", "body"):
+            yield from statements(getattr(st, part, None) or [])
+
+
+def lemmas(program, main=None):
+    """補題（証明のためだけの手順）の名前。結果も、画面に見せるものもなく、結果の条件だけがあって、呼ぶのも補題だけのもの。
+
+    Dafny の lemma に直す。動かすときには消え、Dafny が帰納法を自分でも試すようになる。"""
+    methods = {m.name: m for m in program.items if isinstance(m, s.Method)}
+    found = {m.name for m in methods.values() if not m.results and m.name != main and any(c.kind == "ensures" for c in m.clauses)
+             and not any(isinstance(st, s.Print) for st in statements(m.body))}
+
+    def calls(m):
+        return {e.name for st in statements(m.body) for e in [getattr(st, "call", None), *getattr(st, "values", [])] if isinstance(e, s.Call) and e.name in methods}
+    while True:
+        less = {n for n in found if calls(methods[n]) <= found}
+        if less == found:
+            return found
+        found = less
+
+
 class Translator:
     def __init__(self, program, table):
         self.program, self.table = program, table
+        self.lemmas = lemmas(program, table["main"])
         self.parts, self.marks = [], []
         self.spans, self.probes, self.types = {}, [], {}
         self.line, self.col = 1, 0
@@ -125,6 +162,9 @@ class Translator:
 
     def word(self, type_):
         """型を Logi の語で。"""
+        if type_[0] == "@":
+            name, inner = kinds.split(type_)
+            return name + (f"<{', '.join('?' if t == '?' else self.word(t) for t in inner)}>" if inner else "")
         if type_[-1] != ">":
             return self.table.get(type_, "型の分からない値" if type_ == "?" else type_)
         if type_[:4] == "bag<":
@@ -194,6 +234,28 @@ class Translator:
             if isinstance(item, s.Method):
                 raise LogiError(f"手順「{e.name}」は、式の中では呼べません。結果を変数に入れてから使います", e.pos)
             return filled(item.result, self.args(e, item))
+        if isinstance(e, s.Make):
+            data, form = kinds.form(e.form)
+            if len(e.args) != len(form.params):
+                raise LogiError(f"「{e.form}」の中身は {len(form.params)} 個ですが、{len(e.args)} 個あります", e.pos)
+            found = {}
+            for a, p in zip(e.args, form.params):
+                fitted(p.type, self.type_of(a), found)
+            for a, p in zip(e.args, form.params):
+                self.want(a, filled(p.type, {n: found.get(n, "?") for n in data.generic}), f"「{e.form}」の {p.name} ")
+            return kinds.made(data.name, [found.get(n, "?") for n in data.generic])
+        if isinstance(e, (s.Is, s.Part)):
+            t = self.type_of(e.value)
+            if t[0] != "@":
+                raise LogiError(f"「.」の左は、{self.table['datatype']} で作った型の値です。{self.word(t)} が書かれています", e.value.pos)
+            if isinstance(e, s.Is):
+                if e.form not in [f.name for f, _ in kinds.forms(t)]:
+                    raise LogiError(f"{self.word(t)} に「{e.form}」という形はありません", e.pos)
+                return "bool"
+            got = kinds.field_of(t, e.name)
+            if got is None:
+                raise LogiError(f"{self.word(t)} に「{e.name}」という部分はありません", e.pos)
+            return got
         if isinstance(e, s.Unary):
             t = ("real" if self.type_of(e.operand) == "real" else "int") if e.op == "-" else "bool"
             self.want(e.operand, t, f"{e.op} のあと")
@@ -267,6 +329,13 @@ class Translator:
             self.put(self.item_name(e.name) + "(", e.pos)
             self.commas(e.args)
             self.put(")", e.pos)
+        elif isinstance(e, s.Make):
+            self.put(f"{kinds.form(e.form)[0].name}.{e.form}" + "(" * bool(e.args), e.pos)
+            self.commas(e.args)
+            self.put(")" * bool(e.args), e.pos)
+        elif isinstance(e, (s.Is, s.Part)):
+            self.expr(e.value)
+            self.put(f".{e.form}?" if isinstance(e, s.Is) else f".{e.name}", e.pos)
         elif isinstance(e, s.Unary):
             self.put("(" + e.op, e.pos)
             self.expr(e.operand)
@@ -373,6 +442,7 @@ class Translator:
                         or any(c.kind == "requires" for c in item.clauses):
                     raise LogiError(f"「{item.name}」は実行の入口なので、引数・結果・前提条件のない {self.table['method']} にします",
                                     item.pos)
+        self.datas()
         for item in self.program.items:
             self.vars, self.seen, start = {}, {}, self.line
             self.method(item) if isinstance(item, s.Method) else self.function(item)
@@ -380,16 +450,40 @@ class Translator:
             self.types[item.name] = {name: type_ for name, (type_, _) in self.seen.items()}
         return Result("".join(self.parts), main is not None, self.marks, self.spans, self.probes, self.types)
 
+    def datas(self):
+        """自分で作った型の宣言。形の名前は、プログラムの中で1つずつ。"""
+        kinds.register(self.program)
+        taken = set(self.items)
+        for d in self.program.types:
+            for name, pos in [(d.name, d.pos), *[(f.name, f.pos) for f in d.forms]]:
+                if name in taken:
+                    raise LogiError(f"名前「{name}」は、もう使われています", pos)
+                taken.add(name)
+            parts = {}
+            for f in d.forms:
+                for p in f.params:
+                    if parts.setdefault(p.name, p.type) != p.type or [q.name for q in f.params].count(p.name) > 1:
+                        raise LogiError(f"「{d.name}」の部分「{p.name}」が、2つの型で使われています", p.pos)
+                    for t in re.findall(r"@(\w+)", p.type):
+                        if t not in kinds.known:
+                            raise LogiError(f"「{t}」という型はありません", p.pos)
+        for d in self.program.types:
+            self.put(f"datatype {d.name}" + (f"<{', '.join(d.generic)}>" if d.generic else "") + " = ", d.pos)
+            for i, f in enumerate(d.forms):
+                self.put(" | " * bool(i) + f.name + (f"({', '.join(f'{p.name}: {plain(p.type)}' for p in f.params)})" if f.params else ""), f.pos)
+            self.put("\n\n")
+
     @staticmethod
-    def generics(types):
+    def generics(types, proof=False):
+        """proof: 補題は動かさないので、値を比べられる型でなくてもよい（書くと、Dafny が要らないと言う）。"""
         names = free_types(types)
-        return "<" + ", ".join(f"{n}(==)" for n in names) + ">" if names else ""
+        return "<" + ", ".join(n if proof else f"{n}(==)" for n in names) + ">" if names else ""
 
     def params(self, params, assignable):
         self.put("(")
         for i, p in enumerate(params):
             self.declare(p.name, p.type, assignable, p.pos)
-            self.put((", " if i else "") + f"{p.name}: {p.type}", p.pos)
+            self.put((", " if i else "") + f"{p.name}: {plain(p.type)}", p.pos)
         self.put(")")
 
     def clauses(self, clauses, indent, before=None):
@@ -410,7 +504,7 @@ class Translator:
         self.vars = everything
 
     def method(self, m):
-        self.put(f"method {self.item_name(m.name)}{self.generics([p.type for p in m.params + m.results])}", m.pos)
+        self.put(f"{'lemma' if m.name in self.lemmas else 'method'} {self.item_name(m.name)}{self.generics([p.type for p in m.params + m.results], m.name in self.lemmas)}", m.pos)
         self.params(m.params, False)
         names = dict(self.vars)
         if m.results:
@@ -425,7 +519,7 @@ class Translator:
     def function(self, f):
         self.put(f"function {f.name}{self.generics([p.type for p in f.params] + [f.result])}", f.pos)
         self.params(f.params, False)
-        self.put(f": {f.result}\n")
+        self.put(f": {plain(f.result)}\n")
         self.clauses(f.clauses, "  ")
         self.want(f.body, f.result, f"関数「{f.name}」の値")
         self.put("{\n  ", f.pos)
@@ -467,7 +561,7 @@ class Translator:
                 if not wanted and "?" in got:
                     raise LogiError(f"空の配列 [] の要素の型が分かりません。「{name}: {self.table['seq']}<{self.table['int']}>」のように型を書きます", pos)
                 self.declare(name, wanted or got, True, pos)
-            self.put("var " + ", ".join(f"{n}: {self.vars[n][0]}" for n, _, _ in st.params) + " := ", st.pos)
+            self.put("var " + ", ".join(f"{n}: {plain(self.vars[n][0])}" for n, _, _ in st.params) + " := ", st.pos)
             self.commas(st.values)
             self.put(";\n", st.pos)
         elif isinstance(st, s.Assign):
