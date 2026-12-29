@@ -59,6 +59,15 @@ def forms(type_):
     return [(f, [filled(p.type, found) for p in f.params]) for f in d.forms]
 
 
+def within(type_, seen=()):
+    """型と、その中（形の部分も）に出てくる型の名前すべて。"""
+    out = set(re.findall(r"@?\w+", type_))
+    for t in {t for t in out if t[0] == "@"} - set(seen):
+        if t[1:] in known:
+            out |= {x for f in known[t[1:]].forms for p in f.params for x in within(p.type, (*seen, t))}
+    return out
+
+
 def small(type_, least, room=2):
     """部分がどれも最小の値の、入れ子の深さ room までの値を、浅いものから。least(型) は、中の型の小さな値の一覧。"""
     from itertools import islice, product

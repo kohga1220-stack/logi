@@ -45,11 +45,12 @@ def below(e):
 
 @dataclass
 class Fact:
-    """見つけた文。left == right。"""
+    """見つけた文。when のとき、いつも left == right。"""
     left: object
     right: object
     vars: list                       # [(名前, 型)]
     size: int
+    when: object = None              # 前提の式。いらなければ None
     method: object = None            # 証明できたときの補題
     needs: list = field(default_factory=list)
 
@@ -109,7 +110,12 @@ class Explorer:
             for _ in range(0 if t == "bool" else 3 if t[0] == "@" or t[:4] == "seq<" else 2):
                 self.vars[next(free)] = t
         rows = [{v: contracts.larger(t, r) for v, t in self.vars.items()} for _ in range(ROWS)]
+        self.more = [{v: contracts.larger(t, r) for v, t in self.vars.items()} for _ in range(ROWS * 4)]           # 見つけた文を、もう一度確かめる値
         machine = Evaluator(self.program, 20_000)
+
+        def done():
+            texts = [(None, a, b) for a, b in found]
+            return self.facts(texts + self.guarded(reps))
 
         def value(e, i, parts):
             """部分の値が分かっている式の値。"""
@@ -138,7 +144,7 @@ class Explorer:
                 for shares in split(n - 1, len(args)):
                     for picks in product(*[by.get(t, {}).get(k, []) for t, k in zip(args, shares)]):
                         if total > MOST or late():
-                            return self.facts(found)
+                            return done()
                         e, parts = make([p[0] for p in picks]), [p[1] for p in picks]
                         vals = tuple(value(e, i, parts) for i in range(ROWS))
                         if None in vals:
@@ -149,7 +155,7 @@ class Explorer:
                             found.append((old, e))
                         elif result != "bool":
                             by[result].setdefault(n, []).append((e, vals))
-        return self.facts(found)
+        return done()
 
     def words(self, base):
         """まだ使っていない名前。base のあとに音を足したもの。"""
@@ -159,20 +165,60 @@ class Explorer:
                 self.used.add(w)
                 yield w
 
+    def guarded(self, reps):
+        """「〜のときは、いつも同じ値」。前提は、文に出てくる「はい・いいえ」の関数の式と、その反対。"""
+        bools = [(vals, e) for (t, vals), e in reps.items() if t == "bool" and isinstance(e, s.Call) and size(e) <= 4]
+        if not bools:
+            return []
+        said = {x.name for g in self.search.goals + self.search.needs for x in proofs.inside(g) if isinstance(x, s.Call)}
+        guards = [(e, vals) for vals, e in bools if e.name in said or self.functions[e.name].result == "bool"][:24]
+        guards = [(e, frozenset(i for i in range(ROWS) if vals[i])) for e, vals in guards] + [(s.Unary("!", e, NOWHERE), frozenset(i for i in range(ROWS) if not vals[i])) for e, vals in guards]
+        out = []
+        for guard, on in guards:
+            if len(on) < 8:
+                continue
+            seen, here = {}, []
+            for (t, vals), e in reps.items():
+                if size(e) > (5 if t != "bool" else 6):
+                    continue
+                key = t, tuple(vals[i] for i in on)
+                old = seen.setdefault(key, e)
+                if old is not e and names(guard) <= names(old) | names(e) and unparse(e) not in unparse(guard):
+                    here.append((guard, old, e))
+            out += sorted(here, key=lambda x: size(x[1]) + size(x[2]))[:12]
+        return out
+
+    def held(self, e, row):
+        try:
+            return Evaluator(self.program, 20_000).value(e, row)
+        except (Undefined, Budget, TypeError, KeyError, RecursionError):
+            return None
+
     def facts(self, found):
         """名前の付けかえで同じになるものを除き、短い順に並べる。"""
         out, seen = [], set()
-        for a, b in sorted(found, key=lambda x: (size(x[0]) + size(x[1]), size(x[1]))):
-            order = list(dict.fromkeys(y.name for x in (b, a) for y in proofs.inside(x) if isinstance(y, s.Name)))
+        for g, a, b in sorted(found, key=lambda x: (sum(size(y) for y in x if y is not None), size(x[2]))):
+            order = list(dict.fromkeys(y.name for x in (b, a, g) if x is not None for y in proofs.inside(x) if isinstance(y, s.Name)))
             spare = {t: iter([v for v, k in self.vars.items() if k == t]) for t in self.vars.values()}
             by = {v: next(spare[self.vars[v]]) for v in order}
-            a, b = (put(x, {v: name(w) for v, w in by.items()}) for x in (a, b))
-            key = unparse(a), unparse(b)
+            g, a, b = (x if x is None else put(x, {v: name(w) for v, w in by.items()}) for x in (g, a, b))
+            key = g and unparse(g), unparse(a), unparse(b)
             if key in seen or not by or not any(isinstance(x, s.Call) for e in (a, b) for x in proofs.inside(e)):
                 continue
-            seen |= {key, key[::-1]}
-            out.append(Fact(a, b, [(v, self.vars[v]) for v in by.values()], size(a) + size(b)))
+            seen |= {key, (key[0], key[2], key[1])}
+            fact = Fact(a, b, [(v, self.vars[v]) for v in by.values()], sum(size(x) for x in (g, a, b) if x is not None), g)
+            if self.typed(fact) and all(self.held(self.goal(fact), row) is True for row in self.more[:ROWS if g is None else None] if g is None or self.held(g, row) is True):
+                out.append(fact)
         return out
+
+    def typed(self, fact):
+        """型が決まるか（空のリストだけの式のように、中の型が決まらないものは、書けない）。"""
+        t = self.search.typer()
+        t.vars = {v: (k, False) for v, k in fact.vars}
+        try:
+            return t.type_of(self.goal(fact)) == "bool"
+        except LogiError:
+            return False
 
     # --- もう分かっていることから出てくるものを除く ---
     def simple(self, e, steps=60):
@@ -185,7 +231,7 @@ class Explorer:
         return e
 
     def once(self, e):
-        for fact in self.known:
+        for fact in [f for f in self.known if f.when is None]:
             slots = {v for v, _ in fact.vars}
             for a, b in ((fact.right, fact.left), (fact.left, fact.right)):
                 by = {}
@@ -203,6 +249,8 @@ class Explorer:
 
     def spare(self, fact):
         """もう分かっていることから、書きかえだけで出てくるか。"""
+        if any(f.when is None and unparse(f.right) == unparse(fact.right) and unparse(f.left) == unparse(fact.left) for f in self.known):
+            return True
         return unparse(self.simple(fact.left)) == unparse(self.simple(fact.right))
 
     # --- 証明する ---
@@ -212,7 +260,8 @@ class Explorer:
         return compare(fact.right, "==", fact.left)
 
     def lemma(self, fact, me):
-        return s.Method(me, [s.Param(v, t, NOWHERE) for v, t in fact.vars], [], [s.Clause("ensures", self.goal(fact), NOWHERE)], [], NOWHERE, NOWHERE)
+        needs = [s.Clause("requires", fact.when, NOWHERE)] if fact.when is not None else []
+        return s.Method(me, [s.Param(v, t, NOWHERE) for v, t in fact.vars], [], [*needs, s.Clause("ensures", self.goal(fact), NOWHERE)], [], NOWHERE, NOWHERE)
 
     def anywhere(self, facts):
         """補題を、どの値でも使う文。"""
@@ -224,6 +273,12 @@ class Explorer:
             return [[]]
         calm = [f for f in self.known if not turning(f)]
         return [x for x in ([], self.known, calm if len(calm) < len(self.known) else None) if x is not None]
+
+    def easy(self, m):
+        return [[]]
+
+    def hard(self, m):
+        return [*[self.anywhere(x) for x in self.sets() if x], *[[*self.anywhere(self.known), *d] for d in self.descents(m)[:4]]]
 
     def descents(self, m):
         """自分で作った型の引数を、1つ、または2つ小さくして自分を呼ぶ文。"""
@@ -283,7 +338,9 @@ class Explorer:
         waiting = []
         while (pool or waiting) and not late():
             some, late_ones, sure = [], [], self.known
-            while pool and len(some) < BATCH:                                          # いま尋ねるものから出てくるものは、その答えを見てから
+            again = [f for f in waiting if self.tried.get(id(f)) != len(self.known) and not self.spare(f)][:BATCH if not pool else BATCH // 3]
+            waiting = [f for f in waiting if all(f is not x for x in again)]           # 前に証明できなかったものを、増えた補題でもう一度
+            while pool and len(some) + len(again) < BATCH:                                          # いま尋ねるものから出てくるものは、その答えを見てから
                 f = pool.pop(0)
                 self.known = sure
                 if self.spare(f):
@@ -291,20 +348,18 @@ class Explorer:
                 self.known = sure + some
                 (late_ones if self.spare(f) else some).append(f)
             self.known, pool = sure, late_ones + pool
-            if not some:                                                               # 前に証明できなかったものを、新しい補題でもう一度
-                some = [f for f in waiting if self.tried.get(id(f)) != len(self.known) and not self.spare(f)][:BATCH]
-                waiting = [f for f in waiting if all(f is not x for x in some)]
-                if not some:
-                    return None
-            tries = []
-            for f in some:
-                m = self.lemma(f, "q")
-                ways = [self.anywhere(x) for x in self.sets()] + [[*self.anywhere(self.known), *d] for d in self.descents(m)[:4]]
-                tries += [(f, m, w) for w in ways]
+            some += again
+            if not some:
+                return None
             before, new = len(self.known), {}
-            for (f, m, w), ok in zip(tries, self.prove([(m, w) for _, m, w in tries])):
-                if ok and id(f) not in new:
-                    new[id(f)] = w
+            for stage in (self.easy, self.hard):                                       # まず、Dafny に任せるだけで通るか。通らないものだけ、手をかける
+                left = [f for f in some if id(f) not in new and (stage is self.hard or id(f) not in self.tried)]
+                tries = [(f, m, w) for f in left for m in [self.lemma(f, "q")] for w in stage(m)]
+                for (f, m, w), ok in zip(tries, self.prove([(m, w) for _, m, w in tries]) if tries else []):
+                    if ok and id(f) not in new:
+                        new[id(f)] = w
+                if len(new) > 2:                                                       # 使える補題が増えたら、先にそれで進む
+                    break
             for f in some:
                 if id(f) not in new:
                     self.tried[id(f)] = before

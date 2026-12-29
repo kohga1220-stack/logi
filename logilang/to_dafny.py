@@ -687,7 +687,7 @@ class Translator:
         elif isinstance(st, s.Print):
             types = [self.type_of(v) for v in st.values]
             for v, type_ in zip(st.values, types):
-                if type_[:4] == "bag<" or "?" in type_ or "bool" in type_ and type_ not in ("bool", "seq<bool>"):
+                if type_[:4] == "bag<" or "?" in type_ or type_ not in ("bool", "seq<bool>") and "bool" in kinds.within(type_):
                     raise LogiError(f"{self.word(type_)} は見せられません", v.pos)
             for i, (v, type_) in enumerate(zip(st.values, types)):
                 self.put((indent if i else "") + "print " + ("\" \", " if i else ""), v.pos)
