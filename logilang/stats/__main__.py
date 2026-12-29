@@ -79,7 +79,7 @@ def describe(lib, name, xs):
 
 def frequency(lib, name, xs):
     print(f"{name}（{len(xs)}個）")
-    for value, count in sorted(zip(*lib.call("musewa", xs))):
+    for value, count in sorted(zip(*lib.call("jokeka", xs))):
         line(show(value), f"{count}個（{show(Fraction(100 * count, len(xs)))}%）")
 
 

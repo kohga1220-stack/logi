@@ -239,18 +239,18 @@ lunaja sulola_mosi(sa: semuna<wusaka>, su: semuna<wusaka>, ka: wusaka, ki: wusak
   misupa_seme(sa, su, ka, ki) && misupa_seme(sa, su, ke, ko) && misupa_mosi(sa, ka - ke, ki - ko)
 }
 
-// 回帰直線 y = ineta_wusaka + ki * x。x の値が2種類以上あることが要る。
-mutosa sulola(sa: semuna<wusaka>, su: semuna<wusaka>) leta (ki: wusaka, ineta_wusaka: wusaka)
+// 回帰直線 y = iputa_wusaka + ki * x。x の値が2種類以上あることが要る。
+mutosa sulola(sa: semuna<wusaka>, su: semuna<wusaka>) leta (ki: wusaka, iputa_wusaka: wusaka)
   nijo |sa| == |su|
   nijo alo i: 0..|sa| { sa[i] != sa[0] }
-  kuawo ineta_wusaka * wusaka(|sa|) + ki * totala(sa) == totala(su)
-  kuawo ineta_wusaka * totala(sa) + ki * tipeka(sa, sa, 0.0, 0.0) == tipeka(sa, su, 0.0, 0.0)
+  kuawo iputa_wusaka * wusaka(|sa|) + ki * totala(sa) == totala(su)
+  kuawo iputa_wusaka * totala(sa) + ki * tipeka(sa, sa, 0.0, 0.0) == tipeka(sa, su, 0.0, 0.0)
 {
   nekulo sa_tipeka, sa_amosa := tipeka_sukua(sa);
   nekulo su_amosa := amosa(su);
   nekulo mululo_tipeka := tipeka_koto(sa, su, sa_amosa, su_amosa);
   ki := mululo_tipeka / sa_tipeka;
-  ineta_wusaka := su_amosa - ki * sa_amosa;
+  iputa_wusaka := su_amosa - ki * sa_amosa;
   jejo ki * sa_tipeka == mululo_tipeka;
   jejo tipeka_seme(sa, sa, sa_amosa, sa_amosa) && tipeka_seme(sa, su, sa_amosa, su_amosa);
   jejo sa_amosa * (sa_amosa * wusaka(|sa|)) == sa_amosa * totala(sa);
@@ -498,7 +498,7 @@ lunaja koto(sa: semuna<wusaka>, la: wusaka): numa
 }
 
 // 度数。出てきた値 (nue) と、その個数 (koto_semuna)。同じ値は2回出ない。もとの値は、どれも nue のどこかにある。
-mutosa musewa(sa: semuna<wusaka>) leta (nue: semuna<wusaka>, koto_semuna: semuna<numa>)
+mutosa jokeka(sa: semuna<wusaka>) leta (nue: semuna<wusaka>, koto_semuna: semuna<numa>)
   kuawo |nue| == |koto_semuna|
   kuawo epule i: 0..|nue| { koto_semuna[i] == koto(sa, nue[i]) && koto_semuna[i] > 0 }
   kuawo epule i: 0..|nue|, u: i + 1..|nue| { nue[i] != nue[u] }
@@ -607,12 +607,12 @@ lunaja lasi_koto(sa: semuna<wusaka>, su: semuna<wusaka>): numa
 }
 
 // 符号検定。増える・減るが半々だとしたとき、これ以上かたよる確率（両側）。
-mutosa jouma_ekuka(sa: semuna<wusaka>, su: semuna<wusaka>) leta (luwopa_wusaka: wusaka, lasi: numa, teseno: numa)
+mutosa jouma_ekuka(sa: semuna<wusaka>, su: semuna<wusaka>) leta (natopa_wusaka: wusaka, lasi: numa, teseno: numa)
   nijo |sa| == |su|
   kuawo lasi == lasi_koto(sa, su) && teseno == lasi_koto(su, sa)
-  kuawo lasi >= teseno ==> luwopa_wusaka == lese_seme(2.0 * wusaka(jouma(lasi + teseno, lasi)) / wusaka(totale_jouma(lasi + teseno)), 1.0)
-  kuawo lasi < teseno ==> luwopa_wusaka == lese_seme(2.0 * wusaka(jouma(lasi + teseno, teseno)) / wusaka(totale_jouma(lasi + teseno)), 1.0)
-  kuawo 0.0 <= luwopa_wusaka <= 1.0
+  kuawo lasi >= teseno ==> natopa_wusaka == lese_seme(2.0 * wusaka(jouma(lasi + teseno, lasi)) / wusaka(totale_jouma(lasi + teseno)), 1.0)
+  kuawo lasi < teseno ==> natopa_wusaka == lese_seme(2.0 * wusaka(jouma(lasi + teseno, teseno)) / wusaka(totale_jouma(lasi + teseno)), 1.0)
+  kuawo 0.0 <= natopa_wusaka <= 1.0
 {
   lasi := 0;
   teseno := 0;
@@ -629,7 +629,7 @@ mutosa jouma_ekuka(sa: semuna<wusaka>, su: semuna<wusaka>) leta (luwopa_wusaka: 
   nekulo kisa := totale_koto(lasi + teseno);
   nekulo ki := jouma_koto(lasi + teseno, ipu lasi >= teseno { lasi } otepi { teseno });
   jejo 2.0 * wusaka(ki) / wusaka(kisa) >= 0.0;
-  luwopa_wusaka := lese_seme(2.0 * wusaka(ki) / wusaka(kisa), 1.0);
+  natopa_wusaka := lese_seme(2.0 * wusaka(ki) / wusaka(kisa), 1.0);
 }
 
 mutosa totale_koto(nu: numa) leta (ka: numa)
@@ -708,14 +708,14 @@ lunaja lajea(la: wusaka, po: wusaka): wusaka
 }
 
 // 並べかえ検定（両側）。2つの組の分け方を全部試し、平均の差が、実際の差以上に開くものの割合を数える。
-mutosa wewuma_ekuka(sa: semuna<wusaka>, su: semuna<wusaka>) leta (luwopa_wusaka: wusaka, ki: numa, kisa: numa, tipeka_wusaka: wusaka)
+mutosa wewuma_ekuka(sa: semuna<wusaka>, su: semuna<wusaka>) leta (natopa_wusaka: wusaka, ki: numa, kisa: numa, tipeka_wusaka: wusaka)
   nijo |sa| > 0 && |su| > 0
   kuawo tipeka_wusaka == totala(sa) / wusaka(|sa|) - totala(su) / wusaka(|su|)
   kuawo ki == wewuma(sa + su, |sa|, 0.0, totala(sa) + totala(su), |sa|, |su|, ipu tipeka_wusaka >= 0.0 { tipeka_wusaka } otepi { 0.0 - tipeka_wusaka })
   kuawo kisa == kimiwa(sa + su, |sa|)
   kuawo 1 <= ki <= kisa
-  kuawo luwopa_wusaka == wusaka(ki) / wusaka(kisa)
-  kuawo 0.0 < luwopa_wusaka <= 1.0
+  kuawo natopa_wusaka == wusaka(ki) / wusaka(kisa)
+  kuawo 0.0 < natopa_wusaka <= 1.0
 {
   nekulo la := totala_koto(sa);
   nekulo po := totala_koto(su);
@@ -726,7 +726,7 @@ mutosa wewuma_ekuka(sa: semuna<wusaka>, su: semuna<wusaka>) leta (luwopa_wusaka:
   jejo wewuma_lasi(sa, su, |sa|, la + po, |sa|, |su|, li);
   ki := wewuma(sa + su, |sa|, 0.0, la + po, |sa|, |su|, li);
   kisa := kimiwa(sa + su, |sa|);
-  luwopa_wusaka := lajea(wusaka(ki), wusaka(kisa));
+  natopa_wusaka := lajea(wusaka(ki), wusaka(kisa));
 }
 
 // --- 尺度の信頼性 ---

@@ -4,12 +4,17 @@
 番号は、この言語と同じで 0 から数える。
 """
 
+import csv
 import re
+from pathlib import Path
 
 from .. import syntax as s
 from ..kinds import spell
 from ..to_dafny import used_names
 from ..unparse import unparse
+from .parser import names
+
+DICTIONARY = Path(__file__).resolve().parents[2] / "dictionary" / "final.csv"
 
 LESS = {"<": "より小さい", ">": "より大きい", "<=": "以下", ">=": "以上"}
 LEVELS = {"+": 1, "-": 1, "*": 2, "/": 2, "%": 2}
@@ -227,3 +232,13 @@ def contract(program, table, status=None):
         out += [f"  前もって要ること: {say(c.expr)}。" for c in needs]
         out += [f"  約束: {say(c.expr)}。" + (f"［{status(c)}］" if status else "") for c in wants]
     return "\n".join(out)
+
+
+def meanings(program):
+    """[(語, 辞書の意味)]。手順・関数・値の名前に使われた、辞書の語（4文字以上のもの。短い名前は、語でないことが多い）。辞書がなければ、空。"""
+    if not DICTIONARY.exists():
+        return []
+    with DICTIONARY.open(encoding="utf-8", newline="") as f:
+        known = {r["regenerated"]: r["meaning_ja"] for r in csv.DictReader(f) if r["status"] == "active"}
+    parts = [part for name in [*(i.name for i in program.items), *(n for n, _ in names(program))] for part in name.split("_")]
+    return [(w, known[w]) for w in dict.fromkeys(parts) if len(w) >= 4 and w in known]

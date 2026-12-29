@@ -118,7 +118,18 @@ def with_argument(source, m, found, table):
 
 
 def said_by_lemmas(source, spoken, table):
-    """補題について書いた文が、そのままでは証明できないとき、結果の条件に足して、証明の中身を探す。見つかった補題だけを直したソース。"""
+    """補題について書いた文が、そのままでは証明できないとき、結果の条件に足して、証明の中身を探す。見つかった補題だけを直したソース。
+
+    結果のない手順では、前提条件だけから証明できた文も、結果の条件に残す（残さないと、ほかの補題から使えない）。"""
+    program = parse(source, table)
+    for m in [i for i in program.items if isinstance(i, s.Method) and not i.results and not i.body]:
+        old = {unparse(c.expr, table) for c in m.clauses if c.kind == "ensures"}
+        sure = [x for x in spoken if x.method == m.name and x.claim != "assumed" and x.expr is not None and x.status == "proven" and not x.line
+                and unparse(speech.plain(x.expr), table) not in old]
+        for x in sure:
+            x.line = f"{table['ensures']} {unparse(speech.plain(x.expr), table)}"
+        if sure:
+            source = insert(source, [(next(i for i in parse(source, table).items if i.name == m.name).start, [x.line for x in sure], False)])
     for name in dict.fromkeys(x.method for x in spoken if stuck(x)):
         program = parse(source, table)
         m = next((i for i in program.items if i.name == name), None)

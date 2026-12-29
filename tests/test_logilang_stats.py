@@ -1,6 +1,8 @@
 """証明つきの統計の計算（logilang/stats）が、ほかの計算（Python の statistics と、総当たり）と合うか。データは、どれも作り物。"""
 
+import csv
 import random
+import re
 import shutil
 import statistics
 from fractions import Fraction
@@ -49,7 +51,7 @@ def test_one_column_agrees_with_python(lib, seed):
     assert deviation ** 2 <= variance < (deviation + MICRO) ** 2
     middle, ordered = lib.call("newia", xs)
     assert middle == statistics.median(xs) and list(ordered) == sorted(xs)
-    values, counts = lib.call("musewa", xs)
+    values, counts = lib.call("jokeka", xs)
     assert dict(zip(values, counts)) == {x: xs.count(x) for x in xs} and len(values) == len(set(xs))
 
 
@@ -155,3 +157,12 @@ def test_reading_a_file(tmp_path, capsys):
 
 def test_rounding_is_said():
     assert [cli.show(x) for x in (Fraction(1, 2), Fraction(1, 3), Fraction(100), Fraction(-2, 3), 7)] == ["0.5", "約 0.333333", "100", "約 -0.666667", "7"]
+
+
+def test_the_provisional_words_do_not_mean_something_else_in_the_dictionary():
+    """仮の語が、辞書に別の意味で入っていないこと。登録したら、表から外す。"""
+    text = (Path(call.HERE) / "README.md").read_text(encoding="utf-8")
+    words = re.findall(r"^\| `(\w+)` \|", text[text.index("| 仮の語 |"):], re.M)
+    with open(Path(call.HERE).parents[1] / "dictionary" / "final.csv", encoding="utf-8", newline="") as f:
+        known = {r["regenerated"]: r["meaning_ja"] for r in csv.DictReader(f)}
+    assert len(words) == 12 and not {w: known[w] for w in words if w in known}
