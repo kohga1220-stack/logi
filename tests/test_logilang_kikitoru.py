@@ -66,7 +66,7 @@ SAYINGS = [
     ("ila は、sa の最大の値。", "(alo i: 0..|sa| { sa[i] == ila }) && epule i: 0..|sa| { ila >= sa[i] }"),
     ("ila は sa の中で一番小さい。", "(alo i: 0..|sa| { sa[i] == ila }) && epule i: 0..|sa| { ila <= sa[i] }"),
     ("sa に重複はない。", "epule i: 0..|sa|, u: i + 1..|sa| { sa[i] != sa[u] }"), ("sa には同じ値がない。", "epule i: 0..|sa|, u: i + 1..|sa| { sa[i] != sa[u] }"),
-    ("sa に ila が入っている。", "alo i: 0..|sa| { sa[i] == ila }"), ("sa に ila はない。", "!alo i: 0..|sa| { sa[i] == ila }"),
+    ("sa に ila が入っている。", "alo i: 0..|sa| { sa[i] == ila }"), ("もし sa に ila がないなら、leta_ila は真。", "(!alo i: 0..|sa| { sa[i] == ila }) ==> leta_ila"), ("sa に ila はない。", "!alo i: 0..|sa| { sa[i] == ila }"),
     ("ｉｌａ は ３ より小さい。", "ila < 3"),
     ("sa は空ではない、かつ、「もし ila が 0 なら、leta_ila は真」。", "|sa| > 0 && (ila == 0 ==> leta_ila)"),
     ("ila は偶数。", "ila == 0 || ila == 2"), ("ila は奇数。", "!(ila == 0 || ila == 2)"),
@@ -151,6 +151,13 @@ def program_with(program, prose):
     for x in spoken:
         speech.link(x, prose, program, TABLE, speech.pronouns())
     return [nihongo.say(speech.plain(x.expr)) for x in spoken]
+
+
+def test_what_is_inside_quotes_is_not_touched():
+    text = "ila は 0。 // 日本語の注\nle の中に '、' がある。\nle の中の文字は、すべて 'x'。\nle は \"。もし 値\" と同じ。\n"
+    assert kikitoru.to_logi(text, PROGRAM, TABLE, MARKS).split("\n") == [
+        f"ila pio seme tote ni {MARKS['proven']}.", f"i ta le[i] pio seme tote '、' alo inute 0..|le| {MARKS['proven']}.",
+        f"pote epule i inute 0..|le|, le[i] pio seme tote 'x' {MARKS['proven']}.", f"le pio seme tote \"。もし 値\" {MARKS['proven']}.", ""]
 
 
 def test_every_example_of_a_way_to_say_it_is_read():

@@ -17,6 +17,7 @@ from . import sentence
 from .parser import TrialParser, names
 
 STANDS = {"x": "ila_pa_pa", "y": "ila_pa_to", "z": "ila_pa_te", "w": "ila_pa_ku"}      # 日本語の x, y は Logi の名前に使えない字なので、置きかえて読む
+LITERAL = r"""'(?:\\.|[^'\\])'|"(?:\\.|[^"\\])*\""""                                               # 文字と文字列
 HALF = {ord(c) + 0xFEE0: c for c in "0123456789" + string.ascii_letters}                         # 全角の数字と英字
 # 読み飛ばす字と、同じ意味の言い方をそろえるための書きかえ（上から順に当てる）
 SAME = [
@@ -33,7 +34,7 @@ SAME = [
     (r"(^|[ぁ-ん」] ?)([A-Za-z0-9_]+(?:\[[^][]*\])?|\([^()]*\)|\|[^|]*\|) ?の ?(\d+) ?倍", r"\1\3 * (\2)"),
     (r"の?とき ?(?:そのとき)?だけ|の?ときに限る", "のとき限り"), (r"の?ときは|の?とき(?= |$)|なら(?!ば)", "ならば"), (r"(^|「 ?|についても ?)もし ?", r"\1"),      # 「A、かつ、もし B なら C」は、どこからどこまでが前提か分からないので、断る
     (r"([A-Za-z_][A-Za-z0-9_]*) ?に(?:は)? ?(?:重複(?:が|は)ない|同じ(?:値|要素|数|文字)(?:が|は)ない)", r"\1 は 全部違う"),
-    (r"([A-Za-z_][A-Za-z0-9_]*) ?に(?:は)? ?(\S+) ?[がは] ?(ある|ない|含まれる|含まれている|含まれない|含まれていない|入っている|入っていない)(?= |$)", r"\2 は \1 の中に \3"),
+    (r"([A-Za-z_][A-Za-z0-9_]*) ?(?:の中)?に(?:は)? ?([^\sぁ-ん一-龠]+) ?[がは] ?(ある|ない|含まれる|含まれている|含まれない|含まれていない|入っている|入っていない)(?= |$|なら|の?とき)", r"\2 は \1 の中に \3"),
     (r" ?の(?:中の|中で)? ?(?:最大|いちばん大きい|一番大きい)(?:の?値|の?要素|の?数)?(?=$| )", " の最大"), (r" ?の(?:中の|中で)? ?(?:最小|いちばん小さい|一番小さい)(?:の?値|の?要素|の?数)?(?=$| )", " の最小"),
     (r"を逆(?:順)?にしたもの", "の逆順"),
     (r"(?:と)?等しい|と同じ値|と同じである", "と同じ"), (r"空でない|空じゃない", "空ではない"),
@@ -89,7 +90,12 @@ def near(text):
 
 def pieces(text, parser):
     """日本語の文 → [(種類, 値)]。"""
-    text = text.translate(HALF)
+    kept = []                                                                          # 文字と文字列（'、' など）の中は、書きかえない。印に置きかえておき、式を読むときに戻す
+
+    def keep(m):
+        kept.append(m[0])
+        return f"'{chr(0xE000 + len(kept) - 1)}'"
+    text = re.sub(LITERAL, keep, text).translate(HALF)
     for old, new in SAME:
         text = re.sub(old, new, text)
     out, i = [], 0
@@ -104,7 +110,7 @@ def pieces(text, parser):
         m = re.compile(r"(?:'[^']'|\"[^\"]*\"|[A-Za-z0-9_+\-*/%()\[\]|., ])+").match(text, i)
         if m is None:
             raise LogiError(f"「{text[i:i + 12]}」のところが読めません", NOWHERE)
-        out.append(("TERM", parser(m[0].strip())))
+        out.append(("TERM", parser(re.sub("'([\ue000-\uf8ff])'", lambda m: kept[ord(m[1]) - 0xE000], m[0].strip()))))
         i = m.end()
     return out
 
@@ -241,7 +247,7 @@ def understand(text, term, pos, made=()):
 
 
 def understood(text, term, pos, made):
-    tokens = pieces(text, lambda t: term(re.sub(r"\b[xyzw]\b", lambda m: STANDS[m[0]], t)))
+    tokens = pieces(text, lambda t: term(re.sub(LITERAL + r"|\b[xyzw]\b", lambda m: STANDS.get(m[0], m[0]), t)))
     levels = [[]]
     for kind, value in tokens:                                                         # 「」の中は、先に1つの条件にまとめる
         if kind == "「":
@@ -283,7 +289,7 @@ def to_logi(prose, program, table, words):
         pos = Pos(number, 1)
         lead = LEAD.match(line)
         mark = words["assumed" if lead and lead[1] in ("前もって要ること", "前提", "仮定") else "proven"]
-        text = re.sub(r"［[^］]*］\s*$", "", line[lead.end():] if lead else line).strip()
+        text = re.sub(r"［[^］]*］\s*$", "", line.split("//")[0][lead.end() if lead else 0:].rstrip()).strip()
         asked = not lead and ASKED.search(text)
         if asked:
             text = text[:asked.start()]
