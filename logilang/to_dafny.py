@@ -146,6 +146,7 @@ def lemmas(program, main=None):
 class Translator:
     def __init__(self, program, table):
         self.program, self.table = program, table
+        kinds.register(program)
         self.lemmas = lemmas(program, table["main"])
         self.parts, self.marks = [], []
         self.spans, self.probes, self.types = {}, [], {}

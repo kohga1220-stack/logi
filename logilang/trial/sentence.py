@@ -48,6 +48,7 @@ for no in ([], ["no"]):
         ("C", ["TERM", *no, "pio", "seme", "tote", "TERM"], _compare("==")),
         ("C", ["TERM", *no, "pio", "tulue"], _truth(True)),
         ("C", ["TERM", *no, "pio", "lone"], _truth(False)),
+        ("C", ["TERM", *no, "pio", "FORM"], lambda x, *rest: s.Unary("!", s.Is(x, rest[-1], x.pos), x.pos) if "no" in rest else s.Is(x, rest[-1], x.pos)),
     ]
 
 
@@ -72,6 +73,63 @@ DECIDED = CLAUSES + [
     ("OR", ["OR", "o", "AND"], _join("||")), ("OR", ["AND"], SAME),
     ("AND", ["AND", "e", "C"], _join("&&")), ("AND", ["C"], SAME),
 ]
+
+
+# --- 人がよく使う言い方（番号を使わない）---
+# 「epule numa inute sa alo inute su」（sa の中のすべての数は、su の中にある）。述語は、いまの1つ（X）についての条件を作る関数で持つ
+def _free(*terms):
+    """式に出てこない、番号の名前を2つ。"""
+    used = {x for t in terms for x in _names(t)}
+    return [n for n in ("i", "u", "ila", "ulo", "ikilu", "umolo") if n not in used][:2]
+
+
+def _names(node):
+    if isinstance(node, s.Name):
+        yield node.name
+    for f in getattr(node, "__dataclass_fields__", ()):
+        for x in (v if isinstance(v := getattr(node, f), (list, tuple)) else [v]):
+            yield from _names(x)
+
+
+def _inside(x, b):
+    """x が、配列 b の中にある。"""
+    n = _free(x, b)[0]
+    return s.Quantifier("exists", [s.Range(n, s.Num("0", b.pos), s.Length(b, b.pos), b.pos)], s.Compare([s.Index(b, s.Name(n, b.pos), b.pos), x], [("==", b.pos)], b.pos), b.pos)
+
+
+def _each(_, __, ___, a, holds):
+    n = _free(a, *holds.terms)[0]
+    one = s.Index(a, s.Name(n, a.pos), a.pos)
+    return s.Quantifier("forall", [s.Range(n, s.Num("0", a.pos), s.Length(a, a.pos), a.pos)], holds.of(one), a.pos)
+
+
+def _different(_, __, ___, a, *____):
+    i, u = _free(a)
+    first, second = s.Name(i, a.pos), s.Name(u, a.pos)
+    return s.Quantifier("forall", [s.Range(i, s.Num("0", a.pos), s.Length(a, a.pos), a.pos), s.Range(u, s.Binary("+", first, s.Num("1", a.pos), a.pos), s.Length(a, a.pos), a.pos)],
+                        s.Compare([s.Index(a, first, a.pos), s.Index(a, second, a.pos)], [("!=", a.pos)], a.pos), a.pos)
+
+
+class _Holds:
+    """述語。of(x) は、x についての条件。"""
+
+    def __init__(self, of, *terms):
+        self.of, self.terms = of, terms
+
+
+def _not(of):
+    return lambda x: s.Unary("!", of(x), x.pos)
+
+
+EVERYDAY = [("C", ["epule", "THING", "inute", "TERM", "HOLDS"], _each), ("C", ["epule", "THING", "inute", "TERM", "pio", "tipe"], _different),
+            ("C", ["TERM", "alo", "inute", "TERM"], lambda x, _, __, b: _inside(x, b)), ("C", ["TERM", "no", "alo", "inute", "TERM"], lambda x, *r: s.Unary("!", _inside(x, r[-1]), x.pos)),
+            ("HOLDS", ["HOLDS", "e", "HOLD"], lambda a, _, b: _Holds(lambda x: s.Binary("&&", a.of(x), b.of(x), x.pos), *a.terms, *b.terms)), ("HOLDS", ["HOLD"], SAME),
+            ("HOLD", ["alo", "inute", "TERM"], lambda _, __, b: _Holds(lambda x: _inside(x, b), b)),
+            ("HOLD", ["no", "alo", "inute", "TERM"], lambda *r: _Holds(_not(lambda x: _inside(x, r[-1])), r[-1]))]
+for no in ([], ["no"]):
+    for op, words in (("<", ["moli", "sumole", "tanute"]), (">", ["moli", "lase", "tanute"]), ("==", ["seme", "tote"])):
+        EVERYDAY.append(("HOLD", [*no, "pio", *words, "TERM"], lambda *r, op=op: _Holds(lambda x: _compare(op)(x, *r), r[-1])))
+DECIDED = DECIDED + EVERYDAY
 UNDECIDED = CLAUSES + [
     ("TEXT", ["S"], SAME), ("S", ["C"], SAME), ("S", ["ipu", "S", ",", "S"], IF),
     ("S", ["S", "e", "S"], _join("&&")), ("S", ["S", "o", "S"], _join("||")),
@@ -138,6 +196,10 @@ def write_term(e, least=0):
             return e.name
         if isinstance(e, s.Call):
             return f"{e.name}({', '.join(go(a, 0) for a in e.args)})"
+        if isinstance(e, s.Make):
+            return f"{e.form}({', '.join(go(a, 0) for a in e.args)})" if e.args else e.form
+        if isinstance(e, s.Part):
+            return f"{go(e.value, 4)}.{e.name}"
         if isinstance(e, s.Array):
             return f"[{', '.join(go(x, 0) for x in e.items)}]"
         if isinstance(e, s.Length):
@@ -182,14 +244,18 @@ def write(e):
                 raise NotSayable("文には括弧がないので、この順番では結べない")
             return level, f"{a} {'o' if e.op == '||' else 'e'} {b}"
         if isinstance(e, s.Unary) and e.op == "!":
-            if isinstance(e.operand, (s.Name, s.Call, s.Index)):
+            if isinstance(e.operand, (s.Name, s.Call, s.Index, s.Part)):
                 return 3, f"{write_term(e.operand)} pio lone"
+            if isinstance(e.operand, s.Is):
+                return 3, f"{write_term(e.operand.value)} no pio {e.operand.form}"
             if isinstance(e.operand, s.Compare) and len(e.operand.ops) == 1:
                 (op, pos), = e.operand.ops
                 return text(s.Compare(e.operand.operands, [(FLIP[op], pos)], e.pos))
             raise NotSayable("節のまとまりを否定する言い方がない")
-        if isinstance(e, (s.Name, s.Call, s.Index)):
+        if isinstance(e, (s.Name, s.Call, s.Index, s.Part)):
             return 3, f"{write_term(e)} pio tulue"
+        if isinstance(e, s.Is):
+            return 3, f"{write_term(e.value)} pio {e.form}"
         if isinstance(e, s.Quantifier):
             level, said = text(e.body) if e.kind == "forall" else inner(e.body)
             if e.kind == "exists" and level == 0:

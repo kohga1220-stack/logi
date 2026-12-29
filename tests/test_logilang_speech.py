@@ -85,7 +85,7 @@ def test_spoken_contracts_mean_the_same():
             pairs = [([a], [b]) for a, b in zip(mine, again)] if len(again) == len(mine) else [(mine, again)]     # 1つの条件を2文に分けたとき
             for a, b in pairs:
                 said += 1
-                for values in fuzz_speech.product(*[break_examples.SMALL[p.type][:6] for p in m.params + m.results]):
+                for values in fuzz_speech.product(*[break_examples.values(p.type)[:6] for p in m.params + m.results]):
                     env = dict(zip([p.name for p in m.params + m.results], values))
                     assert e.holds(a, env) == e.holds(b, env), (path, env)
     assert said >= 25 and missing == 0

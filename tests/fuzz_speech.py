@@ -72,7 +72,7 @@ class _Everything:
 def truth(program, method, expr):
     """手順を小さな引数で動かして、文が破れる例があれば、その引数。"""
     needs = [c.expr for c in method.clauses if c.kind == "requires"]
-    for args in product(*[break_examples.SMALL[p.type] for p in method.params]):
+    for args in product(*[break_examples.values(p.type) for p in method.params]):
         runner = Runner(program, 20_000)
         env = dict(zip([p.name for p in method.params], args))
         if not runner.holds(needs, env):

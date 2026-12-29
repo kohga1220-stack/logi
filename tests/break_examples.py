@@ -18,7 +18,7 @@ from itertools import product
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from logilang import check, keywords  # noqa: E402
+from logilang import check, contracts, keywords  # noqa: E402
 from logilang import syntax as s  # noqa: E402
 from logilang.errors import LogiError  # noqa: E402
 from logilang.evaluate import Budget, Runner, Undefined, Violation  # noqa: E402
@@ -31,6 +31,11 @@ SWAPS = [("<", "<="), (">", ">="), ("<=", "<"), ("+", "-"), ("-", "+"), ("0", "1
          ("lone", "tulue"), ("!=", "=="), (">=", ">")]
 SMALL = {"int": (-3, -1, 0, 1, 2, 3, 5, 8, 100, 400), "bool": (False, True), "seq<bool>": ((), (True,), (False, True)),
          "seq<int>": ((), (0,), (2, 1), (1, 1), (0, 1, 3), (3, 0, 1), (2, 2, 1, 5), (-1, 0, 2, 5, 5))}
+
+
+def values(type_):
+    """試す値。自分で作る型などは、小さいものから。"""
+    return SMALL.get(type_) or tuple(contracts.small(type_, contracts.SIZES[0]))[:8]
 
 
 def broken(source):
@@ -53,7 +58,7 @@ def behaviour(program):
     for m in program.items:
         if not isinstance(m, s.Method):
             continue
-        for args in product(*[SMALL[p.type] for p in m.params]):
+        for args in product(*[values(p.type) for p in m.params]):
             try:
                 results[m.name, args] = Runner(program, 20_000).call(m.name, args)
             except Violation as v:

@@ -209,16 +209,16 @@ class Explorer:
                 continue
             seen |= {key, (key[0], key[2], key[1])}
             fact = Fact(a, b, [(v, self.vars[v]) for v in by.values()], sum(size(x) for x in (g, a, b) if x is not None), g)
-            if self.typed(fact) and all(self.held(self.goal(fact), row) is True for row in self.more[:ROWS if g is None else None] if g is None or self.held(g, row) is True):
+            if self.typed(self.goal(fact), dict(fact.vars)) and all(self.held(self.goal(fact), row) is True for row in self.more[:ROWS if g is None else None] if g is None or self.held(g, row) is True):
                 out.append(fact)
         return out
 
-    def typed(self, fact):
-        """型が決まるか（空のリストだけの式のように、中の型が決まらないものは、書けない）。"""
+    def typed(self, e, types):
+        """条件の式として型が決まるか（空のリストだけの式のように、中の型が決まらないものは、書けない）。"""
         t = self.search.typer()
-        t.vars = {v: (k, False) for v, k in fact.vars}
+        t.vars = {v: (k, False) for v, k in types.items()}
         try:
-            return t.type_of(self.goal(fact)) == "bool"
+            return t.type_of(e) == "bool"
         except LogiError:
             return False
 
@@ -364,7 +364,7 @@ class Explorer:
     # --- 書きかえで見込みをつけてから、Dafny に尋ねる ---
     def by_rewriting(self):
         """(足す補題, 中身) か None。自分で作った型のとき。見込みは1つ 0.01 秒ほどで分かるので、たくさんの案を試せる。"""
-        self.guessed, self.book, self.stuck = {}, rewrite.Book(self.functions), []
+        self.guessed, self.book, self.stuck, self.turn, self.judged = {}, rewrite.Book(self.functions), [], 0, {}
         answer, waiting, last = self.closed(), None, {}
         if answer:
             return answer
@@ -395,7 +395,13 @@ class Explorer:
     def next(self, waiting, last):
         """次に確かめる文。まだ試していない見当、試した見当（補題が増えたとき、短い10個）、まだ試していない式、試した式、の順。"""
         hints, now = sorted([f for f in self.guessed.values() if f.hint], key=lambda f: (f.when is not None) * 4 + f.size), len(self.known)
-        for some, again in ((hints[:80], False), (hints[:10], True), (waiting or [], False), (waiting or [], True)):
+        self.turn += 1
+        ways = [(hints[:80], False), (hints[:10], True), (waiting or [], False), (waiting or [], True)]
+        if self.turn > 25 and self.turn % 4:                                           # 見当だけを追いかけて、同じ形を長くし続けることがあるので、交代で試す
+            ways = ways[2:] + ways[:2]
+            if waiting is None:
+                return None
+        for some, again in ways:
             new = next((f for f in some if (last.get(f, now) < now if again else f not in last)), None)
             if new is not None:
                 return new
@@ -417,12 +423,23 @@ class Explorer:
             for left, right, needs, *out in ways:
                 for when in ([], needs) if needs else ([],):
                     f = self.guess(left, right, when, types, *out)
-                    if f is not None and unparse(f.left) + unparse(f.right) + (unparse(f.when) if f.when is not None else "") not in self.guessed:
-                        self.guessed[unparse(f.left) + unparse(f.right) + (unparse(f.when) if f.when is not None else "")] = f
+                    if f is None:
+                        continue
+                    key = " ".join(unparse(x) for x in (f.left, f.right, f.when) if x is not None)
+                    if key not in self.judged:                                         # 同じ案は、何度も出てくる
+                        self.judged[key] = self.fair(f)
+                        if self.judged[key]:
+                            self.guessed[key] = f
+                    if self.judged[key]:
                         break
 
     def guess(self, left, right, needs, types, shared=None):
-        """行きづまりの左右 → Fact。小さい値で成り立たないものと、込み入ったものは None。"""
+        """行きづまりの左右 → Fact。込み入ったものは None。"""
+        while left[0] == right[0] == "make" and left[1] == right[1]:                   # 両側が同じ形なら、違うところだけを見る
+            differ = [(x, y) for x, y in zip(left[2:], right[2:]) if x != y]
+            if len(differ) != 1:
+                break
+            (left, right), = differ
         inside = [x for y in (left, right, *needs) for x in rewrite.inner(y)]
         if len(needs) > 2 or len(inside) > 22 or any(x[0] in ("part", "if") or x[0] == "is" and x[2][0] != "var" for x in inside):
             return None
@@ -454,16 +471,20 @@ class Explorer:
         elif not isinstance(a, s.Bool) and size(a) > size(b):
             a, b = b, a
         f = Fact(a, b, [(w, self.spare_vars[w]) for w in by.values()], size(a) + size(b) + sum(map(size, when)), proofs.both(when), hint=True)
-        if not f.vars or not self.typed(f):
+        if not f.vars or not self.typed(self.goal(f), dict(f.vars)):
             return None
+        return f
+
+    def fair(self, f):
+        """小さい値で、いつも成り立つか。"""
         r, met = random.Random(2), 0
         for _ in range(150):
             row = {v: contracts.larger(k, r) for v, k in f.vars}
             if f.when is None or self.held(f.when, row) is True:
                 met += 1
                 if self.held(self.goal(f), row) is not True:
-                    return None
-        return f if met > 3 else None
+                    return False
+        return met > 3
 
     def learn(self, f, needs):
         f.needs, f.method = needs, self.lemma(f, f.method.name if f.method else next(self.free))
@@ -523,6 +544,8 @@ class Explorer:
                 guard = proofs.both([rewrite.tree(c, NOWHERE) for c in path])
                 if f is rewrite.ALSO:
                     st = s.Assert(compare(rewrite.tree(args[0], NOWHERE), "==", rewrite.tree(args[1], NOWHERE)), NOWHERE)
+                    if not self.typed(st.expr, {p.name: p.type for p in m.params}):
+                        continue
                 elif f is not rewrite.ME and not self.settled(m, f.method, args):
                     out += self.anywhere([f])
                     continue

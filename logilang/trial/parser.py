@@ -14,9 +14,11 @@ TOKEN = re.compile(parser.TOKEN.pattern.replace("[-+*/%", "[-.+*/%"), re.VERBOSE
 
 
 class TrialParser(parser.Parser):
-    def __init__(self, source, table=None):
+    def __init__(self, source, table=None, types=()):
+        """types: 文だけを読むとき、プログラムで作った型（s.Data）。"""
         self.in_sentence = False
         super().__init__(source, table, TOKEN)
+        self.forms = self.forms | {f.name for d in types for f in d.forms}
 
     # --- 条件 ---
     def condition(self, kind, pos):
@@ -36,11 +38,17 @@ class TrialParser(parser.Parser):
     # --- 文 ---
     def sentence(self):
         first, tokens = self.tok, []
-        while self.tok.text != "." and self.tok.kind != "mark":
+        while (self.tok.text != "." or self.tok.kind == "dot") and self.tok.kind != "mark":
             t = self.tok
             if t.kind not in ("name", "number", "decimal", "letter", "string", "int", "char", "real", "op", "if", "true", "false", "forall", "exists", "contents") or t.text in ("{", "}", ";", ":"):
                 raise LogiError("文の終わりの「.」がありません", t.pos)
-            if t.text in sentence.WORDS or t.text == ",":
+            if tokens and tokens[-1][0] == "epule" and t.kind in ("int", "char", "real") and self.tokens[self.i + 1].text == "inute":
+                tokens.append(("THING", self.next().kind))                             # epule numa inute sa …（sa の中のすべての数は…）
+            elif t.text == "tipe" and tokens and tokens[-1][0] == "pio":
+                tokens.append(("tipe", self.next().text))
+            elif t.text in self.forms and tokens and tokens[-1][0] == "pio":           # a pio eme（a は空だ）
+                tokens.append(("FORM", self.next().text))
+            elif t.text in sentence.WORDS or t.text == ",":
                 tokens.append((self.next().text, t.text))
             elif t.kind in ("forall", "exists"):
                 tokens.append(({"forall": "epule", "exists": "alo"}[t.kind], self.next().text))
