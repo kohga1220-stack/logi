@@ -90,6 +90,9 @@ def test_the_reading_says_what_the_sentence_says(text, meaning):
     ("ila alo inute sa", lambda ila, sa: ila in sa), ("ila pio numa inute sa", lambda ila, sa: ila in sa), ("ila no pio numa inute sa", lambda ila, sa: ila not in sa),
     ("ila alo inute sa e su", lambda ila, sa: ila in sa and ila in [0, 1]),
     ("ila pio moli lase tanute epule numa inute sa", lambda ila, sa: all(ila > x for x in sa)), ("ila pio lula", lambda ila, sa: ila % 2 == 1), ("ila no pio lula", lambda ila, sa: ila % 2 == 0),
+    ("ila alo inute sa, ipu e onuli ipu ila pio moli lase tanute ni", lambda ila, sa: (ila in sa) == (ila > 0)),
+    ("ila pio ni, ipu e onuli ipu epule numa inute sa pio ni", lambda ila, sa: (ila == 0) == (not any(sa))),
+    ("ila pio ni, ipu e onuli ipu ipu sa pio eme, ila pio lula", lambda ila, sa: (ila == 0) == (bool(sa) or ila % 2 == 1)),
     ("ila no pio ekoe tote ni", lambda ila, sa: ila != 0), ("ila pio ni", lambda ila, sa: ila == 0),
 ])
 def test_a_sentence_about_one_number(text, meaning):

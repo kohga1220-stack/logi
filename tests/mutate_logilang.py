@@ -126,6 +126,7 @@ MUTANTS = [
     ("「すべてより大きい」の向きを逆にする", S, "_Holds(lambda one: _compare(op)(x, one), x)", "_Holds(lambda one: _compare(op)(one, x), x)", "test_logilang_everyday"),
     ("「すべて違う」で、となりだけを見る", S, 's.Range(u, s.Binary("+", first, s.Num("1", a.pos), a.pos), high, a.pos)', 's.Range(u, s.Binary("+", first, s.Num("1", a.pos), a.pos), s.Binary("+", first, s.Num("1", a.pos), a.pos), a.pos)', "test_logilang_everyday"),
     ("「a と b の中にある」を、片方だけにする", S, 's.Binary("&&", _inside(x, a), _inside(x, b), x.pos)', "_inside(x, a)", "test_logilang_everyday"),
+    ("「そのときだけ」を、片方の向きだけにする", S, 'ONLY_IF = lambda a, _, __, ___, ____, _____, b: s.Compare([a, b], [("==", a.pos)], a.pos)', 'ONLY_IF = lambda a, _, __, ___, ____, _____, b: s.Binary("==>", b, a, a.pos)', "test_logilang_everyday"),
     ("文から作る番号の名前が、プログラムとぶつかる", "logilang/trial/parser.py", "sentence.named(found[0], self.taken)", "sentence.named(found[0], set())", "test_logilang_everyday"),
     ("ipu の文でも、「, o」のコンマを飛ばす", "logilang/trial/parser.py", 'and not any(k in ("ipu", "pote") for k, _ in tokens)', "", "test_logilang_everyday"),
     ("「どの値でも」で、補題の前提を落とす", D, 'for kind, word in (("requires", " | "), ("ensures",', 'for kind, word in (("ensures",', "test_logilang_lemmas"),

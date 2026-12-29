@@ -6,7 +6,7 @@ DECIDED は、この試作で使う文法。UNDECIDED は、docs/grammar.md に�
 範囲は、`pote epule i inute 0..5, 文`（0..5 の中のすべての i について）と `i ta 文 alo inute 0..5`（〜である i が 0..5 の中にある）。
 
 語はどれも辞書にある: no（否定）pio（です）moli（もっと）lase（大きい）sumole（小さい）tanute（より）seme … tote（〜と同じ）
-e（と）o（または）pote（〜のために）epule（すべての）alo（ある）inute（〜の中に）ta（関係節）ipu（もし）tulue（本当の）lone（間違った）。計算の式は記号のまま、1つの名詞句として文に入れる。
+e（と）o（または）pote（〜のために）epule（すべての）alo（ある）inute（〜の中に）ta（関係節）ipu（もし）onuli（だけ）tulue（本当の）lone（間違った）。計算の式は記号のまま、1つの名詞句として文に入れる。
 """
 
 from dataclasses import replace
@@ -17,7 +17,7 @@ from .. import syntax as s
 from ..errors import LogiError
 from ..unparse import unparse
 
-WORDS = {"no", "pio", "moli", "lase", "sumole", "tanute", "seme", "tote", "e", "o", "pote", "inute", "ta"}
+WORDS = {"no", "pio", "moli", "lase", "sumole", "tanute", "seme", "tote", "e", "o", "pote", "inute", "ta", "onuli"}
 DIGITS = {w: n for n, w in enumerate(["ni", "pa", "to", "te", "ku", "pe", "so", "se", "wa", "ja"])}
 UNITS = {"pulu": 10, "kupulu": 100, "mipulu": 1000}
 RESERVED = WORDS | set(DIGITS) | set(UNITS)      # 文に出てくる名前（変数・引数・関数）には使えない
@@ -64,7 +64,10 @@ EVERY = lambda *p: _range("forall", p[2], p[4], p[6])      # noqa: E731
 SOME = lambda *p: _range("exists", p[0], p[-1], p[2])      # noqa: E731
 IF = lambda _, a, __, b: s.Binary("==>", a, b, a.pos)      # noqa: E731
 # e は o より強く結ぶ。ipu A, B は、コンマの前と後ろの全体にかかる
+ONLY_IF = lambda a, _, __, ___, ____, _____, b: s.Compare([a, b], [("==", a.pos)], a.pos)      # noqa: E731
 DECIDED = CLAUSES + [
+    # 「A, ipu e onuli ipu B」（A は、B のとき、そのときだけ）。左は1つの節だけ
+    ("TEXT", ["C", ",", "ipu", "e", "onuli", "ipu", "TEXT"], ONLY_IF),
     ("TEXT", ["ipu", "OR", ",", "TEXT"], IF), ("TEXT", ["OR"], SAME),
     ("TEXT", ["pote", "epule", "TERM", "inute", "RANGE", ",", "TEXT"], EVERY),
     ("C", ["TERM", "ta", "OR", "alo", "inute", "RANGE"], SOME),

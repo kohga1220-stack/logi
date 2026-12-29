@@ -53,8 +53,9 @@ kuawo: ipu ila % 4 pio seme tote ni e ila % 100 no pio seme tote ni o ila % 400 
 | `sa pio eme` / `sa no pio eme` | sa は空だ / 空でない |
 | `epule lula numa inute sa alo inute su` | sa の中の、`lula` な数はすべて、su の中にある |
 | `x pio lula` | x は `lula` だ |
+| `leta_ila pio tulue, ipu e onuli ipu …` | leta_ila が真なのは、…のとき、そのときだけ |
 
-最後の2つの `lula` は、自分で作った条件（引数が1つで、結果が真偽の関数）の名前です。`lunaja lula(ila: numa): pemija { ila % 2 == 1 }` と決めれば、「奇数」のように使えます。「すべてより大きい」を打ち消した文は、2通りに取れるので読みません。
+`epule lula …` と `x pio lula` の `lula` は、自分で作った条件（引数が1つで、結果が真偽の関数）の名前です。`lunaja lula(ila: numa): pemija { ila % 2 == 1 }` と決めれば、「奇数」のように使えます。「すべてより大きい」を打ち消した文は、2通りに取れるので読みません。
 
 `python -m logilang.trial.compare` は、式で書いた条件から文を作って比べます。文で書いたファイルは、`python -m logilang.trial run ファイル.logi` のように、最小版と同じコマンドで使えます。例は `examples/sentences/` にあります。
 
@@ -220,6 +221,19 @@ lunaja totala(i: numa): numa nijo i >= 0
 
 試して予想し、帰納法で証明して、ほかの証明に使うやり方は、HipSpec（Claessen ら, 2013）に先例があります。あちらは関数どうしの等式を広く探します。ここでは、題材に出てきた形（数え上げ、合計、1つの数の2次式）だけです。
 
+**足りない補題も、自分で考えます。** 自分で作った型（リストや自然数など）の性質は、別の性質を先に証明しておかないと通らないことがよくあります。`complete` は、証明できなかった補題について、足りない補題を考え、証明の中身と一緒に足します。
+
+```
+mutosa kisa_ojosa(a: nato, sa: saluna)          「逆順にしても、a の個数は同じ」
+  kuawo koto(a, sa) == koto(a, ojosa(sa))
+{                                               ← 中身は空のまま渡す
+}
+```
+
+足す補題は「後ろに1つ足した表の個数は、前に1つ足した表の個数と同じ」です。案は、①行きづまったところの式と、②小さい式を順に作って、小さい値で計算した結果がいつも同じものから出します。見込みを確かめるのは速い書きかえの道具（[`rewrite.py`](../rewrite.py)）ですが、**使う補題は、1つずつ Dafny が証明したものだけです**。
+
+@@TIP@@
+
 仮定の文が読めないときは、「使っていない仮定」としてその文を示し、その手順の「間違い」は仮定なしで調べた結果だと言います。
 
 ほかの手順を呼ぶ手順は、呼ばれる側の契約ができてから、もう一度調べます。いちばん高い点と低い点の差を求める例（[`examples/prose/pona_tawa.txt`](examples/prose/pona_tawa.txt)）では、2つの手順の文から2つの契約ができ、それを使って差の文が証明できます。呼ばれる側の文が足りないときは、どの手順の、どんな場合かを言います。
@@ -329,15 +343,19 @@ Li, Z., & Song, C. (2026). *Natural Language based Specification and Verificatio
 - Amaral, I., Mendes, A., & Campos, J. (2025). *MutDafny: A Mutation-Based Approach to Assess Dafny Specifications*. arXiv. https://arxiv.org/abs/2511.15403
 - Amster, M., Baker, H., Henniger, S., An, O., Graciolli, F., & Amin, N. (n.d.). *claimcheck: Measuring and Improving Specification Faithfulness*. arXiv. https://arxiv.org/pdf/2610.17358
 - Claessen, K., Johansson, M., Rosén, D., & Smallbone, N. (2013). Automating Inductive Proofs using Theory Exploration. *Lecture Notes in Computer Science, 7898*, 392–406. https://research.chalmers.se/en/publication/175485
+- Claessen, K., Johansson, M., Rosén, D., & Smallbone, N. (2015). TIP: Tons of Inductive Problems. *Lecture Notes in Computer Science, 9150*, 332–336. https://doi.org/10.1007/978-3-319-20615-8_23
 - Corvidae Coding Projects. (n.d.). *Thermite*. GitHub. https://github.com/Corvidae-Coding-Projects/Thermite
 - De Lon, A., Koepke, P., Lorenzen, A., Marti, A., Schütz, M., & Wenzel, M. (2021). The Isabelle/Naproche Natural Language Proof Assistant. *Automated Deduction – CADE 28*, 614–624. https://doi.org/10.1007/978-3-030-79876-5_36
 - Doré, M., & Broda, K. (2018). *The Elfe System: Verifying mathematical proofs of undergraduate students*. arXiv. https://arxiv.org/abs/1801.10513
 - Fuchs, N. E. (2012). First-Order Reasoning for Attempto Controlled English. *Controlled Natural Language (CNL 2010)*, Springer.
 - Gordon, C. S., & Matskevich, S. (2023). *Trustworthy Formal Natural Language Specifications*. arXiv. https://arxiv.org/abs/2310.03885
+- Ireland, A., & Bundy, A. (1996). Productive use of failure in inductive proof. *Journal of Automated Reasoning, 16*(1–2), 79–111. https://researchportal.hw.ac.uk/en/publications/productive-use-of-failure-in-inductive-proof/
+- Johansson, M., Dixon, L., & Bundy, A. (2010). Case-Analysis for Rippling and Inductive Proof. *Interactive Theorem Proving (ITP 2010), Lecture Notes in Computer Science, 6172*. https://doi.org/10.1007/978-3-642-14052-5_21
 - Kuhn, T., & Bergel, A. (2014). *Verifiable Source Code Documentation in Controlled Natural Language*. arXiv. https://arxiv.org/abs/1311.2702
 - Loughridge, C., Sun, Q., Ahrenbach, S., Cassano, F., Sun, C., Sheng, Y., Mudide, A., Misu, M. R. H., Amin, N., & Tegmark, M. (2024). *DafnyBench: A Benchmark for Formal Software Verification*. arXiv. https://arxiv.org/abs/2406.08467
 - Silva, Á., Amaral, I., Martins, R., & Mendes, A. (n.d.). *DafnyCert: Certifying Specification Strength in Dafny*. arXiv. https://arxiv.org/pdf/2611.15548
 - Sistla, M., Balakrishnan, G., Rondon, P., Cambronero, J., Tufano, M., & Chandra, S. (2025). *Towards Verified Code Reasoning by LLMs*. arXiv. https://arxiv.org/abs/2509.26546
+- Sun, C., Sheng, Y., Padon, O., & Barrett, C. (2024). *Clover: Closed-Loop Verifiable Code Generation*. arXiv. https://arxiv.org/abs/2310.17807
 - The Logical Language Group. (n.d.). *The Complete Lojban Language* (v1.1), 13.11 Evidentials. https://lojban.org/publications/cll/cll_v1.1_xhtml-section-chunks/section-evidentials.html
 - Wenzel, M. (2019). *Interaction with Formal Mathematical Documents in Isabelle/PIDE*. arXiv. https://arxiv.org/abs/1905.01735
 - Tomb, A. (2023, October 27). *Identifying specification problems in Dafny programs*. Dafny Blog. https://dafny.org/blog/2023/10/27/proof-dependencies/
