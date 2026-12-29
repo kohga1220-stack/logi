@@ -1,0 +1,3 @@
+papa:
+ipu papi pio tulue, epule salaka inute pape no pio moli sumole tanute '0' e no pio moli lase tanute '9' pulonu.
+ipu papi pio lone, i ta pape[i] pio moli sumole tanute '0' o pape[i] pio moli lase tanute '9' alo inute 0..|pape| pulonu.

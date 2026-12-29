@@ -1,0 +1,4 @@
+papa:
+|pape| pio seme tote |papi| asumu.
+ipu papo pio tulue, pote epule i inute 0..|pape|, papi[i] pio '?' o pape[i] pio seme tote papi[i] pulonu.
+ipu papo pio lone, i ta papi[i] no pio '?' e pape[i] no pio seme tote papi[i] alo inute 0..|pape| pulonu.

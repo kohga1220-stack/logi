@@ -1,0 +1,4 @@
+papa:
+papi no pio moli sumole tanute 0.0 asumu.
+ipu papo pio tulue, i ta u ta pape[i] - pape[u] pio moli sumole tanute papi e pape[u] - pape[i] pio moli sumole tanute papi alo inute i + 1..|pape| alo inute 0..|pape| pulonu.
+ipu papo pio lone, pote epule i inute 0..|pape|, pote epule u inute i + 1..|pape|, pape[i] - pape[u] no pio moli sumole tanute papi o pape[u] - pape[i] no pio moli sumole tanute papi pulonu.

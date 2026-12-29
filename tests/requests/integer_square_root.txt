@@ -1,0 +1,5 @@
+papa:
+pape no pio moli sumole tanute ni asumu.
+papi no pio moli sumole tanute ni pulonu.
+papi * papi no pio moli lase tanute pape pulonu.
+(papi + 1) * (papi + 1) pio moli lase tanute pape pulonu.
