@@ -298,7 +298,5 @@ def to_logi(prose, program, table, words):
             said = sentence.write_all(sentence.named(understand(text, term, pos, made), {n for n, _ in names(program)}))
         except sentence.NotSayable as e:
             raise LogiError(f"この条件は、Logi の文では言えません（{e}）", pos) from None
-        if asked and len(said) != 1:
-            raise LogiError("この問いは、Logi の1つの文にならないので、尋ねられません。2つに分けてください", pos)
-        out.append(f"{said[0]} ka?" if asked else " ".join(f"{x} {mark}." for x in said))
+        out.append(" ".join(f"{x} ka?" if asked else f"{x} {mark}." for x in said))                 # 2つの文になる問いは、2つとも成り立つかを尋ねる
     return "\n".join(out)

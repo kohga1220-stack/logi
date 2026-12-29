@@ -97,8 +97,8 @@ def test_questions():
     turned = kikitoru.to_logi("a:\nila は 0 より大きいか？\nila は 0 か 1 ですか？\nila は sa の中にあるか。\n", PROGRAM, TABLE, MARKS)
     assert turned.split("\n") == ["a:", "ila pio moli lase tanute ni ka?", "ila pio seme tote ni o ila pio seme tote pa ka?",
                                   "i ta sa[i] pio seme tote ila alo inute 0..|sa| ka?", ""]
-    with pytest.raises(LogiError, match="1つの文にならない"):
-        kikitoru.to_logi("leta_ila が真なのは、ila が 0 のときだけですか？", PROGRAM, TABLE, MARKS)
+    two = kikitoru.to_logi("ila は sa の最大の値ですか？", PROGRAM, TABLE, MARKS)                 # 中にあるか、と、どの値以上か
+    assert two.count(" ka?") == 2 and two.startswith("i ta sa[i] pio seme tote ila")
 
 
 def test_answers_in_japanese():
