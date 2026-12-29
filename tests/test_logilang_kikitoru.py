@@ -21,7 +21,7 @@ import test_logilang_nihongo as back                                  # noqa: E4
 from logilang import keywords                                         # noqa: E402
 from logilang.errors import LogiError                                 # noqa: E402
 from logilang.invariants import NOWHERE                               # noqa: E402
-from logilang.trial import kikitoru, nihongo, speech                          # noqa: E402
+from logilang.trial import dialogue, kikitoru, nihongo, speech                          # noqa: E402
 from logilang.trial.parser import TrialParser, parse                  # noqa: E402
 
 TABLE, MARKS = keywords.load(), keywords.load_marks()
@@ -84,6 +84,25 @@ def test_other_ways_of_saying_it_mean_what_they_should(japanese, condition):
         assert back.holds(ours, env) == right, env
         seen.add(right)
     assert seen == {True, False}
+
+
+def test_questions():
+    turned = kikitoru.to_logi("a:\nila は 0 より大きいか？\nila は 0 か 1 ですか？\nila は sa の中にあるか。\n", PROGRAM, TABLE, MARKS)
+    assert turned.split("\n") == ["a:", "ila pio moli lase tanute ni ka?", "ila pio seme tote ni o ila pio seme tote pa ka?",
+                                  "i ta sa[i] pio seme tote ila alo inute 0..|sa| ka?", ""]
+    with pytest.raises(LogiError, match="1つの文にならない"):
+        kikitoru.to_logi("leta_ila が真なのは、ila が 0 のときだけですか？", PROGRAM, TABLE, MARKS)
+
+
+def test_answers_in_japanese():
+    answer = lambda kind, *said, because=(): dialogue.Answer(speech.Spoken("ila pio ni", NOWHERE, "a", None, (0, 0)), kind, list(said), list(because))      # noqa: E731
+    lines = lambda a: dialogue.in_japanese(a, PROGRAM, TABLE)      # noqa: E731
+    assert lines(answer("yes", ("ila pio moli lase tanute ni", "proven"), because=["|sa| pio moli lase tanute ni"])) == [
+        "  → はい。ila は 0 より大きい。［証明済み］", "     なぜなら: sa は空ではない。［仮定］"]
+    assert lines(answer("no", ("ila no pio moli lase tanute ni", "proven"))) == ["  → いいえ。ila は 0 以下。［証明済み］"]
+    assert lines(answer("both", ("ila pio ni", "unchecked"), ("ila no pio ni", "unchecked"))) == [
+        "  → 場合による。", "     ila は 0 と同じ。［動かして見つけた例］", "     ila は 0 と違う。［動かして見つけた例］"]
+    assert lines(answer("unknown")) == ["  → 分からない。"]
 
 
 def test_the_requests_written_in_japanese_are_all_read():

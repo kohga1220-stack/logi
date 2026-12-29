@@ -223,13 +223,15 @@ def only(tokens, pos):
 
 
 JAPANESE = re.compile(r"[ぁ-ん一-龠]")
+ASKED = re.compile(r"(?:です|でしょう|である)?か\s*[?？。．]*\s*$")
 LEAD = re.compile(r"^\s*(前もって要ること|前提|仮定|約束|結果)\s*[:：]\s*")
 
 
 def to_logi(prose, program, table, words):
     """文章の中の日本語の行を、Logi の文に直す。ほかの行と、行の数は変えない。
 
-    「前もって要ること:」（前提・仮定）で始まる行は asumu、「約束:」（結果）で始まる行と、何もつけない行は pulonu にする。"""
+    「前もって要ること:」（前提・仮定）で始まる行は asumu、「約束:」（結果）で始まる行と、何もつけない行は pulonu にする。
+    「〜か？」で終わる行は、問い（ka?）にする。"""
     functions, out = [i for i in program.items if isinstance(i, s.Function)], []
     made = {f.name for f in functions if len(f.params) == 1 and f.result == "bool"}
     for number, line in enumerate(prose.split("\n"), 1):
@@ -240,6 +242,9 @@ def to_logi(prose, program, table, words):
         lead = LEAD.match(line)
         mark = words["assumed" if lead and lead[1] in ("前もって要ること", "前提", "仮定") else "proven"]
         text = re.sub(r"［[^］]*］\s*$", "", line[lead.end():] if lead else line).strip()
+        asked = not lead and ASKED.search(text)
+        if asked:
+            text = text[:asked.start()]
 
         def term(t):
             p = TrialParser(t, table, program.types, functions)
@@ -251,5 +256,7 @@ def to_logi(prose, program, table, words):
             said = sentence.write_all(sentence.named(understand(text, term, pos, made), {n for n, _ in names(program)}))
         except sentence.NotSayable as e:
             raise LogiError(f"この条件は、Logi の文では言えません（{e}）", pos) from None
-        out.append(" ".join(f"{x} {mark}." for x in said))
+        if asked and len(said) != 1:
+            raise LogiError("この問いは、Logi の1つの文にならないので、尋ねられません。2つに分けてください", pos)
+        out.append(f"{said[0]} ka?" if asked else " ".join(f"{x} {mark}." for x in said))
     return "\n".join(out)

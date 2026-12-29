@@ -128,6 +128,8 @@ numa_nu の中の sutape な値は、すべて sutape_nu の中にある。
 
 `complete` は、はじめに日本語の行を Logi の文に直し、その文も見せます。直した文だけを見るときは `python -m logilang.trial logi sutape.logi nihongo.txt` です。使える言い方は、[`README.md`](README.md#条件を日本語で書く) にあります。自由な日本語は読めません。
 
+できたプログラムに、日本語で尋ねることもできます。`問い.txt` に `sutape_nu の中の値は、すべて numa_nu の中にあるか？` のように書き、`python -m logilang.trial ask dekita.logi 問い.txt` とすると、「はい」「いいえ」「場合による」と、証明できたかどうかを答えます。
+
 ## 知っておくこと
 
 - 証明されるのは「文章に書いたとおりに動く」ことです。書いていないことは、約束されません。

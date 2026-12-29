@@ -18,7 +18,7 @@ from fractions import Fraction
 
 from .. import syntax as s
 from ..errors import Pos
-from . import sentence, speech
+from . import nihongo, sentence, speech
 
 QUESTION = re.compile(r"\s+ka\s*$")
 
@@ -130,6 +130,19 @@ def ask(program, table, source, words):
     jobs = [(name, assumed, x) for name, assumed, asked in paragraphs(spoken) for x in asked]
     with ThreadPoolExecutor(2) as pool:
         return list(pool.map(reply, jobs))
+
+
+def in_japanese(answer, program, table):
+    """答えを日本語で言う行。読み返せない文は、「上の文のとおり」とする。"""
+    def back(text):
+        x = speech.Spoken(text, Pos(1, 1), answer.question.method, None, (0, 0))
+        speech.link(x, text, program, table, speech.pronouns())
+        return nihongo.say(speech.plain(x.expr)) if x.expr is not None else "上の文のとおり"
+    first = {"yes": "はい。", "no": "いいえ。", "sometimes": "いつもではない。", "both": "場合による。"}.get(answer.kind, "分からない。")
+    sure = lambda status: "［動かして見つけた例］" if status == "unchecked" else f"［{nihongo.SURE[status]}］"      # noqa: E731
+    said = [f"{back(text)}。{sure(status)}" for text, status in answer.said]
+    lines = [f"  → {first}{said[0]}"] if answer.kind in ("yes", "no") else [f"  → {first}", *(f"     {x}" for x in said)]
+    return lines + ([f"     なぜなら: {'、かつ、'.join(back(x) for x in answer.because)}。［仮定］"] if answer.kind in ("yes", "no") and answer.because else [])
 
 
 def show(answer, words):

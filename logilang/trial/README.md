@@ -101,6 +101,23 @@ apano: 受け取るもの = ole_semuna（数の表）、返すもの = nue_semun
 - 読み返しの958個の日本語は、全部そのまま読め、もう一度読み返すと同じ日本語になります。読み返しにない言い方は、たくさんの小さな値で、意図した条件と真偽が同じことを確かめています（`tests/test_logilang_kikitoru.py`）。
 - **人が自由に書いた日本語でどれだけ通じるかは、測っていません。** 言い方を選んだのは作り手です。
 
+**日本語で尋ねることもできます**（`ask`。くわしくは[下](#かと尋ねるとlogi-で答える)）。
+
+```
+$ cat 問い.txt
+satuso:
+前提: pona_semuna は小さい順に並んでいる。
+posipa は pona_semuna の長さより大きいか？
+
+$ python -m logilang.trial ask logilang/examples/ok/10_satuso.logi 問い.txt
+posipa は pona_semuna の長さより大きいか？
+posipa pio moli lase tanute |pona_semuna| ka?
+  no, posipa no pio moli lase tanute |pona_semuna| pulonu.
+  pikosu pote epule i inute 0..|pona_semuna|, … asumu.
+  → いいえ。posipa は pona_semuna の長さ以下。［証明済み］
+     なぜなら: pona_semuna は、小さい順に並んでいる（同じ値が続いてもよい）。［仮定］
+```
+
 決まった形の英語でプログラムの仕様や説明を書く研究は、前からあります（Kuhn & Bergel, 2014; Gordon & Matskevich, 2023）。日本語で同じことをしたものがあるかは、調べきれていません。
 
 ## 証明の結果に応じた印を、Logi の文に付ける
