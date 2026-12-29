@@ -1,0 +1,3 @@
+papa:
+ipu papi alo inute pape, papo no pio moli sumole tanute ni e papo pio moli sumole tanute |pape| e pape[papo] pio seme tote papi e papi no alo inute pape[..papo] pulonu.
+ipu papi no alo inute pape, papo pio -1 pulonu.

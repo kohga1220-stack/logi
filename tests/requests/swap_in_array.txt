@@ -1,0 +1,9 @@
+papa:
+papi no pio moli sumole tanute ni asumu.
+papi pio moli sumole tanute |pape| asumu.
+papo no pio moli sumole tanute ni asumu.
+papo pio moli sumole tanute |pape| asumu.
+|papu| pio seme tote |pape| pulonu.
+papu[papi] pio seme tote pape[papo] pulonu.
+papu[papo] pio seme tote pape[papi] pulonu.
+pote epule i inute 0..|pape|, ipu i no pio papi e i no pio papo, papu[i] pio seme tote pape[i] pulonu.

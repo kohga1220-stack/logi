@@ -1,0 +1,32 @@
+// 自分で作る型。リストは「空」か、「最初の値と、次のリストをつないだもの」。
+sola saluna<ta> = eme | konimo(pusi: ta, nete: saluna<ta>);
+
+// リスト i を、リスト a の後ろに加える。
+lunaja ano<ta>(a: saluna<ta>, i: saluna<ta>): saluna<ta> {
+  ipu a.eme? { i } otepi { konimo(a.pusi, ano(a.nete, i)) }
+}
+
+// 逆の順にする。
+lunaja ojosa<ta>(a: saluna<ta>): saluna<ta> {
+  ipu a.eme? { eme } otepi { ano(ojosa(a.nete), konimo(a.pusi, eme)) }
+}
+
+// 補題（証明のためだけの手順）。最後に1つ加えてから逆にすると、その1つが最初に来る。
+mutosa ojosa_ano<ta>(a: saluna<ta>, numa_ta: ta)
+  kuawo ojosa(ano(a, konimo(numa_ta, eme))) == konimo(numa_ta, ojosa(a))
+{
+}
+
+// どのリストでも、逆の逆は、元のリスト。「_」は「どの値でも」。
+mutosa ojosa_ojosa<ta>(a: saluna<ta>)
+  kuawo ojosa(ojosa(a)) == a
+{
+  ojosa_ano(_: saluna<ta>, _);
+}
+
+mutosa puwoja() {
+  nekulo a := konimo(1, konimo(2, konimo(3, eme)));
+  ojosa_ojosa(a);
+  jejo ojosa(ojosa(a)) == a;
+  mowo ojosa(a);
+}

@@ -1,0 +1,6 @@
+papa:
+pote epule i inute 0..|pape|, pote epule u inute i..|pape|, pape[i] no pio moli lase tanute pape[u] asumu.
+pata no pio moli sumole tanute ni pulonu.
+pata no pio moli lase tanute |pape| pulonu.
+ipu pata pio moli lase tanute ni, pape[pata - 1] pio moli sumole tanute papi pulonu.
+ipu pata pio moli sumole tanute |pape|, papi no pio moli lase tanute pape[pata] pulonu.

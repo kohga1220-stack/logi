@@ -8,7 +8,7 @@ import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from .. import check, contracts, diagnose, facts, invariants, to_dafny
+from .. import check, contracts, diagnose, discover, facts, invariants, proofs, to_dafny
 from .. import syntax as s
 from ..errors import Pos
 from ..unparse import unparse
@@ -21,7 +21,7 @@ LONGEST = 600              # 手がかりを探すのは、ここまで（秒）
 def insert(source, lines):
     """lines: [(位置, 行の一覧, 後ろか)]。位置の「{」や条件の前に、行を足す。後ろなら、位置の括弧のすぐ後に足す。"""
     text, places = source.split("\n"), {}
-    for pos, new, behind in lines:                                                          # 同じ場所に足すものは、渡した順に並べる
+    for pos, new, behind in [x for x in lines if x[1]]:                                                          # 同じ場所に足すものは、渡した順に並べる
         places.setdefault((pos.line, pos.col, behind), (pos, [], behind))[1].extend(new)
     for pos, new, behind in [places[k] for k in sorted(places, reverse=True)]:              # 後ろから足すと、前の位置がずれない
         cut = pos.col - 1 + behind
@@ -36,6 +36,13 @@ def insert(source, lines):
         else:
             text[pos.line - 1:pos.line] = [*[f"{margin}  {x}" if after.startswith("{") else margin + x for x in new], before + after]
     return "\n".join(text)
+
+
+def before(source, m, table):
+    """手順の見出しの始まり（m.pos は名前の位置）。"""
+    text = source.split("\n")
+    n = next(n for n in range(m.pos.line, 0, -1) if table["method"] in text[n - 1][:m.pos.col - 1 if n == m.pos.line else None])
+    return Pos(n, text[n - 1][:m.pos.col - 1 if n == m.pos.line else None].rindex(table["method"]) + 1)
 
 
 def complete(source, prose, table, words):
@@ -66,6 +73,7 @@ def made(source, prose, table, words):
     ends = invariants.ending(parse(source, table), table)            # 自分を呼び出す関数が止まる理由
     source = insert(source, clause_lines(source, ends, table, "decreases"))
     source, spoken = told(source, prose, table, words)
+    source = said_by_lemmas(source, spoken, table)
     if any(stuck(x) for x in spoken):                                # 関数の性質（帰納法が要る）が足りないのかもしれない
         proven = facts.suggest(parse(source, table), table)
         if proven:
@@ -82,6 +90,11 @@ def made(source, prose, table, words):
         for n in sorted([i.name for i in program.items if isinstance(i, s.Method) and failed & set(range(*result.spans[i.name]))], key=lambda n: len(uses[n])):
             program = parse(source, table)
             m = next(i for i in program.items if i.name == n)
+            if n in to_dafny.lemmas(program, table["main"]) and not m.body:                          # 補題: 証明の中身を探す
+                if found := argued(program, m, result.types[n], table):
+                    needed += [(m.start, found.body, True)]
+                    source = with_argument(source, m, found, table)
+                continue
             if any(isinstance(x, s.While) for x in invariants.inside(m.body)) or invariants.splits(m, result.types[n]):
                 lines = loop_lines(invariants.suggest(program, m, result.types[n], table) or [], table)
                 needed += lines
@@ -89,6 +102,39 @@ def made(source, prose, table, words):
     if needed:
         outcome = checked(source, table)
     return source, spoken, outcome
+
+
+def argued(program, m, types, table):
+    """中身が空の補題の、証明の中身。見つからなければ None。"""
+    ways = [lambda: proofs.suggest(program, m, types, table), lambda: discover.suggest(program, m, table)]
+    for way in ways[::-1] if program.types else ways:                # 自分で作った型の文は、足りない補題を考えるほうが早い
+        if found := way():
+            return found
+    return None
+
+
+def with_argument(source, m, found, table):
+    return insert(source, [(m.start, found.body, True), (m.start, found.falls, False), (before(source, m, table), found.lemmas, False)])
+
+
+def said_by_lemmas(source, spoken, table):
+    """補題について書いた文が、そのままでは証明できないとき、結果の条件に足して、証明の中身を探す。見つかった補題だけを直したソース。"""
+    for name in dict.fromkeys(x.method for x in spoken if stuck(x)):
+        program = parse(source, table)
+        m = next((i for i in program.items if i.name == name), None)
+        if not isinstance(m, s.Method) or m.body:
+            continue
+        mine = [x for x in spoken if x.method == name and stuck(x)]
+        lines = [f"{table['ensures']} {unparse(speech.plain(x.expr), table)}" for x in mine]
+        tried = insert(source, [(m.start, lines, False)])
+        program = parse(tried, table)
+        m = next(i for i in program.items if i.name == name)
+        found = name in to_dafny.lemmas(program, table["main"]) and argued(program, m, to_dafny.translate(program, table).types[name], table)
+        if found:
+            source = with_argument(tried, m, found, table)
+            for x, line in zip(mine, lines):
+                x.line, x.why = line, ""
+    return source
 
 
 def told(source, prose, table, words, spoken=None):

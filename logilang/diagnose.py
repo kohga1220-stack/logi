@@ -15,7 +15,7 @@ import time
 from dataclasses import dataclass, field
 from fractions import Fraction
 
-from . import contracts
+from . import contracts, kinds
 from . import syntax as s
 from .errors import Pos
 from .evaluate import Budget, Runner, TooDeep, Undefined, Violation
@@ -89,6 +89,10 @@ class Modular(Runner):
         if type_ == "real":
             others = [v for v in env.values() if isinstance(v, Fraction)]
             return r.choice([value, value + 1, value - 1, value / 2, *contracts.fractions[:4], *others])
+        if type_[0] == "@":
+            peers = [v for n, v in env.items() if self.types.get(n) == type_ and v is not None]
+            inner = [v for x in [value, *peers] for (f, p) in kinds.recursive(type_) if x.form == f for v in [kinds.part(x, p)]]
+            return r.choice([value, *peers, *inner, *[contracts.larger(type_, r) for _ in range(2)]])
         if type_ != "int":
             kind, value, inner = r.randrange(6), list(value), type_[4:-1]
             peers = [v for n, v in env.items() if self.types.get(n) == type_ and v is not None]
@@ -208,7 +212,7 @@ def constants(node):
 
 def size(values):
     """小さい例を選ぶための大きさ。"""
-    return sum(size(v) + 1 if isinstance(v, tuple) else 1 if isinstance(v, str) else abs(v) if not isinstance(v, bool) else 0 for v in values)
+    return sum(size(v) + 1 if isinstance(v, tuple) else size(v.parts) + 1 if isinstance(v, kinds.Value) else 1 if isinstance(v, str) else abs(v) if not isinstance(v, bool) else 0 for v in values)
 
 
 def conjuncts(e):
@@ -221,7 +225,7 @@ def filled(program, method, args):
     for e in [e for c in method.clauses if c.kind == "requires" for e in conjuncts(c.expr)]:
         if isinstance(e, s.Compare) and [op for op, _ in e.ops] == ["=="]:
             for x, other in (e.operands, e.operands[::-1]):
-                if isinstance(x, s.Name) and x.name in env and isinstance(other, s.Call) and x.name not in names(other):
+                if isinstance(x, s.Name) and x.name in env and isinstance(other, (s.Call, s.Binary, s.Slice, s.Array, s.Make, s.Part)) and x.name not in names(other):
                     try:
                         env[x.name] = Runner(program, 5_000).value(other, env)
                     except (Undefined, Budget, TypeError):

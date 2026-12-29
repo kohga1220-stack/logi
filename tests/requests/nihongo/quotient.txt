@@ -1,0 +1,6 @@
+papa:
+前提: pape は 0 以上。
+前提: papi は 0 より大きい。
+papu * papi + papo は pape と同じ。
+papo は 0 以上で papi 未満。
+papu は 0 以上。

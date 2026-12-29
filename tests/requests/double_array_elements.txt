@@ -1,0 +1,3 @@
+papa:
+|papi| pio seme tote |pape| pulonu.
+pote epule i inute 0..|pape|, papi[i] pio seme tote 2 * pape[i] pulonu.

@@ -1,0 +1,6 @@
+papa:
+|pape| no pio moli sumole tanute 8 asumu.
+|papi| pio seme tote |pape| pulonu.
+papi[7] pio seme tote 516 pulonu.
+papi[4] pio seme tote pape[4] + 3 pulonu.
+pote epule i inute 0..|pape|, ipu i no pio 7 e i no pio 4, papi[i] pio seme tote pape[i] pulonu.

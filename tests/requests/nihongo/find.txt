@@ -1,0 +1,5 @@
+papa:
+papi が pape の中にあるなら、papo は 0 以上で pape の長さ未満。
+papi が pape の中にあるなら、pape[papo] は papi。
+papi が pape の中にあるなら、papi は pape のはじめから番号 papo の手前までの中にない。
+papi が pape の中にないなら、papo は -1。

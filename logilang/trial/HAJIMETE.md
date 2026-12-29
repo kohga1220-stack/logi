@@ -67,6 +67,18 @@ mutosa lase_pona(pona: semuna<numa>) leta (lase_leta: numa)
     ...
 ```
 
+証明されるのは「書いた文のとおりに動く」ことなので、文が言いたかったことと違えば、違うまま証明されます。そこで、できた約束を日本語でも出します。
+
+```
+日本語で読み返すと（言いたかったことと合うか、確かめてください）:
+lase_pona: 受け取るもの = pona（数の表）、返すもの = lase_leta（数）
+  前もって要ること: pona は空ではない。
+  約束: pona の中のどの値 x についても、x は lase_leta 以下。
+  約束: lase_leta は、pona の中にある。
+```
+
+あとから見るときは、`python -m logilang.trial nihongo dekita.logi` です。1つずつ［証明済み］かどうかも付きます。
+
 ## 3. 動かす
 
 ```
@@ -85,6 +97,47 @@ $ python -m logilang run dekita.logi
     次の文を足すと、1つに決まりそう（プログラムについて正しいことは証明できた）。いまのプログラムの動きから作った文なので、言いたいことに合うかは、人が決める:
       i ta pona[i] pio seme tote lase_leta alo inute 0..|pona| pulonu.
 ```
+
+## 番号を使わない文章でもよい
+
+「奇数だけを取り出す」手順（[`examples/prose/sutape.logi`](examples/prose/sutape.logi)）では、`sutape`（奇数）を自分で決めておくと、文の中でそのまま使えます。
+
+```
+lunaja sutape(ila: numa): pemija { ila % 2 == 1 }
+```
+
+```
+pilu_sutape:
+epule numa inute sutape_nu pio sutape pulonu.              ← 結果の中の数は、すべて奇数だ
+epule numa inute sutape_nu alo inute numa_nu pulonu.       ← 結果の中の数は、すべて元の表の中にある
+epule sutape numa inute numa_nu alo inute sutape_nu pulonu.  ← 元の表の奇数は、すべて結果の中にある
+```
+
+`complete` は、この3文だけから、くり返しの途中の条件まで足して、検証を通します（1分から2分）。言い方の一覧は [`README.md`](README.md#書き方) にあります。
+
+## 日本語で書いてもよい
+
+文章の行は、決まった言い方の日本語でも書けます。上の「奇数だけを取り出す」文章は、次の3行と同じです（[`examples/prose/nihongo.txt`](examples/prose/nihongo.txt)）。
+
+```
+pilu_sutape:
+sutape_nu の中の値は、すべて sutape。
+sutape_nu の中のどの値も、numa_nu の中にある。
+numa_nu の中の sutape な値は、すべて sutape_nu の中にある。
+```
+
+`complete` は、はじめに日本語の行を Logi の文に直し、その文も見せます。直した文だけを見るときは `python -m logilang.trial logi sutape.logi nihongo.txt` です。使える言い方は、[`README.md`](README.md#条件を日本語で書く) にあります。自由な日本語は読めません。
+
+計算の決まりごとも、1文で頼めます。[`examples/prose/ojosa_ojosa.logi`](examples/prose/ojosa_ojosa.logi) には、リストと「逆順にする」関数だけがあり、証明は書いてありません。文章は1行です。
+
+```
+ojosa_ojosa:
+ojosa(ojosa(sa)) は sa と同じ。
+```
+
+`complete` は、途中で要る別の決まりごと（「後ろに1つ足してから逆順にすると、その1つが先頭に来る」）を自分で考え、それも証明して足し、20秒ほどで検証を通します。
+
+できたプログラムに、日本語で尋ねることもできます。`問い.txt` に `sutape_nu の中の値は、すべて numa_nu の中にあるか？` のように書き、`python -m logilang.trial ask dekita.logi 問い.txt` とすると、「はい」「いいえ」「場合による」と、証明できたかどうかを答えます。
 
 ## 知っておくこと
 

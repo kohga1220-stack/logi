@@ -1,0 +1,6 @@
+papa:
+|papi| pio seme tote |pape| + 1 pulonu.
+papi[0] pio ni pulonu.
+pote epule i inute 0..|pape|, papi[i + 1] pio seme tote papi[i] + pape[i] pulonu.
+ipu papo pio tulue, i ta papi[i] pio moli sumole tanute ni alo inute 0..|papi| pulonu.
+ipu papo pio lone, epule numa inute papi no pio moli sumole tanute ni pulonu.

@@ -9,12 +9,12 @@ Dafny に、もとのプログラムに加えて、次の小さな問いを証�
 """
 
 import copy
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from itertools import product
 from pathlib import Path
 
-from . import dafny, to_dafny
+from . import dafny, kinds, to_dafny
 from . import syntax as s
 from .errors import Pos
 from .evaluate import Budget, Evaluator
@@ -49,6 +49,7 @@ def learn(program):
             if isinstance(y, (list, tuple)) or hasattr(y, "__dataclass_fields__"):
                 walk(y)
     walk(program.items)
+    kinds.register(program)
     beside = [chr(ord(c) + k) for c in seen for k in (1, -1) if 32 <= ord(c) + k < 127]
     letters[:] = dict.fromkeys([*seen, "a", "b", " ", *beside])
     fractions[:] = dict.fromkeys([Fraction(0), *numbers, Fraction(1), Fraction(-1), Fraction(1, 2), Fraction(2), *[n + k for n in numbers for k in (1, -1)]])
@@ -66,6 +67,8 @@ def small(type_, size):
         return [False, True]
     if type_ == "int":
         return range(-width, width + 1)
+    if type_[0] == "@":
+        return kinds.small(type_, lambda t: small(t, (inner, 1, 1)), 1 + (width > 1))
     elements = small(type_[4:-1], (inner, 1 + (length == 3 and width == 3), 1))
     return [a for n in range(length + 1) for a in product(elements, repeat=n)]
 
@@ -85,6 +88,8 @@ def larger(type_, r, special=()):
         return r.choice(special)
     if type_ == "int":
         return r.randint(-3, 12)
+    if type_[0] == "@":
+        return kinds.random_value(type_, r, lambda t: larger(t, r) if t != "int" else r.randint(-3, 3))
     inner = type_[4:-1]
     if inner[:4] == "seq<":
         return tuple(larger(inner, r)[:r.randint(0, 6)] for _ in range(r.randint(1, 4)))
@@ -94,15 +99,19 @@ def larger(type_, r, special=()):
 
 def known(type_):
     """「どの型でもよい」のところは、整数で試す。"""
-    return type_ if type_ in ("int", "bool", "char", "real") or type_[:4] == "seq<" else "int"
+    return type_ if type_ in ("int", "bool", "char", "real") or type_[:4] == "seq<" or type_[0] == "@" else "int"
 
 
 def zero(type_):
+    if type_[0] == "@":
+        return kinds.small(type_, lambda t: [zero(t)], 0)[0]
     return {"int": 0, "bool": False, "char": "a", "real": Fraction(0)}.get(known(type_), ())
 
 
 def show_value(v, table):
     """値を Logi の書き方で。"""
+    if isinstance(v, kinds.Value):
+        return v.form + (f"({', '.join(show_value(x, table) for x in v.parts)})" if v.parts else "")
     if isinstance(v, str):
         return f"'{escaped(v, chr(39))}'"
     if isinstance(v, Fraction):
@@ -200,7 +209,7 @@ def inspect(program, table, folder):
     """見つかったものの一覧。"""
     asked = questions(program, table)
     items = program.items + [m for m, _, _ in asked if m]
-    result = to_dafny.translate(s.Program(items), table)
+    result = to_dafny.translate(replace(program, items=items), table)
     dfy = Path(folder) / "contracts.dfy"
     dfy.write_text(result.text, encoding="utf-8")
     verdict = dafny.verify(dfy)

@@ -1,0 +1,4 @@
+papa:
+前提: pape は空ではない。
+papi は pape の中にある。
+pape の中の値は、すべて papi 以上。

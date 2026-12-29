@@ -1,6 +1,6 @@
 """構文木の式 → Logi のソースの式。"""
 
-from . import keywords
+from . import keywords, kinds
 from . import syntax as s
 
 IMPLIES, LOGIC, COMPARE, SUM, PRODUCT, UNARY, POSTFIX, ATOM = range(8)
@@ -40,6 +40,14 @@ def unparse(e, table=None):
             return e.name, ATOM
         if isinstance(e, s.Call):
             return f"{e.name}({commas(e.args)})", ATOM
+        if isinstance(e, s.Any):
+            return "_" + (f": {kinds.spell(e.type, table)}" if e.type else ""), ATOM
+        if isinstance(e, s.Make):
+            return f"{e.form}({commas(e.args)})" if e.args else e.form, ATOM
+        if isinstance(e, s.Is):
+            return f"{at(e.value, POSTFIX)}.{e.form}?", POSTFIX
+        if isinstance(e, s.Part):
+            return f"{at(e.value, POSTFIX)}.{e.name}", POSTFIX
         if isinstance(e, s.Array):
             return f"[{commas(e.items)}]", ATOM
         if isinstance(e, s.Length):

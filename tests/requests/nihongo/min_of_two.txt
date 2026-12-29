@@ -1,0 +1,3 @@
+papa:
+papo は pape 以下で、papi 以下。
+papo は pape か papi。

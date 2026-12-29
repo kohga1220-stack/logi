@@ -1,0 +1,5 @@
+papa:
+papi の長さは、pape の長さ + 1。
+papi の最初の値は 0。
+0 以上 pape の長さ未満のどの番号 i についても、papi[i + 1] は papi[i] + pape[i] と同じ。
+papo が真なのは、papi の中のある値が 0 より小さいときだけ。

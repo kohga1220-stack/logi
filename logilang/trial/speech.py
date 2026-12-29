@@ -29,7 +29,7 @@ from . import parser, sentence
 
 DICTIONARY = Path(__file__).resolve().parents[2] / "dictionary" / "final.csv"
 HEADING = re.compile(r"[ \t]*([a-z_]+):[ \t]*")
-END = re.compile(r"(?<!\.)\.(?![.\d])|[!?]")
+END = re.compile(r"(?<!\.)\.(?![.\d]|(?<=[\w)\]]\.)[^\W\d])|[!?](?![\w)\]])")
 QUOTED = re.compile(r"'(?:[^'\\\n]|\\.)'|\"(?:[^\"\\\n]|\\.)*\"")
 
 
@@ -123,7 +123,7 @@ def link(spoken, source, program, table, forbidden):
     first = sum(len(x) + 1 for x in source.split("\n")[:spoken.pos.line - 1]) + spoken.pos.col - 1
     blank = re.sub(r"[^\n]", " ", source[:first])            # 位置をそのままにして、この文だけを読む
     try:
-        p = parser.TrialParser(blank + spoken.text + " .", table)
+        p = parser.TrialParser(blank + spoken.text + " .", table, program.types, [f for f in program.items if isinstance(f, s.Function)], {n for n, _ in parser.names(program)})
         expr = p.sentence()
         p.expect(".", "文の終わり")
         t = to_dafny.Translator(program, table)
@@ -161,7 +161,7 @@ class Questions:
         return name
 
     def run(self):
-        result = to_dafny.translate(s.Program(self.program.items + self.asked), self.table)
+        result = to_dafny.translate(replace(self.program, items=self.program.items + self.asked), self.table)
         with tempfile.TemporaryDirectory() as folder:
             dfy = Path(folder) / "speech.dfy"
             dfy.write_text(result.text, encoding="utf-8")

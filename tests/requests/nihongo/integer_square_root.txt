@@ -1,0 +1,5 @@
+papa:
+前提: pape は 0 以上。
+papi は 0 以上。
+papi * papi は pape 以下。
+(papi + 1) * (papi + 1) は pape より大きい。

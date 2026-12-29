@@ -6,9 +6,10 @@ DECIDED は、この試作で使う文法。UNDECIDED は、docs/grammar.md に�
 範囲は、`pote epule i inute 0..5, 文`（0..5 の中のすべての i について）と `i ta 文 alo inute 0..5`（〜である i が 0..5 の中にある）。
 
 語はどれも辞書にある: no（否定）pio（です）moli（もっと）lase（大きい）sumole（小さい）tanute（より）seme … tote（〜と同じ）
-e（と）o（または）pote（〜のために）epule（すべての）alo（ある）inute（〜の中に）ta（関係節）ipu（もし）tulue（本当の）lone（間違った）。計算の式は記号のまま、1つの名詞句として文に入れる。
+e（と）o（または）pote（〜のために）epule（すべての）alo（ある）inute（〜の中に）ta（関係節）ipu（もし）onuli（だけ）tulue（本当の）lone（間違った）。計算の式は記号のまま、1つの名詞句として文に入れる。
 """
 
+from dataclasses import replace
 from functools import lru_cache
 
 from .. import keywords
@@ -16,7 +17,7 @@ from .. import syntax as s
 from ..errors import LogiError
 from ..unparse import unparse
 
-WORDS = {"no", "pio", "moli", "lase", "sumole", "tanute", "seme", "tote", "e", "o", "pote", "inute", "ta"}
+WORDS = {"no", "pio", "moli", "lase", "sumole", "tanute", "seme", "tote", "e", "o", "pote", "inute", "ta", "onuli"}
 DIGITS = {w: n for n, w in enumerate(["ni", "pa", "to", "te", "ku", "pe", "so", "se", "wa", "ja"])}
 UNITS = {"pulu": 10, "kupulu": 100, "mipulu": 1000}
 RESERVED = WORDS | set(DIGITS) | set(UNITS)      # 文に出てくる名前（変数・引数・関数）には使えない
@@ -48,6 +49,7 @@ for no in ([], ["no"]):
         ("C", ["TERM", *no, "pio", "seme", "tote", "TERM"], _compare("==")),
         ("C", ["TERM", *no, "pio", "tulue"], _truth(True)),
         ("C", ["TERM", *no, "pio", "lone"], _truth(False)),
+        ("C", ["TERM", *no, "pio", "FORM"], lambda x, *rest: s.Unary("!", s.Is(x, rest[-1], x.pos), x.pos) if "no" in rest else s.Is(x, rest[-1], x.pos)),
     ]
 
 
@@ -62,7 +64,10 @@ EVERY = lambda *p: _range("forall", p[2], p[4], p[6])      # noqa: E731
 SOME = lambda *p: _range("exists", p[0], p[-1], p[2])      # noqa: E731
 IF = lambda _, a, __, b: s.Binary("==>", a, b, a.pos)      # noqa: E731
 # e は o より強く結ぶ。ipu A, B は、コンマの前と後ろの全体にかかる
+ONLY_IF = lambda a, _, __, ___, ____, _____, b: s.Compare([a, b], [("==", a.pos)], a.pos)      # noqa: E731
 DECIDED = CLAUSES + [
+    # 「A, ipu e onuli ipu B」（A は、B のとき、そのときだけ）。左は1つの節だけ
+    ("TEXT", ["C", ",", "ipu", "e", "onuli", "ipu", "TEXT"], ONLY_IF),
     ("TEXT", ["ipu", "OR", ",", "TEXT"], IF), ("TEXT", ["OR"], SAME),
     ("TEXT", ["pote", "epule", "TERM", "inute", "RANGE", ",", "TEXT"], EVERY),
     ("C", ["TERM", "ta", "OR", "alo", "inute", "RANGE"], SOME),
@@ -72,6 +77,121 @@ DECIDED = CLAUSES + [
     ("OR", ["OR", "o", "AND"], _join("||")), ("OR", ["AND"], SAME),
     ("AND", ["AND", "e", "C"], _join("&&")), ("AND", ["C"], SAME),
 ]
+
+
+# --- 人がよく使う言い方（番号を使わない）---
+# 「epule numa inute sa alo inute su」（sa の中のすべての数は、su の中にある）。述語は、いまの1つ（X）についての条件を作る関数で持つ
+def _free(*terms):
+    """式に出てこない、番号の仮の名前を2つ。本当の名前は、文を読み終えてから named が付ける。"""
+    used = {x for t in terms for x in _names(t)}
+    return [n for n in ("?0", "?1", "?2", "?3", "?4", "?5", "?6") if n not in used][:2]
+
+
+def named(expr, taken):
+    """仮の名前を、taken にも式にもない名前に置きかえる。"""
+    taken, by = taken | set(_names(expr)), {}
+    fresh = (n for n in (*("i", "u", "ila", "ulo", "ikilu", "umolo"), *(f"i_{k}" for k in ("pa", "to", "te", "ku", "pe", "so", "se", "wa", "ja"))) if n not in taken)
+
+    def go(x):
+        if isinstance(x, (list, tuple)):
+            return type(x)(go(y) for y in x)
+        if not hasattr(x, "__dataclass_fields__"):
+            return x
+        new = {f: go(getattr(x, f)) for f in x.__dataclass_fields__ if f != "pos"}
+        if isinstance(x, (s.Name, s.Range)) and x.name.startswith("?"):
+            if x.name not in by:
+                by[x.name] = next(fresh)
+            new["name"] = by[x.name]
+        return replace(x, **new)
+    return go(expr) if any(n.startswith("?") for n in _names(expr)) else expr
+
+
+def _names(node):
+    if isinstance(node, (s.Name, s.Range)):
+        yield node.name
+    for f in getattr(node, "__dataclass_fields__", ()):
+        for x in (v if isinstance(v := getattr(node, f), (list, tuple)) else [v]):
+            yield from _names(x)
+
+
+def _span(a):
+    """(配列, 番号の範囲)。a[..k] や a[k..] は、切り取らずに、元の配列の番号の範囲にする（証明しやすく、読みやすい）。"""
+    if isinstance(a, s.Slice):
+        return a.array, a.low or s.Num("0", a.pos), a.high or s.Length(a.array, a.pos)
+    return a, s.Num("0", a.pos), s.Length(a, a.pos)
+
+
+def _inside(x, b):
+    """x が、配列 b の中にある。"""
+    n, (whole, low, high) = _free(x, b)[0], _span(b)
+    return s.Quantifier("exists", [s.Range(n, low, high, b.pos)], s.Compare([s.Index(whole, s.Name(n, b.pos), b.pos), x], [("==", b.pos)], b.pos), b.pos)
+
+
+def _each(_, __, ___, a, holds):
+    n, (whole, low, high) = _free(a, *holds.terms)[0], _span(a)
+    return s.Quantifier("forall", [s.Range(n, low, high, a.pos)], holds.of(s.Index(whole, s.Name(n, a.pos), a.pos)), a.pos)
+
+
+def _different(_, __, ___, a, *____):
+    (i, u), (whole, low, high) = _free(a), _span(a)
+    first, second = s.Name(i, a.pos), s.Name(u, a.pos)
+    return s.Quantifier("forall", [s.Range(i, low, high, a.pos), s.Range(u, s.Binary("+", first, s.Num("1", a.pos), a.pos), high, a.pos)],
+                        s.Compare([s.Index(whole, first, a.pos), s.Index(whole, second, a.pos)], [("!=", a.pos)], a.pos), a.pos)
+
+
+class _Holds:
+    """述語。of(x) は、x についての条件。"""
+
+    def __init__(self, of, *terms):
+        self.of, self.terms = of, terms
+
+
+def _than_all(op):
+    """〜は、a の中のすべての数より大きい（小さい）。"""
+    return lambda *r: lambda x: _each(None, None, None, r[-1], _Holds(lambda one: _compare(op)(x, one), x))
+
+
+def _both(a, b):
+    return _Holds(lambda x: s.Binary("&&", _inside(x, a), _inside(x, b), x.pos), a, b)
+
+
+def _not(of):
+    return lambda x: s.Unary("!", of(x), x.pos)
+
+
+def _is(name):
+    return lambda x: s.Call(name.text, [x], name.pos)
+
+
+def _each_such(every, name, thing, inute, a, holds):
+    """epule 名前 numa inute a …（a の中の、〜な数はすべて…）。名前は、自分で作った、引数1つの条件。"""
+    return _each(every, thing, inute, a, _Holds(lambda x: s.Binary("==>", _is(name)(x), holds.of(x), x.pos), *holds.terms))
+
+
+EVERYDAY = [("C", ["epule", "MADE", "THING", "inute", "TERM", "HOLDS"], _each_such),
+            ("C", ["TERM", "pio", "MADE"], lambda x, _, name: _is(name)(x)), ("C", ["TERM", "no", "pio", "MADE"], lambda x, *r: s.Unary("!", _is(r[-1])(x), x.pos)),
+            ("HOLD", ["pio", "MADE"], lambda _, name: _Holds(_is(name))), ("HOLD", ["no", "pio", "MADE"], lambda *r: _Holds(_not(_is(r[-1])))),
+            ("C", ["epule", "THING", "inute", "TERM", "HOLDS"], _each), ("C", ["epule", "THING", "inute", "TERM", "pio", "tipe"], _different),
+            ("C", ["TERM", "alo", "inute", "TERM"], lambda x, _, __, b: _inside(x, b)), ("C", ["TERM", "no", "alo", "inute", "TERM"], lambda x, *r: s.Unary("!", _inside(x, r[-1]), x.pos)),
+            ("HOLDS", ["HOLDS", "e", "HOLD"], lambda a, _, b: _Holds(lambda x: s.Binary("&&", a.of(x), b.of(x), x.pos), *a.terms, *b.terms)), ("HOLDS", ["HOLD"], SAME),
+            ("C", ["TERM", "alo", "inute", "TERM", "e", "TERM"], lambda x, _, __, a, ___, b: _both(a, b).of(x)),      # 〜は、a と b の、両方の中にある
+            ("HOLD", ["alo", "inute", "TERM", "e", "TERM"], lambda _, __, a, ___, b: _both(a, b)),
+            ("HOLD", ["alo", "inute", "TERM"], lambda _, __, b: _Holds(lambda x: _inside(x, b), b)),
+            ("HOLD", ["no", "alo", "inute", "TERM"], lambda *r: _Holds(_not(lambda x: _inside(x, r[-1])), r[-1]))]
+for no in ([], ["no"]):
+    for op, words in (("<", ["moli", "sumole", "tanute"]), (">", ["moli", "lase", "tanute"]), ("==", ["seme", "tote"])):
+        EVERYDAY.append(("HOLD", [*no, "pio", *words, "TERM"], lambda *r, op=op: _Holds(lambda x: _compare(op)(x, *r), r[-1])))
+EMPTY = lambda a: s.Compare([s.Length(a, a.pos), s.Num("0", a.pos)], [("==", a.pos)], a.pos)      # noqa: E731
+for op, word in (("<", "sumole"), (">", "lase")):                                      # 否定（すべてより大きいのではない）は、2通りに取れるので読まない
+    words = ["pio", "moli", word, "tanute", "epule", "THING", "inute", "TERM"]
+    EVERYDAY += [("C", ["TERM", *words], lambda x, *r, op=op: _than_all(op)(*r)(x)), ("HOLD", words, lambda *r, op=op: _Holds(_than_all(op)(*r), r[-1]))]
+for no in ([], ["no"]):
+    for words, of in ((["pio", "ekoe", "tote", "TERM"], lambda y: lambda x: _compare("==")(x, y)), (["pio", "TERM"], lambda y: lambda x: _compare("==")(x, y)),
+                      (["pio", "THING", "inute", "TERM"], lambda a: lambda x: _inside(x, a))):
+        EVERYDAY += [("C", ["TERM", *no, *words], lambda x, *r, of=of: (_not(of(r[-1])) if "no" in r else of(r[-1]))(x)),
+                     ("HOLD", [*no, *words], lambda *r, of=of: _Holds(_not(of(r[-1])) if "no" in r else of(r[-1]), r[-1]))]
+    EVERYDAY.append(("C", ["TERM", *no, "pio", "eme"], lambda a, *r: s.Unary("!", EMPTY(a), a.pos) if "no" in r else EMPTY(a)))      # 配列が空
+DECIDED = DECIDED + EVERYDAY
 UNDECIDED = CLAUSES + [
     ("TEXT", ["S"], SAME), ("S", ["C"], SAME), ("S", ["ipu", "S", ",", "S"], IF),
     ("S", ["S", "e", "S"], _join("&&")), ("S", ["S", "o", "S"], _join("||")),
@@ -83,17 +203,25 @@ def readings(tokens, grammar, start="TEXT"):
     kinds = [k for k, _ in tokens]
     left = {lhs for lhs, _, _ in grammar}
     n = len(tokens)
+    usable = {}                                     # この文に出てこない語を使う規則は、はじめから外す（速くするだけで、読み方は変わらない）
+    for lhs, rhs, build in grammar:
+        if all(x in left or x in kinds for x in rhs):
+            usable.setdefault(lhs, []).append((tuple(rhs), build))
 
     @lru_cache(None)
     def trees(symbol, i, j):
         if symbol not in left:
             return (tokens[i][1],) if j == i + 1 and kinds[i] == symbol else ()
-        return tuple(build(*parts) for lhs, rhs, build in grammar if lhs == symbol for parts in split(tuple(rhs), i, j))
+        return tuple(build(*parts) for rhs, build in usable.get(symbol, ()) for parts in split(rhs, i, j))
 
     @lru_cache(None)
     def split(rhs, i, j):
         if len(rhs) == 1:
             return tuple((t,) for t in trees(rhs[0], i, j))
+        if j - i < len(rhs) or rhs[-1] not in left and kinds[j - 1] != rhs[-1] or rhs[0] not in left and kinds[i] != rhs[0]:
+            return ()
+        if rhs[0] not in left:
+            return tuple((tokens[i][1], *rest) for rest in split(rhs[1:], i + 1, j))
         # 残りの記号は1つに1語以上いるので、最初の記号が取れるのは j - 残りの数 まで
         return tuple((t, *rest) for k in range(i + 1, j - len(rhs) + 2)
                      for t in trees(rhs[0], i, k) for rest in split(rhs[1:], k, j))
@@ -138,6 +266,10 @@ def write_term(e, least=0):
             return e.name
         if isinstance(e, s.Call):
             return f"{e.name}({', '.join(go(a, 0) for a in e.args)})"
+        if isinstance(e, s.Make):
+            return f"{e.form}({', '.join(go(a, 0) for a in e.args)})" if e.args else e.form
+        if isinstance(e, s.Part):
+            return f"{go(e.value, 4)}.{e.name}"
         if isinstance(e, s.Array):
             return f"[{', '.join(go(x, 0) for x in e.items)}]"
         if isinstance(e, s.Length):
@@ -182,14 +314,18 @@ def write(e):
                 raise NotSayable("文には括弧がないので、この順番では結べない")
             return level, f"{a} {'o' if e.op == '||' else 'e'} {b}"
         if isinstance(e, s.Unary) and e.op == "!":
-            if isinstance(e.operand, (s.Name, s.Call, s.Index)):
+            if isinstance(e.operand, (s.Name, s.Call, s.Index, s.Part)):
                 return 3, f"{write_term(e.operand)} pio lone"
+            if isinstance(e.operand, s.Is):
+                return 3, f"{write_term(e.operand.value)} no pio {e.operand.form}"
             if isinstance(e.operand, s.Compare) and len(e.operand.ops) == 1:
                 (op, pos), = e.operand.ops
                 return text(s.Compare(e.operand.operands, [(FLIP[op], pos)], e.pos))
             raise NotSayable("節のまとまりを否定する言い方がない")
-        if isinstance(e, (s.Name, s.Call, s.Index)):
+        if isinstance(e, (s.Name, s.Call, s.Index, s.Part)):
             return 3, f"{write_term(e)} pio tulue"
+        if isinstance(e, s.Is):
+            return 3, f"{write_term(e.value)} pio {e.form}"
         if isinstance(e, s.Quantifier):
             level, said = text(e.body) if e.kind == "forall" else inner(e.body)
             if e.kind == "exists" and level == 0:

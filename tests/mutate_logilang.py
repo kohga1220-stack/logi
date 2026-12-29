@@ -41,7 +41,7 @@ MUTANTS = [
     ("&& を || にする", D, 'self.put(f" {e.op} ", e.pos)', 'self.put(f" {\'||\' if e.op == \'&&\' else e.op} ", e.pos)'),
     ("/ と % を取り違える", D, 'self.put(f" {e.op} ", e.pos)', 'self.put(f" {\'%\' if e.op == \'/\' else e.op} ", e.pos)'),
     ("! を捨てる", D, 'self.put("(" + e.op, e.pos)', 'self.put("(" + e.op.replace("!", ""), e.pos)'),
-    ("引数の順を逆にする", D, "self.commas(e.args)", "self.commas(e.args[::-1])"),
+    ("引数の順を逆にする", D, 'self.item_name(e.name) + "(", e.pos)\n            self.commas(e.args)', 'self.item_name(e.name) + "(", e.pos)\n            self.commas(e.args[::-1])'),
     ("letulo を捨てる", D, '"return;\\n"', '"{}\\n"'),
     ("while を if にする", D, 'self.put("while "', 'self.put("if "'),
     ("終了コードを見ない", F, "done.returncode == 0 and not diagnostics", "not diagnostics"),
@@ -120,6 +120,23 @@ MUTANTS = [
     ("理由: 決まっている引数を計算しない", G, "                if isinstance(x, s.Name) and x.name in env", "                if False and isinstance(x, s.Name) and x.name in env"),
     ("統計: 前提条件に合わないデータでも動かす", "logilang/stats/call.py", "if fine is not True:", "if False:"),
     ("問い: 証明できなくても「はい」と答える", "logilang/trial/dialogue.py", 'return x.status in ("proven", "assumed") or bool(x.line)', "return True"),
+    # 自分で作る型・補題・番号を使わない言い方（24巡目）
+    ("形容詞の条件を落とす", S, 's.Binary("==>", _is(name)(x), holds.of(x), x.pos)', "holds.of(x)", "test_logilang_everyday"),
+    ("「中にある」を「すべてが同じ」にする", S, 'return s.Quantifier("exists", [s.Range(n, low, high, b.pos)', 'return s.Quantifier("forall", [s.Range(n, low, high, b.pos)', "test_logilang_everyday"),
+    ("「すべてより大きい」の向きを逆にする", S, "_Holds(lambda one: _compare(op)(x, one), x)", "_Holds(lambda one: _compare(op)(one, x), x)", "test_logilang_everyday"),
+    ("「すべて違う」で、となりだけを見る", S, 's.Range(u, s.Binary("+", first, s.Num("1", a.pos), a.pos), high, a.pos)', 's.Range(u, s.Binary("+", first, s.Num("1", a.pos), a.pos), s.Binary("+", first, s.Num("1", a.pos), a.pos), a.pos)', "test_logilang_everyday"),
+    ("「a と b の中にある」を、片方だけにする", S, 's.Binary("&&", _inside(x, a), _inside(x, b), x.pos)', "_inside(x, a)", "test_logilang_everyday"),
+    ("「そのときだけ」を、片方の向きだけにする", S, 'ONLY_IF = lambda a, _, __, ___, ____, _____, b: s.Compare([a, b], [("==", a.pos)], a.pos)', 'ONLY_IF = lambda a, _, __, ___, ____, _____, b: s.Binary("==>", b, a, a.pos)', "test_logilang_everyday"),
+    ("文から作る番号の名前が、プログラムとぶつかる", "logilang/trial/parser.py", "sentence.named(found[0], self.taken)", "sentence.named(found[0], set())", "test_logilang_everyday"),
+    ("ipu の文でも、「, o」のコンマを飛ばす", "logilang/trial/parser.py", 'and not any(k in ("ipu", "pote") for k, _ in tokens)', "", "test_logilang_everyday"),
+    ("「どの値でも」で、補題の前提を落とす", D, 'for kind, word in (("requires", " | "), ("ensures",', 'for kind, word in (("ensures",', "test_logilang_lemmas"),
+    ("「どの値でも」を、動かす手順にも許す", D, "if item.name not in self.lemmas:", "if False:", "test_logilang_lemmas"),
+    ("a.eme? を、いつも真にする", E, "return self.value(e.value, env, depth).form == e.form", "return True", "test_logilang_lemmas"),
+    ("日本語: 「かつ」と「または」の強さを逆にする", "logilang/trial/kikitoru.py", '("OR", ["OR", "または", "AND"], lambda a, _, b: s.Binary("||", a, b, a.pos)), ("OR", ["AND"], SAME_AS),\n         ("AND", ["AND", "かつ", "ONE"], lambda a, _, b: s.Binary("&&", a, b, a.pos))', '("OR", ["OR", "かつ", "AND"], lambda a, _, b: s.Binary("&&", a, b, a.pos)), ("OR", ["AND"], SAME_AS),\n         ("AND", ["AND", "または", "ONE"], lambda a, _, b: s.Binary("||", a, b, a.pos))', "test_logilang_kikitoru"),
+    ("日本語: 「なら」の前と後ろを入れかえる", "logilang/trial/kikitoru.py", 'lambda a, _, b: s.Binary("==>", a, b, a.pos)', 'lambda a, _, b: s.Binary("==>", b, a, a.pos)', "test_logilang_kikitoru"),
+    ("日本語: 前提を、証明してほしい文にする", "logilang/trial/kikitoru.py", 'words["assumed" if lead', 'words["proven" if lead', "test_logilang_kikitoru"),
+    ("日本語: 「ある値」を「どの値も」と読む", "logilang/trial/kikitoru.py", '_all("exists", a, h)', '_all("forall", a, h)', "test_logilang_kikitoru"),
+    ("日本語: 「3 + ila の 2 倍」を受け付ける", "logilang/trial/kikitoru.py", '(^|[ぁ-ん」] ?)([A-Za-z0-9_]+', '(^|.)([A-Za-z0-9_]+', "test_logilang_kikitoru"),
 ]
 
 
@@ -129,7 +146,7 @@ def survives(folder, env, test):
 
 
 def run(mutant):
-    label, path, old, new = mutant
+    label, path, old, new, *own = mutant
     with tempfile.TemporaryDirectory() as folder:
         for part in ("logilang", "tests", "dictionary", "corpus", "pyproject.toml"):
             source = ROOT / part
@@ -141,7 +158,7 @@ def run(mutant):
         target.write_text(text.replace(old, new), encoding="utf-8")
         without = {**os.environ, "PATH": os.pathsep.join(p for p in os.environ["PATH"].split(os.pathsep)
                                                        if not (Path(p) / "dafny").exists())}
-        test = {S: "test_logilang_trial", C: "test_logilang_marks", K: "test_logilang_marks test_logilang_missing", "logilang/missing.py": "test_logilang_missing", E: "test_logilang_marks test_logilang_diagnose", T: "test_logilang_speech", G: "test_logilang_diagnose", I: "test_logilang_invariants", N: "test_logilang_preconditions", F: "test_logilang test_logilang_marks", "logilang/stats/call.py": "test_logilang_stats", "logilang/trial/dialogue.py": "test_logilang_dialogue"}.get(path, "test_logilang")
+        test = {S: "test_logilang_trial", C: "test_logilang_marks", K: "test_logilang_marks test_logilang_missing", "logilang/missing.py": "test_logilang_missing", E: "test_logilang_marks test_logilang_diagnose", T: "test_logilang_speech", G: "test_logilang_diagnose", I: "test_logilang_invariants", N: "test_logilang_preconditions", F: "test_logilang test_logilang_marks", "logilang/stats/call.py": "test_logilang_stats", "logilang/trial/dialogue.py": "test_logilang_dialogue"}.get(path, "test_logilang") if not own else own[0]
         if not survives(folder, without, test):
             return label, "Dafny なしで気づく"
         return label, "見逃す" if survives(folder, dict(os.environ), test) else "Dafny ありで気づく"

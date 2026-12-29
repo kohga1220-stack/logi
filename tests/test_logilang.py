@@ -222,7 +222,8 @@ real = pytest.mark.skipif(shutil.which("dafny") is None, reason="dafny が入っ
 EXPECTED = {"1_lase": "8\n", "2_totala": "5050\n", "3_tipito": "3 2\nlone\n", "4_ila": "lone tulue tulue\n", "5_lana": "0 10 7\n",
             "6_sukua": "9 10\n", "7_seme_tipito": "12\n", "8_ano_semuna": "832040\n",
             "9_apano": "[-2, 3, 3, 5, 9]\n", "10_satuso": "2 tulue\n5\n", "11_lase_pona": "88\n",
-            "12_lepepa": "[3, 2, 1] [2, 1] [7, 2, 1]\n", "13_koto": "2 [tulue, lone, tulue, lone]\n"}
+            "12_lepepa": "[3, 2, 1] [2, 1] [7, 2, 1]\n", "13_koto": "2 [tulue, lone, tulue, lone]\n",
+            "14_saluna": "saluna.konimo(3, saluna.konimo(2, saluna.konimo(1, saluna.eme)))\n"}
 STOPS_AT = {"1_kuawo": (3, "結果の条件"), "2_aloi": (8, "不変条件"), "3_nijo": (10, "前提条件"), "4_tekupo": (4, "減る値"),
             "5_ekate_ila": (3, "結果の条件"), "6_sumole_sukua": (5, "結果の条件"), "7_ano_semuna": (17, "不変条件"),
             "8_apano": (14, "配列の外"), "9_satuso": (14, "止まること"), "10_apano_kojuja": (17, "不変条件")}

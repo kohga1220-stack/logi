@@ -1,0 +1,4 @@
+papa:
+papo の長さは、pape の長さ + 1。
+papo のはじめから番号 |pape| の手前までは、pape と同じ。
+papo の最後の値は papi。

@@ -1,0 +1,3 @@
+papa:
+pape no pio moli sumole tanute ni asumu.
+papi pio seme tote pape * (pape + 1) / 2 pulonu.

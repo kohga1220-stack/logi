@@ -4,6 +4,7 @@ import operator
 from collections import Counter
 from fractions import Fraction
 
+from . import kinds
 from . import syntax as s
 
 OPS = {"+": operator.add, "-": operator.sub, "*": operator.mul, "<": operator.lt, "<=": operator.le,
@@ -30,6 +31,8 @@ class Evaluator:
     def __init__(self, program, budget=300_000):
         self.functions = {f.name: f for f in program.items if isinstance(f, s.Function)}
         self.budget = budget
+        if program.types and list(kinds.known.values()) != program.types:
+            kinds.register(program)
 
     def value(self, e, env, depth=0):
         self.budget -= 1
@@ -49,6 +52,16 @@ class Evaluator:
             return self.converted(e.type, self.value(e.value, env, depth), e.pos)
         if isinstance(e, s.Name):
             return env[e.name]
+        if isinstance(e, s.Make):
+            return kinds.Value(e.form, tuple(self.value(x, env, depth) for x in e.args))
+        if isinstance(e, s.Is):
+            return self.value(e.value, env, depth).form == e.form
+        if isinstance(e, s.Part):
+            v = self.value(e.value, env, depth)
+            found = kinds.part(v, e.name)
+            if found is None:
+                raise Undefined(e.pos, f"「{v.form}」の形の値には、「{e.name}」がない")
+            return found
         if isinstance(e, s.Unary):
             v = self.value(e.operand, env, depth)
             return -v if e.op == "-" else not v
@@ -193,6 +206,8 @@ class Runner(Evaluator):
                 for t, i, v in zip(st.targets, places, values):         # 右側と番号は、入れる前の値で計算してある
                     name = t.name if i is None else t.array.name
                     env[name] = v if i is None else self.replaced(env[name], i, v, t.pos)
+            elif isinstance(st, s.CallStmt) and any(isinstance(a, s.Any) for a in st.call.args):
+                continue                                                # 「どの値でも」は、証明のためだけ
             elif isinstance(st, s.CallStmt):
                 self.right([st.call], env)
             elif isinstance(st, s.If):
