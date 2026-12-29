@@ -199,6 +199,41 @@
 | You might want to | You might want to bring an umbrella. | `tu mei wonuto pulinona umuta.` | すすめる意味が落ちる（近い） |
 | up（動詞） | We need to up the price. | `misu upi nijo pelika.` | 「上げる」が落ちる |
 
+## 5. v0.72 で、まだ残っている形
+
+v0.72 で同じ会話の対訳（日本語 7,962文・英語 7,567文）を数え直した。注意も出ない訳は、日本語 1,518 → 1,940、英語 2,378 → 2,699。語が1つだけ残る文が、日本語 2,295・英語 1,415 あり、あと1つ直せば訳せる見込みの文は多い。その「残る1つ」に多い形を並べる。
+
+「文」は、その形の切れ端や語だけが残る文の数（目安）。例文は、別に作ったもの。訳は v0.72。
+
+| 形 | 文 | 例 | v0.72 | 直し方の案 |
+|---|---|---|---|---|
+| A社・B社・E社 | 47 | A社の田中です。 | `pio [A社?] Tanaka.` | 名前として `komapa A` のように残す。Company A も同じ |
+| そうです（本当に・確かに が前） | 14 | 本当にそうですね。 | `[そうです?].` | 「そうですね。」は正しい。`teliu leai pio kolete` |
+| そうなの・そうなんだ（あ、が前） | 11 | あ、そうだったの？ | `[った?] ka?` | `ituti` |
+| そう + ほかの動詞 | 39 | 私もそう祈っている。 | `mi olusi konu pito [そう?].` | `teliu` を目的語にする |
+| こんな・そんな + ことない | 20 | こんなことないですよ。 | `pio [ない?].` | `teliu no pio tulue` |
+| 早めに | 18 | 早めに寝ます。 | `ewi neo atute [し?].` | 「し」が残る。早く |
+| あとは | 21 | あとは、パンを買うだけだ。 | `onuli puo pana witute [あ?].` | 「あ」が残る。残りは・そして |
+| 〜てなくて | - | 仕事が終わってなくて、行けない。 | `soja pino, e kani no iko [なくて?].` | 否定が落ち「終わって」になる。〜ていないので |
+| 年末・年始・月末 | 5 | 年末は忙しい。 | `[年末?] pio wuje.` | 年の終わり |
+| 今後ともよろしく | 13 | 今後ともよろしく。 | `tata [よろしく?].` | `pilisu` |
+| うーん・ええっ・えー（文の頭） | 14 | ええっ、もう帰るの？ | `[ええっ?] naui letulo ka?` | 消して訳す |
+| Company B・course B | 42 | My father works at Company B. | `mi pama woko [b?] atute komapa.` | 名前として残す |
+| yeah だけ・Yeah + 文 | 13 | Yeah we know the way. | `[yeah?] misu mo weia.` | 「Yeah, …」は正しい |
+| about / on + how to | 10 | We talked about how to save money. | `misu pasu toko [how?] pote akamona mopa.` | 「how to」が主語・目的語のときは正しい |
+| hassle | 7 | It's a hassle to cook every day. | `li pio [hassle?] tote kuka epule teia.` | 面倒 `mulupa` |
+| all set | 8 | The table is all set. | `tepa pio epule [set?].` | `pupepe` か、準備ができた |
+| manufacturing・manufacture | 8 | He is manufacturing chairs. | `li konu [manufacturing?] mene sila.` | `meko` |
+| speaking（電話） | 7 | Is this Ken speaking? | `iliu pio Kenu [speaking?] ka?` | speaking を消す |
+| impressive | 4 | The view was impressive. | `pawa pasu pio [impressive?].` | すばらしい `kulipe` |
+| proceed | 5 | Let's proceed to the next question. | `misu pasu [proceed?] tote nete kuwea!` | `iko` |
+| anyways | 5 | Anyways, let's go. | `[anyways?], misu iko!` | anyway |
+| Based on 〜, | 4 | Based on this map, the school is near. | `sukula pio [near?].` | 前半が落ちる。文末の near も残る |
+| (just) as well as・as strong as（名詞のあと） | - | We need someone as strong as you. | `misu nijo seme tulone tote tu tote somena.`**（注意なし）** | 「強いことを、誰かへ必要とする」になる |
+| compared to | 4 | Compared to last year, it is cold. | `pasu kumo tote sese ila, li pio kole!`**（注意なし）** | 命令になる。`tanute` |
+| out（出かけている） | 18 | Tom was out at a meeting. | `Tomu pasu pio [out?] atute mitina.` | 「He is out right now.」は正しい |
+
+
 ## 出典
 
 - Rikters, M., Ri, R., Li, T., & Nakazawa, T. (2019). Designing the Business Conversation Corpus. *Proceedings of the 6th Workshop on Asian Translation*. https://www.aclweb.org/anthology/D19-5204.pdf （再配布: https://huggingface.co/datasets/ryo0634/bsd_ja_en 、CC BY-NC-SA 4.0。この文書には、文を写していない）
