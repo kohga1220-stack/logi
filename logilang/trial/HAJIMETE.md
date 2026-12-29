@@ -100,7 +100,7 @@ $ python -m logilang run dekita.logi
 
 ## 番号を使わない文章でもよい
 
-「奇数だけを取り出す」手順（[`examples/prose/sutape.logi`](examples/prose/sutape.logi)）では、`sutape`（奇数）を自分で決めておくと、文の中でそのまま使えます。
+「奇数だけを取り出す」手順（[`examples/prose/sutape.logi`](examples/prose/sutape.logi)）では、`sutape`（奇数）を自分で決めておくと、文の中でそのまま使えます。辞書の `sutape` は「奇妙な」で、奇数にあたる語は辞書にまだないので、この例の中だけの使い方です。
 
 ```
 lunaja sutape(ila: numa): pemija { ila % 2 == 1 }

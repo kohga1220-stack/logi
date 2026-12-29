@@ -137,14 +137,22 @@ def said(e, taken):
             return f"{amount(m[0])} は、{part(m[1], m[2])} の中にない"
         if isinstance(x, s.Is):
             return f"{amount(x.value)} は {x.form} の形ではない"
+        if one(x):
+            return f"{amount(x.args[0])} は {x.name} ではない"
         return f"「{say(x, taken)}」ではない" if truth(x) else f"{amount(x)} は偽"
     if isinstance(e, s.Binary) and e.op in ("&&", "||"):
         return ("、かつ、" if e.op == "&&" else "、または、").join(box(x, taken) for x in flat(e, e.op))
     if isinstance(e, s.Binary) and e.op == "==>":
-        return f"{box(e.left, taken)}ならば、{box(e.right, taken)}"
+        left = box(e.left, taken)
+        return f"{left}{' ' * left[-1].isascii()}ならば、{box(e.right, taken)}"
     if isinstance(e, s.Quantifier):
         return ranged(e, taken)
-    return f"{amount(e)} は真"
+    return f"{amount(e.args[0])} は {e.name}" if one(e) else f"{amount(e)} は真"
+
+
+def one(e):
+    """自分で作った条件を、1つの値について使ったものか（「x は sutape」と言える）。"""
+    return isinstance(e, s.Call) and len(e.args) == 1 and not truth(e.args[0])
 
 
 def flat(e, op):

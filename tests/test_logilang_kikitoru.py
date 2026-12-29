@@ -122,6 +122,10 @@ def test_the_requests_written_in_japanese_are_all_read():
 
 
 def test_adjectives_the_user_made():
+    for japanese, condition in (("ila は lula", "lula(ila)"), ("ila は lula ではない", "!lula(ila)"), ("sa の中のどの値 x についても、「x は lula ではない、または、x は、su の中にある」", None)):
+        e = kikitoru.understand(japanese, term, NOWHERE, {"lula"})
+        assert nihongo.say(e).replace("「", "").replace("」", "") == japanese.replace("「", "").replace("」", "")
+        assert condition is None or nihongo.say(back.read(condition)) == japanese
     assert kikitoru.to_logi("ila は lula。", PROGRAM, TABLE, MARKS) == "lula(ila) pio tulue pulonu."
     assert kikitoru.to_logi("sa の中の lula な数は、すべて po の中にある。", PROGRAM, TABLE, MARKS) == (
         "pote epule i inute 0..|sa|, ipu lula(sa[i]) pio tulue, u ta po[u] pio seme tote sa[i] alo inute 0..|po| pulonu.")
