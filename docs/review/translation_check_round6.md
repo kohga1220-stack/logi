@@ -155,6 +155,25 @@ BSD の学習用から、取り分けた組を除いた日英各6,000文を数�
 | 45 | お疲れ様です | お疲れ様です、田中さん。 | `mi tanako tu. Tanaka.`**（注意なし）** | 「ありがとう」になる。会うときのあいさつでは合わない |
 | 46 | be caught in（ひっかかる） | The kite was caught in a tree. | `somena pasu katuso kiwa inute tulia.`**（注意なし）** | 「誰かが木で捕まえた」になる |
 
+会話の学習用から、注意が出ない訳を日英あわせて360読んで、足した形（作例は別に作った）:
+
+| 番号 | 形 | 例 | v0.71 | 何が起きたか |
+|---|---|---|---|---|
+| 47 | 〜をどうもありがとう | 荷物をどうもありがとう。 | `mi tanako tu pote aua lukapa.`**（注意なし）** | 「どう」（どのように）が残る |
+| 48 | どちらかというと | 私はどちらかというと犬が好きです。 | `mi laiko tuka.`**（注意なし）** | 黙って落ちる |
+| 49 | 〜は + わかる・覚える | その話はわかっています。 | `teliu taluka weko.`**（注意なし）** | 話のほうが「わかっている」主語になる |
+| 50 | 過去の日 + 〜ています | 手紙は先月送っています。 | `sita konu seno sese monata.`**（注意なし）** | 「先月、送っているところ」になる。済んだこと |
+| 51 | 〜かもってこと？ | え、来ないかもってこと？ | `no komo, o oto, e ka?`**（注意なし）** | 意味をなさない |
+| 52 | as soon as I can | I'll write to you as soon as I can. | `mi suni putu kako tote tu.`**（注意なし）** | 「すぐに」だけになる（近い） |
+| 53 | back then | Life was hard back then. | `liwa tapi pasu pio aluke naka.`**（注意なし）** | then と「背中」に割れる |
+| 54 | you guys | Thank you guys for helping. | `mi tanako mene mata tote tu pote elupona.`**（注意なし）** | guys が「男たち」になり、相手が2つになる |
+| 55 | Well（読点なし） | Well this soup is good. | `iliu suma poni pio kute.`**（注意なし）** | 「上手に」になる |
+| 56 | provide 人 with もの | He provided us with food. | `li pasu kunano misu witute puta.`**（注意なし）** | 「食べ物とともに、私たちを差し出す」になる |
+| 57 | meeting minutes | Did you write the meeting minutes? | `tu pasu kako mitina mene minuta ka?`**（注意なし）** | 議事録が、時間の「分」になる |
+| 58 | be done（終わった） | Are you done then? | `somena tapi topo tu ka?`**（注意なし）** | 「誰かがあなたをする」になる |
+| 59 | can't make it | I can't make it tomorrow. | `mi kani no koso li moloa.`**（注意なし）** | 「それを起こせない」になる。都合がつかない |
+| 60 | be off（休み） | She is off today. | `li alo otate tuteia.`**（注意なし）** | 「離れている」になる |
+
 ## 5. 前に渡した形は、別の文でも直っているか
 
 42文で、v0.68 は6、**v0.71 は28**。「最後 11」からあとの形は、今日まで `main` になかったので、直っていないのが当たり前。それを除いた34文では 5 → 26。
