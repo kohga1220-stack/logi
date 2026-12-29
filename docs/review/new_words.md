@@ -7,7 +7,7 @@
 - 語幹が同じ: 語尾の1文字だけが違う、別の品詞の語（例: `kuka` 名詞と `kuko` 動詞）。同じ英語の別品詞なら意図した組です。そうでなければ偶然の一致なので、見分けにくくないか見てください
 - 同じ英語の語: 同じ英語の訳を持つ、別の語（同義語の候補）
 
-確認済み(ok): 3228 / 要修正(fix): 0 / 未確認(draft): 1
+確認済み(ok): 3269 / 要修正(fix): 0 / 未確認(draft): 1
 
 ## v0.7 英検3級レベルの語（487語）
 
@@ -117,7 +117,7 @@
 | maka | 試合/勝負 | match |  | ok |
 | niana | ピアノ | piano |  | ok |
 | puma | プール | pool | 語幹が同じ: pumo | ok |
-| soma | 歌/曲 | song | 語幹が同じ: some, somi | ok |
+| soma | 歌/曲 | song | 語幹が同じ: some, somi, somo | ok |
 | tenisa | テニス | tennis |  | ok |
 | tikata | 切符/チケット/券 | ticket |  | ok |
 | toa | おもちゃ/玩具 | toy |  | ok |
@@ -392,7 +392,7 @@
 | june | おかしい | funny | 語幹が同じ: juna; 同じ英語の語: inime | ok |
 | kulate | 嬉しい/うれしい | glad / pleased |  | ok |
 | ape | 幸せな | happy | 語幹が同じ: apa, apo | ok |
-| unupe | 空腹な | hungry |  | ok |
+| unupe | 空腹な | hungry | 語幹が同じ: unupa | ok |
 | inape | 興味を持った | interested |  | ok |
 | lonele | 寂しい | lonely |  | ok |
 | mume | 幸運な | lucky | 語幹が同じ: muma | ok |
@@ -1134,9 +1134,9 @@
 |---|---|---|---|---|
 | onapi | オンラインで | online |  | ok |
 
-## Antigravity の追加語（dictionary/anti_additions.csv）（2173語）
+## Antigravity の追加語（dictionary/anti_additions.csv）（2214語）
 
-### noun（1385語）
+### noun（1402語）
 
 | Logi | 日本語 | 英語 | 手がかり | 状況 |
 |---|---|---|---|---|
@@ -1169,7 +1169,7 @@
 | owopa | 相手 | opponent / rival |  | ok |
 | pujuma | 岩 | boulder / crag |  | ok |
 | losuta | 遠慮 | restraint / modesty / reserve |  | ok |
-| kusoma | 下駄 | clogs / clog |  | ok Claude【任意】見出し語は単数 clog が自然（clogs は別名に） |
+| kusoma | 下駄 | clogs / clog | 同じ英語の語: kusoko | ok Claude【任意】見出し語は単数 clog が自然（clogs は別名に） |
 | wonuja | 承知 | consent / assent |  | ok |
 | wateta | 水道/蛇口 | waterworks / plumbing / tap / faucet |  | ok Claude【任意】waterworks はまれ。水道 = tap/water supply。見出し語は tap が自然 |
 | tuneta | 性質 | trait / property / quality |  | ok |
@@ -2521,12 +2521,29 @@
 | wepila | 不況 | depression |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | jama | 大麦 | barley | 語幹が同じ: jame | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | nomina | ボウリング | bowling |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
-| lewa | ロビー | lobby |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| lewa | ロビー | lobby | 語幹が同じ: lewo | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | mawa | ダム | dam |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | liota | 暴動 | riot |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | takeja | 裏切り者 | traitor |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| nipoka | 聖書 | bible |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| etuna | 民族 | ethnicity |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| lawama | 薬剤師 | pharmacist |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| jowaka | 停電 | blackout / outage |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| puluka | 電球 | bulb |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| esula | 通路 | aisle |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| lakaja | 包装 | packaging |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| unupa | 地下道 | underpass | 語幹が同じ: unupe | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| wikoma | 平日 | weekday |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| lonewa | 混雑 | congestion |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| netama | 屋台 | stall |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| akena | 議題 | agenda | 語幹が同じ: akeno | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| jenana | 緊張 | tension |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| jikesa | 後任 | successor |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| kunuta | 対策 | countermeasure |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| episa | 効率 | efficiency |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| jakosa | 予防接種 | vaccination |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
 
-### verb（470語）
+### verb（482語）
 
 | Logi | 日本語 | 英語 | 手がかり | 状況 |
 |---|---|---|---|---|
@@ -2712,7 +2729,7 @@
 | uwito | 団結する/まとまる/纏まる | unite |  | ok |
 | uwuso | 陳列する | exhibit |  | ok |
 | notipo | 告げる | notify |  | ok |
-| akeno | 遂げる/達成する | accomplish / achieve |  | ok |
+| akeno | 遂げる/達成する | accomplish / achieve | 語幹が同じ: akena | ok |
 | ewiko | 同封する | enclose |  | ok |
 | tukito | 繁盛する | thrive |  | ok |
 | kokuwo | 反する | contradict |  | ok |
@@ -3000,8 +3017,20 @@
 | telawo | 由来する | derive |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | ujoto | アイロンをかける | iron | 同じ英語の語: ilowa | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | lonaso | 打ち上げる | launch |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| leno | 更新する | renew | 語幹が同じ: lena | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| lewumo | 補充する | replenish / refill |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| pepio | 優先する | prioritize |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| kusoko | 詰まる | clog | 同じ英語の語: kusoma | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| pusemo | にぎわう | bustle |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| kumujo | まとめる | compile |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| takuno | 取り掛かる | tackle |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| umajo | 共感する | empathize |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| punelo | 処方する | prescribe |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| somo | むせる | choke | 語幹が同じ: soma, some, somi | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| puwapo | 校正する | proofread |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| lewo | 中継する | relay | 語幹が同じ: lewa | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
 
-### adj（269語）
+### adj（281語）
 
 | Logi | 日本語 | 英語 | 手がかり | 状況 |
 |---|---|---|---|---|
@@ -3274,6 +3303,18 @@
 | lomape | ロマンチックな | romantic |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | sinate | 科学的な | scientific |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | nukute | 核の | nuclear |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| tepeke | 不良の | defective / faulty |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| uwese | 不要な | unnecessary / needless |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| sekone | 中古の | secondhand |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| ajue | 毎年の | annual / yearly |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| titupe | 使い捨ての | disposable |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| watele | 防水の | waterproof |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| ipoke | 室内の | indoor |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| utole | 屋外の | outdoor |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| ulaje | 都市の | urban |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| lulale | 田舎の | rural |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| owupe | 任意の | optional |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| susose | 慢性の | chronic |  | ok 第43弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
 
 ### adv（49語）
 
