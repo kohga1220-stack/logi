@@ -67,6 +67,18 @@ mutosa lase_pona(pona: semuna<numa>) leta (lase_leta: numa)
     ...
 ```
 
+証明されるのは「書いた文のとおりに動く」ことなので、文が言いたかったことと違えば、違うまま証明されます。そこで、できた約束を日本語でも出します。
+
+```
+日本語で読み返すと（言いたかったことと合うか、確かめてください）:
+lase_pona: 受け取るもの = pona（数の表）、返すもの = lase_leta（数）
+  前もって要ること: pona は空ではない。
+  約束: pona の中のどの値 x についても、x は lase_leta 以下。
+  約束: lase_leta は、pona の中にある。
+```
+
+あとから見るときは、`python -m logilang.trial nihongo dekita.logi` です。1つずつ［証明済み］かどうかも付きます。
+
 ## 3. 動かす
 
 ```

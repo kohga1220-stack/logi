@@ -2,6 +2,7 @@
 
   python -m logilang.trial verify ファイル.logi              # python -m logilang と同じ使い方（run、mark なども）
   python -m logilang.trial say ファイル.logi                 # 契約を Logi の文で読み上げ、証明の結果の印を付ける
+  python -m logilang.trial nihongo ファイル.logi             # 契約を、日本語で読み返す（証明の結果も付ける）
   python -m logilang.trial tell ファイル.logi 文章.txt       # 文章の印が、証明の結果に合うかを確かめる（--write で直す）
   python -m logilang.trial ask ファイル.logi 問い.txt        # 「〜か？」（… ka?）に、証明の結果の印を付けて Logi で答える
   python -m logilang.trial complete ファイル.logi 文章.txt   # 文章から、契約と不変条件を足したプログラムを作って出す
@@ -14,7 +15,7 @@ from pathlib import Path
 from .. import keywords
 from ..__main__ import main, report
 from ..errors import LogiError, ToolMissing
-from . import complete, dialogue, speech
+from . import complete, dialogue, nihongo, speech
 from .parser import parse
 
 WHERE = re.compile(r"そのものが、(?=\d+行目)")
@@ -26,8 +27,13 @@ def talk(command, args):
     source, where = Path(path).read_text(encoding="utf-8"), path
     try:
         program = parse(source, table)
-        if command != "say":
+        if command not in ("say", "nihongo"):
             source, where = Path(rest[0]).read_text(encoding="utf-8"), rest[0]
+        if command == "nihongo":
+            outcome = complete.checked(source, table)
+            by_place = {(c.pos.line, c.pos.col): st for c, st in zip(outcome.conditions, outcome.statuses)}
+            print(nihongo.contract(program, table, lambda c: nihongo.SURE[by_place[c.pos.line, c.pos.col]]))
+            return 0 if outcome.verdict.ok else 1
         if command == "complete":
             return write_program(path, rest[0], table)
         if command == "ask":
@@ -57,6 +63,8 @@ def write_program(path, prose, table):
     for pos, text in [] if outcome.verdict.ok else complete.reasons(source, outcome, table):
         print(f"できたプログラムの {pos.line}行目: {text}\n    {source.split(chr(10))[pos.line - 1].strip()}", file=sys.stderr)
     print(f"検証: {'合格' if outcome.verdict.ok else '不合格'}（{outcome.verdict.summary}）", file=sys.stderr)
+    if outcome.verdict.ok:
+        print("日本語で読み返すと（言いたかったことと合うか、確かめてください）:\n" + nihongo.contract(parse(source, table), table), file=sys.stderr)
     for found, said, proven in complete.unsaid(source, Path(prose).read_text(encoding="utf-8"), table, keywords.load_marks()) if outcome.verdict.ok else []:
         print(f"言い足りない（{found.kind}）: {found.message.split('。次の条件を足すと')[0]}", file=sys.stderr)
         if said:
@@ -68,8 +76,8 @@ def write_program(path, prose, table):
 
 if __name__ == "__main__":
     command, count = (sys.argv[1:2] or [""])[0], len(sys.argv) - 2
-    if command in ("say", "tell", "ask", "complete"):
-        if count < (1 if command == "say" else 2):
+    if command in ("say", "nihongo", "tell", "ask", "complete"):
+        if count < (1 if command in ("say", "nihongo") else 2):
             sys.exit(__doc__)
         sys.exit(talk(command, sys.argv[2:]))
     sys.exit(main(parse=parse, prog="python -m logilang.trial"))

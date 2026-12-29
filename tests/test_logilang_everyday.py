@@ -1,6 +1,7 @@
 """番号を使わない言い方（「sa の中のすべての数は、su の中にある」など）と、自分で作った条件を形容詞として使う言い方。"""
 
 import itertools
+import operator
 import shutil
 import sys
 from dataclasses import replace
@@ -22,6 +23,7 @@ from logilang.trial import complete, parser                                     
 TABLE = keywords.load()
 ODD = "lunaja lula(ni_na: numa): pemija { ni_na % 2 == 1 }\n"
 LISTS = [list(x) for n in range(4) for x in itertools.product([-1, 0, 1], repeat=n)]
+NAMES = {"==": "eq", "!=": "ne", "<": "lt", ">": "gt", "<=": "le", ">=": "ge"}
 SMALL = [x for x in LISTS if len(x) < 3]
 
 
@@ -36,7 +38,8 @@ def holds(e, env):
             return len(go(x.array, env))
         if isinstance(x, s.Index):
             i = go(x.index, env)
-            assert i >= 0
+            if i < 0:
+                raise IndexError(i)
             return go(x.array, env)[i]
         if isinstance(x, s.Call):
             return {"lula": lambda n: n % 2 == 1}[x.name](go(x.args[0], env))
@@ -44,10 +47,10 @@ def holds(e, env):
             return not go(x.operand, env)
         if isinstance(x, s.Binary):
             a = go(x.left, env)
-            return {"&&": lambda: a and go(x.right, env), "||": lambda: a or go(x.right, env), "==>": lambda: not a or go(x.right, env), "+": lambda: a + go(x.right, env)}[x.op]()
+            return {"&&": lambda: a and go(x.right, env), "||": lambda: a or go(x.right, env), "==>": lambda: not a or go(x.right, env), "+": lambda: a + go(x.right, env), "-": lambda: a - go(x.right, env)}[x.op]()
         if isinstance(x, s.Compare):
-            a, b = (go(y, env) for y in x.operands)
-            return {"==": a == b, "!=": a != b, "<": a < b, ">": a > b}[x.ops[0][0]] if type(a) is type(b) is int or x.ops[0][0] in ("==", "!=") else pytest.fail("比べられない")
+            values = [go(y, env) for y in x.operands]
+            return all(getattr(operator, NAMES[op])(a, b) for (op, _), a, b in zip(x.ops, values, values[1:]))
         r, *rest = x.ranges
         inner = s.Quantifier(x.kind, rest, x.body, x.pos) if rest else x.body
         return (all if x.kind == "forall" else any)(go(inner, env | {r.name: i}) for i in range(go(r.low, env), go(r.high, env)))
