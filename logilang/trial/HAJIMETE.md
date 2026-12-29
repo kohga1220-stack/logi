@@ -128,6 +128,15 @@ numa_nu の中の sutape な値は、すべて sutape_nu の中にある。
 
 `complete` は、はじめに日本語の行を Logi の文に直し、その文も見せます。直した文だけを見るときは `python -m logilang.trial logi sutape.logi nihongo.txt` です。使える言い方は、[`README.md`](README.md#条件を日本語で書く) にあります。自由な日本語は読めません。
 
+計算の決まりごとも、1文で頼めます。[`examples/prose/ojosa_ojosa.logi`](examples/prose/ojosa_ojosa.logi) には、リストと「逆順にする」関数だけがあり、証明は書いてありません。文章は1行です。
+
+```
+ojosa_ojosa:
+ojosa(ojosa(sa)) は sa と同じ。
+```
+
+`complete` は、途中で要る別の決まりごと（「後ろに1つ足してから逆順にすると、その1つが先頭に来る」）を自分で考え、それも証明して足し、20秒ほどで検証を通します。
+
 できたプログラムに、日本語で尋ねることもできます。`問い.txt` に `sutape_nu の中の値は、すべて numa_nu の中にあるか？` のように書き、`python -m logilang.trial ask dekita.logi 問い.txt` とすると、「はい」「いいえ」「場合による」と、証明できたかどうかを答えます。
 
 ## 知っておくこと

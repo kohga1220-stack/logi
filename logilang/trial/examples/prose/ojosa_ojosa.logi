@@ -1,0 +1,9 @@
+// 「逆順の逆順は、もとのリスト」。中身は空のまま。同じ名前の .txt の日本語から、足りない補題と証明の中身を作る。
+sola nato = noto | suse(ano: nato);
+sola saluna = ni_saluna | tasu(atama: nato, kopa: saluna);
+lunaja atasu(sa: saluna, su: saluna): saluna { ipu sa.ni_saluna? { su } otepi { tasu(sa.atama, atasu(sa.kopa, su)) } }
+lunaja ojosa(sa: saluna): saluna { ipu sa.ni_saluna? { ni_saluna } otepi { atasu(ojosa(sa.kopa), tasu(sa.atama, ni_saluna)) } }
+
+mutosa ojosa_ojosa(sa: saluna)
+{
+}

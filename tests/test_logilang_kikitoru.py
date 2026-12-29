@@ -6,6 +6,7 @@
 """
 
 import random
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -21,7 +22,7 @@ import test_logilang_nihongo as back                                  # noqa: E4
 from logilang import keywords                                         # noqa: E402
 from logilang.errors import LogiError                                 # noqa: E402
 from logilang.invariants import NOWHERE                               # noqa: E402
-from logilang.trial import dialogue, kikitoru, nihongo, speech                          # noqa: E402
+from logilang.trial import complete, dialogue, kikitoru, nihongo, speech                          # noqa: E402
 from logilang.trial.parser import TrialParser, parse                  # noqa: E402
 
 TABLE, MARKS = keywords.load(), keywords.load_marks()
@@ -164,3 +165,17 @@ def test_the_example_becomes_the_same_program_as_the_logi_sentences():
     assert given[0] == given[1] and len(given[0]) == 3
     out = subprocess.run([sys.executable, "-m", "logilang.trial", "logi", str(here / "sutape.logi"), str(here / "nihongo.txt")], capture_output=True, text=True, cwd=ROOT)
     assert (out.returncode, out.stdout) == (0, logi)
+
+
+@pytest.mark.skipif(not shutil.which("dafny"), reason="Dafny がない")
+def test_a_law_said_in_japanese_is_proven_with_a_lemma_the_tool_finds():
+    """中身が空の補題について、日本語の1文だけから、足りない補題を考えて証明する。間違った文は、証明しない。"""
+    here = ROOT / "logilang" / "trial" / "examples" / "prose"
+    source = (here / "ojosa_ojosa.logi").read_text(encoding="utf-8")
+
+    def done(prose):
+        return complete.complete(source, kikitoru.to_logi(prose, parse(source, TABLE), TABLE, MARKS), TABLE, MARKS)
+    made, [said], outcome = done((here / "ojosa_ojosa.txt").read_text(encoding="utf-8"))
+    assert outcome.clean and said.line == "kuawo ojosa(ojosa(sa)) == sa" and made.count("mutosa") == 2 and "ojosa_ojosapa(" in made
+    made, [said], _ = done("ojosa_ojosa:\nojosa(sa) は sa と同じ。\n")
+    assert not said.line and said.status != "proven" and "kuawo" not in made

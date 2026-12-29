@@ -73,6 +73,7 @@ def made(source, prose, table, words):
     ends = invariants.ending(parse(source, table), table)            # 自分を呼び出す関数が止まる理由
     source = insert(source, clause_lines(source, ends, table, "decreases"))
     source, spoken = told(source, prose, table, words)
+    source = said_by_lemmas(source, spoken, table)
     if any(stuck(x) for x in spoken):                                # 関数の性質（帰納法が要る）が足りないのかもしれない
         proven = facts.suggest(parse(source, table), table)
         if proven:
@@ -90,13 +91,9 @@ def made(source, prose, table, words):
             program = parse(source, table)
             m = next(i for i in program.items if i.name == n)
             if n in to_dafny.lemmas(program, table["main"]) and not m.body:                          # 補題: 証明の中身を探す
-                ways = [lambda: proofs.suggest(program, m, result.types[n], table), lambda: discover.suggest(program, m, table)]
-                for way in ways[::-1] if program.types else ways:                                 # 自分で作った型の文は、足りない補題を考えるほうが早い
-                    found = way()
-                    if found:
-                        needed += [(m.start, found.body, True)]
-                        source = insert(source, [(m.start, found.body, True), (m.start, found.falls, False), (before(source, m, table), found.lemmas, False)])
-                        break
+                if found := argued(program, m, result.types[n], table):
+                    needed += [(m.start, found.body, True)]
+                    source = with_argument(source, m, found, table)
                 continue
             if any(isinstance(x, s.While) for x in invariants.inside(m.body)) or invariants.splits(m, result.types[n]):
                 lines = loop_lines(invariants.suggest(program, m, result.types[n], table) or [], table)
@@ -105,6 +102,39 @@ def made(source, prose, table, words):
     if needed:
         outcome = checked(source, table)
     return source, spoken, outcome
+
+
+def argued(program, m, types, table):
+    """中身が空の補題の、証明の中身。見つからなければ None。"""
+    ways = [lambda: proofs.suggest(program, m, types, table), lambda: discover.suggest(program, m, table)]
+    for way in ways[::-1] if program.types else ways:                # 自分で作った型の文は、足りない補題を考えるほうが早い
+        if found := way():
+            return found
+    return None
+
+
+def with_argument(source, m, found, table):
+    return insert(source, [(m.start, found.body, True), (m.start, found.falls, False), (before(source, m, table), found.lemmas, False)])
+
+
+def said_by_lemmas(source, spoken, table):
+    """補題について書いた文が、そのままでは証明できないとき、結果の条件に足して、証明の中身を探す。見つかった補題だけを直したソース。"""
+    for name in dict.fromkeys(x.method for x in spoken if stuck(x)):
+        program = parse(source, table)
+        m = next((i for i in program.items if i.name == name), None)
+        if not isinstance(m, s.Method) or m.body:
+            continue
+        mine = [x for x in spoken if x.method == name and stuck(x)]
+        lines = [f"{table['ensures']} {unparse(speech.plain(x.expr), table)}" for x in mine]
+        tried = insert(source, [(m.start, lines, False)])
+        program = parse(tried, table)
+        m = next(i for i in program.items if i.name == name)
+        found = name in to_dafny.lemmas(program, table["main"]) and argued(program, m, to_dafny.translate(program, table).types[name], table)
+        if found:
+            source = with_argument(tried, m, found, table)
+            for x, line in zip(mine, lines):
+                x.line, x.why = line, ""
+    return source
 
 
 def told(source, prose, table, words, spoken=None):
