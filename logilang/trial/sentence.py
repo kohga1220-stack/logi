@@ -203,17 +203,25 @@ def readings(tokens, grammar, start="TEXT"):
     kinds = [k for k, _ in tokens]
     left = {lhs for lhs, _, _ in grammar}
     n = len(tokens)
+    usable = {}                                     # この文に出てこない語を使う規則は、はじめから外す（速くするだけで、読み方は変わらない）
+    for lhs, rhs, build in grammar:
+        if all(x in left or x in kinds for x in rhs):
+            usable.setdefault(lhs, []).append((tuple(rhs), build))
 
     @lru_cache(None)
     def trees(symbol, i, j):
         if symbol not in left:
             return (tokens[i][1],) if j == i + 1 and kinds[i] == symbol else ()
-        return tuple(build(*parts) for lhs, rhs, build in grammar if lhs == symbol for parts in split(tuple(rhs), i, j))
+        return tuple(build(*parts) for rhs, build in usable.get(symbol, ()) for parts in split(rhs, i, j))
 
     @lru_cache(None)
     def split(rhs, i, j):
         if len(rhs) == 1:
             return tuple((t,) for t in trees(rhs[0], i, j))
+        if j - i < len(rhs) or rhs[-1] not in left and kinds[j - 1] != rhs[-1] or rhs[0] not in left and kinds[i] != rhs[0]:
+            return ()
+        if rhs[0] not in left:
+            return tuple((tokens[i][1], *rest) for rest in split(rhs[1:], i + 1, j))
         # 残りの記号は1つに1語以上いるので、最初の記号が取れるのは j - 残りの数 まで
         return tuple((t, *rest) for k in range(i + 1, j - len(rhs) + 2)
                      for t in trees(rhs[0], i, k) for rest in split(rhs[1:], k, j))

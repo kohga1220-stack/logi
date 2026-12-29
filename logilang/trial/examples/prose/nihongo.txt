@@ -1,0 +1,4 @@
+pilu_sutape:
+sutape_nu の中の値は、すべて sutape。
+sutape_nu の中のどの値も、numa_nu の中にある。
+numa_nu の中の sutape な値は、すべて sutape_nu の中にある。

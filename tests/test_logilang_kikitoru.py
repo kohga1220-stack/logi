@@ -1,0 +1,127 @@
+"""決まった言い方の日本語を、条件として読む（logilang/trial/kikitoru.py）。
+
+1. 読み返し（nihongo.py）の日本語を読み直して、もう一度読み返すと、同じ日本語になる。nihongo.py のテストで、違う意味の条件は違う日本語になると確かめてあるので、これで意味も保たれる。
+2. 読み返しにない言い方は、書いた条件と、たくさんの値で同じ真偽になるかを確かめる。
+3. 読めないものは、当て推量をせずに断る。
+"""
+
+import random
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tests"))
+
+import test_logilang_nihongo as back                                  # noqa: E402
+
+from logilang import keywords                                         # noqa: E402
+from logilang.errors import LogiError                                 # noqa: E402
+from logilang.invariants import NOWHERE                               # noqa: E402
+from logilang.trial import kikitoru, nihongo, speech                          # noqa: E402
+from logilang.trial.parser import TrialParser, parse                  # noqa: E402
+
+TABLE, MARKS = keywords.load(), keywords.load_marks()
+PROGRAM = parse("lunaja lula(ka: numa): pemija { ka % 2 == 1 }\n"
+                "mutosa a(sa: semuna<numa>, su: semuna<numa>, ila: numa) leta (leta_ila: pemija, po: semuna<numa>) { leta_ila := tulue; po := sa; }", TABLE)
+
+
+def term(text):
+    parser = TrialParser(text, TABLE)
+    e = parser.sum()
+    assert parser.tok.kind == "end", text
+    return e
+
+
+@pytest.mark.parametrize("part", range(4))
+def test_reading_the_japanese_back_gives_the_same_japanese(part):
+    conditions = back.conditions()[part::4]
+    assert len(conditions) > 200
+    for c in conditions:
+        said = nihongo.say(back.read(c))
+        assert nihongo.say(kikitoru.understand(said + "。", term, NOWHERE)) == said, c
+
+
+SAYINGS = [
+    ("sa の中の値は、すべて 0 より大きい。", "epule i: 0..|sa| { sa[i] > 0 }"),
+    ("sa の中のすべての数は、su の中にある。", "epule i: 0..|sa| { alo u: 0..|su| { su[u] == sa[i] } }"),
+    ("sa の要素は、すべて違う。", "epule i: 0..|sa|, u: i + 1..|sa| { sa[i] != sa[u] }"),
+    ("sa の中の数は全部 ila 以下です。", "epule i: 0..|sa| { sa[i] <= ila }"),
+    ("ila は sa の中に含まれる。", "alo i: 0..|sa| { sa[i] == ila }"),
+    ("もし ila が 0 より大きいなら、leta_ila は真。", "ila > 0 ==> leta_ila"),
+    ("leta_ila が真なのは、ila が sa の中にあるときだけ。", "leta_ila == (alo i: 0..|sa| { sa[i] == ila })"),
+    ("sa は空、または、po の最初の値は 0。", "|sa| == 0 || po[0] == 0"),
+    ("sa が空ではないとき、sa の最後の要素は ila と同じ。", "|sa| > 0 ==> sa[|sa| - 1] == ila"),
+    ("ila は 3。", "ila == 3"), ("ila は 0 ではない。", "ila != 0"), ("ila は 0 か 1。", "ila == 0 || ila == 1"),
+    ("ila は、sa の中のどの値よりも大きい。", "epule i: 0..|sa| { ila > sa[i] }"),
+    ("sa の中のどの値も、su の中のどの値より小さい。", "epule i: 0..|sa| { epule u: 0..|su| { sa[i] < su[u] } }"),
+    ("ila は sa の中にあり、su の中にない。", "(alo i: 0..|sa| { sa[i] == ila }) && !(alo i: 0..|su| { su[i] == ila })"),
+    ("sa が空のときは、ila は 0 と等しい。", "|sa| == 0 ==> ila == 0"),
+    ("sa は昇順に並んでいる。", "epule i: 0..|sa|, u: i + 1..|sa| { sa[i] <= sa[u] }"),
+    ("ila は 1 以上で、sa の長さ以下。", "1 <= ila <= |sa|"),
+]
+
+
+@pytest.mark.parametrize("japanese, condition", SAYINGS)
+def test_other_ways_of_saying_it_mean_what_they_should(japanese, condition):
+    ours, meant = kikitoru.understand(japanese, term, NOWHERE), back.read(condition)
+    numbers, seen = random.Random(7), set()
+    for _ in range(400):
+        env = {x: [numbers.randrange(-1, 4) for _ in range(numbers.randrange(0, 4))] for x in ("sa", "su", "po")}
+        env |= {"ila": numbers.randrange(-1, 4), "leta_ila": numbers.random() < 0.5}
+        try:
+            right = back.holds(meant, env)
+        except IndexError:
+            continue                                       # 空の表の、最初の値
+        assert back.holds(ours, env) == right, env
+        seen.add(right)
+    assert seen == {True, False}
+
+
+def test_adjectives_the_user_made():
+    assert kikitoru.to_logi("ila は lula。", PROGRAM, TABLE, MARKS) == "lula(ila) pio tulue pulonu."
+    assert kikitoru.to_logi("sa の中の lula な数は、すべて po の中にある。", PROGRAM, TABLE, MARKS) == (
+        "pote epule i inute 0..|sa|, ipu lula(sa[i]) pio tulue, u ta po[u] pio seme tote sa[i] alo inute 0..|po| pulonu.")
+
+
+def test_assumptions_are_marked_as_assumed_and_other_lines_stay():
+    text = "a:\n前もって要ること: sa は空ではない。\n約束: po は sa と同じ。\nila pio pe pulonu.\n// 日本語の注\n"
+    assert kikitoru.to_logi(text, PROGRAM, TABLE, MARKS).split("\n") == [
+        "a:", f"|sa| pio moli lase tanute ni {MARKS['assumed']}.", f"po pio seme tote sa {MARKS['proven']}.", "ila pio pe pulonu.", "// 日本語の注", ""]
+
+
+@pytest.mark.parametrize("japanese", [
+    "sa の中の値は 0 より大きい。",                      # 「すべて」か「ある」か、書いていない
+    "sa をきれいに並べる。", "sa の合計は 10。", "ila は大きい。", "ila は、とても 0 より大きい。", "「ila は 0。", "ila は 0 と同じ、または、ila は 1 と同じ、のとき、sa は空、なら。",
+])
+def test_what_is_not_clear_is_refused(japanese):
+    with pytest.raises(LogiError):
+        kikitoru.to_logi(japanese, PROGRAM, TABLE, MARKS)
+
+
+def program_with(program, prose):
+    spoken = speech.split(prose, MARKS)
+    for x in spoken:
+        speech.link(x, prose, program, TABLE, speech.pronouns())
+    return [nihongo.say(speech.plain(x.expr)) for x in spoken]
+
+
+def test_and_binds_tighter_than_or_and_brackets_change_it():
+    say = lambda t: nihongo.say(kikitoru.understand(t, term, NOWHERE))      # noqa: E731
+    a, b, c = "ila は 0 と同じ", "sa は空", "su は空"
+    assert say(f"{a}、または、{b}、かつ、{c}") == say(f"{a}、または、「{b}、かつ、{c}」")
+    assert say(f"「{a}、または、{b}」、かつ、{c}") != say(f"{a}、または、{b}、かつ、{c}")
+
+
+def test_the_example_becomes_the_same_program_as_the_logi_sentences():
+    """例の日本語3行は、Logi の文3つと同じ条件になる（証明は test_logilang_everyday.py が、Logi の文のほうで確かめる）。"""
+    here = ROOT / "logilang" / "trial" / "examples" / "prose"
+    program = parse((here / "sutape.logi").read_text(encoding="utf-8"), TABLE)
+    logi = kikitoru.to_logi((here / "nihongo.txt").read_text(encoding="utf-8"), program, TABLE, MARKS)
+    given = [program_with(program, text) for text in (logi, (here / "sutape.txt").read_text(encoding="utf-8"))]
+    assert given[0] == given[1] and len(given[0]) == 3
+    out = subprocess.run([sys.executable, "-m", "logilang.trial", "logi", str(here / "sutape.logi"), str(here / "nihongo.txt")], capture_output=True, text=True, cwd=ROOT)
+    assert (out.returncode, out.stdout) == (0, logi)
