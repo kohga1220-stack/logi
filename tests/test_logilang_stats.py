@@ -100,10 +100,7 @@ def test_reliability_agrees_with_the_textbook_formula(lib):
 
 
 def test_example_agrees_with_r(lib):
-    """docs/review/stats_r_values.md（R 4.5.3、Antigravity が Mac で計算）の値と合うか。分数は12桁まで、平方根が入るものは 0.000001 まで。
-
-    問3 の中央値だけは、記録の 3.25 を使わない。12個の整数の中央値は 0.5 の倍数にしかならず、並べると真ん中は 3 と 3。
-    """
+    """docs/review/stats_r_values.md（R 4.5.3、Antigravity が Mac で計算）の値と合うか。分数は12桁まで、平方根が入るものは 0.000001 まで。"""
     data, _ = cli.columns(EXAMPLE, ["前", "後", "問1", "問2", "問3", "問4"])
     exact = Fraction(1, 10 ** 12)
     for xs, (mean, variance, deviation, middle, low, high) in zip(data, [
