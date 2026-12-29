@@ -179,3 +179,10 @@ def test_a_law_said_in_japanese_is_proven_with_a_lemma_the_tool_finds():
     assert outcome.clean and said.line == "kuawo ojosa(ojosa(sa)) == sa" and made.count("mutosa") == 2 and "ojosa_ojosapa(" in made
     made, [said], _ = done("ojosa_ojosa:\nojosa(sa) は sa と同じ。\n")
     assert not said.line and said.status != "proven" and "kuawo" not in made
+
+
+@pytest.mark.skipif(not shutil.which("dafny"), reason="Dafny がない")
+def test_a_law_that_holds_by_itself_is_kept_so_that_others_can_use_it():
+    source = "mutosa ano(ila: numa)\n{\n}\nmutosa ne(ila: numa)\n{\n}\n"
+    made, spoken, outcome = complete.complete(source, kikitoru.to_logi("ano:\nila + 1 は ila より大きい。\n", parse(source, TABLE), TABLE, MARKS), TABLE, MARKS)
+    assert outcome.verdict.ok and spoken[0].line == "kuawo ila + 1 > ila" and made.count("kuawo") == 1
