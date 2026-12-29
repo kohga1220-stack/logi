@@ -1,28 +1,25 @@
 # 5テーマの未登録語の言いかえ（候補）
 
-2026-12-30、Antigravity。翻訳機の担当（Claude Code）へ渡す候補。**翻訳機・辞書・文法は変えていない**。語も足さない。
+2026-12-30、Antigravity（Duet の点検を受け7件修正）。翻訳機の担当（Claude Code）へ渡す候補。**翻訳機・辞書・文法は変えていない**。語も足さない。
 
-仕事Bの5テーマ（計850文: `sentences_work_and_office.txt`・`sentences_health_and_troubles.txt`・`sentences_travel_and_errands.txt`・`sentences_school_and_study.txt`・`sentences_relationships_and_feelings.txt`）で v0.72 に残る未登録語のうち、**いま辞書にある語だけで**言いかえても意味が変わらない候補を集めた。[会話の言い方の言いかえ](conversation_rewordings.md) にある形とは重ねていない（重複 0 件を確認済み）。第44弾（#215）の追加候補とも重ねていない。
+仕事Bの5テーマ（計850文: `sentences_work_and_office.txt`・`sentences_health_and_troubles.txt`・`sentences_travel_and_errands.txt`・`sentences_school_and_study.txt`・`sentences_relationships_and_feelings.txt`）で v0.72 に残る未登録語のうち、**いま辞書にある語だけで**言いかえても意味が変わらない候補を集めた。[会話の言い方の言いかえ](conversation_rewordings.md) にある形とは重ねていない（重複 0 件を確認済み）。第44弾（#215）の追加語とも重ねていない。
 
 ## 1. 効き目
 
-5テーマの850文（日本語 750文・英語 100文）で、入力の文字を下の表のとおりに置きかえてから v0.72（`main` `ed91394`）に渡した。
+5テーマの850文（日本語 750文・英語 100文）で、入力の文字を下の表のとおりに置きかえてから v0.72 + 第44弾（`main` `217f452`）に渡した。
 
 | | 文 | 語が残らず、空でもない訳 | 注意も出ない訳 |
 |---|---|---|---|
-| 日本語 | 750 | 387 → 418（+31） | 301 → 320（+19） |
-| 英語 | 100 | 73 → 77（+4） | 56 → 59（+3） |
+| 日本語 | 750 | 392 → 419（+27） | 305 → 322（+17） |
+| 英語 | 100 | 74 → 78（+4） | 57 → 60（+3） |
 
-- すべて v0.72 の実測値。
+- すべて `main` `217f452` での実測値。
 - 長い形を先に当てる。
 
-## 2. 日本語（46件）
+## 2. 日本語（41件）
 
 | 形 | 言いかえ | 例文 | 言いかえた文の実際の訳（v0.72） | 意味が変わらないかの判断 |
 |---|---|---|---|---|
-| 判子 | 印 | 書類に判子を押した。 | `pasu puso maluka tote tokema.` | 変わらない。`maluka`（印）で書類に押す意味がそのまま伝わる。 |
-| 印鑑 | 印 | 契約に印鑑が必要だ。 | `maluka pio nese tote kula.` | 変わらない。`maluka`（印）で必要なものの意味が保たれる。 |
-| 条件 | 決まり | 条件が合わず、その人は断った。 | `pikosu lula no pimo, teliu mana pasu lepuso.` | 変わらない。`lula`（ルール・決まり）が合わない意味になる。 |
 | 遅れ | 遅れること | 遅れを取り戻すために急いだ。 | `aki pasu ulo pote ojopona telona.` | 変わらない。`telona`（遅れること）を取り戻す意味になる。 |
 | 東口 | 東の出口 | 改札を出て、東口へ向かった。 | `pasu lepo sutea kana, e pasu imo tote isuwa elusa.` | 変わらない。`isuwa elusa`（東の出口）で方向と出口が保たれる。 |
 | 乗車券 | 切符 | 駅で乗車券を買った。 | `pasu puo tikata atute sutea.` | 変わらない。`tikata`（切符）で同義。 |
@@ -32,7 +29,7 @@
 | 船旅 | 船の旅 | 長い船旅のあと、港に着いた。 | `pasu alimo aputi lote sipa tupipa tote pomuta.` | 変わらない。`sipa tupipa`（船の旅行）で意味が保たれる。 |
 | 休憩所 | 休む場所 | 途中の休憩所で車を止めた。 | `pasu alujo kala atute pupaka ta li mituwi lesuno.` | 変わらない。途中で休む場所として意味が通る。 |
 | 路地 | 細い道 | 地図を見て、路地を曲がった。 | `pasu sio mapa, e pasu tuluno sulane loka.` | 変わらない。`sulane loka`（細い道）で意味が保たれる。 |
-| 坂道 | 傾いた道 | 坂道を自転車で上った。 | `pasu isewo loka ta li pasu lino atute pisika.` | 変わらない。傾いた道を自転車で上る意味になる。 |
+| 坂道 | 坂 | 坂道を自転車で上った。 | `pasu isewo sulola atute pisika.` | 変わらない。`sulola`（坂）で同義。 |
 | 宿泊 | 泊まること | ホテルで宿泊の予約をした。 | `pasu topo losela lotukona atute ota.` | 変わらない。`lotukona`（泊まること）の予約で意味が保たれる。 |
 | 土産物屋 | お土産の店 | 土産物屋で家族への贈り物を買った。 | `pasu puo kiputa tote pamipa atute sunena sopa.` | 変わらない。`sunena sopa`（お土産の店）で同義。 |
 | 名店 | 有名な店 | 古い町で隠れた名店を見つけた。 | `pasu paino pamuse sopa ta li pasu lulumo atute ole tona.` | 変わらない。`pamuse sopa`（有名な店）で意味が保たれる。 |
@@ -41,14 +38,13 @@
 | 商店街 | 店が並ぶ通り | 近所の商店街は夕方になると人が多い。 | `wenute sutala ta nepola sopa kuo atute ta pekomo ipa, mana pio mene.` | 変わらない。店が並ぶ通りとして意味が保たれる。 |
 | 特売日 | 安い日 | 特売日なので、野菜や果物がいつもより安い。 | `pikosu pio site teia, weja e puluta pio moli site tanute nome taima.` | 変わらない。`site teia`（安い日）で意味が通る。 |
 | 売り切れ | 全部売れたこと | 売り切れになる前に、パンを買いに行った。 | `pipolu somena epuli pasu selo, pasu iko pote puona pana.` | 変わらない。すべて売れる前に買いに行く意味が保たれる。 |
-| 不良品 | 壊れた品物 | 不良品だったので、店に返した。 | `pikosu pasu pio kutusa ta li pasu sanelo, pasu letulo tote sopa.` | 変わらない。壊れた品物なので店に返す意味が保たれる。 |
 | 通販 | インターネットの買い物 | 通販で注文した荷物が早く届いた。 | `lukapa ta li pasu topo oleja atute netuwa sopina ewi pasu liwo.` | 変わらない。`netuwa sopina`（ネットワークの買い物）で意味が通る。 |
 | 一言 | 短い言葉 | 先生の一言が、学ぶ気持ちを高めた。 | `pasu leto pilipa ta titusa solume wota liluno ta.` | 変わらない。`solume wota`（短い言葉）で意味が保たれる。 |
 | 勉強法 | 勉強の方法 | 自分に合った勉強法を見つけた。 | `pasu paino meta sutukona ta li pasu pimo tote selu.` | 変わらない。`meta sutukona`（勉強の方法）で同義。 |
 | 勉強会 | 一緒に勉強する会 | 友達と勉強会を開いた。 | `pasu apelo mitina ta tuki sutuko ta witute pulena.` | 変わらない。一緒に勉強する会を開く意味が保たれる。 |
 | ケアレスミス | うっかりした間違い | ケアレスミスで点を落として悔しい。 | `tulopo pina atute misupa ta li kalali pasu topo, e pio pupuse.` | 変わらない。うっかりした間違いで点を落とす意味が保たれる。 |
 | 志望校 | 行きたい学校 | 志望校に入るために毎日勉強する。 | `sutuko pote enatona sukula ta wonuto ikona atute ta epule teia.` | 変わらない。行きたい学校に入るための意味が保たれる。 |
-| 年号 | 年の数字 | 歴史の年号を覚えておく。 | `upo isoa ila pikula.` | 変わらない。`isoa ila pikula`（歴史の年の数字）で意味が通る。 |
+| 歴史の年号 | 歴史の年の数字 | 歴史の年号を覚えておく。 | `upo isoa ila pikula.` | 変わらない（`歴史の年号` の形に限定。元号の意味では使えない）。`isoa ila pikula`（歴史の年の数字）で意味が通る。 |
 | 見え方 | 見える形 | 少し休めば、きっと見え方が変わる。 | `ipu sumoli lesuno, sawa ta kani seluti sio ta taso.` | 変わらない。見える形が変わる意味が保たれる。 |
 | 背伸び | 体を伸ばすこと | 疲れたら、一度立って背伸びをする。 | `ipu pio tilete, tato pa taima, e topo ekekona pota.` | 変わらない。`ekekona pota`（体を伸ばすこと）で同義。 |
 | 近況 | 最近の様子 | 離れて暮らす両親に、ときどき近況を知らせる。 | `somi leseni iniko ajiwa tote papena ta li oi tuwelo.` | 変わらない。最近の様子を知らせる意味が保たれる。 |
@@ -65,9 +61,12 @@
 | 決め直した | もう一度決めた | 約束をはっきり決め直した。 | `kili aki pasu poso pulomisa.` | 変わらない。`aki pasu poso`（再び決めた）で同義。 |
 | たどり着いた | 着いた | 長い旅のあと、ようやく港へたどり着いた。 | `pinali pasu alimo aputi lote tupipa tote pomuta.` | 変わらない。`pinali pasu alimo`（ついに到着した）で意味が保たれる。 |
 | 買い集めた | たくさん買った | 店で家族への贈り物を買い集めた。 | `meni pasu puo kiputa tote pamipa atute sopa.` | 変わらない。`meni pasu puo`（たくさん買った）で意味が保たれる。 |
-| 聞き届けた | 最後まで聞いた | 落ち込んでいる友人の話を聞き届けた。 | `pasu oo tisape pulena taluka tote enapa.` | 変わらない。最後まで聞いた意味が保たれる。 |
 
 外した候補（意味が変わる・訳が落ちる・言いかえ先も未登録のため除外）:
+- 条件 → 決まり（条件は規則ではないため意味が変わる）
+- 聞き届けた → 最後まで聞いた（辞書では願いを聞き入れる意味のため意味が変わる）
+- 判子・印鑑 → 印（`maluka` は mark の印で、はんこではないため意味が変わる）
+- 不良品 → 壊れた品物（壊れていない不良品もあるため意味が変わる）
 - 満席 → 席がいっぱい（`電車は席がいっぱいだった` が `meni pasu pio tulena` になり意味が変わる）
 - 二重 → 二つ（`鍵を二つにかけた` で自転車が落ちて `pasu loso to.` になる）
 - 夜景 → 夜の景色（`見た夜の景色` で `夜の` が落ちる）
