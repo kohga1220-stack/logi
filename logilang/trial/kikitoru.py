@@ -3,7 +3,7 @@
   sa の中のどの値も、0 より大きい。   →   epule i: 0..|sa| { sa[i] > 0 }   →   epule numa inute sa pio moli lase tanute ni
 
 読み方は文と同じで、表（規則の一覧）から作れる木を全部作って数える。1つに決まらない文は、読まずに返す。
-自由な日本語は読めない。読めるのは、LINES の言い方だけ。
+自由な日本語は読めない。読めるのは、EXAMPLES のような言い方だけ。
 """
 
 import re
@@ -17,6 +17,7 @@ from . import sentence
 from .parser import TrialParser, names
 
 STANDS = {"x": "ila_pa_pa", "y": "ila_pa_to", "z": "ila_pa_te", "w": "ila_pa_ku"}      # 日本語の x, y は Logi の名前に使えない字なので、置きかえて読む
+LITERAL = r"""'(?:\\.|[^'\\])'|"(?:\\.|[^"\\])*\""""                                               # 文字と文字列
 HALF = {ord(c) + 0xFEE0: c for c in "0123456789" + string.ascii_letters}                         # 全角の数字と英字
 # 読み飛ばす字と、同じ意味の言い方をそろえるための書きかえ（上から順に当てる）
 SAME = [
@@ -32,32 +33,69 @@ SAME = [
     (r"([A-Za-z0-9_]+(?:\[[^\]]*\])?) ?の(?:長さ|個数)", r"|\1|"),
     (r"(^|[ぁ-ん」] ?)([A-Za-z0-9_]+(?:\[[^][]*\])?|\([^()]*\)|\|[^|]*\|) ?の ?(\d+) ?倍", r"\1\3 * (\2)"),
     (r"の?とき ?(?:そのとき)?だけ|の?ときに限る", "のとき限り"), (r"の?ときは|の?とき(?= |$)|なら(?!ば)", "ならば"), (r"(^|「 ?|についても ?)もし ?", r"\1"),      # 「A、かつ、もし B なら C」は、どこからどこまでが前提か分からないので、断る
+    (r"([A-Za-z_][A-Za-z0-9_]*) ?に(?:は)? ?(?:重複(?:が|は)ない|同じ(?:値|要素|数|文字)(?:が|は)ない)", r"\1 は 全部違う"),
+    (r"([A-Za-z_][A-Za-z0-9_]*) ?(?:の中)?に(?:は)? ?([^\sぁ-ん一-龠]+) ?[がは] ?(ある|ない|含まれる|含まれている|含まれない|含まれていない|入っている|入っていない)(?= |$|なら|の?とき)", r"\2 は \1 の中に \3"),
+    (r" ?の(?:中の|中で)? ?(?:最大|いちばん大きい|一番大きい)(?:の?値|の?要素|の?数)?(?=$| )", " の最大"), (r" ?の(?:中の|中で)? ?(?:最小|いちばん小さい|一番小さい)(?:の?値|の?要素|の?数)?(?=$| )", " の最小"),
     (r"を逆(?:順)?にしたもの", "の逆順"),
     (r"(?:と)?等しい|と同じ値|と同じである", "と同じ"), (r"空でない|空じゃない", "空ではない"),
     (r"含まれている|含まれる|入っている", "ある"), (r"含まれていない|含まれない|入っていない", "ない"),
 ]
 WORDS = sorted(["は", "が", "も", "と", "の中の", "の中に", "あり", "なく", "か", "どの値より", "な値も", "どの値", "ある値", "どの番号", "ある番号", "についても", "について", "より", "小さい", "大きい", "小さく", "大きく", "以上で", "以下で", "以上", "以下", "未満の", "未満で", "未満",
-                "と同じ", "と違う", "ある", "ない", "空ではない", "空", "真", "偽", "かつ", "または", "ならば", "なのは", "のとき限り", "ではない", "「", "」", "の逆順", "偶数", "奇数", "中身が", "同じ", "違う",
+                "と同じ", "と違う", "ある", "ない", "空ではない", "空", "真", "偽", "かつ", "または", "ならば", "なのは", "のとき限り", "ではない", "「", "」", "の逆順", "の最大", "の最小", "偶数", "奇数", "中身が", "同じ", "違う",
                 "昇順", "降順", "狭義昇順", "狭義降順", "全部違う", "はじめから", "終わりまで", "番号", "から", "の手前まで", "の", "いつも成り立つ", "決して成り立たない"], key=len, reverse=True)
-LINES = """x は 5 より大きい・5 以上・5 と同じ・5 と違う
-x は 0 以上で 10 より小さい
-x は a の中にある・ない
-x は a の中のどの値よりも大きい
-a は空・空ではない
-a の中のどの値も 0 より大きい
-a の中のどの値 x についても x は b の中にある
-a の中の値はすべて違う
-a の中の lula な値はすべて 0 より大きい（lula は、自分で決めた条件）
-a は小さい順に並んでいる
-a と b は中身が同じ
-0 以上 n 未満のどの番号 i についても a[i] は b[i] と同じ
-A かつ B・A または B・A ならば B
-r が真なのは「A」のときだけ"""
+EXAMPLES = """x は 5 より大きい。
+x は 5 以上。
+x は 0 以上で、10 より小さい。
+x は 5 と同じ。
+x は 0 ではない。
+x は 0 か 1。
+x は偶数。
+x は y の 2 倍。
+x は sa の中にある。
+x は sa の中にない。
+x は sa の中にあり、su の中にない。
+x は、sa の中のどの値よりも大きい。
+x は、sa の最大の値。
+x は、sa の最小の値。
+sa は空。
+sa は空ではない。
+sa は小さい順に並んでいる。
+sa は大きい順に並んでいて、同じ値はない。
+sa の値は、すべて違う。
+sa の値は、すべて 0 より大きい。
+sa の中のある値が 0 より小さい。
+sa の値は、すべて su の中にある。
+sa の中のどの値 x についても、x は su の中にない。
+sa と su は、中身が同じ。
+sa の長さは su の長さと同じ。
+sa の最初の値は 0。
+sa の最後の値は 0。
+sa は、su を逆順にしたもの。
+sa のはじめから番号 ila の手前までは、小さい順に並んでいる。
+sa の番号 ila から終わりまでの値は、すべて 0 以上。
+0 以上 sa の長さ未満のどの番号 i についても、sa[i] は su[i] と同じ。
+x は 0 より大きい、かつ、y は 0 より大きい。
+x は 0 と同じ、または、y は 0 と同じ。
+もし x が 0 より大きいなら、y は 1。
+leta_ila が真なのは、x が 0 より大きいときだけ。""".split("\n")
+
+
+def near(text):
+    """text に似た言い方の例を、3つまで。2文字ずつの重なりで選ぶ。"""
+    pairs = lambda t: {t[k:k + 2] for k in range(len(t) - 1) if JAPANESE.search(t[k:k + 2])}      # noqa: E731
+    mine = pairs(re.sub(r"[、。\s]", "", text))
+    scored = [(len(mine & (its := pairs(re.sub(r"[、。\s]", "", e)))) / len(mine | its), e) for e in EXAMPLES if mine | pairs(e)]
+    return [e for score, e in sorted(scored, key=lambda x: -x[0])[:3] if score > 0]
 
 
 def pieces(text, parser):
     """日本語の文 → [(種類, 値)]。"""
-    text = text.translate(HALF)
+    kept = []                                                                          # 文字と文字列（'、' など）の中は、書きかえない。印に置きかえておき、式を読むときに戻す
+
+    def keep(m):
+        kept.append(m[0])
+        return f"'{chr(0xE000 + len(kept) - 1)}'"
+    text = re.sub(LITERAL, keep, text).translate(HALF)
     for old, new in SAME:
         text = re.sub(old, new, text)
     out, i = [], 0
@@ -72,7 +110,7 @@ def pieces(text, parser):
         m = re.compile(r"(?:'[^']'|\"[^\"]*\"|[A-Za-z0-9_+\-*/%()\[\]|., ])+").match(text, i)
         if m is None:
             raise LogiError(f"「{text[i:i + 12]}」のところが読めません", NOWHERE)
-        out.append(("TERM", parser(m[0].strip())))
+        out.append(("TERM", parser(re.sub("'([\ue000-\uf8ff])'", lambda m: kept[ord(m[1]) - 0xE000], m[0].strip()))))
         i = m.end()
     return out
 
@@ -172,6 +210,8 @@ for words, op in ((["と同じ"], "=="), (["と違う"], "!="), (["より", "小
     RULES.append(("IS", ["TERM", *words], lambda y, *_, op=op: H(lambda x: _compare(op)(x, y), y)))
 for words, op in ((["以上で"], ">="), (["以下で"], "<="), (["より", "大きく"], ">"), (["より", "小さく"], "<"), (["未満で"], "<")):
     RULES.append(("IS", ["TERM", *words, "IS"], lambda y, *r, op=op: H(lambda x: _between(op, x, y, r[-1].of(x)), y, *r[-1].terms)))
+for word, op in (("の最大", ">="), ("の最小", "<=")):                          # 中にあって、どの値以上（以下）
+    RULES.append(("IS", ["X", word], lambda a, *_, op=op: H(lambda x: s.Binary("&&", sentence._inside(x, a), _all("forall", a, H(lambda one: _compare(op)(x, one), x)), x.pos), a)))
 for word, op in (("大きい", ">"), ("小さい", "<")):
     RULES.append(("IS", ["X", "の中の", "どの値より", word], lambda a, *_, op=op: H(lambda x: _all("forall", a, H(lambda one: _compare(op)(x, one), x)), a)))
 RULES += [("IS", ["TERM", "ではない"], lambda y, _: H(lambda x: _compare("!=")(x, y), y)), ("IS", ["TERM", "か", "TERM"], lambda y, _, z: H(lambda x: s.Binary("||", _compare("==")(x, y), _compare("==")(x, z), x.pos), y, z)),
@@ -200,9 +240,14 @@ def adjectives(e, made):
 def understand(text, term, pos, made=()):
     """日本語の文 → 条件。term: 計算の式を読む関数。made: 形容詞として使える、自分で作った条件の名前。"""
     try:
-        tokens = pieces(text, lambda t: term(re.sub(r"\b[xyzw]\b", lambda m: STANDS[m[0]], t)))
+        return understood(text, term, pos, made)
     except LogiError as e:
-        raise LogiError(e.message, pos) from None
+        hint = " 「すべて」か「ある値が」かを書いてください。" if re.search(r"の(?:中の)?(?:値|要素|数|文字)[はが](?! ?(?:すべて|全部|どれも))", text) and not re.search("すべて|どの|ある(?:値|要素|数|文字)|最初|最後", text) else ""
+        raise LogiError(f"この日本語は、条件として読めません（{e.message}）。{hint}近い言い方: " + " ／ ".join(near(text)), pos) from None
+
+
+def understood(text, term, pos, made):
+    tokens = pieces(text, lambda t: term(re.sub(LITERAL + r"|\b[xyzw]\b", lambda m: STANDS.get(m[0], m[0]), t)))
     levels = [[]]
     for kind, value in tokens:                                                         # 「」の中は、先に1つの条件にまとめる
         if kind == "「":
@@ -221,7 +266,7 @@ def only(tokens, pos):
     """1つに決まる読み方。"""
     found = sentence.readings(tokens, RULES)
     if len(found) != 1:
-        raise LogiError("この日本語は、条件として読めません。使える言い方: " + " / ".join(LINES.split("\n")) if not found else f"この日本語は、{len(found)}通りに読めます。まとまりを「」で囲んでください", pos)
+        raise LogiError("語は読めましたが、並べ方が決まった言い方にありません" if not found else f"この日本語は、{len(found)}通りに読めます。まとまりを「」で囲んでください", pos)
     return found[0]
 
 
@@ -244,7 +289,7 @@ def to_logi(prose, program, table, words):
         pos = Pos(number, 1)
         lead = LEAD.match(line)
         mark = words["assumed" if lead and lead[1] in ("前もって要ること", "前提", "仮定") else "proven"]
-        text = re.sub(r"［[^］]*］\s*$", "", line[lead.end():] if lead else line).strip()
+        text = re.sub(r"［[^］]*］\s*$", "", line.split("//")[0][lead.end() if lead else 0:].rstrip()).strip()
         asked = not lead and ASKED.search(text)
         if asked:
             text = text[:asked.start()]
@@ -259,7 +304,5 @@ def to_logi(prose, program, table, words):
             said = sentence.write_all(sentence.named(understand(text, term, pos, made), {n for n, _ in names(program)}))
         except sentence.NotSayable as e:
             raise LogiError(f"この条件は、Logi の文では言えません（{e}）", pos) from None
-        if asked and len(said) != 1:
-            raise LogiError("この問いは、Logi の1つの文にならないので、尋ねられません。2つに分けてください", pos)
-        out.append(f"{said[0]} ka?" if asked else " ".join(f"{x} {mark}." for x in said))
+        out.append(" ".join(f"{x} ka?" if asked else f"{x} {mark}." for x in said))                 # 2つの文になる問いは、2つとも成り立つかを尋ねる
     return "\n".join(out)

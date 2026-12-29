@@ -44,10 +44,11 @@ def talk(command, args):
             return 0
         if command == "ask":
             answers = dialogue.ask(program, table, kikitoru.to_logi(source, program, table, keywords.load_marks()), keywords.load_marks())
-            for a in answers:
+            lines = [a.question.pos.line for a in answers]
+            for n, a in enumerate(answers):
                 line = source.split("\n")[a.question.pos.line - 1].strip()
                 japanese = kikitoru.JAPANESE.search(line.split("//")[0])
-                print("\n".join([*([line] if japanese else []), dialogue.show(a, keywords.load_marks()), *(dialogue.in_japanese(a, program, table) if japanese else [])]))
+                print("\n".join([*([line + (f"（{lines.count(lines[n])}つに分けて答えます）" if lines.count(lines[n]) > 1 else "")] if japanese and lines.index(lines[n]) == n else []), dialogue.show(a, keywords.load_marks()), *(dialogue.in_japanese(a, program, table) if japanese else [])]))
             return 0 if answers and all(a.kind != "unknown" for a in answers) else 1
         return speech.main([command, *rest], program, table)
     except LogiError as e:

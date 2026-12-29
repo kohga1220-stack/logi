@@ -36,6 +36,7 @@ def test_requests():
     japanese = [r for r in data if r["japanese_enough"]]
     same = sum(r["japanese_enough"] == r["japanese_no_more"] == "はい" for r in japanese)
     assert f"{len(japanese)}件のうち{same}件で、日本語から作った条件が" in LOG
+    assert f"証明まで通ったのは、{len(japanese)}件のうち{sum(r['japanese_proven'] == 'はい' for r in japanese)}件" in LOG
 
 
 def test_programs_written_by_others():

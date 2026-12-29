@@ -100,7 +100,7 @@ $ python -m logilang run dekita.logi
 
 ## 番号を使わない文章でもよい
 
-「奇数だけを取り出す」手順（[`examples/prose/sutape.logi`](examples/prose/sutape.logi)）では、`sutape`（奇数）を自分で決めておくと、文の中でそのまま使えます。
+「奇数だけを取り出す」手順（[`examples/prose/sutape.logi`](examples/prose/sutape.logi)）では、`sutape`（奇数）を自分で決めておくと、文の中でそのまま使えます。辞書の `sutape` は「奇妙な」で、奇数にあたる語は辞書にまだないので、この例の中だけの使い方です。
 
 ```
 lunaja sutape(ila: numa): pemija { ila % 2 == 1 }
@@ -117,7 +117,17 @@ epule sutape numa inute numa_nu alo inute sutape_nu pulonu.  ← 元の表の奇
 
 ## 日本語で書いてもよい
 
-文章の行は、決まった言い方の日本語でも書けます。上の「奇数だけを取り出す」文章は、次の3行と同じです（[`examples/prose/nihongo.txt`](examples/prose/nihongo.txt)）。
+文章の行は、決まった言い方の日本語でも書けます。はじめの「いちばん高い点」の文章は、日本語なら2行で済みます（[`examples/hajimete/nihongo.txt`](examples/hajimete/nihongo.txt)）。
+
+```
+lase_pona:
+前提: pona は空ではない。
+lase_leta は、pona の最大の値。
+```
+
+間違いのある `lase.logi` に使うと、同じように「間違い。動かすと破れる: pona = [-1]、lase_leta = 0」と出ます。直した `lase_nue.logi` に使うと、くり返しの条件まで足して、検証を通します。
+
+「奇数だけを取り出す」文章は、次の3行と同じです（[`examples/prose/nihongo.txt`](examples/prose/nihongo.txt)）。
 
 ```
 pilu_sutape:
@@ -126,7 +136,7 @@ sutape_nu の中のどの値も、numa_nu の中にある。
 numa_nu の中の sutape な値は、すべて sutape_nu の中にある。
 ```
 
-`complete` は、はじめに日本語の行を Logi の文に直し、その文も見せます。直した文だけを見るときは `python -m logilang.trial logi sutape.logi nihongo.txt` です。使える言い方は、[`README.md`](README.md#条件を日本語で書く) にあります。自由な日本語は読めません。
+`complete` は、はじめに日本語の行を Logi の文に直し、その文も見せます。直した文だけを見るときは `python -m logilang.trial logi sutape.logi nihongo.txt` です。使える言い方は、[`README.md`](README.md#条件を日本語で書く) にあります。自由な日本語は読めません。読めないときは、どこが読めなかったかと、近い言い方を3つ見せます。
 
 計算の決まりごとも、1文で頼めます。[`examples/prose/ojosa_ojosa.logi`](examples/prose/ojosa_ojosa.logi) には、リストと「逆順にする」関数だけがあり、証明は書いてありません。文章は1行です。
 

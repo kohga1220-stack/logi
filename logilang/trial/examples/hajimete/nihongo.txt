@@ -1,0 +1,3 @@
+lase_pona:
+前提: pona は空ではない。
+lase_leta は、pona の最大の値。

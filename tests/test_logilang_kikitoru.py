@@ -63,6 +63,10 @@ SAYINGS = [
     ("sa が空のときは、ila は 0 と等しい。", "|sa| == 0 ==> ila == 0"),
     ("sa は昇順に並んでいる。", "epule i: 0..|sa|, u: i + 1..|sa| { sa[i] <= sa[u] }"),
     ("ila は、sa の長さの 2 倍より大きい。", "ila > 2 * |sa|"), ("もしsaの長さが1より大きいなら、saの最初の値は0。", "|sa| > 1 ==> sa[0] == 0"),
+    ("ila は、sa の最大の値。", "(alo i: 0..|sa| { sa[i] == ila }) && epule i: 0..|sa| { ila >= sa[i] }"),
+    ("ila は sa の中で一番小さい。", "(alo i: 0..|sa| { sa[i] == ila }) && epule i: 0..|sa| { ila <= sa[i] }"),
+    ("sa に重複はない。", "epule i: 0..|sa|, u: i + 1..|sa| { sa[i] != sa[u] }"), ("sa には同じ値がない。", "epule i: 0..|sa|, u: i + 1..|sa| { sa[i] != sa[u] }"),
+    ("sa に ila が入っている。", "alo i: 0..|sa| { sa[i] == ila }"), ("もし sa に ila がないなら、leta_ila は真。", "(!alo i: 0..|sa| { sa[i] == ila }) ==> leta_ila"), ("sa に ila はない。", "!alo i: 0..|sa| { sa[i] == ila }"),
     ("ｉｌａ は ３ より小さい。", "ila < 3"),
     ("sa は空ではない、かつ、「もし ila が 0 なら、leta_ila は真」。", "|sa| > 0 && (ila == 0 ==> leta_ila)"),
     ("ila は偶数。", "ila == 0 || ila == 2"), ("ila は奇数。", "!(ila == 0 || ila == 2)"),
@@ -93,8 +97,8 @@ def test_questions():
     turned = kikitoru.to_logi("a:\nila は 0 より大きいか？\nila は 0 か 1 ですか？\nila は sa の中にあるか。\n", PROGRAM, TABLE, MARKS)
     assert turned.split("\n") == ["a:", "ila pio moli lase tanute ni ka?", "ila pio seme tote ni o ila pio seme tote pa ka?",
                                   "i ta sa[i] pio seme tote ila alo inute 0..|sa| ka?", ""]
-    with pytest.raises(LogiError, match="1つの文にならない"):
-        kikitoru.to_logi("leta_ila が真なのは、ila が 0 のときだけですか？", PROGRAM, TABLE, MARKS)
+    two = kikitoru.to_logi("ila は sa の最大の値ですか？", PROGRAM, TABLE, MARKS)                 # 中にあるか、と、どの値以上か
+    assert two.count(" ka?") == 2 and two.startswith("i ta sa[i] pio seme tote ila")
 
 
 def test_answers_in_japanese():
@@ -118,6 +122,10 @@ def test_the_requests_written_in_japanese_are_all_read():
 
 
 def test_adjectives_the_user_made():
+    for japanese, condition in (("ila は lula", "lula(ila)"), ("ila は lula ではない", "!lula(ila)"), ("sa の中のどの値 x についても、「x は lula ではない、または、x は、su の中にある」", None)):
+        e = kikitoru.understand(japanese, term, NOWHERE, {"lula"})
+        assert nihongo.say(e).replace("「", "").replace("」", "") == japanese.replace("「", "").replace("」", "")
+        assert condition is None or nihongo.say(back.read(condition)) == japanese
     assert kikitoru.to_logi("ila は lula。", PROGRAM, TABLE, MARKS) == "lula(ila) pio tulue pulonu."
     assert kikitoru.to_logi("sa の中の lula な数は、すべて po の中にある。", PROGRAM, TABLE, MARKS) == (
         "pote epule i inute 0..|sa|, ipu lula(sa[i]) pio tulue, u ta po[u] pio seme tote sa[i] alo inute 0..|po| pulonu.")
@@ -147,6 +155,26 @@ def program_with(program, prose):
     for x in spoken:
         speech.link(x, prose, program, TABLE, speech.pronouns())
     return [nihongo.say(speech.plain(x.expr)) for x in spoken]
+
+
+def test_what_is_inside_quotes_is_not_touched():
+    text = "ila は 0。 // 日本語の注\nle の中に '、' がある。\nle の中の文字は、すべて 'x'。\nle は \"。もし 値\" と同じ。\n"
+    assert kikitoru.to_logi(text, PROGRAM, TABLE, MARKS).split("\n") == [
+        f"ila pio seme tote ni {MARKS['proven']}.", f"i ta le[i] pio seme tote '、' alo inute 0..|le| {MARKS['proven']}.",
+        f"pote epule i inute 0..|le|, le[i] pio seme tote 'x' {MARKS['proven']}.", f"le pio seme tote \"。もし 値\" {MARKS['proven']}.", ""]
+
+
+def test_every_example_of_a_way_to_say_it_is_read():
+    for e in kikitoru.EXAMPLES:
+        kikitoru.understand(e, term, NOWHERE)
+
+
+def test_when_it_is_not_read_similar_ways_are_shown():
+    with pytest.raises(LogiError) as e:
+        kikitoru.to_logi("sa の数字が小さいほうから順に並んでいる。", PROGRAM, TABLE, MARKS)
+    assert "sa は小さい順に並んでいる。" in e.value.message
+    with pytest.raises(LogiError, match="「すべて」か「ある値が」か"):
+        kikitoru.to_logi("sa の中の値は 0 より大きい。", PROGRAM, TABLE, MARKS)
 
 
 def test_and_binds_tighter_than_or_and_brackets_change_it():
@@ -186,3 +214,17 @@ def test_a_law_that_holds_by_itself_is_kept_so_that_others_can_use_it():
     source = "mutosa ano(ila: numa)\n{\n}\nmutosa ne(ila: numa)\n{\n}\n"
     made, spoken, outcome = complete.complete(source, kikitoru.to_logi("ano:\nila + 1 は ila より大きい。\n", parse(source, TABLE), TABLE, MARKS), TABLE, MARKS)
     assert outcome.verdict.ok and spoken[0].line == "kuawo ila + 1 > ila" and made.count("kuawo") == 1
+
+
+@pytest.mark.skipif(not shutil.which("dafny"), reason="Dafny がない")
+def test_one_japanese_sentence_finds_the_mistake_and_proves_the_corrected_one():
+    here = ROOT / "logilang" / "trial" / "examples" / "hajimete"
+    prose = (here / "nihongo.txt").read_text(encoding="utf-8")
+
+    def done(name):
+        source = (here / name).read_text(encoding="utf-8")
+        return complete.complete(source, kikitoru.to_logi(prose, parse(source, TABLE), TABLE, MARKS), TABLE, MARKS)
+    _, spoken, _ = done("lase.logi")
+    assert any("動かすと破れる" in x.why and "lase_leta = 0" in x.why for x in spoken)
+    made, spoken, outcome = done("lase_nue.logi")
+    assert outcome.clean and made.count("aloi") >= 2 and all(x.line or x.status == "proven" for x in spoken if x.claim != "assumed")
