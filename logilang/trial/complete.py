@@ -21,7 +21,7 @@ LONGEST = 600              # 手がかりを探すのは、ここまで（秒）
 def insert(source, lines):
     """lines: [(位置, 行の一覧, 後ろか)]。位置の「{」や条件の前に、行を足す。後ろなら、位置の括弧のすぐ後に足す。"""
     text, places = source.split("\n"), {}
-    for pos, new, behind in lines:                                                          # 同じ場所に足すものは、渡した順に並べる
+    for pos, new, behind in [x for x in lines if x[1]]:                                                          # 同じ場所に足すものは、渡した順に並べる
         places.setdefault((pos.line, pos.col, behind), (pos, [], behind))[1].extend(new)
     for pos, new, behind in [places[k] for k in sorted(places, reverse=True)]:              # 後ろから足すと、前の位置がずれない
         cut = pos.col - 1 + behind
@@ -83,15 +83,13 @@ def made(source, prose, table, words):
             program = parse(source, table)
             m = next(i for i in program.items if i.name == n)
             if n in to_dafny.lemmas(program, table["main"]) and not m.body:                          # 補題: 証明の中身を探す
-                found = proofs.suggest(program, m, result.types[n], table)
-                if found:
-                    needed.append((m.start, found[0], True))
-                    source = insert(source, [(m.start, found[0], True), (m.start, found[1], False)] if found[1] else [(m.start, found[0], True)])
-                    continue
-                found = discover.suggest(program, m, table)                                       # いまある補題では足りない: 足りない補題を考える
-                if found:
-                    needed.append((m.start, found[1], True))
-                    source = insert(source, [(m.start, found[1], True), (m.pos, found[0], False)])
+                ways = [lambda: proofs.suggest(program, m, result.types[n], table), lambda: discover.suggest(program, m, table)]
+                for way in ways[::-1] if program.types else ways:                                 # 自分で作った型の文は、足りない補題を考えるほうが早い
+                    found = way()
+                    if found:
+                        needed += [(m.start, found.body, True)]
+                        source = insert(source, [(m.start, found.body, True), (m.start, found.falls, False), (m.pos, found.lemmas, False)])
+                        break
                 continue
             if any(isinstance(x, s.While) for x in invariants.inside(m.body)) or invariants.splits(m, result.types[n]):
                 lines = loop_lines(invariants.suggest(program, m, result.types[n], table) or [], table)

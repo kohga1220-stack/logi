@@ -12,7 +12,7 @@ from dataclasses import dataclass, field, replace
 from itertools import permutations, product
 from pathlib import Path
 
-from . import check, contracts, dafny, keywords, kinds, proofs, to_dafny
+from . import check, contracts, dafny, keywords, kinds, proofs, rewrite, to_dafny
 from . import syntax as s
 from .errors import LogiError
 from .evaluate import Budget, Evaluator, Undefined
@@ -23,11 +23,11 @@ from .unparse import unparse
 ROWS = 48                  # 1つの式に入れてみる値の組の数
 SIZE, MOST = 9, 2500       # 式の大きさ（出てくる名前の数）と、作る式の数の上限
 BATCH = 24                 # 1度に尋ねる補題の数
-SECONDS = 4                # 1つの証明にかける時間
+SECONDS = 2                # 1つの証明にかける時間
 
 
 def size(e):
-    return 1 + sum(map(size, below(e)))
+    return 1 + (size(e.operand) if isinstance(e, s.Unary) else sum(map(size, below(e))))
 
 
 def below(e):
@@ -43,7 +43,7 @@ def below(e):
     return []
 
 
-@dataclass
+@dataclass(eq=False)
 class Fact:
     """見つけた文。when のとき、いつも left == right。"""
     left: object
@@ -53,6 +53,7 @@ class Fact:
     when: object = None              # 前提の式。いらなければ None
     method: object = None            # 証明できたときの補題
     needs: list = field(default_factory=list)
+    hint: bool = False              # 行きづまりから作った案か
 
 
 class Explorer:
@@ -60,7 +61,9 @@ class Explorer:
         self.program, self.m, self.table = program, method, table
         self.functions = {f.name: f for f in program.items if isinstance(f, s.Function)}
         self.search = proofs.Search(program, method, {}, table)
-        self.known, self.tried, self.cache, self.symbols = [], {}, {}, []
+        self.known, self.tried, self.cache, self.forms = [], {}, {}, {}
+        self.vars, self.spare_vars = {}, {}                                            # 式を作るときの名前と、行きづまりから作る文の名前。どちらも 名前 → 型
+        self.names = self.words(method.params[0].name[:2] if method.params else "pa")
         self.used = {i.name for i in program.items} | set(table.values()) | set(keywords.load_marks().values())
         self.used |= {d.name for d in program.types} | {g for d in program.types for g in d.generic} | set(to_dafny.free_types([p.type for i in program.items for p in i.params]))
         self.used |= {p.name for i in program.items for p in i.params} | {f.name for d in program.types for f in d.forms} | {p.name for d in program.types for f in d.forms for p in f.params}
@@ -104,11 +107,10 @@ class Explorer:
     def terms(self):
         """[Fact]。いつも同じ値になる式の組を、短い順に。"""
         symbols, types = self.signature()
-        r, free = random.Random(1), self.words(self.m.params[0].name[:2] if self.m.params else "pa")
-        self.vars = {}
+        r = random.Random(1)
         for t in types:
             for _ in range(0 if t == "bool" else 3 if t[0] == "@" or t[:4] == "seq<" else 2):
-                self.vars[next(free)] = t
+                self.vars[next(self.names)] = t
         rows = [{v: contracts.larger(t, r) for v, t in self.vars.items()} for _ in range(ROWS)]
         self.more = [{v: contracts.larger(t, r) for v, t in self.vars.items()} for _ in range(ROWS * 4)]           # 見つけた文を、もう一度確かめる値
         machine = Evaluator(self.program, 20_000)
@@ -197,7 +199,7 @@ class Explorer:
     def facts(self, found):
         """名前の付けかえで同じになるものを除き、短い順に並べる。"""
         out, seen = [], set()
-        for g, a, b in sorted(found, key=lambda x: (sum(size(y) for y in x if y is not None), size(x[2]))):
+        for g, a, b in sorted(found, key=lambda x: (sum(size(y) for y in x if y is not None), -len(names(x[2]) | names(x[1])), size(x[2]))):
             order = list(dict.fromkeys(y.name for x in (b, a, g) if x is not None for y in proofs.inside(x) if isinstance(y, s.Name)))
             spare = {t: iter([v for v, k in self.vars.items() if k == t]) for t in self.vars.values()}
             by = {v: next(spare[self.vars[v]]) for v in order}
@@ -222,13 +224,29 @@ class Explorer:
 
     # --- もう分かっていることから出てくるものを除く ---
     def simple(self, e, steps=60):
-        """証明できた文を、長い側から短い側への書きかえとして当てはめた形。"""
-        while steps:
-            new = self.once(e)
-            if new is None:
-                return e
-            e, steps = new, steps - 1
-        return e
+        """関数の定義どおりに計算し、証明できた文を、長い側から短い側への書きかえとして当てはめた形。"""
+        key, seen = (unparse(e), len(self.known)), set()
+        if key not in self.forms:
+            while steps:
+                e = self.computed(e)
+                new = self.once(e)
+                if new is None or unparse(new) in seen:
+                    break
+                seen.add(unparse(new))
+                e, steps = new, steps - 1
+            self.forms[key] = e
+        return self.forms[key]
+
+    def computed(self, e, depth=12):
+        """場合分けが、値を入れなくても決まるところまで、関数の定義をひらいた形。"""
+        e = rebuilt(e, [self.computed(x, depth) for x in below(e)])
+        if isinstance(e, s.Unary):
+            return replace(e, operand=self.computed(e.operand, depth))
+        f = self.functions.get(e.name) if isinstance(e, s.Call) else None
+        if not f or not depth:
+            return e
+        body = reduced(f.body, dict(zip([p.name for p in f.params], e.args)))
+        return e if any(isinstance(x, (s.IfExpr, s.Is, s.Part)) for x in proofs.inside(body)) else self.computed(body, depth - 1)
 
     def once(self, e):
         for fact in [f for f in self.known if f.when is None]:
@@ -278,7 +296,10 @@ class Explorer:
         return [[]]
 
     def hard(self, m):
-        return [*[self.anywhere(x) for x in self.sets() if x], *[[*self.anywhere(self.known), *d] for d in self.descents(m)[:4]]]
+        return [[*self.anywhere(self.known), *d] for d in self.descents(m)[:4]]
+
+    def told(self, m):
+        return [self.anywhere(x) for x in self.sets() if x]
 
     def descents(self, m):
         """自分で作った型の引数を、1つ、または2つ小さくして自分を呼ぶ文。"""
@@ -302,9 +323,9 @@ class Explorer:
         st = s.CallStmt(s.Call(m.name, [change.get(p.name, name(p.name)) for p in m.params], NOWHERE), NOWHERE)
         return s.If(guard, [st], None, NOWHERE) if guard is not None else st
 
-    def prove(self, tries):
-        """[(手順, 中身)] → 証明できたか。"""
-        items, extra = [i for i in self.program.items if i.name != self.m.name], [f.method for f in self.known]
+    def prove(self, tries, extra=None):
+        """[(手順, 中身)] → 証明できたか。extra: 使ってよい補題（書いてなければ、証明できたもの全部）。"""
+        items, extra = [i for i in self.program.items if i.name != self.m.name], [f.method for f in self.known] if extra is None else extra
         copies = []
         for n, (m, body) in enumerate(tries):
             me = f"q'{n}"
@@ -314,10 +335,14 @@ class Explorer:
             dfy = Path(folder) / "lemmas.dfy"
             dfy.write_text(result.text, encoding="utf-8")
             verdict = dafny.verify(dfy, ["--filter-symbol", "q'", "--cores", "4", "--verification-time-limit", str(SECONDS), "--error-limit", "1"])
-        if any(d.line is None for d in verdict.diagnostics):
-            return [False] * len(tries)
         bad = {d.line for d in verdict.diagnostics}
-        return [not bad & set(range(*result.spans[f"q'{n}"])) for n in range(len(tries))]
+        fine = [not bad & set(range(*result.spans[f"q'{n}"])) for n in range(len(tries))]
+        if None not in bad:
+            return fine
+        if all(fine) or not any(fine):
+            return [False] * len(tries)
+        rest = iter(self.prove([x for x, ok in zip(tries, fine) if ok], extra))          # 型の決まらない案が混ざると、全部が調べられない。除いてもう一度
+        return [ok and next(rest) for ok in fine]
 
     def goals(self):
         """元の文の、証明の中身の案。"""
@@ -333,8 +358,214 @@ class Explorer:
         """(足す補題, 中身)。見つからなければ None。"""
         if not self.search.rows or any(self.search.value(g, i) is False for g in self.search.goals for i in range(len(self.search.rows))):
             return None
-        self.first = [x for x, _ in self.steps(self.search)]
-        pool, free = self.terms(), self.words(self.m.name)
+        self.first, self.free = [x for x, _ in self.steps(self.search)], self.words(self.m.name)
+        return self.by_rewriting() if self.program.types else self.by_asking()
+
+    # --- 書きかえで見込みをつけてから、Dafny に尋ねる ---
+    def by_rewriting(self):
+        """(足す補題, 中身) か None。自分で作った型のとき。見込みは1つ 0.01 秒ほどで分かるので、たくさんの案を試せる。"""
+        self.guessed, self.book, self.stuck = {}, rewrite.Book(self.functions), []
+        answer, waiting, last = self.closed(), None, {}
+        if answer:
+            return answer
+        while not late():
+            self.hints()
+            f = self.next(waiting, last)
+            if f is None and waiting is None:
+                waiting = self.terms()                                                 # 行きづまりからの見当が尽きたら、小さい式から順に作ったものへ
+                continue
+            if f is None:
+                if not self.asked(waiting):
+                    return None
+                continue
+            last[f] = len(self.known)
+            a, b, when = (x if x is None else rewrite.term(x) for x in (f.left, f.right, f.when))
+            if when is None and self.book.normal(a)[0] == self.book.normal(b)[0]:       # もう分かっていることから出てくる
+                self.dropped(f, waiting)
+                continue
+            got = rewrite.prove(self.book, a, b, dict(f.vars), when, self.stuck if f.hint else None)
+            if got is not None:
+                self.dropped(f, waiting)
+                self.learn(f, got)
+                answer = self.closed()
+                if answer:
+                    return answer
+        return None
+
+    def next(self, waiting, last):
+        """次に確かめる文。まだ試していない見当、試した見当（補題が増えたとき、短い10個）、まだ試していない式、試した式、の順。"""
+        hints, now = sorted([f for f in self.guessed.values() if f.hint], key=lambda f: (f.when is not None) * 4 + f.size), len(self.known)
+        for some, again in ((hints[:80], False), (hints[:10], True), (waiting or [], False), (waiting or [], True)):
+            new = next((f for f in some if (last.get(f, now) < now if again else f not in last)), None)
+            if new is not None:
+                return new
+        return None
+
+    def dropped(self, f, waiting):
+        f.hint = False
+        if waiting:
+            waiting[:] = [x for x in waiting if x is not f]
+
+    def hints(self):
+        """行きづまったところの左右を、そのまま、または共通の部分を名前に置きかえて、新しい文の案にする（Ireland & Bundy, 1996 の、失敗を手がかりにする考え方）。"""
+        found, self.stuck = self.stuck, []
+        for a, b, known, types in found if len(self.guessed) < 300 else []:
+            shared = [x for x in dict.fromkeys(rewrite.inner(a)) if len(x) > 2 and x[0] != "make" and x in set(rewrite.inner(b))]
+            ways = [(a, b, known)]
+            for x in shared[:3]:
+                ways.append(tuple(rewrite.exchanged(y, x, ("var", "'")) if not isinstance(y, list) else [rewrite.exchanged(k, x, ("var", "'")) for k in y] for y in (a, b, known)) + (x,))
+            for left, right, needs, *out in ways:
+                for when in ([], needs) if needs else ([],):
+                    f = self.guess(left, right, when, types, *out)
+                    if f is not None and unparse(f.left) + unparse(f.right) + (unparse(f.when) if f.when is not None else "") not in self.guessed:
+                        self.guessed[unparse(f.left) + unparse(f.right) + (unparse(f.when) if f.when is not None else "")] = f
+                        break
+
+    def guess(self, left, right, needs, types, shared=None):
+        """行きづまりの左右 → Fact。小さい値で成り立たないものと、込み入ったものは None。"""
+        inside = [x for y in (left, right, *needs) for x in rewrite.inner(y)]
+        if len(needs) > 2 or len(inside) > 22 or any(x[0] in ("part", "if") or x[0] == "is" and x[2][0] != "var" for x in inside):
+            return None
+        kinds_of, by = dict(types), {}
+        if shared is not None:
+            t = self.search.typer()
+            t.vars = {v: (k, False) for v, k in types.items()}
+            try:
+                kinds_of["'"] = t.type_of(rewrite.tree(shared, NOWHERE))
+            except LogiError:
+                return None
+        count = {}
+        for x in (left, right, *needs):
+            for y in rewrite.inner(x):
+                if y[0] == "var" and y[1] not in by:
+                    k = kinds_of[y[1]]
+                    if "?" in k:
+                        return None
+                    count[k] = count.get(k, 0) + 1
+                    same = [v for v, z in self.spare_vars.items() if z == k]
+                    if len(same) < count[k]:
+                        same.append(next(self.names))
+                        self.spare_vars[same[-1]] = k
+                    by[y[1]] = same[count[k] - 1]
+        name_of = {v: ("var", w) for v, w in by.items()}
+        a, b, *when = [rewrite.tree(rewrite.filled(x, name_of), NOWHERE) for x in (left, right, *needs)]
+        if isinstance(b, s.Bool):
+            a, b = b, a
+        elif not isinstance(a, s.Bool) and size(a) > size(b):
+            a, b = b, a
+        f = Fact(a, b, [(w, self.spare_vars[w]) for w in by.values()], size(a) + size(b) + sum(map(size, when)), proofs.both(when), hint=True)
+        if not f.vars or not self.typed(f):
+            return None
+        r, met = random.Random(2), 0
+        for _ in range(150):
+            row = {v: contracts.larger(k, r) for v, k in f.vars}
+            if f.when is None or self.held(f.when, row) is True:
+                met += 1
+                if self.held(self.goal(f), row) is not True:
+                    return None
+        return f if met > 3 else None
+
+    def learn(self, f, needs):
+        f.needs, f.method = needs, self.lemma(f, f.method.name if f.method else next(self.free))
+        self.known.append(f)
+        self.book.add(self.rule(f))
+
+    def rule(self, f):
+        a, b, when = (x if x is None else rewrite.term(x) for x in (f.left, f.right, f.when))
+        return rewrite.rules(a, b, [v for v, _ in f.vars], f, when)
+
+    def closed(self):
+        """いま分かっていることで、元の文が証明できるか。できそうなら、使う補題と一緒に Dafny に確かめる。"""
+        when = proofs.both(self.search.needs)
+        used, types = [], {p.name: p.type for p in self.m.params}
+        for g in [p for g in self.search.goals for p in proofs.parts(g)]:
+            try:
+                left, right = (map(rewrite.term, g.operands) if isinstance(g, s.Compare) and [o for o, _ in g.ops] == ["=="] else (rewrite.term(g), rewrite.TRUE))
+                got = rewrite.prove(self.book, left, right, types, when and rewrite.term(when), self.stuck)
+            except KeyError:
+                return None
+            if got is None:
+                return None
+            used += got
+        order, todo = [], [f for _, f, _ in used if isinstance(f, Fact)]
+        while todo:
+            f = todo.pop()
+            if f not in order:
+                order.append(f)
+                todo += [g for _, g, _ in f.needs if isinstance(g, Fact)]
+        order.sort(key=self.known.index)
+        jobs = [(f, f.method, f.needs) for f in order] + [(None, self.m, used)]
+        tries = [(f, m, w) for f, m, needs in jobs for w in self.written(m, needs)]
+        proven = {}
+        for (f, m, w), ok in zip(tries, self.prove([(m, w) for _, m, w in tries], [f.method for f in order])):
+            if ok and m.name not in proven:
+                proven[m.name] = w
+        if len(proven) < len(jobs):
+            bad = [f for f, m, _ in jobs if f and m.name not in proven]                 # Dafny が認めなかったものは使わない。それに頼っていたものも
+            if not bad:
+                return None
+            while more := [f for f in self.known if f not in bad and any(g in bad for _, g, _ in f.needs if isinstance(g, Fact))]:
+                bad += more
+            self.known = [f for f in self.known if f not in bad]
+            self.book.rules, self.book.memo = {}, {}
+            for f in self.known:
+                self.book.add(self.rule(f))
+            return self.closed()
+        for f in order:
+            f.method = replace(f.method, body=proven[f.method.name])
+        return self.finished(proven[self.m.name], [f.method for f in order])
+
+    def written(self, m, needs):
+        """書きかえの記録 → 証明の中身の案。使った文を、使った引数で呼ぶもの、「どの値でも」で使うもの、の順。"""
+        def body(some):
+            out = []
+            for path, f, args in some:
+                guard = proofs.both([rewrite.tree(c, NOWHERE) for c in path])
+                if f is rewrite.ALSO:
+                    st = s.Assert(compare(rewrite.tree(args[0], NOWHERE), "==", rewrite.tree(args[1], NOWHERE)), NOWHERE)
+                elif f is not rewrite.ME and not self.settled(m, f.method, args):
+                    out += self.anywhere([f])
+                    continue
+                else:
+                    st = s.CallStmt(s.Call(m.name if f is rewrite.ME else f.method.name, [rewrite.tree(a, NOWHERE) for a in args], NOWHERE), NOWHERE)
+                last = out[-1] if out else None
+                if guard is None:
+                    out.append(st)
+                elif isinstance(last, s.If) and unparse(last.cond) == unparse(guard):
+                    last.then.append(st)
+                else:
+                    out.append(s.If(guard, [st], None, NOWHERE))
+            return out
+        calls = [x for x in needs if x[1] is not rewrite.ALSO]
+        told = self.anywhere([f for f in dict.fromkeys(f for _, f, _ in calls) if f is not rewrite.ME])
+        return [body(calls), told, [*told, *body(calls)], body(needs)] if needs else [[]]
+
+    def settled(self, m, lemma, args):
+        """引数から、補題の型が全部決まるか（空のリストだけでは、中の型が決まらない）。"""
+        t = self.search.typer()
+        t.vars = {p.name: (p.type, False) for p in m.params}
+        try:
+            found = t.args(s.Call(lemma.name, [rewrite.tree(a, NOWHERE) for a in args], NOWHERE), lemma)
+        except LogiError:
+            return False
+        return not any("?" in str(x) for x in found.values()) and set(to_dafny.free_types([p.type for p in lemma.params])) <= set(found)
+
+    def asked(self, waiting):
+        """書きかえだけでは見込みの立たないものを、短い順に Dafny に尋ねる。1つでも通ったか。"""
+        some = [f for f in waiting if id(f) not in self.tried][:BATCH]
+        if not some:
+            return False
+        self.tried |= {id(f): 0 for f in some}
+        for f, ok in zip(some, self.prove([(self.lemma(f, "q"), []) for f in some])):
+            if ok:
+                waiting[:] = [x for x in waiting if x is not f]
+                self.learn(f, [])
+        return True
+
+    # --- 1つずつ Dafny に尋ねる ---
+    def by_asking(self):
+        """(足す補題, 中身) か None。配列や数の文のとき。"""
+        pool, free = self.terms(), self.free
         waiting = []
         while (pool or waiting) and not late():
             some, late_ones, sure = [], [], self.known
@@ -347,13 +578,14 @@ class Explorer:
                     continue
                 self.known = sure + some
                 (late_ones if self.spare(f) else some).append(f)
+                self.forms.clear()
             self.known, pool = sure, late_ones + pool
             some += again
             if not some:
                 return None
             before, new = len(self.known), {}
-            for stage in (self.easy, self.hard):                                       # まず、Dafny に任せるだけで通るか。通らないものだけ、手をかける
-                left = [f for f in some if id(f) not in new and (stage is self.hard or id(f) not in self.tried)]
+            for stage in (self.easy, self.told, self.hard):                                       # まず、Dafny に任せるだけで通るか。通らないものだけ、手をかける
+                left = [f for f in some if id(f) not in new and (stage is not self.easy or id(f) not in self.tried)]
                 tries = [(f, m, w) for f in left for m in [self.lemma(f, "q")] for w in stage(m)]
                 for (f, m, w), ok in zip(tries, self.prove([(m, w) for _, m, w in tries]) if tries else []):
                     if ok and id(f) not in new:
@@ -384,9 +616,9 @@ class Explorer:
                 out.append((s.If(guard, [st], None, NOWHERE) if guard is not None else st, falls))
         return out[:12]
 
-    def finished(self, body):
+    def finished(self, body, some=None):
         """使わなくても証明できる補題を除く。残った補題の証明も、同じように短くする。"""
-        methods = {f.method.name: f.method for f in self.known}
+        methods = {m.name: m for m in (some if some is not None else [f.method for f in self.known])}
         goal = replace(self.m, body=self.shorter(self.m, body))
         todo, out = [goal], []
         while todo:
@@ -395,7 +627,7 @@ class Explorer:
                     methods[n] = replace(methods[n], body=self.shorter(methods[n], methods[n].body))
                     out.append(methods[n])
                     todo.append(methods[n])
-        order = {f.method.name: i for i, f in enumerate(self.known)}
+        order = {n: i for i, n in enumerate(methods)}
         return sorted(out, key=lambda m: order[m.name]), goal.body
 
     def shorter(self, m, body):
@@ -421,6 +653,38 @@ def rebuilt(e, inner):
     return e
 
 
+def reduced(e, by):
+    """by の名前を入れて、場合分けの条件が決まるところを決めた式。"""
+    if isinstance(e, s.Name):
+        return by.get(e.name, e)
+    if isinstance(e, s.IfExpr):
+        cond = reduced(e.cond, by)
+        if isinstance(cond, s.Bool):
+            return reduced(e.then if cond.value else e.other, by)
+        return replace(e, cond=cond, then=reduced(e.then, by), other=reduced(e.other, by))
+    if isinstance(e, s.Is):
+        value = reduced(e.value, by)
+        return s.Bool(value.form == e.form, e.pos) if isinstance(value, s.Make) else replace(e, value=value)
+    if isinstance(e, s.Part):
+        value = reduced(e.value, by)
+        if isinstance(value, s.Make):
+            _, form = kinds.form(value.form)
+            return value.args[[p.name for p in form.params].index(e.name)]
+        return replace(e, value=value)
+    if isinstance(e, s.Unary) and e.op == "!":
+        x = reduced(e.operand, by)
+        return s.Bool(not x.value, e.pos) if isinstance(x, s.Bool) else replace(e, operand=x)
+    if isinstance(e, s.Binary) and e.op in ("&&", "||"):
+        a, b = reduced(e.left, by), reduced(e.right, by)
+        for x, y in ((a, b), (b, a)):
+            if isinstance(x, s.Bool):
+                return y if x.value == (e.op == "&&") else x
+        return replace(e, left=a, right=b)
+    if below(e):
+        return rebuilt(e, [reduced(x, by) for x in below(e)])
+    return put(e, by)
+
+
 def split(n, k):
     """n を、1以上の k 個に分ける。"""
     if k == 0:
@@ -438,7 +702,7 @@ def turning(fact):
 
 
 def suggest(program, method, table):
-    """(足す補題の行, 中身の行)。見つからなければ None。"""
+    """proofs.Found。見つからなければ None。"""
     try:
         found = Explorer(program, method, table).run()
     except LogiError:
@@ -451,4 +715,4 @@ def suggest(program, method, table):
         params = ", ".join(f"{p.name}: {kinds.spell(p.type, table)}" for p in m.params)
         out += [f"{table['method']} {m.name}" + (f"<{', '.join(generic)}>" if generic else "") + f"({params})",
                 *[f"  {table[c.kind]} {unparse(c.expr, table)}" for c in m.clauses], "{", *["  " + x for x in proofs.lines(m.body, table)], "}", ""]
-    return out, proofs.lines(found[1], table)
+    return proofs.Found(proofs.lines(found[1], table), lemmas=out)

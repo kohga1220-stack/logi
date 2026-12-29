@@ -10,7 +10,7 @@
 
 import random
 import tempfile
-from dataclasses import replace
+from dataclasses import dataclass, field, replace
 from itertools import count, islice, product
 from pathlib import Path
 
@@ -532,7 +532,15 @@ def lines(body, table):
     return out
 
 
+@dataclass
+class Found:
+    """見つけた証明。どれも、足す行の一覧。"""
+    body: list
+    falls: list = field(default_factory=list)      # 減る値
+    lemmas: list = field(default_factory=list)     # 前に足す補題
+
+
 def suggest(program, method, types, table):
-    """(足す行, 減る値の行)。見つからなければ None。"""
+    """Found。見つからなければ None。"""
     found = Search(program, method, types, table).run()
-    return found and (lines(found[0], table), [f"{table['decreases']} {', '.join(unparse(e, table) for e in found[1])}"] if found[1] else [])
+    return found and Found(lines(found[0], table), [f"{table['decreases']} {', '.join(unparse(e, table) for e in found[1])}"] if found[1] else [])
