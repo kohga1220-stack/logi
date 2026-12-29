@@ -7,7 +7,7 @@
 - 語幹が同じ: 語尾の1文字だけが違う、別の品詞の語（例: `kuka` 名詞と `kuko` 動詞）。同じ英語の別品詞なら意図した組です。そうでなければ偶然の一致なので、見分けにくくないか見てください
 - 同じ英語の語: 同じ英語の訳を持つ、別の語（同義語の候補）
 
-確認済み(ok): 3228 / 要修正(fix): 0 / 未確認(draft): 1
+確認済み(ok): 3228 / 要修正(fix): 0 / 未確認(draft): 42
 
 ## v0.7 英検3級レベルの語（487語）
 
@@ -117,7 +117,7 @@
 | maka | 試合/勝負 | match |  | ok |
 | niana | ピアノ | piano |  | ok |
 | puma | プール | pool | 語幹が同じ: pumo | ok |
-| soma | 歌/曲 | song | 語幹が同じ: some, somi | ok |
+| soma | 歌/曲 | song | 語幹が同じ: some, somi, somo | ok |
 | tenisa | テニス | tennis |  | ok |
 | tikata | 切符/チケット/券 | ticket |  | ok |
 | toa | おもちゃ/玩具 | toy |  | ok |
@@ -392,7 +392,7 @@
 | june | おかしい | funny | 語幹が同じ: juna; 同じ英語の語: inime | ok |
 | kulate | 嬉しい/うれしい | glad / pleased |  | ok |
 | ape | 幸せな | happy | 語幹が同じ: apa, apo | ok |
-| unupe | 空腹な | hungry |  | ok |
+| unupe | 空腹な | hungry | 語幹が同じ: unupa | ok |
 | inape | 興味を持った | interested |  | ok |
 | lonele | 寂しい | lonely |  | ok |
 | mume | 幸運な | lucky | 語幹が同じ: muma | ok |
@@ -1134,9 +1134,9 @@
 |---|---|---|---|---|
 | onapi | オンラインで | online |  | ok |
 
-## Antigravity の追加語（dictionary/anti_additions.csv）（2173語）
+## Antigravity の追加語（dictionary/anti_additions.csv）（2214語）
 
-### noun（1385語）
+### noun（1402語）
 
 | Logi | 日本語 | 英語 | 手がかり | 状況 |
 |---|---|---|---|---|
@@ -1169,7 +1169,7 @@
 | owopa | 相手 | opponent / rival |  | ok |
 | pujuma | 岩 | boulder / crag |  | ok |
 | losuta | 遠慮 | restraint / modesty / reserve |  | ok |
-| kusoma | 下駄 | clogs / clog |  | ok Claude【任意】見出し語は単数 clog が自然（clogs は別名に） |
+| kusoma | 下駄 | clogs / clog | 同じ英語の語: kusoko | ok Claude【任意】見出し語は単数 clog が自然（clogs は別名に） |
 | wonuja | 承知 | consent / assent |  | ok |
 | wateta | 水道/蛇口 | waterworks / plumbing / tap / faucet |  | ok Claude【任意】waterworks はまれ。水道 = tap/water supply。見出し語は tap が自然 |
 | tuneta | 性質 | trait / property / quality |  | ok |
@@ -2521,12 +2521,29 @@
 | wepila | 不況 | depression |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | jama | 大麦 | barley | 語幹が同じ: jame | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | nomina | ボウリング | bowling |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
-| lewa | ロビー | lobby |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| lewa | ロビー | lobby | 語幹が同じ: lewo | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | mawa | ダム | dam |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | liota | 暴動 | riot |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | takeja | 裏切り者 | traitor |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| nipoka | 聖書 | bible |  |  |
+| etuna | 民族 | ethnicity |  |  |
+| lawama | 薬剤師 | pharmacist |  |  |
+| jowaka | 停電 | blackout / outage |  |  |
+| puluka | 電球 | bulb |  |  |
+| esula | 通路 | aisle |  |  |
+| lakaja | 包装 | packaging |  |  |
+| unupa | 地下道 | underpass | 語幹が同じ: unupe |  |
+| wikoma | 平日 | weekday |  |  |
+| lonewa | 混雑 | congestion |  |  |
+| netama | 屋台 | stall |  |  |
+| akena | 議題 | agenda | 語幹が同じ: akeno |  |
+| jenana | 緊張 | tension |  |  |
+| jikesa | 後任 | successor |  |  |
+| kunuta | 対策 | countermeasure |  |  |
+| episa | 効率 | efficiency |  |  |
+| jakosa | 予防接種 | vaccination |  |  |
 
-### verb（470語）
+### verb（482語）
 
 | Logi | 日本語 | 英語 | 手がかり | 状況 |
 |---|---|---|---|---|
@@ -2712,7 +2729,7 @@
 | uwito | 団結する/まとまる/纏まる | unite |  | ok |
 | uwuso | 陳列する | exhibit |  | ok |
 | notipo | 告げる | notify |  | ok |
-| akeno | 遂げる/達成する | accomplish / achieve |  | ok |
+| akeno | 遂げる/達成する | accomplish / achieve | 語幹が同じ: akena | ok |
 | ewiko | 同封する | enclose |  | ok |
 | tukito | 繁盛する | thrive |  | ok |
 | kokuwo | 反する | contradict |  | ok |
@@ -3000,8 +3017,20 @@
 | telawo | 由来する | derive |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | ujoto | アイロンをかける | iron | 同じ英語の語: ilowa | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | lonaso | 打ち上げる | launch |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| leno | 更新する | renew | 語幹が同じ: lena |  |
+| lewumo | 補充する | replenish / refill |  |  |
+| pepio | 優先する | prioritize |  |  |
+| kusoko | 詰まる | clog | 同じ英語の語: kusoma |  |
+| pusemo | にぎわう | bustle |  |  |
+| kumujo | まとめる | compile |  |  |
+| takuno | 取り掛かる | tackle |  |  |
+| umajo | 共感する | empathize |  |  |
+| punelo | 処方する | prescribe |  |  |
+| somo | むせる | choke | 語幹が同じ: soma, some, somi |  |
+| puwapo | 校正する | proofread |  |  |
+| lewo | 中継する | relay | 語幹が同じ: lewa |  |
 
-### adj（269語）
+### adj（281語）
 
 | Logi | 日本語 | 英語 | 手がかり | 状況 |
 |---|---|---|---|---|
@@ -3274,6 +3303,18 @@
 | lomape | ロマンチックな | romantic |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | sinate | 科学的な | scientific |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
 | nukute | 核の | nuclear |  | ok 第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認 |
+| tepeke | 不良の | defective / faulty |  |  |
+| uwese | 不要な | unnecessary / needless |  |  |
+| sekone | 中古の | secondhand |  |  |
+| ajue | 毎年の | annual / yearly |  |  |
+| titupe | 使い捨ての | disposable |  |  |
+| watele | 防水の | waterproof |  |  |
+| ipoke | 室内の | indoor |  |  |
+| utole | 屋外の | outdoor |  |  |
+| ulaje | 都市の | urban |  |  |
+| lulale | 田舎の | rural |  |  |
+| owupe | 任意の | optional |  |  |
+| susose | 慢性の | chronic |  |  |
 
 ### adv（49語）
 

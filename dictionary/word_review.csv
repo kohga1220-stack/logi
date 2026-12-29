@@ -2433,6 +2433,23 @@ lewa,noun,ロビー,lobby,ANTI追加,ok,第42弾（Claude）。M1ko の一任（
 mawa,noun,ダム,dam,ANTI追加,ok,第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
 liota,noun,暴動,riot,ANTI追加,ok,第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
 takeja,noun,裏切り者,traitor,ANTI追加,ok,第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+nipoka,noun,聖書,bible,ANTI追加,draft,
+etuna,noun,民族,ethnicity,ANTI追加,draft,
+lawama,noun,薬剤師,pharmacist,ANTI追加,draft,
+jowaka,noun,停電,blackout|outage,ANTI追加,draft,
+puluka,noun,電球,bulb,ANTI追加,draft,
+esula,noun,通路,aisle,ANTI追加,draft,
+lakaja,noun,包装,packaging,ANTI追加,draft,
+unupa,noun,地下道,underpass,ANTI追加,draft,
+wikoma,noun,平日,weekday,ANTI追加,draft,
+lonewa,noun,混雑,congestion,ANTI追加,draft,
+netama,noun,屋台,stall,ANTI追加,draft,
+akena,noun,議題,agenda,ANTI追加,draft,
+jenana,noun,緊張,tension,ANTI追加,draft,
+jikesa,noun,後任,successor,ANTI追加,draft,
+kunuta,noun,対策,countermeasure,ANTI追加,draft,
+episa,noun,効率,efficiency,ANTI追加,draft,
+jakosa,noun,予防接種,vaccination,ANTI追加,draft,
 sunito,verb,嗅ぐ,sniff,ANTI追加,ok,
 komipo,verb,争う,compete|contend,ANTI追加,ok,
 simelo,verb,煮る/煮える,simmer,ANTI追加,ok,
@@ -2903,6 +2920,18 @@ apuso,verb,吸収する,absorb,ANTI追加,ok,第42弾（Claude）。M1ko の一�
 telawo,verb,由来する,derive,ANTI追加,ok,第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
 ujoto,verb,アイロンをかける,iron,ANTI追加,ok,第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
 lonaso,verb,打ち上げる,launch,ANTI追加,ok,第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+leno,verb,更新する,renew,ANTI追加,draft,
+lewumo,verb,補充する,replenish|refill,ANTI追加,draft,
+pepio,verb,優先する,prioritize,ANTI追加,draft,
+kusoko,verb,詰まる,clog,ANTI追加,draft,
+pusemo,verb,にぎわう,bustle,ANTI追加,draft,
+kumujo,verb,まとめる,compile,ANTI追加,draft,
+takuno,verb,取り掛かる,tackle,ANTI追加,draft,
+umajo,verb,共感する,empathize,ANTI追加,draft,
+punelo,verb,処方する,prescribe,ANTI追加,draft,
+somo,verb,むせる,choke,ANTI追加,draft,
+puwapo,verb,校正する,proofread,ANTI追加,draft,
+lewo,verb,中継する,relay,ANTI追加,draft,
 tenuse,adj,濃い,dense,ANTI追加,ok,
 ipume,adj,親しい,intimate,ANTI追加,ok,
 sukate,adj,少ない,scarce,ANTI追加,ok,
@@ -3172,6 +3201,18 @@ sujawe,adj,安定した,stable,ANTI追加,ok,第42弾（Claude）。M1ko の一�
 lomape,adj,ロマンチックな,romantic,ANTI追加,ok,第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
 sinate,adj,科学的な,scientific,ANTI追加,ok,第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
 nukute,adj,核の,nuclear,ANTI追加,ok,第42弾（Claude）。M1ko の一任（2026-12-26）により Claude が確認
+tepeke,adj,不良の,defective|faulty,ANTI追加,draft,
+uwese,adj,不要な,unnecessary|needless,ANTI追加,draft,
+sekone,adj,中古の,secondhand,ANTI追加,draft,
+ajue,adj,毎年の,annual|yearly,ANTI追加,draft,
+titupe,adj,使い捨ての,disposable,ANTI追加,draft,
+watele,adj,防水の,waterproof,ANTI追加,draft,
+ipoke,adj,室内の,indoor,ANTI追加,draft,
+utole,adj,屋外の,outdoor,ANTI追加,draft,
+ulaje,adj,都市の,urban,ANTI追加,draft,
+lulale,adj,田舎の,rural,ANTI追加,draft,
+owupe,adj,任意の,optional,ANTI追加,draft,
+susose,adj,慢性の,chronic,ANTI追加,draft,
 lepipi,adv,たびたび,repeatedly,ANTI追加,ok,
 initi,adv,ますます,increasingly,ANTI追加,ok,
 ituti,adv,なるほど,indeed,ANTI追加,ok,
