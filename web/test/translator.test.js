@@ -2442,7 +2442,7 @@ test('提案048: 意味が逆になる・数が変わる・相手が変わる誤
     ["この箱はあまりにも重くて私一人では持ち上げられません。", "pikosu iliu peka tui pio ipe, mi kani aloni no lipuwo iliu peka.", 'ja'],
     ["私はその３人の誰も知らない。", "mi enuti no mo teliu te mana.", 'ja'],
     ["彼らの誰も来なかった。", "lisu awa pasu no komo.", 'ja'],
-    ["彼の住所を知っていれば手紙を書くのに。", "ipu mo li atama, kako sita.", 'ja'],
+    ["彼の住所を知っていれば手紙を書くのに。", "ipu wutu mo li atama, wutu kako sita.", 'ja'],
     ["お金を持っていれば買う。", "ipu oto mopa, puo.", 'ja'],
     ["ビルは１日おきに釣りに行く。", "Pilu iko tote nisina pa taima epule to teia.", 'ja'],
     ["高いからといって良いわけではない。", "pio ile, patu no pio kute.", 'ja'],
@@ -3982,7 +3982,7 @@ test('提案064: 活用と文末の形・副詞の入った節・言いかえの
     ["She is dressed like a bride.", "li simo petita.", 'en'],
     ["She was fired from her job last week.", "somena pasu tasumo li pulomute li soja sese wika.", 'en'],
     ["She will probably not come.", "li puloki putu no komo.", 'en'],
-    ["She works as hard as her brothers.", "li woko seme aluke tote mene li pulata.", 'en'],
+    ["She works as hard as her brothers.", "li woko seme aluki tote mene li pulata.", 'en'],
     ["She's better at it than I am.", "li pio moli kute tanute mi atute li.", 'en'],
     ["Such a thing can be done.", "somena kani topo suse sina.", 'en'],
     ["That was the year that he died.", "teliu pasu pio ila ta li pasu taio ta.", 'en'],
@@ -4792,6 +4792,195 @@ test('提案067b: 点検 第6回の形と、会話の短い文（英語、v0.72�
     ["The drain got clogged.", "somena pasu kusoko towena.", 'en'],
     ["The kitchen sink is clogged and the water will not drain.", "somena kusoko kisena towena, e jeta putu no puwo.", 'en'],
     ["All the reserved seats were full, so we stood in the aisle.", "epule seta witute losela pasu pio pule, sonu misu pasu tato inute esula.", 'en'],
+  ];
+  for (const [text, want, lang] of rows) {
+    const r = translator.translate(text, lang);
+    assert.equal(r.logi, want, text);
+    assert.deepEqual(r.unknown, [], text);
+  }
+});
+
+test('提案068: 同じくらい・のに・点検 第7回の形（日本語、v0.73）', () => {
+  const rows = [
+    ["彼は私と同じくらい速く走る。", "li lano seme pasuti tote mi.", 'ja'],
+    ["去年と同じ店に行きたい。", "wonuto ikona atute seme sopa tote sese ila.", 'ja'],
+    ["昨日と同じ服を着ている。", "pasu kio seme kulosa tote jesutea.", 'ja'],
+    ["私は彼と同じ意見だ。", "mi pio seme poka tote li.", 'ja'],
+    ["貧しくなければ車を買うのに。", "ipu wutu no pio pue, wutu puo kala.", 'ja'],
+    ["彼の住所を知っていれば手紙を書くのに。", "ipu wutu mo li atama, wutu kako sita.", 'ja'],
+    ["彼が来ると知っていたら、来たのに。", "ipu wutu mo li komo, wutu pinu komo.", 'ja'],
+    ["みんなが驚いた。", "ewa pasu pio sulupe.", 'ja'],
+    ["お忙しいところすみませんが、手伝ってください。", "mi pio moke. pilisu, elupo!", 'ja'],
+    ["日曜日によろしくお願いします。", "pilisu, topo li onute sunuta!", 'ja'],
+    ["明日の準備、よろしくお願いします。", "pilisu, topo moloa pupepa!", 'ja'],
+    ["昼ご飯は会社の経費で出ますか。", "komapa pako lunusa ka?", 'ja'],
+    ["この前会ったとき、彼は元気だった。", "wenute poluli pasu mito, li pasu pio miwe.", 'ja'],
+    ["毎晩、予習をしている。", "konu sutuko pipolu lekika epule naita.", 'ja'],
+    ["行く意味があるのかな。", "woleta ta li iko alo ka?", 'ja'],
+    ["昨日は電話できなくて、すみませんでした。", "kani pasu no pono jesutea. mi pio moke.", 'ja'],
+    ["すっかりお待たせしました。", "pikosu pasu koso mi tote matona, pio moke.", 'ja'],
+    ["長いことお待たせしました。", "pikosu pasu koso lote taima tote matona, pio moke.", 'ja'],
+    ["値段は問題ないですか。", "pelika pio oke ka?", 'ja'],
+    ["この仕事の担当は誰ですか。", "iliu soja lesute mana pio kua ka?", 'ja'],
+    ["部長、お疲れ様です。", "kelosu, pusa.", 'ja'],
+    ["この町はどちらかというと静かだ。", "iliu tona lateli pio kue.", 'ja'],
+    ["使い方はよく分かっています。", "meta ta juso ta poni weko.", 'ja'],
+    ["私たちはみな成功を望む。", "epule misu opo saka.", 'ja'],
+    ["フランス語は全くと言っていいほど話せません。", "Pulanusu lanua kani elumi no toko.", 'ja'],
+  ];
+  for (const [text, want, lang] of rows) {
+    const r = translator.translate(text, lang);
+    assert.equal(r.logi, want, text);
+    assert.deepEqual(r.unknown, [], text);
+  }
+});
+
+test('提案068b: 残っていた語の形と、点検 第7回の形（英語、v0.73）', () => {
+  const rows = [
+    ["The young man robbed her of her bag.", "jowe mata pasu satilo li teka pulomute li.", 'en'],
+    ["An accident often comes of carelessness.", "akika opi komo pulomute newula.", 'en'],
+    ["He died quite suddenly of heart failure.", "li lateli suteni pasu taio pikosu aluta pela.", 'en'],
+    ["She always boasts of her luck.", "li aloi posumo paute li luna.", 'en'],
+    ["Let's do this first of all.", "misu pusi topo iliu!", 'en'],
+    ["All the villagers know of the accident.", "pilama epule mana mo paute akika.", 'en'],
+    ["The baby must be taken good care of.", "somena masi kelo pepa.", 'en'],
+    ["Please copy the first and second pages.", "pilisu, kopo laka semuna pa e laka semuna to!", 'en'],
+    ["Sit down and rest.", "sito, e lesuno!", 'en'],
+    ["Lie down and rest for a while.", "lalo, e oiti lesuno!", 'en'],
+    ["I've been waiting for an hour and a half.", "mi pinu mato ja pulu minuta.", 'en'],
+    ["The police searched for the missing child.", "kopa pasu satuso pote silupa ta somena pasu luso ta.", 'en'],
+    ["Kenji is always the first to come to school.", "Kenusi aloi pusi komo tote sukula.", 'en'],
+    ["He works in the planning section.", "li woko inute sekusa pote pulaona.", 'en'],
+    ["My heart ached for the dying birds.", "mi aluta pasu aso pote mene pata ta li tupo.", 'en'],
+    ["There's a secret path on the left.", "sekala loka alo onute lope sesa.", 'en'],
+    ["We were very sleepy the next morning.", "misu peli pasu pio sulite nete mola.", 'en'],
+    ["They were told to play in the nearby park.", "somena pasu juo lisu sati puleo inute paka nilute ili.", 'en'],
+    ["Can anyone help out?", "somena kani elupo ka?", 'en'],
+    ["If anybody comes, tell him that I am out.", "ipu awa komo, juo mi ili no alo tote li!", 'en'],
+    ["Shut up, or I'll kick you out.", "pio kue, o mi putu koso tu tote tepatona!", 'en'],
+    ["After a while, he came.", "li pasu komo aputi some taima.", 'en'],
+    ["It's been a while since we last met.", "li pio lote taima, pikosu misu pasu mito.", 'en'],
+    ["He acted as chairman.", "li pasu akito kasolu selowa.", 'en'],
+    ["I acted as interpreter at the meeting.", "mi pasu akito kasolu inuna atute mitina.", 'en'],
+    ["I prefer tea with no sugar.", "mi laiko tia wipate seka.", 'en'],
+    ["You have absolutely no fashion sense.", "tu no oto pasopa senoma.", 'en'],
+    ["I'll see her no more.", "mi aki putu no sio li.", 'en'],
+    ["She's much better today than yesterday.", "li suti pio moli kute tanute jesutea.", 'en'],
+    ["I like this better than that.", "mi laiko iliu moli tanute teliu.", 'en'],
+    ["Don't keep me waiting here like this.", "no koso mi tote matona ili inute iliu weia!", 'en'],
+    ["You can do it like that.", "tu kani topo li inute teliu weia.", 'en'],
+    ["It sounds like you still love Tom.", "li simo tu jeti lopo Tomu.", 'en'],
+    ["Do you remember what Tom was like?", "tu upo Tomu aua pasu pio ka ka?", 'en'],
+    ["I want to become a pilot, like my father.", "mi wonuto pekomona piloka inute seme weia tote mi pama.", 'en'],
+    ["Let me know if you need help.", "juo tu nijo elupona ka tote mi!", 'en'],
+    ["Tell me when to stop.", "juo tote mi, wenute mi sati sutopo!", 'en'],
+    ["What are you afraid of?", "tu kowo wata ka?", 'en'],
+    ["He was seen to enter the room.", "somena pasu sio li enato luma.", 'en'],
+    ["I have no other friend than you.", "mi no oto pulena etete tu.", 'en'],
+    ["My aunt gave birth to a son last week.", "mi onupa pasu sapono sona sese wika.", 'en'],
+    ["What's going on, Ken?", "Kenu, wata konu apo ka?", 'en'],
+    ["What's going on?", "wata konu apo ka?", 'en'],
+    ["How about you, Ken, any problems?", "Kenu, tu aua pio ka? tu oto mene pulopa ka?", 'en'],
+    ["What did you think of the trip, looking back?", "tu pasu omo wata paute tupipa ka?", 'en'],
+    ["That was a good deal.", "teliu pasu pio site.", 'en'],
+    ["This job comes with a car.", "iliu soja oto kala.", 'en'],
+    ["Hi Mr. Okayama, I have a new idea.", "kelosu. Okajama, mi oto nue aita.", 'en'],
+    ["Mr. Fukuoka, can you help me?", "Pukuoka, tu kani elupo mi ka?", 'en'],
+    ["She is holding something back from me.", "li konu ipo sema pulomute mi.", 'en'],
+    ["That goes for you, too.", "teliu olusi pio tulue pote tu.", 'en'],
+    ["Are you off tomorrow?", "tu oto olima moloa ka?", 'en'],
+    ["See you next Friday.", "mi putu sio nete pukipa tote tu.", 'en'],
+    ["See you tomorrow.", "mi putu sio tu moloa.", 'en'],
+    ["Why don't I open the window?", "mi sati apelo winuta ka?", 'en'],
+    ["The movie was a big hit.", "mupa peli pasu pio popule.", 'en'],
+    ["It is my fault.", "mi pasu koso li.", 'en'],
+    ["It was not his fault.", "li pasu no koso li.", 'en'],
+    ["Take an umbrella just in case.", "teko umuta pote sapa!", 'en'],
+    ["I'll get on it soon.", "mi suni putu topo li.", 'en'],
+    ["I see, what time will he come?", "ituti. li putu komo wata ula ka?", 'en'],
+    ["I see, that's good.", "ituti. teliu pio kute.", 'en'],
+    ["The food was indeed good.", "puta leai pasu pio kute.", 'en'],
+    ["Seven o'clock should be fine.", "ula se sati pio miwe.", 'en'],
+    ["We will visit her later this month.", "misu moli leti putu wiso li inute iliu monata.", 'en'],
+    ["You can always count on your friends.", "tu kani aloi lelo onute mene tu pulena.", 'en'],
+    ["The singer waved to his fans.", "sinela pasu seko tote mene mana ta li lopo li.", 'en'],
+    ["They upped the rent.", "lisu pasu leto lenala.", 'en'],
+    ["You will soon get to like her.", "tu suni putu laiko li.", 'en'],
+    ["I can run as fast as he can.", "mi kani lano seme pasuti tote li.", 'en'],
+    ["Tom and Mary have no money.", "Tomu e Meali no oto mopa.", 'en'],
+    ["I'll do that later.", "mi moli leti putu topo teliu.", 'en'],
+    ["You have no right to say so.", "tu no oto enuta pote juona teliu.", 'en'],
+    ["He claimed to be an expert.", "li pasu isano li pasu pio ekupa.", 'en'],
+  ];
+  for (const [text, want, lang] of rows) {
+    const r = translator.translate(text, lang);
+    assert.equal(r.logi, want, text);
+    assert.deepEqual(r.unknown, [], text);
+  }
+});
+
+test('提案068c: 言いかえて訳した文は reworded に出し、そのまま訳せた文には出さない（v0.73）', () => {
+  const r = translator.translate('The young man robbed her of her bag.', 'en');
+  assert.equal(r.reworded.length, 1);
+  assert.equal(r.reworded[0].from, 'The young man robbed her of her bag.');
+  assert.equal(r.reworded[0].to, 'The young man stole her bag from her.');
+  assert.equal(translator.translate('彼は忙しい。', 'ja').reworded, undefined);
+  assert.equal(translator.translate('I like dogs.', 'en').reworded, undefined);
+});
+
+test('提案068d: 5テーマの文から集めた言いかえ45件（v0.73）', () => {
+  const rows = [
+    ["遅れを取り戻すために急いだ。", "aki pasu ulo pote ojopona telona.", 'ja'],
+    ["改札を出て、東口へ向かった。", "pasu lepo sutea kana, e pasu imo tote isuwa elusa.", 'ja'],
+    ["駅で乗車券を買った。", "pasu puo tikata atute sutea.", 'ja'],
+    ["指定席はいっぱいだった。", "seta ta li pasu topo losela pasu pio pule.", 'ja'],
+    ["発車の合図が鳴って、ドアが閉まった。", "tepopa situna pasu lijo, e tola pasu kuloso.", 'ja'],
+    ["搭乗口が変わったという放送が流れた。", "punoka ta pupaka ta li laio pasu taso pasu puwo.", 'ja'],
+    ["長い船旅のあと、港に着いた。", "pasu alimo aputi lote sipa tupipa tote pomuta.", 'ja'],
+    ["途中の休憩所で車を止めた。", "pasu alujo kala atute pupaka ta li mituwi lesuno.", 'ja'],
+    ["地図を見て、路地を曲がった。", "pasu sio mapa, e pasu tuluno sulane loka.", 'ja'],
+    ["坂道を自転車で上った。", "pasu isewo sulola atute pisika.", 'ja'],
+    ["土産物屋で家族への贈り物を買った。", "pasu puo kiputa tote pamipa atute sunena sopa.", 'ja'],
+    ["古い町で隠れた名店を見つけた。", "pasu paino pamuse sopa ta li pasu lulumo atute ole tona.", 'ja'],
+    ["旅先で出会った人と話した。", "pasu toko witute mana ta li pasu mito atute tupipa pupaka.", 'ja'],
+    ["帰りの新幹線の中で、旅を思い出した。", "pasu lekalo tupipa inute pasute tulena ta li letulo.", 'ja'],
+    ["近所の商店街は夕方になると人が多い。", "wenute sutala ta nepola sopa pio mene atute ta pekomo ipa, mana pio mene.", 'ja'],
+    ["特売日なので、野菜や果物がいつもより安い。", "pikosu pio site teia, weja e puluta peli pio site.", 'ja'],
+    ["売り切れになる前に、パンを買いに行った。", "pipolu somena epuli selo, pasu iko pote puona pana.", 'ja'],
+    ["通販で注文した荷物が早く届いた。", "lukapa ta li pasu topo oleja atute netuwa sopina ewi pasu liwo.", 'ja'],
+    ["先生の一言が、学ぶ気持ちを高めた。", "pasu leto pilipa ta titusa solume wota liluno ta.", 'ja'],
+    ["友達と勉強会を開いた。", "pasu apelo mitina ta tuki sutuko ta witute pulena.", 'ja'],
+    ["ケアレスミスで点を落として悔しい。", "tulopo pina atute misupa ta li kalali pasu topo, e pio pupuse.", 'ja'],
+    ["志望校に入るために毎日勉強する。", "sutuko pote enatona sukula ta wonuto ikona atute ta epule teia.", 'ja'],
+    ["歴史の年号を覚えておく。", "upo isoa ila pikula.", 'ja'],
+    ["少し休めば、きっと見え方が変わる。", "ipu sumoli lesuno, sawa ta kani seluti sio ta taso.", 'ja'],
+    ["疲れたら、一度立って背伸びをする。", "wenute pio tilete, tato pa taima, e topo ekekona pota.", 'ja'],
+    ["離れて暮らす両親に、ときどき近況を知らせる。", "somi leseni iniko ajiwa tote papena ta li oi tuwelo.", 'ja'],
+    ["共通の趣味が見つかって、話が弾んだ。", "somena pasu paino seme opa, e taluka pasu lepano.", 'ja'],
+    ["贈り物を選ぶときは、相手の好みを考える。", "wenute tuso kiputa, kanao owopa suke sina.", 'ja'],
+    ["職場の関係が良好だと、仕事も楽しい。", "wenute wowuka leleja pio kute, soja olusi pio enuke.", 'ja'],
+    ["近所の人との付き合いを大切にしている。", "koso leleja witute nepola mana palese.", 'ja'],
+    ["大掃除を家族で手分けして進めた。", "tuki pasu tipito kulenona witute pamipa, e pasu atapo.", 'ja'],
+    ["色は濃いが、使い心地は悪くない。", "kolola pio tenuse, patu pilipa ta juso ta no pio male.", 'ja'],
+    ["用事を済ませて、遅めの昼食を食べた。", "pasu pino ejana, e pasu ito supe lunusa.", 'ja'],
+    ["間違えた問題をあとで解き直す。", "moli leti aki uneko pulopa ta li pasu misato.", 'ja'],
+    ["よく考えて、学部を選び直した。", "poni pasu kanao, e aki pasu tuso nakala.", 'ja'],
+    ["大人になってからも、学び直す気持ちを持ちたい。", "aputi li pekomo atupa, wonuto otona pilipa ta li aki liluno.", 'ja'],
+    ["約束をはっきり決め直した。", "kili aki pasu poso pulomisa.", 'ja'],
+    ["長い旅のあと、ようやく港へたどり着いた。", "pinali pasu alimo aputi lote tupipa tote pomuta.", 'ja'],
+    ["店で家族への贈り物を買い集めた。", "meni pasu puo kiputa tote pamipa atute sopa.", 'ja'],
+    ["The cherry blossoms along the river are in full bloom this week.", "mene sakuma onute lipa komuti konu putumo iliu wika.", 'en'],
+    ["The homeroom teacher checked the students at the start of the day.", "kulasa titusa pasu jejo mene sutua atute teia sutatona.", 'en'],
+    ["Even though we live far apart, we still stay in touch.", "oluto misu jali oi lipo, misu jeti opi monumo.", 'en'],
+    ["I want to stay here for longer.", "mi ili wonuto suteona pote moli lote taima.", 'en'],
+    ["昨日ホテルに宿泊しました。", "pasu lotuko tote ota jesutea.", 'ja'],
+    ["その問題を解き直しました。", "aki pasu uneko teliu pulopa.", 'ja'],
+    ["学び直したい。", "aki wonuto lilunona.", 'ja'],
+    ["電車が発車した。", "tulena pasu tepato.", 'ja'],
+    ["体調は良好です。", "nonuta pio kute.", 'ja'],
+    ["彼は約束に遅れた。", "li pasu telo tote pulomisa.", 'ja'],
+    ["一言も話さなかった。", "pasu no toko aja.", 'ja'],
+    ["東京って、どんな町？", "Tokio pio wata tona ka?", 'ja'],
   ];
   for (const [text, want, lang] of rows) {
     const r = translator.translate(text, lang);

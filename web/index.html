@@ -69,6 +69,7 @@
   td.w { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: nowrap; }
   td.w.unk { color: var(--bad); }
   .notes { margin: 12px 0 0; padding: 10px 12px 10px 28px; background: var(--warn-bg); color: var(--warn); border-radius: 8px; font-size: 0.9rem; }
+  .reword { margin: 10px 0 0; padding-left: 20px; color: var(--muted); font-size: 0.85rem; }
   .fine { color: var(--muted); font-size: 0.82rem; margin-top: 16px; }
   .fine a { color: var(--accent); }
   details summary { cursor: pointer; font-weight: 600; font-size: 0.95rem; }
@@ -107,6 +108,7 @@
     </div>
     <div class="logi empty" id="output" aria-live="polite">ここに翻訳が表示されます</div>
     <p class="pend-note" id="pend-note" hidden>（仮）のついた語は、辞書にない英語から、この場で作った仮の語です。正式な Logi の語ではありません。辞書に入れるときは、重複の確認と M1ko の決定を通します。</p>
+    <ul class="reword" id="reword" hidden></ul>
     <ul class="notes" id="notes" hidden></ul>
     <table id="gloss" hidden>
       <thead><tr><th>Logi</th><th>意味</th></tr></thead>
@@ -142,6 +144,7 @@
   var input = document.getElementById('input');
   var output = document.getElementById('output');
   var notesEl = document.getElementById('notes');
+  var rewordEl = document.getElementById('reword');
   var glossEl = document.getElementById('gloss');
   var badge = document.getElementById('lang-badge');
   var copyBtn = document.getElementById('copy');
@@ -172,6 +175,7 @@
     var text = input.value;
     output.textContent = '';
     notesEl.hidden = true; notesEl.textContent = '';
+    rewordEl.hidden = true; rewordEl.textContent = '';
     glossEl.hidden = true; glossEl.querySelector('tbody').textContent = '';
     badge.hidden = true; copyBtn.hidden = true; pendNote.hidden = true;
     lastLogi = '';
@@ -209,6 +213,11 @@
     }
     badge.hidden = false;
     badge.textContent = (r.lang === 'en' ? 'English' : '日本語') + ' → Logi';
+    // 言いかえて訳した文は、どう読みかえたかを見せる（docs/proposals/068）
+    if (r.reworded && r.reworded.length) {
+      rewordEl.hidden = false;
+      r.reworded.forEach(function (w) { var li = document.createElement('li'); li.textContent = '「' + w.from + '」を「' + w.to + '」と言いかえて訳しました。'; rewordEl.appendChild(li); });
+    }
     if (r.notes && r.notes.length) {
       notesEl.hidden = false;
       r.notes.forEach(function (n) { var li = document.createElement('li'); li.textContent = n; notesEl.appendChild(li); });
