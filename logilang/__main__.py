@@ -174,7 +174,7 @@ def main(argv=None, parse=parse, prog="python -m logilang"):
             outcome = verified(args.file, source, program, result, table, folder)
             if not outcome.clean:
                 return 1
-            return dafny.run_python(dafny.to_python(outcome.dfy)) if args.command == "run" else 0
+            return dafny.run_python(dafny.to_python(outcome.dfy, outcome.verdict)) if args.command == "run" else 0
     except LogiError as e:
         report(args.file, source, e.pos, e.message)
         return 1

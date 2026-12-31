@@ -9,18 +9,22 @@
   python -m logilang.stats 順位前後 データ.csv 前 後     前後と同じ。ただし、変化の大きさを順番に直して比べる（はずれ値に強い）
   python -m logilang.stats 順位群 データ.csv 値 組       群と同じ。ただし、値を順番に直して比べる
   python -m logilang.stats 割合群 データ.csv 列=値 組    その値になった人の割合を、組で比べる
+  python -m logilang.stats t検定 データ.csv 値 組        2つの組の平均の差（正規分布を仮定する。何千人でも速い）
+  python -m logilang.stats 対応t検定 データ.csv 前 後    同じ人の前と後（正規分布を仮定する）
+  python -m logilang.stats 分散分析 データ.csv 値 組     3つ以上の組を1度に比べる（正規分布を仮定する）
   python -m logilang.stats 信頼性 データ.csv 列 列…      クロンバックのアルファ
+  python -m logilang.stats 例 データ.csv                 列の一覧と、尋ね方の例
+  python -m logilang.stats 聞く データ.csv               続けて尋ねる
   python -m logilang.stats 聞く データ.csv 問い          日本語で尋ねる（「後が前より高い人の割合は？」など）
 """
 
 import argparse
-import csv
 import sys
 from fractions import Fraction
 from math import gcd, lcm
 
 from ..errors import ToolMissing
-from . import kiku
+from . import data, kiku, normal
 from .call import Library, NotAllowed
 
 LIMIT = 90                      # 並べかえ検定にかかる時間の見込み（秒）の上限。見込みは、作り手の Linux で計った時間に合わせた、おおよその値
@@ -33,21 +37,22 @@ def number(text):
 
 def columns(path, names, text=()):
     """選んだ列を、行をそろえて読む。どれかが空の行は除く。戻り値は (列の一覧, 除いた行の数)。"""
-    with open(path, newline="", encoding="utf-8-sig") as f:
-        reader = csv.DictReader(f)
-        missing = [n for n in names if n not in (reader.fieldnames or [])]
-        if missing:
-            raise NotAllowed(f"列「{missing[0]}」がない。ある列: {'、'.join(reader.fieldnames or [])}")
-        rows, dropped = [], 0
-        for k, row in enumerate(reader, 2):
-            values = [row[n] or "" for n in names]
-            if not all(v.strip() for v in values):
-                dropped += 1
-                continue
-            try:
-                rows.append([v.strip() if n in text else number(v) for n, v in zip(names, values)])
-            except (ValueError, ZeroDivisionError):
-                raise NotAllowed(f"{k}行目に、数として読めない値がある: {'、'.join(values)}") from None
+    fields, table, notes = data.read(path)
+    missing = [n for n in names if n not in fields]
+    if missing:
+        raise NotAllowed(f"列「{missing[0]}」がない。ある列: {'、'.join(fields)}")
+    for note in notes:
+        print(f"（{note}）", file=sys.stderr)
+    rows, dropped = [], 0
+    for row in table:
+        values = [row[n] for n in names]
+        if not all(values):
+            dropped += 1
+            continue
+        try:
+            rows.append([v if n in text else number(v) for n, v in zip(names, values)])
+        except (ValueError, ZeroDivisionError):
+            raise NotAllowed(f"{row.line}行目に、数として読めない値がある: {'、'.join(values)}") from None
     if not rows:
         raise NotAllowed("使える行がない")
     return [list(c) for c in zip(*rows)], dropped
@@ -94,6 +99,9 @@ def correlation(lib, names, xs, ys):
     line("共分散（個数 - 1 で割る）", lib.call("mopama", xs, ys)[0])
     line("相関係数 r", show(r, r ** 2 == squared))
     line("r の2乗", squared)
+    if len(xs) > 2 and squared < 1:
+        between(lib, "p値（相関が 0 か。両側）", 1, len(xs) - 2, squared * (len(xs) - 2) / (1 - squared))
+        print("  この p値は、「2つの列は関係がなく、正規分布に従う」と仮定したときの確率。仮定が合うかは、証明していない")
 
 
 def regression(lib, names, xs, ys):
@@ -101,6 +109,10 @@ def regression(lib, names, xs, ys):
     print(f"{names[1]} = 切片 + 傾き * {names[0]}（{len(xs)}組）")
     line("傾き", slope)
     line("切片", intercept)
+    _, squared, _ = lib.call("jonela", xs, ys) if len(set(ys)) > 1 else (0, 1, 0)
+    if len(xs) > 2 and squared < 1:
+        between(lib, "p値（傾きが 0 か。両側）", 1, len(xs) - 2, squared * (len(xs) - 2) / (1 - squared))
+        print("  この p値は、「直線からのずれは、どこでも同じばらつきの正規分布」と仮定したときの確率。仮定が合うかは、証明していない")
 
 
 def paired(lib, names, xs, ys):
@@ -144,7 +156,7 @@ def heavy(people, total, few=0):
     """時間の見込みが長すぎれば、断る。"""
     seconds = cost(people, total, few)
     if seconds > LIMIT:
-        raise NotAllowed(f"人数が多いか、値が細かすぎて、並べかえ検定の数え上げに時間がかかりすぎる（およそ{show(max(2, round(seconds / 60)))}分の見込み）。値を丸める（たとえば整数にする）と、数えられることがある")
+        raise NotAllowed(f"人数が多いか、値が細かすぎて、並べかえ検定の数え上げに時間がかかりすぎる（およそ{show(max(2, round(seconds / 60)))}分の見込み）。値を丸める（たとえば整数にする）と、数えられることがある。t検定なら、人数が多くても計算できる（正規分布を仮定する）")
 
 
 def small(p):
@@ -258,6 +270,56 @@ def every_pair(lib, names, xs, labels, how):
     print("  この p値は、「どちらの組に入ったかは、値と関係がない」と仮定したときの確率。仮定が合うかは、証明していない")
 
 
+def between(lib, label, up, down, strength):
+    """正規分布を仮定する検定の p値。上と下からはさんだ値を、見せる桁で同じなら1つにする。"""
+    low, high = normal.tail(lib, up, down, strength)
+    a, b = small(low), small(high)
+    line(label, a if a == b and a.startswith(("約", "0.000001")) else f"約 {a}" if a == b else f"{a} から {b} の間" if high >= Fraction(1, 10 ** 6) else "0.000001 より小さい")
+
+
+def t_groups(lib, names, xs, labels):
+    if len(set(labels)) > 2:
+        return one_way(lib, names, xs, labels)
+    kinds, one, two = split(xs, labels)
+    gap, square, down, error = normal.groups(lib, one, two)
+    print(f"{names[0]} を {names[1]} で比べる（ウェルチの t 検定。{kinds[0]} {len(one)}個、{kinds[1]} {len(two)}個）")
+    t_lines(lib, f"平均の差（{kinds[0]} - {kinds[1]}）", gap, square, down, error)
+    print("  この p値と範囲は、「どちらの組も正規分布」と仮定したときのもの（組が30人ずつくらいあれば、少しずれていても大きくは変わらない）。仮定が合うかは、証明していない")
+
+
+def t_paired(lib, names, xs, ys):
+    gap, square, down, error = normal.paired(lib, [y - x for x, y in zip(xs, ys)])
+    print(f"{names[0]} から {names[1]} への変化（対応のある t 検定。{len(xs)}組）")
+    t_lines(lib, "変化の平均", gap, square, down, error)
+    print("  この p値と範囲は、「変化は正規分布」と仮定したときのもの。仮定が合うかは、証明していない")
+
+
+def t_lines(lib, label, gap, square, down, error):
+    line(label, gap)
+    root = lambda x: lib.call("lusa", x)[0]      # noqa: E731
+    reach = normal.critical(lib, down) * (root(error * 10 ** 12) + Fraction(1, 10 ** 6)) / 10 ** 6          # 平方根は切り捨てなので、1刻み足して広いほうに取る
+    line("95%信頼区間", f"{show(gap - reach)} から {show(gap + reach)} まで")
+    size = root(square)
+    line("t の値", show(-size if gap < 0 else size, size ** 2 == square), f"（自由度 {show(down)}）")
+    between(lib, "p値（両側）", 1, down, square)
+
+
+def one_way(lib, names, xs, labels):
+    kinds = sorted(set(labels))
+    sets = [[x for x, k in zip(xs, labels) if k == kind] for kind in kinds]
+    if len(kinds) < 2:
+        raise NotAllowed("組が、2つ以上要る")
+    means, outside, inside, up, down, strength = normal.variance(lib, sets)
+    print(f"{names[0]} を {names[1]} で比べる（1要因の分散分析。{len(kinds)}組、{len(xs)}個）")
+    for kind, mean, values in zip(kinds, means, sets):
+        line(kind, f"平均 {show(mean)}（{len(values)}個）")
+    line("ずれの2乗の合計", f"組の間 {show(outside)}、組の中 {show(inside)}")
+    line("F の値", strength, f"（自由度 {up}、{down}）")
+    line("効果の大きさ η²（全体のずれのうち、組の間の割合）", outside / (outside + inside))
+    between(lib, "p値", up, down, strength)
+    print("  この p値は、「どの組も、同じばらつきの正規分布」と仮定したときの確率。仮定が合うかは、証明していない。差があると言えても、どの組の間かは分からない（それは「群」で比べる）")
+
+
 def groups(lib, names, xs, labels):
     if len(set(labels)) > 2:
         return every_pair(lib, names, xs, labels, "平均")
@@ -328,24 +390,65 @@ def reliability(lib, names, items):
     line("クロンバックのアルファ", alpha)
 
 
+def prompt():
+    try:
+        return input("問い> ").strip()
+    except EOFError:
+        return ""
+
+
+def guide(path):
+    """列の一覧と、このデータで尋ねられる問いの例。計算はしない。"""
+    fields, rows, notes = data.read(path)
+    table = kiku.Table(fields, rows)
+    print(f"{len(rows)}行、{len(fields)}列")
+    for note in notes:
+        print(f"  （{note}）")
+    for name in fields:
+        cells = [r[name] for r in rows if r[name]]
+        blank = f"、空 {len(rows) - len(cells)}個" if len(cells) < len(rows) else ""
+        if name in table.numeric:
+            print(f"  {name}: 数（{show(min(map(Fraction, cells)))} から {show(max(map(Fraction, cells)))}{blank}）")
+        else:
+            kinds = list(dict.fromkeys(cells))
+            print(f"  {name}: 文字（{'、'.join(kinds[:5])}{f' など {len(kinds)}種類' if len(kinds) > 5 else ''}{blank}）")
+    print("尋ね方の例:")
+    for question in kiku.examples(table):
+        print(f"  python -m logilang.stats 聞く {path} \"{question}\"")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m logilang.stats", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["記述", "度数", "相関", "回帰", "前後", "群", "順位前後", "順位群", "割合群", "信頼性", "聞く"])
+    ap.add_argument("what", choices=["記述", "度数", "相関", "回帰", "前後", "群", "順位前後", "順位群", "割合群", "t検定", "対応t検定", "分散分析", "信頼性", "聞く", "例"])
     ap.add_argument("file")
-    ap.add_argument("columns", nargs="+")
+    ap.add_argument("columns", nargs="*")
     args = ap.parse_args(argv)
     names = args.columns
-    if args.what not in ("記述", "度数", "信頼性", "聞く") and len(names) != 2 or args.what == "信頼性" and len(names) < 2:
+    if args.what in ("記述", "度数") and not names:
+        print(f"「{args.what}」には、列の名前を1つ以上渡す（列の一覧は「例」で見られる）", file=sys.stderr)
+        return 2
+    if args.what not in ("記述", "度数", "信頼性", "聞く", "例") and len(names) != 2 or args.what == "信頼性" and len(names) < 2:
         print(f"「{args.what}」に渡す列は、{'2つ以上' if args.what == '信頼性' else 'ちょうど2つ'}", file=sys.stderr)
         return 2
     try:
         if args.what == "聞く":
-            with open(args.file, newline="", encoding="utf-8-sig") as f:
-                reader = csv.DictReader(f)
-                table = kiku.Table(reader.fieldnames or [], list(reader))
-            return kiku.ask(table, "".join(names), Library(say=lambda text: print(text, file=sys.stderr)), show, tests={"前後": paired, "群": groups, "順位前後": ranked_paired, "順位群": ranked_groups, "割合群": rates})
+            fields, rows, notes = data.read(args.file)
+            table = kiku.Table(fields, rows)
+            for note in notes:
+                print(f"（{note}）", file=sys.stderr)
+            tests = {"前後": paired, "群": groups, "順位前後": ranked_paired, "順位群": ranked_groups, "割合群": rates, "t前後": t_paired, "t群": t_groups, "分散群": one_way}
+            lib = Library(say=lambda text: print(text, file=sys.stderr))
+            if names:
+                return kiku.ask(table, "".join(names), lib, show, tests=tests)
+            print("問いを書いて、Enter を押してください。何も書かずに Enter で終わります。")
+            while question := prompt():
+                kiku.ask(table, question, lib, show, tests=tests)
+            return 0
+        if args.what == "例":
+            return guide(args.file)
         if args.what in ("記述", "度数"):                       # 1列ずつ、空の所だけを除く
-            data = [columns(args.file, [n]) for n in names]
+            pieces = [columns(args.file, [n]) for n in names]
         elif args.what == "割合群":
             column, sign, wanted = names[0].partition("=")
             if not sign:
@@ -353,11 +456,11 @@ def main(argv=None):
             (values, labels), dropped = columns(args.file, [column, names[1]], text=[column, names[1]])
             if wanted not in values:
                 raise NotAllowed(f"列「{column}」に「{wanted}」という値がない。ある値: {'、'.join(sorted(set(values))[:10])}")
-            data = [([[Fraction(v == wanted) for v in values], labels], dropped)]
+            pieces = [([[Fraction(v == wanted) for v in values], labels], dropped)]
         else:
-            data = [columns(args.file, names, text=names[1:] if args.what.endswith("群") else ())]
+            pieces = [columns(args.file, names, text=names[1:] if args.what.endswith("群") or args.what in ("t検定", "分散分析") else ())]
         lib = Library(say=lambda text: print(text, file=sys.stderr))
-        for k, (values, dropped) in enumerate(data):
+        for k, (values, dropped) in enumerate(pieces):
             if args.what == "記述":
                 describe(lib, names[k], values[0])
             elif args.what == "度数":
@@ -365,7 +468,7 @@ def main(argv=None):
             elif args.what == "信頼性":
                 reliability(lib, names, values)
             else:
-                {"相関": correlation, "回帰": regression, "前後": paired, "群": groups, "順位前後": ranked_paired, "順位群": ranked_groups, "割合群": rates}[args.what](lib, names, *values)
+                {"相関": correlation, "回帰": regression, "前後": paired, "群": groups, "順位前後": ranked_paired, "順位群": ranked_groups, "割合群": rates, "t検定": t_groups, "対応t検定": t_paired, "分散分析": one_way}[args.what](lib, names, *values)
             if dropped:
                 print(f"  （空の値がある {dropped}行は除いた）")
         return 0

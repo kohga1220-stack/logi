@@ -1,0 +1,68 @@
+"""CSV を読む。表計算ソフトが書き出した形（Shift_JIS・タブ区切り・桁区切りのコンマ・NA など）も、そのまま使えるようにする。"""
+
+import csv
+import re
+from collections import Counter
+from fractions import Fraction
+from pathlib import Path
+
+from .call import NotAllowed
+
+MISSING = {"NA", "N/A", "#N/A", "NaN", "nan", "NULL", "null", "欠損", "欠測", "未回答", "無回答", "-", "－", "―", "ー", "."}
+THOUSANDS = re.compile(r"[-+]?\d{1,3}(,\d{3})+(\.\d+)?")
+
+
+class Row(dict):
+    """1行。line は、ファイルの何行目か。"""
+    line = 0
+
+
+def is_number(text):
+    try:
+        Fraction(text)
+        return True
+    except (ValueError, ZeroDivisionError):
+        return False
+
+
+def read(path):
+    """(列の名前, 行の一覧, 読むときに直したことの説明)。"""
+    raw, notes = Path(path).read_bytes(), []
+    for code in ("utf-8-sig", "cp932", None):
+        if code is None:
+            raise NotAllowed("文字の形式が分からない。UTF-8 の CSV で保存し直してください")
+        try:
+            text = raw.decode(code)
+            break
+        except UnicodeDecodeError:
+            continue
+    if code == "cp932":
+        notes.append("Shift_JIS の文字として読んだ")
+    top = text.split("\n", 1)[0]
+    lines = list(csv.reader(text.splitlines(keepends=True), delimiter="\t" if "\t" in top and "," not in top else ","))
+    lines = [(n, [c.strip() for c in cells]) for n, cells in enumerate(lines, 1) if any(c.strip() for c in cells)]
+    if not lines:
+        raise NotAllowed("空のファイル")
+    names = lines[0][1]
+    twice = [n for n, k in Counter(n for n in names if n).items() if k > 1]
+    if twice:
+        raise NotAllowed(f"同じ名前の列が2つある: {'、'.join(twice)}")
+    keep = [k for k, n in enumerate(names) if n]
+    rows = []
+    for n, cells in lines[1:]:
+        if any(cells[len(names):]):
+            raise NotAllowed(f"{n}行目の値の数が、列の数より多い")
+        rows.append(Row({names[k]: cells[k] if k < len(cells) else "" for k in keep}))
+        rows[-1].line = n
+    names = [names[k] for k in keep]
+    for name in names:
+        cells = [r[name] for r in rows if r[name]]
+        plain = [c.replace(",", "") if THOUSANDS.fullmatch(c) else c for c in cells if c not in MISSING]
+        if not plain or not all(map(is_number, plain)):                     # 文字の列は、そのまま
+            continue
+        gone = Counter(c for c in cells if c in MISSING)
+        for r in rows:
+            r[name] = "" if r[name] in MISSING else r[name].replace(",", "") if THOUSANDS.fullmatch(r[name]) else r[name]
+        if gone:
+            notes.append(f"列「{name}」の{'、'.join(f'「{c}」{k}個' for c, k in gone.items())}は、空の値として読んだ")
+    return names, rows, notes

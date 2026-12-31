@@ -628,13 +628,18 @@ mutosa tuso_nu({head}) leta (nue: semuna<wusaka>)
         return one - other, (n, m), sure and too
 
 
+ORDERS = {"": "", "順位": "（順位にして）", "t": "（t 検定で）", "分散": "（分散分析で）"}
+
+
 def ask(table, question, library, show, say=print, answer=Answer, tests=None):
     """問いに答えて、行の一覧を返す。終了コード 0 は、答えたとき。"""
-    order = re.match(r"\s*順位(で|にして|に直して|を使って)(比べて|比べると|は)?[、,]?", question)          # 検定を、順位でするか
+    question = unicodedata.normalize("NFKC", question)
+    order = re.match(r"\s*(?:順位(?:で|にして|に直して|を使って)(?:比べて|比べると|は)?|(対応のある|ウェルチの)?([tT]\s*検定|分散分析)(?:で|をして|をすると|すると|を使って)(?:比べて|比べると|は)?)[、,]?\s*", question)          # 検定のやり方
     readings = Reader(table).read(question[order.end():] if order else question)
     if order:
-        readings = [r for r in readings if (r[2].args[1] if r[2].op == "where" else r[2]).op in ("groups", "paired")]
-    order = "順位" if order else ""
+        fit = ("groups",) if order[2] == "分散分析" or order[1] == "ウェルチの" else ("paired",) if order[1] else ("groups", "paired")
+        readings = [r for r in readings if (r[2].args[1] if r[2].op == "where" else r[2]).op in fit]
+    order = "" if not order else "順位" if not order[2] else "分散" if order[2] == "分散分析" else "t"
     if not readings:
         say("読めない問い。列の名前と、「平均」「人数」「割合」「相関」などを使って、短く書いてください。")
         say(f"  列: {'、'.join(table.names)}")
@@ -647,7 +652,7 @@ def ask(table, question, library, show, say=print, answer=Answer, tests=None):
     code = 1
     for n, x in enumerate(near, 1):
         mark = f"{n}. " if len(near) > 1 else ""
-        say(f"{mark}読み方: {said(x)}{'（順位にして）' if order else ''}")
+        say(f"{mark}読み方: {said(x)}{ORDERS[order]}")
         maker = answer(table, library)
         rows, dropped = maker.rows(x)
         if x.op == "where":                                                # 条件に合う行だけにする
@@ -725,7 +730,25 @@ def grouped(x, g):
 
 
 def examples(table):
-    n, t = list(table.numeric), [x for x in table.text if x not in table.numeric]
-    out = [f"{n[0]}の平均"] if n else []
-    out += [f"{n[1]}が{n[0]}より高い人の割合"] if len(n) > 1 else []
-    return out + ([f"{t[0]}ごとの{n[0]}の平均"] if n and t else [])
+    """このデータで読める問いの例。1通りに読めるものだけを出す。"""
+    sizes = {n: len(set(c)) for n, c in table.text.items()}
+    numbers = [n for n, c in table.numeric.items() if len(set(c)) > 2 and not (len(set(c)) == len(c) == len(table.rows) and all(re.fullmatch(r"\d+", x) for x in c))]          # 番号の列は除く
+    texts = [n for n in table.text if n not in table.numeric and sizes[n] < len(table.text[n])]          # 名前のように、全部ちがう列は除く
+    two = [n for n in texts if sizes[n] == 2]
+    many = [n for n in texts if 2 <= sizes[n] <= 8]
+    out = []
+    if numbers:
+        a = numbers[-1]
+        out += [f"{a}の平均", f"{a}が平均以上の人の割合"]
+        out += [f"{many[0]}ごとの{a}の平均"] if many else []
+        out += [f"{two[0]}で{a}に差がある？"] if two else [f"{many[0]}で{a}に差がある？"] if many else []
+        out += [f"{numbers[-2]}と{a}の相関"] if len(numbers) > 1 else []
+    pairs = [(x, y) for x in numbers for y in numbers for one, after in (("前", "後"), ("事前", "事後"), ("pre", "post")) if one in x and x.replace(one, after) == y]
+    out += [f"{pairs[0][0]}と{pairs[0][1]}に有意な差がある？"] if pairs else []
+    out += [f"{two[-1]}と{many[0]}に関係はある？"] if two and many and two[-1] != many[0] else []
+    clear = []
+    for q in out:
+        found = Reader(table).read(q)
+        if found and sum(c - found[0][0] <= 0.04 for c, _, _ in found) == 1:
+            clear.append(q)
+    return clear

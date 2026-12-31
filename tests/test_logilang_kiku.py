@@ -248,6 +248,13 @@ def test_with_the_proof(capsys):
     direct = capsys.readouterr().out
     assert main(["聞く", str(HERE / "example.csv"), "順位で、前は組で差がある？"]) == 0
     assert direct.strip() in capsys.readouterr().out
+    for command, question in ((["t検定", "前", "組"], "ｔ検定で、前は組で差がある？"), (["対応t検定", "前", "後"], "対応のあるt検定で、前と後に差がある？"), (["分散分析", "前", "組"], "分散分析で、組によって前に差がある？")):
+        assert main([command[0], str(HERE / "example.csv"), *command[1:]]) == 0
+        direct = capsys.readouterr().out
+        assert main(["聞く", str(HERE / "example.csv"), question]) == 0
+        assert direct.strip() in capsys.readouterr().out
+    assert main(["聞く", str(HERE / "example.csv"), "分散分析で、前と後に差がある？"]) == 1          # 前後の変化は、分散分析では答えない
+    capsys.readouterr()
     for question in ("男と女で、数学が50点以上の人の割合に差がある？", "数学が50点以上の人の割合は、男と女で違う？"):
         assert main(["聞く", str(HERE / "example2.csv"), question]) == 0
         out = capsys.readouterr().out

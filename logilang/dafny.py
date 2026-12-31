@@ -1,5 +1,6 @@
 """Dafny を呼び出す。検証 → Python への変換 → 実行。検証に通らないプログラムは、変換も実行もしない。"""
 
+import hashlib
 import json
 import os
 import re
@@ -28,6 +29,7 @@ class Verdict:
     ok: bool
     summary: str
     diagnostics: list
+    source: str = ""          # 合格したファイルの中身の印。中身が変わっていないと分かれば、変換のときに検証し直さない
 
 
 def find_dafny():
@@ -53,6 +55,7 @@ def call(args):
 
 def verify(dfy, options=()):
     """検証する。合格とするのは、終了コードが 0 で、誤りの報告がなく、Dafny が「0 errors」と言ったときだけ。"""
+    source = fingerprint(dfy)
     done = call([find_dafny(), "verify", "--json-output", *options, *solver_option(), str(dfy)])
     diagnostics, summary, other = [], "", []
     for line in done.stdout.splitlines():
@@ -73,12 +76,18 @@ def verify(dfy, options=()):
     if not ok and (not diagnostics or not CHECKED.search(summary)):       # 型の誤りがあると、1つも証明しないまま、誤りの行だけを言う
         detail = "\n".join(x for x in [*other, summary, done.stderr.strip()] if x)
         diagnostics.append(Diagnostic(None, 0, detail or f"Dafny が終了コード {done.returncode} で終わりました", []))
-    return Verdict(ok, summary, diagnostics)
+    return Verdict(ok, summary, diagnostics, source if ok and not options and fingerprint(dfy) == source else "")
 
 
-def to_python(dfy):
-    """検証済みの Dafny のソースを Python にする。Dafny は、ここでもう一度検証してから変換する。フォルダのパスを返す。"""
-    done = call([find_dafny(), "translate", "py", "--include-runtime", *solver_option(), str(dfy)])
+def fingerprint(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def to_python(dfy, verdict=None):
+    """検証済みの Dafny のソースを Python にする。フォルダのパスを返す。
+    verdict が、いまと1文字も違わない同じファイルの合格なら、そのまま変換する。そうでなければ、Dafny がもう一度検証してから変換する。"""
+    same = verdict is not None and verdict.ok and verdict.source == fingerprint(dfy)
+    done = call([find_dafny(), "translate", "py", "--include-runtime", *(["--no-verify"] if same else []), *solver_option(), str(dfy)])
     out = Path(dfy).with_name(Path(dfy).stem + "-py")
     if done.returncode != 0 or not (out / "__main__.py").exists():
         raise RuntimeError("Python に変換できませんでした:\n" + (done.stdout + done.stderr).strip())
