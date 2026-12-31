@@ -7,6 +7,7 @@
   python -m logilang.stats 前後 データ.csv 前 後         同じ人の前と後を比べる（符号検定。p値は両側）
   python -m logilang.stats 群   データ.csv 値 組         2つの組の平均の差・効果量（並べかえ検定。p値は両側）
   python -m logilang.stats 信頼性 データ.csv 列 列…      クロンバックのアルファ
+  python -m logilang.stats 聞く データ.csv 問い          日本語で尋ねる（「後が前より高い人の割合は？」など）
 """
 
 import argparse
@@ -16,6 +17,7 @@ from fractions import Fraction
 from math import comb
 
 from ..errors import ToolMissing
+from . import kiku
 from .call import Library, NotAllowed
 
 LIMIT = 200_000                 # 並べかえ検定で試す、分け方の数の上限
@@ -133,7 +135,7 @@ def reliability(lib, names, items):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m logilang.stats", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["記述", "度数", "相関", "回帰", "前後", "群", "信頼性"])
+    ap.add_argument("what", choices=["記述", "度数", "相関", "回帰", "前後", "群", "信頼性", "聞く"])
     ap.add_argument("file")
     ap.add_argument("columns", nargs="+")
     args = ap.parse_args(argv)
@@ -142,6 +144,11 @@ def main(argv=None):
         print(f"「{args.what}」に渡す列は、{'2つ以上' if args.what == '信頼性' else 'ちょうど2つ'}", file=sys.stderr)
         return 2
     try:
+        if args.what == "聞く":
+            with open(args.file, newline="", encoding="utf-8-sig") as f:
+                reader = csv.DictReader(f)
+                table = kiku.Table(reader.fieldnames or [], list(reader))
+            return kiku.ask(table, "".join(names), Library(say=lambda text: print(text, file=sys.stderr)), show, tests={"前後": paired, "群": groups})
         if args.what in ("記述", "度数"):                       # 1列ずつ、空の所だけを除く
             data = [columns(args.file, [n]) for n in names]
         else:
