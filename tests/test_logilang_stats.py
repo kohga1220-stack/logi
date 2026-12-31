@@ -497,6 +497,7 @@ def test_a_scale_is_scored_and_written(lib, tmp_path, capsys):
     for bad in (["Q1〜Q4"], ["得点", "Q4〜Q1"], ["得点", "Q1", "Q9"], ["Q1", "Q2", "Q3"], ["得点", "Q1", "Q2", "--逆転", "Q3"], ["得点", "Q1", "Q2", "--段階", "2", "4"]):
         assert cli.main(["尺度", str(path), *bad]) in (1, 2)
     assert cli.main(["信頼性", str(path), "Q1", "Q2", "--段階", "1", "5"]) == 2
+    assert cli.main(["信頼性", str(path), "Q1〜Q4"]) == 0 and "Q1、Q2、Q3、Q4（4問、40人）" in capsys.readouterr().out
 
 
 def test_results_in_the_form_for_papers(lib, tmp_path, capsys):
@@ -566,6 +567,28 @@ def test_repeated_conditions(lib, tmp_path, capsys):
     assert cli.main(["聞く", str(path), "T1とT2とT3に差がある？"]) == 0 and "F(2, 10) = 7.00" in capsys.readouterr().out
     path.write_text("a,b,c\n1,2,3\n2,3,4\n", encoding="utf-8")
     assert cli.main(["対応分散分析", str(path), "a", "b", "c"]) == 1
+
+
+def test_table_of_correlations(lib, tmp_path, capsys):
+    path, new = tmp_path / "a.csv", tmp_path / "b.csv"
+    r = random.Random(8)
+    rows = [(x := r.gauss(0, 1), x + r.gauss(0, 1), -x + r.gauss(0, 3)) for _ in range(50)]
+    path.write_text("ア,イ,ウ\n" + "".join(f"{x:.3f},{y:.3f},{z:.3f}\n" for x, y, z in rows), encoding="utf-8")
+    assert cli.main(["相関表", str(path), "ア〜ウ", "--出力", str(new)]) == 0
+    out = capsys.readouterr().out
+    table = list(csv.reader(new.open(encoding="utf-8-sig")))
+    columns = [[float(f"{v:.3f}") for v in c] for c in zip(*rows)]
+    assert [row[0] for row in table] == ["", "1. ア", "2. イ", "3. ウ"] and "50行" in out and "3組" in out
+    for i, row in enumerate(table[1:]):
+        assert [row[1], row[2]] == [f"{f(columns[i]):.2f}".replace("-", "−") if round(f(columns[i]), 2) else "0.00" for f in (statistics.fmean, statistics.stdev)]
+        for j in range(i):
+            c = statistics.correlation(columns[i], columns[j])
+            t2 = c * c * 48 / (1 - c * c)
+            stars = "**" if t2 > 2.6822 ** 2 else "*" if t2 > 2.0106 ** 2 else ""                                    # 自由度 48 の t の表の値
+            assert row[3 + j] == f"{c:.2f}".replace("0.", ".").replace("-", "−") + stars
+    assert cli.main(["相関表", str(path), "ア〜ウ", "--出力", str(new)]) == 1
+    capsys.readouterr()
+    assert cli.main(["聞く", str(path), "アとイとウの相関は？"]) == 0 and "相関表（50行）" in capsys.readouterr().out
 
 
 def test_a_wrong_answer_does_not_pass_the_check(lib):

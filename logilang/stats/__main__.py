@@ -3,6 +3,7 @@
   python -m logilang.stats 記述 データ.csv 列…           個数・平均・分散・標準偏差・中央値・最小・最大
   python -m logilang.stats 度数 データ.csv 列…           出てきた値と、その個数
   python -m logilang.stats 相関 データ.csv 列 列         共分散・相関係数
+  python -m logilang.stats 相関表 データ.csv 列 列…      平均・標準偏差と、列どうしの相関の表（論文の形）
   python -m logilang.stats 回帰 データ.csv x y           y = 切片 + 傾き * x
   python -m logilang.stats 前後 データ.csv 前 後         同じ人の前と後を比べる（符号検定。p値は両側）
   python -m logilang.stats 群   データ.csv 値 組         組の平均の差・効果量（並べかえ検定。p値は両側。組が3つ以上なら、2つずつ全部）
@@ -24,8 +25,11 @@
 
 import argparse
 import csv
+import os
 import re
 import sys
+import unicodedata
+from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction
 from math import gcd, lcm
 
@@ -129,6 +133,47 @@ def correlation(lib, names, xs, ys):
         chances = between(lib, "p値（相関が 0 か。両側）", 1, len(xs) - 2, squared * (len(xs) - 2) / (1 - squared))
         paper([f"r({len(xs) - 2}) = {digits(r, 2, True)}"], *chances)
         print("  この p値は、「2つの列は関係がなく、正規分布に従う」と仮定したときの確率。仮定が合うかは、証明していない")
+
+
+def correlations(lib, names, *columns, out=None):
+    """相関表。論文の表の形（平均・標準偏差と、下半分の相関）。"""
+    size, count = len(names), len(columns[0])
+    if size > 20:
+        raise NotAllowed("相関表に入れられる列は、20個まで")
+    if count < 3:
+        raise NotAllowed("行が足りない（3行以上が要る）")
+    if flat := [n for n, xs in zip(names, columns) if len(set(xs)) == 1]:
+        raise NotAllowed(f"列「{flat[0]}」の値が全部同じなので、相関を出せない")
+
+    def one(pair):
+        r, squared, _ = lib.call("jonela", columns[pair[0]], columns[pair[1]])
+        high = normal.tail(lib, 1, count - 2, squared * (count - 2) / (1 - squared))[1] if squared < 1 else 0
+        return digits(r, 2, True) + ("**" if high < Fraction(1, 100) else "*" if high < Fraction(5, 100) else "")
+    pairs = [(i, j) for i in range(size) for j in range(i)]
+    with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as pool:                    # 1つずつ別のプログラムとして動くので、同時に動かせる
+        found, spreads = dict(zip(pairs, pool.map(one, pairs))), list(pool.map(lambda xs: lib.call("nejea", xs), columns))
+    table = [["", "平均", "標準偏差", *(str(k + 1) for k in range(size - 1))]]
+    for i, name in enumerate(names):
+        deviation, _, mean = spreads[i]
+        table.append([f"{i + 1}. {name}", digits(mean), digits(deviation), *(found[i, j] if j < i else "—" if j == i else "" for j in range(size - 1))])
+    wide = lambda text: sum(2 if unicodedata.east_asian_width(c) in "WF" else 1 for c in text)      # noqa: E731
+    widths = [max(wide(row[k]) for row in table) for k in range(len(table[0]))]
+    print(f"相関表（{count}行）")
+    for row in table:
+        print("  " + "  ".join((x + " " * (w - wide(x))) if k == 0 else (" " * (w - wide(x)) + x) for k, (x, w) in enumerate(zip(row, widths))).rstrip())
+    print(f"  * p < .05、** p < .01（両側）。{len(pairs)}組を1度に調べているので、関係がなくても、20組に1組ほどは * が付く。p値は正規分布を仮定したもの")
+    if out:
+        write_new(out, table)
+        print(f"  {out} に書き出した")
+
+
+def write_new(path, rows):
+    """新しい CSV を作る。もうあるファイルには書かない。"""
+    try:
+        with open(path, "x", encoding="utf-8-sig", newline="") as f:
+            csv.writer(f).writerows(rows)
+    except FileExistsError:
+        raise NotAllowed(f"{path} は、もうある。上書きはしないので、別の名前を書いてください") from None
 
 
 def regression(lib, names, xs, ys):
@@ -663,13 +708,7 @@ def scale(lib, path, title, names, turned, ends, out):
     if len(whole) < len(rows):
         print(f"  （空の値がある {len(rows) - len(whole)}行は、得点を空にした）")
     if out:
-        try:
-            with open(out, "x", encoding="utf-8-sig", newline="") as f:
-                w = csv.writer(f)
-                w.writerow([*fields, title])
-                w.writerows([*(row[n] for n in fields), plain(scores[k]) if k in scores else ""] for k, row in enumerate(rows))
-        except FileExistsError:
-            raise NotAllowed(f"{out} は、もうある。上書きはしないので、別の名前を書いてください") from None
+        write_new(out, [[*fields, title], *([*(row[n] for n in fields), plain(scores[k]) if k in scores else ""] for k, row in enumerate(rows))])
         print(f"得点の列「{title}」を足して、{out} に書き出した（得点は、小数第10位で四捨五入）")
 
 
@@ -707,16 +746,16 @@ def guide(path):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m logilang.stats", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["記述", "度数", "相関", "回帰", "前後", "群", "順位前後", "順位群", "割合群", "t検定", "対応t検定", "分散分析", "対応分散分析", "重回帰", "カイ2乗", "信頼性", "尺度", "聞く", "例"])
+    ap.add_argument("what", choices=["記述", "度数", "相関", "相関表", "回帰", "前後", "群", "順位前後", "順位群", "割合群", "t検定", "対応t検定", "分散分析", "対応分散分析", "重回帰", "カイ2乗", "信頼性", "尺度", "聞く", "例"])
     ap.add_argument("file")
     ap.add_argument("columns", nargs="*")
     ap.add_argument("--逆転", nargs="+", default=[], metavar="列", help="「尺度」で、向きが逆の問い")
     ap.add_argument("--段階", nargs=2, type=Fraction, metavar=("最小", "最大"), help="「尺度」で、答えの段階（たとえば 1 5）")
-    ap.add_argument("--出力", metavar="新しい.csv", help="「尺度」で、得点の列を足した CSV の置き場所")
+    ap.add_argument("--出力", metavar="新しい.csv", help="「尺度」で得点の列を足した CSV、「相関表」で表の CSV の置き場所")
     args = ap.parse_args(argv)
     names, extra = args.columns, vars(args)
-    if args.what != "尺度" and (extra["逆転"] or extra["段階"] or extra["出力"]):
-        print("--逆転・--段階・--出力 は、「尺度」で使う", file=sys.stderr)
+    if args.what != "尺度" and (extra["逆転"] or extra["段階"] or extra["出力"] and args.what != "相関表"):
+        print("--逆転・--段階 は「尺度」で、--出力 は「尺度」と「相関表」で使う", file=sys.stderr)
         return 2
     if args.what == "尺度" and len(names) < 2:
         print("「尺度」には、得点の名前と、問いの列を渡す（たとえば 困難感 Q1〜Q5）", file=sys.stderr)
@@ -724,8 +763,8 @@ def main(argv=None):
     if args.what in ("記述", "度数") and not names:
         print(f"「{args.what}」には、列の名前を1つ以上渡す（列の一覧は「例」で見られる）", file=sys.stderr)
         return 2
-    if args.what not in ("記述", "度数", "重回帰", "信頼性", "尺度", "聞く", "例", "対応分散分析") and len(names) != 2 and not (args.what == "分散分析" and len(names) == 3) or args.what in ("重回帰", "信頼性", "対応分散分析") and len(names) < 2:
-        print(f"「{args.what}」に渡す列は、{'2つか3つ' if args.what == '分散分析' else '2つ以上' if args.what in ('重回帰', '信頼性', '対応分散分析') else 'ちょうど2つ'}", file=sys.stderr)
+    if args.what not in ("記述", "度数", "重回帰", "信頼性", "尺度", "聞く", "例", "対応分散分析", "相関表") and len(names) != 2 and not (args.what == "分散分析" and len(names) == 3) or args.what in ("重回帰", "信頼性", "対応分散分析", "相関表") and len(names) < 2 and not (args.what in ("信頼性", "相関表") and names and re.search("[〜～]", names[0])):
+        print(f"「{args.what}」に渡す列は、{'2つか3つ' if args.what == '分散分析' else '2つ以上' if args.what in ('重回帰', '信頼性', '対応分散分析', '相関表') else 'ちょうど2つ'}", file=sys.stderr)
         return 2
     try:
         if args.what == "聞く":
@@ -733,7 +772,7 @@ def main(argv=None):
             table = kiku.Table(fields, rows)
             for note in notes:
                 print(f"（{note}）", file=sys.stderr)
-            tests = {"前後": paired, "群": groups, "順位前後": ranked_paired, "順位群": ranked_groups, "割合群": rates, "t前後": t_paired, "t群": t_groups, "分散群": one_way, "2要因": two_way, "くり返し": repeated, "重回帰": regress_many, "カイ2乗": cross}
+            tests = {"前後": paired, "群": groups, "順位前後": ranked_paired, "順位群": ranked_groups, "割合群": rates, "t前後": t_paired, "t群": t_groups, "分散群": one_way, "2要因": two_way, "くり返し": repeated, "相関表": correlations, "重回帰": regress_many, "カイ2乗": cross}
             lib = Library(say=lambda text: print(text, file=sys.stderr))
             if names:
                 return kiku.ask(table, "".join(names), lib, show, tests=tests)
@@ -746,6 +785,8 @@ def main(argv=None):
         if args.what == "尺度":
             scale(Library(say=lambda text: print(text, file=sys.stderr)), args.file, names[0], names[1:], extra["逆転"], extra["段階"], extra["出力"])
             return 0
+        if args.what in ("相関表", "信頼性"):
+            names = spread_out(names, data.read(args.file)[0])
         if args.what in ("記述", "度数"):                       # 1列ずつ、空の所だけを除く
             pieces = [columns(args.file, [n]) for n in names]
         elif args.what == "割合群":
@@ -774,6 +815,8 @@ def main(argv=None):
                 describe(lib, names[k], values[0])
             elif args.what == "度数":
                 frequency(lib, names[k], values[0])
+            elif args.what == "相関表":
+                correlations(lib, names, *values, out=extra["出力"])
             elif args.what == "信頼性":
                 reliability(lib, names, values)
             else:

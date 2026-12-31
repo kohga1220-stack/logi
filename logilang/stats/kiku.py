@@ -208,6 +208,9 @@ for one in ("{COL}", "{TEXT}"):                                             # �
     for two in ("{COL}", "{TEXT}"):
         for form in (one + "(が|の){R}(に|へ)(の)?(与える|及ぼす|対する)?(影響|効果)", "{R}(に対する|への)" + one + "の(影響|効果)"):
             rule("S", form + "(は|が)、?" + two + "(で|によって|により)(違う|異なる|変わる)", lambda *a, turn=form.startswith("{R}"): crossed(*((a[0], a[1:]) if turn else (a[1], (a[0], a[2])))))
+matrix = lambda xs: e("matrix", *xs) if len(xs) > 1 and all(x.op == "col" for x in xs) else None      # noqa: E731
+rule("S", "{MANY}(の|で)、?(相関表|相関行列|相関係数の表)(を(出して|作って|見たい))?", matrix)
+rule("S", "{MANY}(の|の間の|どうしの|同士の)、?相関(係数|関係)?(は|が)?(ある)?", lambda xs: matrix(xs) if len(xs) > 2 else None)
 again = lambda *xs: e("again", *xs) if len(set(xs)) == len(xs) and all(x.op == "col" for x in xs) else None      # noqa: E731
 for n in (3, 4, 5, 6):
     rule("S", "(と|、|・|と、)".join(["{R}"] * n) + "(の)?" + DIFFER, again)
@@ -233,7 +236,7 @@ rule("S", "{G}の、?{S}", lambda g, s: grouped(s, g) if s.op == "list" else Non
 rule("S", "{MANY}(、|で|では|で、|では、)?(どちら|どれ)が(一番|より)?、?{R}と(の)?(関係|関連|相関)が?(強い|高い|ある)", lambda xs, y: e("list", *(e("corr", x, y, None) for x in xs)) if len(xs) > 1 and y not in xs and all(x.op == "col" for x in xs) else None)
 rule("S", "{MANY}(の中で|のうち|の中では|のうちで)、?{R}と(一番|いちばん|最も)(関係|関連|相関)が?(の)?(強い|高い|ある)(の|列|もの)?", lambda xs, y: e("list", *(e("corr", x, y, None) for x in xs)) if len(xs) > 1 and y not in xs and all(x.op == "col" for x in xs) else None)
 rule("S", "{R}と(一番|いちばん|最も)(関係|関連|相関)が?(の)?(強い|高い|ある)のは、?{MANY}(の(うち|中で?|なかで?)?、?(どれ|どちら))?", lambda y, xs: e("list", *(e("corr", x, y, None) for x in xs)) if len(xs) > 1 and y not in xs and all(x.op == "col" for x in xs) else None)
-rule("S", "{G}(では|で、|だけで見ると|だけで見て|だけで|に限ると|に限って|の中で|の中では|のうち)、?{S}", lambda g, s: e("where", g, s) if s.op in ("loose", "groups", "twice", "again", "rates", "paired", "many", "cross") else grouped(s, g) if s.op in ("agg", "count", "rate", "corr", "list") else None, 0.05)
+rule("S", "{G}(では|で、|だけで見ると|だけで見て|だけで|に限ると|に限って|の中で|の中では|のうち)、?{S}", lambda g, s: e("where", g, s) if s.op in ("loose", "groups", "twice", "again", "matrix", "rates", "paired", "many", "cross") else grouped(s, g) if s.op in ("agg", "count", "rate", "corr", "list") else None, 0.05)
 rule("S", "{VALUE}" + MAN + "の?{OUT}(は|が|と|より){VALUE}" + MAN + "の?" + FILL, lambda a, out, b: loose(out, way) if (way := SAME_COLUMN(a, b)) else None, 0.5)
 rule("S", "{TEXT}(と|、|・|×|別の?){TEXT}(の|で|を)?、?(人数の)?(クロス集計(表)?|クロス表|集計表|表)(して|した(い|もの)|は|を出して|を作って|を見たい)?", lambda c, d: e("cross", c, d) if c != d else None)
 rule("S", "{TEXT}と{TEXT}" + FILL, lambda c, d: e("loose", e("both", c, d), False) if c != d else None, 0.5)
@@ -549,6 +552,8 @@ def said(x):
         return f"{said(a[0])}を、{said(a[1])}と{said(a[2])}で同時に比べる検定（2要因の分散分析）"
     if op == "again":
         return f"同じ行の{'・'.join(said(y) for y in a)}の差の検定（対応のある分散分析）"
+    if op == "matrix":
+        return f"{'・'.join(said(y) for y in a)}の相関表"
     if op == "times":
         return f"{said(a[0])}×{said(a[1])}"
     if op == "many":
@@ -758,13 +763,15 @@ def ask(table, question, library, show, say=print, answer=Answer, tests=None):
         if len(x.args) > 2 and x.op in ("groups", "rates"):                 # 名前を挙げた2つの組だけにする
             column, chosen = x.args[1].args[0], [v.args[1] for v in x.args[2].args]
             rows = [r for r in rows if any(Fraction(r[column].strip()) == v.args[0] if v.op == "num" else r[column].strip() == v.args[1] for v in chosen)]
-        if x.op in ("groups", "paired", "rates", "many", "cross", "twice", "again"):
+        if x.op in ("groups", "paired", "rates", "many", "cross", "twice", "again", "matrix"):
             try:
                 if x.op == "many":
                     own = [c for c in x.args[1:] if c.op != "times"]
                     raw = [[r[c.args[0]].strip() for r in rows] for c in own]
                     tests["重回帰"](library, [said(y) for y in (x.args[0], *own)], maker.picked(x.args[0], None, rows), *([Fraction(v) for v in vs] if c.op == "col" else vs for c, vs in zip(own, raw)),
                                    products=[tuple(said(y) for y in c.args) for c in x.args[1:] if c.op == "times"])
+                elif x.op == "matrix":
+                    tests["相関表"](library, [said(y) for y in x.args], *(maker.picked(y, None, rows) for y in x.args))
                 elif x.op == "again":
                     tests["くり返し"](library, [said(y) for y in x.args], *(maker.picked(y, None, rows) for y in x.args))
                 elif x.op == "twice":
