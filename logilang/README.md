@@ -4,7 +4,7 @@ Logi の語で書いたプログラムを [Dafny](https://dafny.org/) に変換�
 英語キーワードの統計用ミニ言語 `ngsl/` とは別のものです。
 条件を Logi の文で書く形と、証明の結果に応じた印を文に付ける形の試作は [`trial/`](trial/README.md) にあります。
 平均・相関・検定などの統計の計算を、CSV のデータで動かすものは [`stats/`](stats/README.md) にあります。
-初めての方は、[はじめての1本](trial/HAJIMETE.md)（文章で頼み、証明つきで動かす）からどうぞ。
+初めての方は、[はじめての1本](trial/HAJIMETE.md)（文章で頼み、証明つきで動かす）からどうぞ。データを持っている方は、[日本語で尋ねる](stats/README.md#日本語で尋ねる)方法もあります。
 
 ```
 .logi ──(logilang)──▶ .dfy ──(Dafny の検証)──▶ 合格 ──(Dafny の変換)──▶ Python ──▶ 実行
