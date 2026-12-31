@@ -427,7 +427,7 @@ def test_regression_command(lib, tmp_path, capsys):
     path.write_text("y,x,性別,組\n" + "".join(",".join(map(str, row)) + "\n" for row in rows), encoding="utf-8")
     assert cli.main(["重回帰", str(path), "y", "x", "性別", "組"]) == 0
     out = capsys.readouterr().out
-    assert all(f"  {n}: " in out for n in ("切片", "x", "性別=男" if "性別=男" in out else "性別=女", "組=B", "組=C")) and "自由度 4、35" in out
+    assert all(f"  {n}: " in out for n in ("切片", "x", *(f"{name}={kind}" for name, own in (("性別", [x[2] for x in rows]), ("組", [x[3] for x in rows])) for kind in set(own) - {statistics.mode(sorted(own))}))) and "自由度 4、35" in out
     # 列が1つのときは、回帰・相関と同じ
     assert cli.main(["重回帰", str(path), "y", "x"]) == 0
     many = capsys.readouterr().out
@@ -449,7 +449,7 @@ def test_products_and_standard_coefficients(lib, tmp_path, capsys):
     assert cli.main(["重回帰", str(path), "y", "x*z", "性別"]) == 0
     out = capsys.readouterr().out
     mean = [Fraction(sum(c), 60) for c in ([x for x, _, _ in rows], [z for _, z, _ in rows])]
-    base = min(s for _, _, s in rows)
+    base = statistics.mode([s for _, _, s in sorted(rows, key=lambda x: x[2])])
     other = "男" if base == "女" else "女"
     assert f"  x: {cli.show(2 + mean[1] / 2)}\n" in out and f"  z: {cli.show(-1 + mean[0] / 2)}\n" in out and "  x×z: 0.5\n" in out and f"  性別={other}: {4 if other == '男' else -4}\n" in out
     assert cli.main(["重回帰", str(path), "y", "x*z*性別"]) == 1
@@ -606,6 +606,40 @@ def test_table_of_correlations(lib, tmp_path, capsys):
     assert cli.main(["相関表", str(path), "ア〜ウ", "--出力", str(new)]) == 1
     capsys.readouterr()
     assert cli.main(["聞く", str(path), "アとイとウの相関は？"]) == 0 and "相関表（50行）" in capsys.readouterr().out
+
+
+def test_regression_by_steps(lib, tmp_path, capsys):
+    path = tmp_path / "a.csv"
+    r = random.Random(12)
+    rows = [(r.gauss(0, 1), r.gauss(0, 1), r.choice("甲乙")) for _ in range(40)]
+    path.write_text("y,a,b,c\n" + "".join(f"{a + b * a + r.gauss(0, 1):.2f},{a:.2f},{b:.2f},{c}\n" for a, b, c in rows), encoding="utf-8")
+    assert cli.main(["階層的重回帰", str(path), "y", "a", "c", "+", "b", "+", "a*b"]) == 0
+    out = capsys.readouterr().out
+    shares = [float(x) for x in re.findall(r"R² 約 ([0-9.]+)、増えた分", out)]
+    gains = [float(x) for x in re.findall(r"ΔR² 約 ([0-9.]+)、F", out)]
+    strengths = [float(x) for x in re.findall(r"F = 約 ([0-9.]+)（自由度", out)]
+    assert len(shares) == 3 and all(abs(g - (s - b)) < 2e-6 for g, s, b in zip(gains, shares, [0, *shares]))
+    free = [(2, 37), (1, 36), (1, 35)]
+    assert all(abs(f - g / up / ((1 - s) / down)) < 1e-3 for f, g, s, (up, down) in zip(strengths, gains, shares, free)) and all(f"（自由度 {up}、{down}）" in out for up, down in free)
+    # 1列だけを足した最後の段の p値は、その列の係数の p値と同じ。最後の R² は、まとめて入れたときと同じ
+    last = re.search(r"3段目.*p値 (.*)", out)[1]
+    assert f"p値 {last}）" in re.search(r"  a×b: (.*)", out)[0] and f"決定係数 R²: 約 {shares[2]:.6f}".rstrip("0") in out
+    for bad in (["a"], ["a", "+"], ["a", "+", "a"], ["a", "+", "無い"], ["a", "+", "y"]):
+        assert cli.main(["階層的重回帰", str(path), "y", *bad]) == 1
+
+
+def test_groups_split_by_a_condition(lib, tmp_path, capsys):
+    path = tmp_path / "a.csv"
+    r = random.Random(4)
+    rows = [(r.randint(1, 30), r.randint(20, 60)) for _ in range(30)]
+    path.write_text("年数,点,組\n" + "".join(f"{a},{b},{'長' if a >= 10 else '短'}\n" for a, b in rows), encoding="utf-8")
+    assert cli.main(["聞く", str(path), "t検定で、年数が10年以上の人は、10年未満の人より点が高い？"]) == 0
+    asked = capsys.readouterr().out
+    assert cli.main(["t検定", str(path), "点", "組"]) == 0
+    given = capsys.readouterr().out
+    pick = lambda text: [re.search(rf"  {k}[^:]*: (.*)", text)[1].replace("-", "") for k in ("t の値", "p値", "効果量 d")]      # noqa: E731
+    assert pick(asked) == pick(given)
+    assert cli.main(["聞く", str(path), "年数が10年以上の人は、20年未満の人より点が高い？"]) == 1 and "両方の条件" in capsys.readouterr().out
 
 
 def test_a_wrong_answer_does_not_pass_the_check(lib):

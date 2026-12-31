@@ -210,6 +210,19 @@ for one in ("{COL}", "{TEXT}"):                                             # �
     for two in ("{COL}", "{TEXT}"):
         for form in (one + "(が|の){R}(に|へ)(の)?(与える|及ぼす|対する)?(影響|効果)", "{R}(に対する|への)" + one + "の(影響|効果)"):
             rule("S", form + "(は|が)、?" + two + "(で|によって|により)(違う|異なる|変わる)", lambda *a, turn=form.startswith("{R}"): crossed(*((a[0], a[1:]) if turn else (a[1], (a[0], a[2])))))
+def split(p, q, r):
+    """条件で分けた2つの組を比べる。「経験が10年以上の人は、10年未満の人より困難感が高い？」"""
+    if any(x.op == "and" and "common" in [y.args[1].op for y in x.args if y.op == "is"] for x in (p, q)):          # 「使用した人」を、「使用」かつ別の列の「した」と読まない
+        return None
+    return e("split", r, p, q) if p != q and r.op == "col" and r not in columns_in(p) + columns_in(q) else None
+
+
+columns_in = lambda x: [x] if x.op == "col" else [z for y in x.args if isinstance(y, E) for z in columns_in(y)]      # noqa: E731
+AGAINST = "(より|よりも|で|では|とで|とでは|に比べて|と比べて)(は|も)?、?{R}(が|は|に|も|の平均が|の平均は|の平均に)?、?(有意に|有意な)?(高い|長い|多い|大きい|低い|短い|少ない|小さい|(差|違い)(が|は)?(ある|あります|ない)|違う|異なる)"
+rule("S", "{G}(と|は|が|、)、?{G}" + AGAINST, split, 0.9)
+for words, op in (("以上", ">="), ("以下", "<="), ("未満", "<"), ("(より上|を超える|超)", ">")):
+    rule("S", "{G}(と|は|が|、)、?{NUM}" + NUMBER + words + "(の)?" + WHO + "?" + AGAINST, lambda p, n, r, op=op: split(p, e(op, p.args[0], n), r) if p.op in (">=", "<=", "<", ">") else None, 0.85)
+rule("S", "{R}から{R}(へ|まで)?の(変化|伸び|低下|上昇)(は|が|に)、?(有意(な変化)?|統計的に有意|意味)?(と言える|がある|ある|である)?", lambda x, y: e("paired", x, y) if x != y else None, 0.05)
 matrix = lambda xs: e("matrix", *xs) if len(xs) > 1 and all(x.op == "col" for x in xs) else None      # noqa: E731
 rule("S", "{MANY}(の|で)、?(相関表|相関行列|相関係数の表)(を(出して|作って|見たい))?", matrix)
 rule("S", "{MANY}(の|の間の|どうしの|同士の)、?相関(係数|関係)?(は|が)?(ある)?", lambda xs: matrix(xs) if len(xs) > 2 else None)
@@ -246,7 +259,7 @@ rule("S", "{G}の、?{S}", lambda g, s: grouped(s, g) if s.op == "list" else Non
 rule("S", "{MANY}(、|で|では|で、|では、)?(どちら|どれ)が(一番|より)?、?{R}と(の)?(関係|関連|相関)が?(強い|高い|ある)", lambda xs, y: e("list", *(e("corr", x, y, None) for x in xs)) if len(xs) > 1 and y not in xs and all(x.op == "col" for x in xs) else None)
 rule("S", "{MANY}(の中で|のうち|の中では|のうちで)、?{R}と(一番|いちばん|最も)(関係|関連|相関)が?(の)?(強い|高い|ある)(の|列|もの)?", lambda xs, y: e("list", *(e("corr", x, y, None) for x in xs)) if len(xs) > 1 and y not in xs and all(x.op == "col" for x in xs) else None)
 rule("S", "{R}と(一番|いちばん|最も)(関係|関連|相関)が?(の)?(強い|高い|ある)のは、?{MANY}(の(うち|中で?|なかで?)?、?(どれ|どちら))?", lambda y, xs: e("list", *(e("corr", x, y, None) for x in xs)) if len(xs) > 1 and y not in xs and all(x.op == "col" for x in xs) else None)
-rule("S", "{G}(では|で、|だけで見ると|だけで見て|だけで|に限ると|に限って|の中で|の中では|のうち)、?{S}", lambda g, s: e("where", g, s) if s.op in ("loose", "groups", "twice", "again", "matrix", "alpha", "rates", "paired", "many", "cross") else grouped(s, g) if s.op in ("agg", "count", "rate", "corr", "list") else None, 0.05)
+rule("S", "{G}(では|で、|だけで見ると|だけで見て|だけで|に限ると|に限って|の中で|の中では|のうち)、?{S}", lambda g, s: e("where", g, s) if s.op in ("loose", "groups", "twice", "again", "matrix", "alpha", "split", "rates", "paired", "many", "cross") else grouped(s, g) if s.op in ("agg", "count", "rate", "corr", "list") else None, 0.05)
 rule("S", "{VALUE}" + MAN + "の?{OUT}(は|が|と|より){VALUE}" + MAN + "の?" + FILL, lambda a, out, b: loose(out, way) if (way := SAME_COLUMN(a, b)) else None, 0.5)
 rule("S", "{TEXT}(と|、|・|×|別の?){TEXT}(の|で|を)?、?(人数の)?(クロス集計(表)?|クロス表|集計表|表)(して|した(い|もの)|は|を出して|を作って|を見たい)?", lambda c, d: e("cross", c, d) if c != d else None)
 rule("S", "{TEXT}と{TEXT}" + FILL, lambda c, d: e("loose", e("both", c, d), False) if c != d else None, 0.5)
@@ -389,6 +402,8 @@ class Reader:
                         continue
                 if inner.op == "many" and any(y.op == "text" and y.args[0] in self.table.numeric for y in inner.args):
                     continue                                              # 数の列は、数として使う
+                if "年齢" not in self.table.names and "年齢" in used(x):          # 「80代の人」。年齢の列がなければ、ほかの列の値「80代」だけを考える
+                    continue
                 if inner.op == "twice" and any(y.args[0] in self.table.numeric and (re.search("作用|影響|効果", text) or len(set(self.table.text[y.args[0]])) > 6) for y in inner.args[1:]):
                     continue                                              # 数の列は、値の種類が少なく、「差」と尋ねたときだけ、組として使う
                 if inner.op in ("groups", "rates") and len(inner.args) > 2 and len(set(self.table.text[inner.args[1].args[0]])) == len(inner.args[2].args):
@@ -560,6 +575,8 @@ def said(x):
         return f"{said(a[0])}と{said(a[1])}の関係の検定（カイ2乗検定）"
     if op == "twice":
         return f"{said(a[0])}を、{said(a[1])}と{said(a[2])}で同時に比べる検定（2要因の分散分析）"
+    if op == "split":
+        return f"{said(a[0])}を、［{said(a[1])}］の行と［{said(a[2])}］の行で比べる検定"
     if op == "again":
         return f"同じ行の{'・'.join(said(y) for y in a)}の差の検定（対応のある分散分析）"
     if op == "alpha":
@@ -744,7 +761,7 @@ def read(table, question):
     reader.square = bool(order and order[2] and "乗" in order[2])
     readings = reader.read(question[order.end():] if order else question)
     if order:
-        fit = ("many",) if (order[2] or "").startswith("重回帰") else ("again",) if order[1] == "対応のある" and (order[2] or "").endswith("分散分析") else ("groups", "twice", "again") if (order[2] or "").endswith("分散分析") or order[1] == "ウェルチの" else ("paired",) if order[1] else ("cross",) if reader.square else ("groups", "paired")
+        fit = ("many",) if (order[2] or "").startswith("重回帰") else ("again",) if order[1] == "対応のある" and (order[2] or "").endswith("分散分析") else ("groups", "twice", "again", "split") if (order[2] or "").endswith("分散分析") or order[1] == "ウェルチの" else ("paired",) if order[1] else ("cross",) if reader.square else ("groups", "paired", "split")
         readings = [r for r in readings if (r[2].args[1] if r[2].op == "where" else r[2]).op in fit]
     order = "" if not order else "順位" if not order[2] else "" if reader.square or order[2].startswith("重回帰") else "分散" if order[2].endswith("分散分析") else "t"
     return readings, order
@@ -775,7 +792,7 @@ def ask(table, question, library, show, say=print, answer=Answer, tests=None):
         if len(x.args) > 2 and x.op in ("groups", "rates"):                 # 名前を挙げた2つの組だけにする
             column, chosen = x.args[1].args[0], [v.args[1] for v in x.args[2].args]
             rows = [r for r in rows if any(Fraction(r[column].strip()) == v.args[0] if v.op == "num" else r[column].strip() == v.args[1] for v in chosen)]
-        if x.op in ("groups", "paired", "rates", "many", "cross", "twice", "again", "matrix", "alpha"):
+        if x.op in ("groups", "paired", "rates", "many", "cross", "twice", "again", "matrix", "alpha", "split"):
             try:
                 if x.op == "many":
                     own = [c for c in x.args[1:] if c.op != "times"]
@@ -786,6 +803,15 @@ def ask(table, question, library, show, say=print, answer=Answer, tests=None):
                     tests["相関表" if x.op == "matrix" else "信頼性"](library, [said(y) for y in x.args], *(maker.picked(y, None, rows) for y in x.args))
                 elif x.op == "again":
                     tests["くり返し"](library, [said(y) for y in x.args], *(maker.picked(y, None, rows) for y in x.args))
+                elif x.op == "split":
+                    sets = [maker.picked(x.args[0], g, rows) for g in x.args[1:]]
+                    if maker.picked(x.args[0], e("and", *x.args[1:]), rows):
+                        raise NotAllowed("両方の条件に当てはまる行があるので、2つの組に分けられない")
+                    if not all(sets):
+                        raise NotAllowed("どちらかの条件に当てはまる行がない")
+                    tests[order + "群"](library, [said(x.args[0]), "条件"], [*sets[0], *sets[1]], [said(g) for g, xs in zip(x.args[1:], sets) for _ in xs])
+                    if len(sets[0]) + len(sets[1]) < len(rows):
+                        say(f"  （どちらの条件にも当てはまらない {len(rows) - len(sets[0]) - len(sets[1])}行は除いた）")
                 elif x.op == "twice":
                     tests["2要因"](library, [said(y) for y in x.args], maker.picked(x.args[0], None, rows), *([r[c.args[0]].strip() for r in rows] for c in x.args[1:]))
                 elif x.op == "cross":
