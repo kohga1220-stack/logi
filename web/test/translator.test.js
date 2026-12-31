@@ -6355,3 +6355,43 @@ test('zcode 段階3: 残っていた誤り（final_1231 §3・probe_v078 §2・�
     assert.deepEqual(r.unknown, [], text);
   }
 });
+
+// zcode 段階4 第1周
+test('zcode 段階4 第1周: カフェ・レストランで直した形（docs/review/zcode_sentences_01.txt・zcode_log.md）', () => {
+  const rows = [
+    ['かしこまりました。他に何かございますか。', 'pasu weko. moli alo sema ka?', 'ja'],
+    ['はい、あちらの機械からお取りください。', 'jesu, teko pulomute teli masina!', 'ja'],
+    ['大変申し訳ありません。すぐ確認します。', 'peli apomo. suni jejo.', 'ja'],
+    ['はい、カードと電子マネーどちらも使えます。', 'jesu, kani juso pope jiluwa e eleme mopa.', 'ja'],
+    ['営業時間は何時までですか。', 'sopa pio apele utilu wata ula ka?', 'ja'],
+    ['はい、ホームページからどうぞ。', 'jesu, topo pulomute netuwa laka!', 'ja'],
+    ['今はすいていますよ。', 'naui konu pakako.', 'ja'],
+    ['では、甘口にしてください。', 'pilisu, tuso sina ta li no pio supipe!', 'ja'],
+    ['冷めないうちにどうぞ。', 'pilisu, pipolu sijo, ito!', 'ja'],
+    ['じゃあ、私は自分の分を払うから、いくらだったか教えて。', 'pikosu mi pako selu sina, mi tituso pasu pio aua mene ka!', 'ja'],
+    ['あなたの分は1,200円でした。', 'tu sina pasu pio pa mipulu to kupulu jena.', 'ja'],
+    ['チップは必要ですか。', 'ekate mopa pio nese ka?', 'ja'],
+    ['日本ではチップはいりません。', 'ekate mopa no pio nese atute Sapanu.', 'ja'],
+    ['店員さん、すみません。水をもう一杯もらえますか。', 'kupela. mi pio moke. pa kapa jeta ka?', 'ja'],
+    ['どうぞ。あちらの席へどうぞ。', 'pilisu. pilisu, sito onute teli seta!', 'ja'],
+    ['赤ちゃん用の椅子はありますか。', 'sila pote pepa alo ka?', 'ja'],
+    ['はい、ございます。お持ちしましょうか。', 'jesu, alo. mi sati oto ka?', 'ja'],
+    ['スプーンとフォークはどちらにありますか。', 'supuna e poluka alo atute wela ka?', 'ja'],
+    ['The grilled salmon is very popular, and the steak special is also excellent.', 'sawuta ta somena pasu jawo ta peli pio popule, e supese mutiwa olusi pio ekike.', 'en'],
+    ["Excuse me, we haven't ordered yet. Could someone take our order?", 'mi pio moke. misu jeti pinu no puto oleja. somena kani pasu teko misu oleja ka?', 'en'],
+    ["No worries. We're not in a hurry.", 'li pio oke. misu pasuti no pio.', 'en'],
+    ["Of course. I'll bring some right away.", 'opupi. mi suni putu pulino li.', 'en'],
+    ["Yes, there's one in the accessible restroom.", 'jesu, misu oto li inute toiwa ta li pio ise jusona.', 'en'],
+    ["That's fine. We'll figure it out ourselves.", 'teliu pio oke. misu aloni putu weko li.', 'en'],
+    ["It's free for orders over three thousand yen.", 'li pio pupe, ipu tu peno moli tanute te mipulu jena.', 'en'],
+    ["We'd like to cancel the desserts if the mains aren't ready soon.", 'misu wonuto kanukona mene kesema, ipu mene kape pula suni no pio lipe.', 'en'],
+    ['含まれていません。別途150円です。', 'somena no palo. kosuto pa kupulu pe pulu jena.', 'ja'],
+    ['ドリンクは何になさいますか。', 'talina tuso wata ka?', 'ja'],
+    ['アイスコーヒーをください。砂糖は入れないでください。', 'pilisu, eno aisa kupa tote mi! pilisu, no inaso seka!', 'ja'],
+  ];
+  for (const [text, want, lang] of rows) {
+    const r = translator.translate(text, lang);
+    assert.equal(r.logi, want, text);
+    assert.deepEqual(r.unknown, [], text);
+  }
+});

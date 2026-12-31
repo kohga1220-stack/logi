@@ -27,3 +27,13 @@ zcode（2027-01）。`web/translator.js` の規則だけでは直しにくかっ
 - 「I would rather stay home.」: `web/test/translator.test.js`（提案074）は `mi moli wonuto suteona atute usa`（強く望む）を期待している。probe_v078_conversation.md §2 は than がないときも `laiko … moli` に、としている。どちらを正しい訳にするか。
 - `web/test/pending.test.js` の14番（未登録語のない英語の文は `{ pending }` があっても訳が変わらない）は、`translator.test.js` の英語の文を全部集める。言いかえで未登録語が消えた文（voicemail など）は pending の語を含むので、訳が同じにならない。pending の語を含む文は外してよいか。
 - `onuli pasu`（〜したばかり / just）と `onuli`（だけ）の区別: 「I have just read a book.」`mi onuli pasu loto pupa` と「only」の読みの両方がある。
+
+## 第1周（カフェ・レストラン）から
+
+- 辞書に欲しい語: セット・レジ・クーポン・ラストオーダー・おかわり・ストロー・アレルゲン・営業（営業時間）・予約する（booked・reserved）・カウンター（counter）・medium rare（焼き加減）・substitute（代える）・小切手（checks）・sparkling（炭酸）・以外・〜ことになっている・抜き（卵抜き）・手前・お預かり・周年。
+- 「What are you going to order?」は `translator.test.js`（提案043）が `tu putu olo wata ka?`（命じる olo）を期待している。料理を注文する order は 注文 `oleja`（place an order → `puto oleja`）にするほうが正しいと思うが、期待値は変えていない。
+- 「I have some Japanese friends.」`mi oto some Sapanu pulena` の `some`（いくつかの）は正しい。a few / いくつかの を表す別の語が要るか。
+- 主語のない日本語文（「また来ますね」`aki komo.`）が Logi では命令文に読める。文法で「主語のない文は文脈の主語」と決めるか、日本語からの訳に主語を補うか。
+- 電話番号: 「090の1234の5678」がひとつの大きな数になる。番号は区切って読む規則が要る。
+- `{ pending }` ありだと「If possible, by the window.」の前半が落ちる（`pending.test.js` の14番が拾う）。仮の語があるときとないときで訳が変わる例。
+
