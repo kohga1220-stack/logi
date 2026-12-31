@@ -30,6 +30,8 @@ def number(text):
 def when(text, old):
     day = (datetime(1904, 1, 1) if old else datetime(1899, 12, 30)) + timedelta(days=float(text))
     day += timedelta(microseconds=500_000)
+    if 0 <= float(text) < 1:                                             # 時刻だけ
+        return day.strftime("%H:%M:%S")
     return day.strftime("%Y-%m-%d" if day.hour == day.minute == day.second == 0 else "%Y-%m-%d %H:%M:%S")
 
 

@@ -4,7 +4,7 @@ import zipfile
 
 import pytest
 
-from logilang.stats import data, kiku
+from logilang.stats import data, excel, kiku
 from logilang.stats.__main__ import main
 from logilang.stats.call import NotAllowed
 
@@ -81,6 +81,7 @@ def test_an_excel_file_is_read(tmp_path):
     names, table, notes = data.read(path)
     assert names == ["名前", "点数", "日付", "長さ", "可否"]
     assert [list(r.values()) for r in table] == [["三橋", "5.1", "2026-04-01", "1.5", "TRUE"], ["花子", "", "2026-04-02 12:00:00", "0.001", "FALSE"]]
+    assert excel.when("0.545138888888889", False) == "13:05:00" and excel.when("0", True) == "00:00:00" and excel.when("1", True) == "1904-01-02"
     assert [r.line for r in table] == [2, 4] and notes == ["シート「回答」だけを読んだ（ほかに 「メモ」）"]
 
 
