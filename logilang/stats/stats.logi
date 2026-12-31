@@ -2153,6 +2153,778 @@ mutosa lana_lasi_ekuka(sa: semuna<wusaka>, la: wusaka, nu: semuna<numa>, ko: wus
   kisa := paua_koto(2, |sa|);
 }
 
+// --- 分散分析・t 検定の p値（F 分布の右はし） ---
+
+// a × (a + 1) × … × (a + i - 1) ÷ (e × (e + 1) × … × (e + i - 1))
+lunaja kimiwa_lasi(a: wusaka, e: wusaka, i: numa): wusaka
+  nijo e > 0.0 && i >= 0
+  tekupo i
+{ ipu i == 0 { 1.0 } otepi { kimiwa_lasi(a, e, i - 1) * ((a + wusaka(i - 1)) / (e + wusaka(i - 1))) } }
+
+lunaja paua_wusaka(ke: wusaka, i: numa): wusaka
+  nijo i >= 0
+  tekupo i
+{ ipu i == 0 { 1.0 } otepi { ke * paua_wusaka(ke, i - 1) } }
+
+lunaja lasi_numa(a: wusaka, e: wusaka, ke: wusaka, i: numa): wusaka
+  nijo e > 0.0 && i >= 0
+{ kimiwa_lasi(a, e, i) * paua_wusaka(ke, i) }
+
+// 面積の公式に出てくる足し算。はじめの nu 個の和。
+lunaja lasi_totala(a: wusaka, e: wusaka, ke: wusaka, nu: numa): wusaka
+  nijo e > 0.0 && nu >= 0
+  tekupo nu
+{ ipu nu == 0 { 0.0 } otepi { lasi_totala(a, e, ke, nu - 1) + lasi_numa(a, e, ke, nu - 1) } }
+
+mutosa lasi_nete(a: wusaka, e: wusaka, ke: wusaka, i: numa)
+  nijo e > 0.0 && i >= 0
+  kuawo lasi_numa(a, e, ke, i + 1) == lasi_numa(a, e, ke, i) * (ke * ((a + wusaka(i)) / (e + wusaka(i))))
+{
+  nekulo o := kimiwa_lasi(a, e, i);
+  nekulo u := (a + wusaka(i)) / (e + wusaka(i));
+  nekulo pa := paua_wusaka(ke, i);
+  jejo kimiwa_lasi(a, e, i + 1) == o * u;
+  jejo paua_wusaka(ke, i + 1) == ke * pa;
+  mululo_ku(o, u, ke, pa);
+}
+
+mutosa mululo_ku(a: wusaka, e: wusaka, i: wusaka, o: wusaka)
+  kuawo (a * e) * (i * o) == (a * o) * (i * e)
+{ }
+
+mutosa mululo_lana(a: wusaka, e: wusaka, o: wusaka)
+  nijo a <= e && o >= 0.0
+  kuawo a * o <= e * o
+{ }
+
+// 足し算の部分と、その次の項を、下と上からはさむ。どれも、la 分のいくつの形。
+mutosa lasi_totala_koto(a: wusaka, e: wusaka, ke: wusaka, nu: numa, la: numa) leta (loke: numa, lase: numa, ti_loke: numa, ti_lase: numa)
+  nijo a > 0.0 && e > 0.0 && 0.0 <= ke && nu >= 0 && la > 0
+  kuawo wusaka(loke) <= lasi_totala(a, e, ke, nu) * wusaka(la) <= wusaka(lase)
+  kuawo wusaka(ti_loke) <= lasi_numa(a, e, ke, nu) * wusaka(la) <= wusaka(ti_lase)
+  kuawo 0 <= loke && 0 <= ti_loke
+{
+  loke := 0;
+  lase := 0;
+  ti_loke := la;
+  ti_lase := la;
+  nekulo i := 0;
+  jejo lasi_numa(a, e, ke, 0) == 1.0;
+  wailu i < nu
+    aloi 0 <= i <= nu && ti_loke >= 0 && loke >= 0
+    aloi wusaka(ti_loke) <= lasi_numa(a, e, ke, i) * wusaka(la) <= wusaka(ti_lase)
+    aloi wusaka(loke) <= lasi_totala(a, e, ke, i) * wusaka(la) <= wusaka(lase)
+  {
+    lasi_totala_nete(a, e, ke, i, la);
+    loke := loke + ti_loke;
+    lase := lase + ti_lase;
+    nekulo ku := ke * ((a + wusaka(i)) / (e + wusaka(i)));
+    lasi_ni(a, e, ke, i);
+    lasi_numa_lana(a, e, ke, i, la, ti_loke, ti_lase, ku);
+    lasi_pa(wusaka(ti_loke), ku);
+    ti_loke := numa(wusaka(ti_loke) * ku);
+    ti_lase := numa(wusaka(ti_lase) * ku) + 1;
+    i := i + 1;
+  }
+}
+
+mutosa lasi_totala_nete(a: wusaka, e: wusaka, ke: wusaka, i: numa, la: numa)
+  nijo e > 0.0 && i >= 0
+  kuawo lasi_totala(a, e, ke, i + 1) * wusaka(la) == lasi_totala(a, e, ke, i) * wusaka(la) + lasi_numa(a, e, ke, i) * wusaka(la)
+{
+  nekulo ti := lasi_numa(a, e, ke, i);
+  nekulo soa := lasi_totala(a, e, ke, i);
+  jejo lasi_totala(a, e, ke, i + 1) == soa + ti;
+  jejo (soa + ti) * wusaka(la) == soa * wusaka(la) + ti * wusaka(la);
+}
+
+mutosa lasi_numa_lana(a: wusaka, e: wusaka, ke: wusaka, i: numa, la: numa, ti_loke: numa, ti_lase: numa, ku: wusaka)
+  nijo e > 0.0 && i >= 0 && ku >= 0.0 && ku == ke * ((a + wusaka(i)) / (e + wusaka(i)))
+  nijo wusaka(ti_loke) <= lasi_numa(a, e, ke, i) * wusaka(la) <= wusaka(ti_lase)
+  kuawo wusaka(ti_loke) * ku <= lasi_numa(a, e, ke, i + 1) * wusaka(la) <= wusaka(ti_lase) * ku
+{
+  nekulo ti := lasi_numa(a, e, ke, i);
+  lasi_nete(a, e, ke, i);
+  mululo_lana(wusaka(ti_loke), ti * wusaka(la), ku);
+  mululo_lana(ti * wusaka(la), wusaka(ti_lase), ku);
+  mululo_kisa(ti, wusaka(la), ku);
+}
+
+// ke の i 乗を、la 分の1の細かさで、下と上からはさむ（そのまま掛けると、分数がとても長くなる）。
+mutosa paua_numa_ekuka(ke: wusaka, i: numa, la: numa) leta (loke: numa, lase: numa)
+  nijo ke >= 0.0 && i >= 0 && la > 0
+  kuawo 0 <= loke && wusaka(loke) <= paua_wusaka(ke, i) * wusaka(la) <= wusaka(lase)
+{
+  loke := la;
+  lase := la;
+  nekulo o := 0;
+  wailu o < i
+    aloi 0 <= o <= i && loke >= 0
+    aloi wusaka(loke) <= paua_wusaka(ke, o) * wusaka(la) <= wusaka(lase)
+  {
+    paua_numa_lana(ke, o, la, loke, lase);
+    lasi_pa(wusaka(loke), ke);
+    loke := numa(wusaka(loke) * ke);
+    lase := numa(wusaka(lase) * ke) + 1;
+    o := o + 1;
+  }
+}
+
+mutosa paua_numa_lana(ke: wusaka, o: numa, la: numa, loke: numa, lase: numa)
+  nijo o >= 0 && ke >= 0.0
+  nijo wusaka(loke) <= paua_wusaka(ke, o) * wusaka(la) <= wusaka(lase)
+  kuawo wusaka(loke) * ke <= paua_wusaka(ke, o + 1) * wusaka(la) <= wusaka(lase) * ke
+{
+  nekulo pa := paua_wusaka(ke, o);
+  jejo paua_wusaka(ke, o + 1) == ke * pa;
+  mululo_lana(wusaka(loke), pa * wusaka(la), ke);
+  mululo_lana(pa * wusaka(la), wusaka(lase), ke);
+  mululo_kisa(pa, wusaka(la), ke);
+  jejo ke * pa == pa * ke;
+}
+
+mutosa mululo_kisa(a: wusaka, e: wusaka, o: wusaka)
+  kuawo (a * e) * o == (a * o) * e
+{ }
+
+mutosa lasi_ni(a: wusaka, e: wusaka, ke: wusaka, i: numa)
+  nijo a > 0.0 && e > 0.0 && ke >= 0.0 && i >= 0
+  kuawo ke * ((a + wusaka(i)) / (e + wusaka(i))) >= 0.0
+{ jejo (a + wusaka(i)) / (e + wusaka(i)) >= 0.0; lasi_pa(ke, (a + wusaka(i)) / (e + wusaka(i))); }
+
+mutosa lasi_pa(a: wusaka, e: wusaka)
+  nijo a >= 0.0 && e >= 0.0
+  kuawo a * e >= 0.0
+{ }
+
+// 整数の平方根（切り捨て）。
+mutosa numa_lusa(nu: numa) leta (ka: numa)
+  nijo nu >= 0
+  kuawo ka >= 0 && ka * ka <= nu < (ka + 1) * (ka + 1)
+{
+  nekulo lase := 1;
+  wailu lase * lase <= nu
+    aloi lase >= 1
+    tekupo nu - lase
+  { lusa_to(lase, nu); lase := 2 * lase; }
+  ka := 0;
+  wailu lase - ka > 1
+    aloi 0 <= ka < lase && ka * ka <= nu < lase * lase
+    tekupo lase - ka
+  {
+    nekulo pai := (ka + lase) / 2;
+    ipu pai * pai <= nu { ka := pai; } otepi { lase := pai; }
+  }
+}
+
+mutosa lusa_to(a: numa, nu: numa)
+  nijo a >= 1 && a * a <= nu
+  kuawo a <= nu
+{ mululo_lase_numa(a, a); }
+
+// F 分布の右はしの面積（p値）を、下と上からはさむ。ke = nu ÷ (nu + 分子の自由度 × F)、分母の自由度は 2 × pai。分子の自由度は 2 × po（seke が真なら 2 × po + 1）。
+// 公式は 1 - S。S は (1 - ke) の「分子の自由度の半分」乗 × lasi_totala。半分の乗は、平方根 lusa_wusaka を使う。
+lunaja lase_natopa(lusa_wusaka: wusaka, seke: pemija, po: numa, ke: wusaka, pai: numa): wusaka
+  nijo po >= 0 && pai >= 0
+{ 1.0 - ((ipu seke { lusa_wusaka } otepi { 1.0 }) * paua_wusaka(1.0 - ke, po)) * lasi_totala(ipu seke { wusaka(po) + 0.5 } otepi { wusaka(po) }, 1.0, ke, pai) }
+
+// lusa_wusaka が本当の平方根（2乗すると 1 - ke）なら、p値は loke 以上 lase 以下。
+mutosa lase_lana(lusa_wusaka: wusaka, seke: pemija, po: numa, ke: wusaka, pai: numa, lusa_loke: wusaka, lusa_lase: wusaka, pa_loke: wusaka, pa_lase: wusaka, ole_loke: wusaka, ole_lase: wusaka)
+  nijo po >= 0 && pai >= 0 && ke <= 1.0
+  nijo 0.0 <= pa_loke <= paua_wusaka(1.0 - ke, po) <= pa_lase
+  nijo lusa_wusaka >= 0.0 && lusa_wusaka * lusa_wusaka == 1.0 - ke
+  nijo 0.0 <= lusa_loke && 0.0 <= lusa_lase && lusa_loke * lusa_loke <= 1.0 - ke <= lusa_lase * lusa_lase
+  nijo 0.0 <= ole_loke <= lasi_totala(ipu seke { wusaka(po) + 0.5 } otepi { wusaka(po) }, 1.0, ke, pai) <= ole_lase
+  kuawo 1.0 - ((ipu seke { lusa_lase } otepi { 1.0 }) * pa_lase) * ole_lase <= lase_natopa(lusa_wusaka, seke, po, ke, pai)
+  kuawo lase_natopa(lusa_wusaka, seke, po, ke, pai) <= 1.0 - ((ipu seke { lusa_loke } otepi { 1.0 }) * pa_loke) * ole_loke
+{
+  lusa_lana(lusa_loke, lusa_wusaka);
+  lusa_lana(lusa_wusaka, lusa_lase);
+  nekulo pa := paua_wusaka(1.0 - ke, po);
+  paua_lana(1.0 - ke, po);
+  nekulo ole := lasi_totala(ipu seke { wusaka(po) + 0.5 } otepi { wusaka(po) }, 1.0, ke, pai);
+  nekulo a := ipu seke { lusa_loke } otepi { 1.0 };
+  nekulo e := ipu seke { lusa_wusaka } otepi { 1.0 };
+  nekulo o := ipu seke { lusa_lase } otepi { 1.0 };
+  mululo_loke(a, e, pa_loke, pa);
+  mululo_loke(e, o, pa, pa_lase);
+  lasi_pa(a, pa_loke);
+  lasi_pa(e, pa);
+  mululo_loke(a * pa_loke, e * pa, ole_loke, ole);
+  mululo_loke(e * pa, o * pa_lase, ole, ole_lase);
+}
+
+mutosa mululo_loke(a: wusaka, e: wusaka, i: wusaka, o: wusaka)
+  nijo 0.0 <= a <= e && 0.0 <= i <= o
+  kuawo a * i <= e * o
+{ mululo_lana(a, e, i); mululo_lana(i, o, e); }
+
+mutosa lusa_lana(a: wusaka, e: wusaka)
+  nijo a >= 0.0 && e >= 0.0 && a * a <= e * e
+  kuawo a <= e
+{ ipu a > e { lusa_lase_pa(a, e); } }
+
+mutosa lusa_lase_pa(a: wusaka, e: wusaka)
+  nijo a > e && e >= 0.0
+  kuawo a * a > e * e
+{
+  nekulo ti := a - e;
+  nekulo o := e * ti;
+  nekulo u := ti * ti;
+  mululo_pa_lase(ti, ti, u);
+  lasi_pa(e, ti);
+  jejo o >= 0.0;
+  jejo u > 0.0;
+  lusa_paka(a, e, ti, o, u);
+  nekulo pa := a * a;
+  nekulo po := e * e;
+  jejo pa == po + 2.0 * o + u;
+  jejo pa > po;
+}
+
+mutosa lusa_paka(a: wusaka, e: wusaka, ti: wusaka, o: wusaka, u: wusaka)
+  nijo a == e + ti && o == e * ti && u == ti * ti
+  kuawo a * a == e * e + 2.0 * o + u
+{ }
+
+mutosa mululo_pa_lase(a: wusaka, e: wusaka, u: wusaka)
+  nijo a > 0.0 && e > 0.0 && u == a * e
+  kuawo u > 0.0
+{ jejo a * e > 0.0; }
+
+mutosa paua_lana(ke: wusaka, i: numa)
+  nijo ke >= 0.0 && i >= 0
+  kuawo paua_wusaka(ke, i) >= 0.0
+  tekupo i
+{ ipu i > 0 { paua_lana(ke, i - 1); lasi_pa(ke, paua_wusaka(ke, i - 1)); } }
+
+// 上の公式の値を、la 分の1の細かさで計算してはさむ。結果が正しいことは、どの平方根 lusa_wusaka についても lase_lana が保証する。
+mutosa lase_ekuka(seke: pemija, po: numa, ke: wusaka, pai: numa, la: numa) leta (loke: wusaka, lase: wusaka, lusa_loke: wusaka, lusa_lase: wusaka, pa_loke: wusaka, pa_lase: wusaka, ole_loke: wusaka, ole_lase: wusaka)
+  nijo po >= 0 && (seke || po > 0) && pai >= 0 && la > 0 && 0.0 <= ke <= 1.0
+  kuawo 0.0 <= lusa_loke && 0.0 <= lusa_lase && lusa_loke * lusa_loke <= 1.0 - ke <= lusa_lase * lusa_lase
+  kuawo 0.0 <= pa_loke <= paua_wusaka(1.0 - ke, po) <= pa_lase
+  kuawo 0.0 <= ole_loke <= lasi_totala(ipu seke { wusaka(po) + 0.5 } otepi { wusaka(po) }, 1.0, ke, pai) <= ole_lase
+  kuawo loke == 1.0 - ((ipu seke { lusa_lase } otepi { 1.0 }) * pa_lase) * ole_lase
+  kuawo lase == 1.0 - ((ipu seke { lusa_loke } otepi { 1.0 }) * pa_loke) * ole_loke
+{
+  nekulo a := ipu seke { wusaka(po) + 0.5 } otepi { wusaka(po) };
+  nekulo loke_numa, lase_numa, ti_loke, ti_lase := lasi_totala_koto(a, 1.0, ke, pai, la);
+  ole_loke := wusaka(loke_numa) / wusaka(la);
+  ole_lase := wusaka(lase_numa) / wusaka(la);
+  lajea_lana(wusaka(loke_numa), lasi_totala(a, 1.0, ke, pai), wusaka(la));
+  lajea_lana_lase(lasi_totala(a, 1.0, ke, pai), wusaka(lase_numa), wusaka(la));
+  nekulo pa_a, pa_o := paua_numa_ekuka(1.0 - ke, po, la);
+  pa_loke := wusaka(pa_a) / wusaka(la);
+  pa_lase := wusaka(pa_o) / wusaka(la);
+  lajea_lana(wusaka(pa_a), paua_wusaka(1.0 - ke, po), wusaka(la));
+  lajea_lana_lase(paua_wusaka(1.0 - ke, po), wusaka(pa_o), wusaka(la));
+  nekulo ki := (1.0 - ke) * wusaka(la * la);
+  lasi_pa(1.0 - ke, wusaka(la * la));
+  nekulo ka := numa_lusa(numa(ki));
+  lusa_loke := wusaka(ka) / wusaka(la);
+  lusa_lase := wusaka(ka + 1) / wusaka(la);
+  lusa_koto(ka, 1.0 - ke, la, ki);
+  loke := 1.0 - ((ipu seke { lusa_lase } otepi { 1.0 }) * pa_lase) * ole_lase;
+  lase := 1.0 - ((ipu seke { lusa_loke } otepi { 1.0 }) * pa_loke) * ole_loke;
+}
+
+// 自由度がどちらも奇数のとき。分母の自由度は 2 × ka + 1、分子は 2 × po + 1、ke は上と同じ。
+// 面積は、無限に続く足し算 kima（a = 1、e = 1.5）で書ける。i 個目までの和と本当の値の差は、いつでも「次の項 ÷ (1 - ke)」以下になる。
+mutosa kima_lana(ke: wusaka, nu: numa, ma: numa)
+  nijo 0.0 <= ke < 1.0 && 0 <= nu <= ma
+  kuawo lasi_totala(1.0, 1.5, ke, nu) <= lasi_totala(1.0, 1.5, ke, ma) <= lasi_totala(1.0, 1.5, ke, nu) + lasi_numa(1.0, 1.5, ke, nu) / (1.0 - ke)
+{ kima_sowi(ke, nu, ma); kima_pa(ke, ma); pa_ku(lasi_numa(1.0, 1.5, ke, ma), 1.0 - ke); }
+
+mutosa pa_ku(a: wusaka, la: wusaka)
+  nijo a >= 0.0 && la > 0.0
+  kuawo a / la >= 0.0
+{ }
+
+mutosa kima_sowi(ke: wusaka, nu: numa, ma: numa)
+  nijo 0.0 <= ke < 1.0 && 0 <= nu <= ma
+  kuawo lasi_totala(1.0, 1.5, ke, nu) <= lasi_totala(1.0, 1.5, ke, ma)
+  kuawo lasi_totala(1.0, 1.5, ke, ma) + lasi_numa(1.0, 1.5, ke, ma) / (1.0 - ke) <= lasi_totala(1.0, 1.5, ke, nu) + lasi_numa(1.0, 1.5, ke, nu) / (1.0 - ke)
+  tekupo ma - nu
+{
+  ipu nu < ma {
+    kima_sowi(ke, nu, ma - 1);
+    kima_to(ke, ma - 1);
+  }
+}
+
+mutosa kima_to(ke: wusaka, i: numa)
+  nijo 0.0 <= ke < 1.0 && 0 <= i
+  kuawo lasi_totala(1.0, 1.5, ke, i) <= lasi_totala(1.0, 1.5, ke, i + 1)
+  kuawo lasi_totala(1.0, 1.5, ke, i + 1) + lasi_numa(1.0, 1.5, ke, i + 1) / (1.0 - ke) <= lasi_totala(1.0, 1.5, ke, i) + lasi_numa(1.0, 1.5, ke, i) / (1.0 - ke)
+{
+  kima_nete(ke, i);
+  kima_ku(lasi_numa(1.0, 1.5, ke, i), lasi_numa(1.0, 1.5, ke, i + 1), ke);
+  jejo lasi_totala(1.0, 1.5, ke, i + 1) == lasi_totala(1.0, 1.5, ke, i) + lasi_numa(1.0, 1.5, ke, i);
+}
+
+mutosa kima_pa(ke: wusaka, i: numa)
+  nijo 0.0 <= ke && 0 <= i
+  kuawo lasi_numa(1.0, 1.5, ke, i) >= 0.0
+  tekupo i
+{ ipu i > 0 { kima_pa(ke, i - 1); lasi_nete(1.0, 1.5, ke, i - 1); lasi_ni(1.0, 1.5, ke, i - 1); lasi_pa(lasi_numa(1.0, 1.5, ke, i - 1), ke * ((1.0 + wusaka(i - 1)) / (1.5 + wusaka(i - 1)))); } }
+
+mutosa kima_nete(ke: wusaka, i: numa)
+  nijo 0.0 <= ke && 0 <= i
+  kuawo 0.0 <= lasi_numa(1.0, 1.5, ke, i) && lasi_numa(1.0, 1.5, ke, i + 1) <= ke * lasi_numa(1.0, 1.5, ke, i)
+{
+  nekulo u := (1.0 + wusaka(i)) / (1.5 + wusaka(i));
+  nekulo ti := lasi_numa(1.0, 1.5, ke, i);
+  kima_pa(ke, i);
+  lasi_nete(1.0, 1.5, ke, i);
+  jejo u <= 1.0;
+  mululo_lana(u, 1.0, ke);
+  jejo u * ke == ke * u;
+  mululo_lana(ke * u, ke, ti);
+  jejo ti * (ke * u) == (ke * u) * ti;
+}
+
+mutosa kima_ku(ti: wusaka, nue: wusaka, ke: wusaka)
+  nijo 0.0 <= ke < 1.0 && nue <= ke * ti
+  kuawo ti + nue / (1.0 - ke) <= ti / (1.0 - ke)
+{
+  nekulo o := 1.0 - ke;
+  nekulo a := nue / o;
+  nekulo e := ti / o;
+  jejo a * o == nue;
+  jejo e * o == ti;
+  jejo ti * o == ti - ke * ti;
+  kima_nie(ti, a, e, o);
+}
+
+mutosa kima_nie(ti: wusaka, a: wusaka, e: wusaka, o: wusaka)
+  nijo o > 0.0 && ti * o + a * o <= e * o
+  kuawo ti + a <= e
+{ jejo (ti + a) * o == ti * o + a * o; ipu ti + a > e { paua_seme(e, ti + a, o); } }
+
+// 面積は、seke が真なら 1 - ku × (kima + soa)、偽なら ku × (kima - soa)。ku・kima・soa が、それぞれの範囲にあるときの、下と上。
+lunaja natopa_seke(seke: pemija, ku: wusaka, kima: wusaka, soa: wusaka): wusaka
+{ ipu seke { 1.0 - ku * (kima + soa) } otepi { ku * (kima - soa) } }
+
+lunaja pa_nula(a: wusaka): wusaka
+{ ipu a < 0.0 { 0.0 } otepi { a } }
+
+lunaja seke_loke(seke: pemija, ku_loke: wusaka, ku_lase: wusaka, kima_loke: wusaka, kima_lase: wusaka, soa_loke: wusaka, soa_lase: wusaka): wusaka
+{ ipu seke { 1.0 - ku_lase * pa_nula(kima_lase + soa_lase) } otepi { ku_loke * pa_nula(kima_loke - soa_lase) } }
+
+lunaja seke_lase(seke: pemija, ku_loke: wusaka, ku_lase: wusaka, kima_loke: wusaka, kima_lase: wusaka, soa_loke: wusaka, soa_lase: wusaka): wusaka
+{ ipu seke { 1.0 - ku_loke * pa_nula(kima_loke + soa_loke) } otepi { ku_lase * pa_nula(kima_lase - soa_loke) } }
+
+mutosa seke_lana(seke: pemija, ku: wusaka, kima: wusaka, soa: wusaka, ku_loke: wusaka, ku_lase: wusaka, kima_loke: wusaka, kima_lase: wusaka, soa_loke: wusaka, soa_lase: wusaka)
+  nijo 0.0 <= ku_loke <= ku <= ku_lase && kima_loke <= kima <= kima_lase && soa_loke <= soa <= soa_lase
+  nijo ipu seke { kima + soa >= 0.0 } otepi { kima - soa >= 0.0 }
+  kuawo seke_loke(seke, ku_loke, ku_lase, kima_loke, kima_lase, soa_loke, soa_lase) <= natopa_seke(seke, ku, kima, soa) <= seke_lase(seke, ku_loke, ku_lase, kima_loke, kima_lase, soa_loke, soa_lase)
+{
+  ipu seke {
+    mululo_loke(ku_loke, ku, pa_nula(kima_loke + soa_loke), kima + soa);
+    mululo_loke(ku, ku_lase, kima + soa, pa_nula(kima_lase + soa_lase));
+  } otepi {
+    mululo_loke(ku_loke, ku, pa_nula(kima_loke - soa_lase), kima - soa);
+    mululo_loke(ku, ku_lase, kima - soa, pa_nula(kima_lase - soa_loke));
+  }
+}
+
+// 分母の自由度 2 × ka + 1、分子の自由度 2 × po + 1、ke = 分母の自由度 ÷ (分母の自由度 + 分子の自由度 × F) のときの p値を、下と上からはさむ。
+// lusa は ke × (1 - ke) の平方根。pai は円周率の半分で、kima の ke = 0.5 のときの値。
+// soa = (a = 1、e = 1.5、ka 個の和) - (分母の自由度) × (その次の項) × (a = ka + 1、e = 1.5、1 - ke、po 個の和)。
+mutosa lase_seke(ka: numa, po: numa, ke: wusaka, nu: numa, la: numa) leta (loke: wusaka, lase: wusaka, lusa_ti: numa, pai_loke: numa, pai_lase: numa, kima_loke: wusaka, kima_lase: wusaka, soa_loke: wusaka, soa_lase: wusaka)
+  nijo ka >= 0 && po >= 0 && 0.0 <= ke <= 1.0 && nu > 0 && la > 0
+  kuawo lusa_ti >= 0 && lusa_koi(ke, la, lusa_ti)
+  kuawo 0 < pai_loke <= pai_lase && wusaka(pai_loke) <= lasi_totala(1.0, 1.5, 0.5, nu) * wusaka(la)
+  kuawo (lasi_totala(1.0, 1.5, 0.5, nu) + lasi_numa(1.0, 1.5, 0.5, nu) / (1.0 - 0.5)) * wusaka(la) <= wusaka(pai_lase)
+  kuawo kima_loke <= lasi_totala(1.0, 1.5, lana_loke(ke), nu)
+  kuawo lasi_totala(1.0, 1.5, lana_loke(ke), nu) + lasi_numa(1.0, 1.5, lana_loke(ke), nu) / (1.0 - lana_loke(ke)) <= kima_lase
+  kuawo soa_loke <= natopa_soa(ka, po, ke) <= soa_lase
+  kuawo loke == seke_loke(ke > 0.5, wusaka(lusa_ti) / wusaka(pai_lase), wusaka(lusa_ti + 1) / wusaka(pai_loke), kima_loke, kima_lase, soa_loke, soa_lase)
+  kuawo lase == seke_lase(ke > 0.5, wusaka(lusa_ti) / wusaka(pai_lase), wusaka(lusa_ti + 1) / wusaka(pai_loke), kima_loke, kima_lase, soa_loke, soa_lase)
+{
+  nekulo ki := ke_mululo(ke) * wusaka(la * la);
+  lasi_pa(ke, 1.0 - ke);
+  jejo ke_mululo(ke) >= 0.0;
+  lasi_pa(ke_mululo(ke), wusaka(la * la));
+  lusa_ti := numa_lusa(numa(ki));
+  jejo wusaka(lusa_ti * lusa_ti) <= wusaka(numa(ki)) <= ki;
+  jejo numa(ki) + 1 <= numa_ni(lusa_ti + 1);
+  pai_loke, pai_lase := kima_koto(0.5, nu, la);
+  nekulo ti := lana_loke(ke);
+  nekulo a, o := kima_koto(ti, nu, la);
+  kima_loke := wusaka(a) / wusaka(la);
+  kima_lase := wusaka(o) / wusaka(la);
+  lajea_lana(wusaka(a), lasi_totala(1.0, 1.5, ti, nu), wusaka(la));
+  lajea_lana_lase(lasi_totala(1.0, 1.5, ti, nu) + lasi_numa(1.0, 1.5, ti, nu) / (1.0 - ti), wusaka(o), wusaka(la));
+  soa_loke, soa_lase := soa_koto(ka, po, ke, la);
+  loke := seke_loke(ke > 0.5, wusaka(lusa_ti) / wusaka(pai_lase), wusaka(lusa_ti + 1) / wusaka(pai_loke), kima_loke, kima_lase, soa_loke, soa_lase);
+  lase := seke_lase(ke > 0.5, wusaka(lusa_ti) / wusaka(pai_lase), wusaka(lusa_ti + 1) / wusaka(pai_loke), kima_loke, kima_lase, soa_loke, soa_lase);
+}
+
+// ke と 1 - ke の小さいほう（0.5 以下なので、足し算がすぐに終わる）。
+lunaja lana_loke(ke: wusaka): wusaka
+{ ipu ke > 0.5 { 1.0 - ke } otepi { ke } }
+
+lunaja numa_ni(a: numa): numa
+{ a * a }
+
+// lusa_ti が、ke × (1 - ke) × la × la の平方根を切り捨てたもの
+lunaja lusa_koi(ke: wusaka, la: numa, lusa_ti: numa): pemija
+{ wusaka(lusa_ti * lusa_ti) <= ke_mululo(ke) * wusaka(la * la) <= wusaka(numa_ni(lusa_ti + 1)) }
+
+lunaja ke_mululo(ke: wusaka): wusaka
+{ ke * (1.0 - ke) }
+
+lunaja natopa_soa(ka: numa, po: numa, ke: wusaka): wusaka
+  nijo ka >= 0 && po >= 0
+{ lasi_totala(1.0, 1.5, ke, ka) - (wusaka(2 * ka + 1) * lasi_numa(1.0, 1.5, ke, ka)) * lasi_totala(wusaka(ka + 1), 1.5, 1.0 - ke, po) }
+
+// 無限に続く足し算 kima を、nu 個の和と、残りの上限ではさむ。
+mutosa kima_koto(ke: wusaka, nu: numa, la: numa) leta (loke: numa, lase: numa)
+  nijo 0.0 <= ke <= 0.5 && nu > 0 && la > 0
+  kuawo 0 < loke && wusaka(loke) <= lasi_totala(1.0, 1.5, ke, nu) * wusaka(la)
+  kuawo loke <= lase
+  kuawo (lasi_totala(1.0, 1.5, ke, nu) + lasi_numa(1.0, 1.5, ke, nu) / (1.0 - ke)) * wusaka(la) <= wusaka(lase)
+{
+  nekulo a, o, ti_loke, ti_lase := lasi_totala_koto(1.0, 1.5, ke, nu, la);
+  loke := newia_lase(a, la);
+  kima_sowi(ke, 1, nu);
+  jejo lasi_totala(1.0, 1.5, ke, 1) == lasi_totala(1.0, 1.5, ke, 0) + lasi_numa(1.0, 1.5, ke, 0);
+  mululo_lana(1.0, lasi_totala(1.0, 1.5, ke, nu), wusaka(la));
+  lase := o + 2 * ti_lase;
+  kima_ole(lasi_totala(1.0, 1.5, ke, nu), lasi_numa(1.0, 1.5, ke, nu), ke, wusaka(la), wusaka(o), wusaka(ti_lase));
+}
+
+lunaja newia_lase(a: numa, e: numa): numa
+{ ipu a < e { e } otepi { a } }
+
+mutosa kima_ole(a: wusaka, ti: wusaka, ke: wusaka, la: wusaka, o: wusaka, u: wusaka)
+  nijo 0.0 <= ke <= 0.5 && la > 0.0 && a * la <= o && 0.0 <= ti && ti * la <= u
+  kuawo (a + ti / (1.0 - ke)) * la <= o + 2.0 * u
+{
+  nekulo e := ti / (1.0 - ke);
+  jejo e * (1.0 - ke) == ti;
+  kima_pai(e, ti, ke);
+  mululo_lana(e, 2.0 * ti, la);
+  jejo (a + e) * la == a * la + e * la;
+  jejo (2.0 * ti) * la == 2.0 * (ti * la);
+}
+
+mutosa kima_pai(e: wusaka, ti: wusaka, ke: wusaka)
+  nijo 0.0 <= ke <= 0.5 && e * (1.0 - ke) == ti && 0.0 <= ti
+  kuawo e <= 2.0 * ti
+{
+  pa_ku(ti, 1.0 - ke);
+  jejo ti / (1.0 - ke) == e;
+  mululo_lana(0.5, 1.0 - ke, e);
+  jejo (1.0 - ke) * e == e * (1.0 - ke);
+}
+
+mutosa soa_koto(ka: numa, po: numa, ke: wusaka, la: numa) leta (loke: wusaka, lase: wusaka)
+  nijo ka >= 0 && po >= 0 && 0.0 <= ke <= 1.0 && la > 0
+  kuawo loke <= natopa_soa(ka, po, ke) <= lase
+{
+  nekulo a, e, ti_loke, ti_lase := lasi_totala_koto(1.0, 1.5, ke, ka, la);
+  nekulo i, o, nue_loke, nue_lase := lasi_totala_koto(wusaka(ka + 1), 1.5, 1.0 - ke, po, la);
+  nekulo ku := wusaka(2 * ka + 1);
+  lajea_lana(wusaka(a), lasi_totala(1.0, 1.5, ke, ka), wusaka(la));
+  lajea_lana_lase(lasi_totala(1.0, 1.5, ke, ka), wusaka(e), wusaka(la));
+  lajea_lana(wusaka(ti_loke), lasi_numa(1.0, 1.5, ke, ka), wusaka(la));
+  lajea_lana_lase(lasi_numa(1.0, 1.5, ke, ka), wusaka(ti_lase), wusaka(la));
+  lajea_lana(wusaka(i), lasi_totala(wusaka(ka + 1), 1.5, 1.0 - ke, po), wusaka(la));
+  lajea_lana_lase(lasi_totala(wusaka(ka + 1), 1.5, 1.0 - ke, po), wusaka(o), wusaka(la));
+  nekulo sa := wusaka(a) / wusaka(la);
+  nekulo su := wusaka(e) / wusaka(la);
+  nekulo ta := wusaka(ti_loke) / wusaka(la);
+  nekulo tu := wusaka(ti_lase) / wusaka(la);
+  nekulo pa := wusaka(i) / wusaka(la);
+  nekulo pu := wusaka(o) / wusaka(la);
+  loke := sa - (ku * tu) * pu;
+  lase := su - (ku * ta) * pa;
+  soa_natopa(ku, ka, po, ke, sa, su, ta, tu, pa, pu);
+}
+
+mutosa soa_natopa(ku: wusaka, ka: numa, po: numa, ke: wusaka, sa: wusaka, su: wusaka, ta: wusaka, tu: wusaka, pa: wusaka, pu: wusaka)
+  nijo ka >= 0 && po >= 0
+  nijo sa <= lasi_totala(1.0, 1.5, ke, ka) <= su && 0.0 <= ta <= lasi_numa(1.0, 1.5, ke, ka) <= tu
+  nijo 0.0 <= pa <= lasi_totala(wusaka(ka + 1), 1.5, 1.0 - ke, po) <= pu
+  nijo ku == wusaka(2 * ka + 1)
+  kuawo sa - (ku * tu) * pu <= natopa_soa(ka, po, ke) <= su - (ku * ta) * pa
+{ soa_lana(sa, lasi_totala(1.0, 1.5, ke, ka), su, wusaka(2 * ka + 1), ta, lasi_numa(1.0, 1.5, ke, ka), tu, pa, lasi_totala(wusaka(ka + 1), 1.5, 1.0 - ke, po), pu); }
+
+mutosa soa_lana(sa: wusaka, so: wusaka, su: wusaka, ku: wusaka, a: wusaka, e: wusaka, i: wusaka, o: wusaka, u: wusaka, ti: wusaka)
+  nijo ku >= 0.0 && 0.0 <= a <= e <= i && 0.0 <= o <= u <= ti && sa <= so <= su
+  kuawo sa - (ku * i) * ti <= so - (ku * e) * u <= su - (ku * a) * o
+{
+  mululo_loke(ku, ku, a, e);
+  mululo_loke(ku, ku, e, i);
+  lasi_pa(ku, a);
+  lasi_pa(ku, e);
+  mululo_loke(ku * a, ku * e, o, u);
+  mululo_loke(ku * e, ku * i, u, ti);
+}
+
+// lase_seke の結果の意味: lusa_wusaka が本当の平方根、pai と kima が、どの和よりも小さくなく「和 + 残りの上限」よりも大きくない値なら、公式の値は loke 以上 lase 以下。
+mutosa lase_seke_lana(ka: numa, po: numa, ke: wusaka, nu: numa, la: numa, lusa_wusaka: wusaka, pai: wusaka, kima: wusaka, ku: wusaka, lusa_ti: numa, pai_loke: numa, pai_lase: numa, kima_loke: wusaka, kima_lase: wusaka, soa_loke: wusaka, soa_lase: wusaka)
+  nijo ka >= 0 && po >= 0 && 0.0 <= ke <= 1.0 && nu > 0 && la > 0
+  nijo lusa_wusaka >= 0.0 && lusa_wusaka * lusa_wusaka == ke_mululo(ke) && ku >= 0.0 && ku * pai == lusa_wusaka
+  nijo lasi_totala(1.0, 1.5, 0.5, nu) <= pai <= lasi_totala(1.0, 1.5, 0.5, nu) + lasi_numa(1.0, 1.5, 0.5, nu) / (1.0 - 0.5)
+  nijo lasi_totala(1.0, 1.5, lana_loke(ke), nu) <= kima <= lasi_totala(1.0, 1.5, lana_loke(ke), nu) + lasi_numa(1.0, 1.5, lana_loke(ke), nu) / (1.0 - lana_loke(ke))
+  nijo ipu ke > 0.5 { kima + natopa_soa(ka, po, ke) >= 0.0 } otepi { kima - natopa_soa(ka, po, ke) >= 0.0 }
+  nijo lusa_ti >= 0 && lusa_koi(ke, la, lusa_ti)
+  nijo 0 < pai_loke && wusaka(pai_loke) <= lasi_totala(1.0, 1.5, 0.5, nu) * wusaka(la)
+  nijo (lasi_totala(1.0, 1.5, 0.5, nu) + lasi_numa(1.0, 1.5, 0.5, nu) / (1.0 - 0.5)) * wusaka(la) <= wusaka(pai_lase)
+  nijo kima_loke <= lasi_totala(1.0, 1.5, lana_loke(ke), nu)
+  nijo lasi_totala(1.0, 1.5, lana_loke(ke), nu) + lasi_numa(1.0, 1.5, lana_loke(ke), nu) / (1.0 - lana_loke(ke)) <= kima_lase
+  nijo soa_loke <= natopa_soa(ka, po, ke) <= soa_lase
+  kuawo seke_loke(ke > 0.5, wusaka(lusa_ti) / wusaka(pai_lase), wusaka(lusa_ti + 1) / wusaka(pai_loke), kima_loke, kima_lase, soa_loke, soa_lase) <= natopa_seke(ke > 0.5, ku, kima, natopa_soa(ka, po, ke))
+  kuawo natopa_seke(ke > 0.5, ku, kima, natopa_soa(ka, po, ke)) <= seke_lase(ke > 0.5, wusaka(lusa_ti) / wusaka(pai_lase), wusaka(lusa_ti + 1) / wusaka(pai_loke), kima_loke, kima_lase, soa_loke, soa_lase)
+{
+  nekulo o := wusaka(la);
+  mululo_lana(lasi_totala(1.0, 1.5, 0.5, nu), pai, o);
+  mululo_lana(pai, lasi_totala(1.0, 1.5, 0.5, nu) + lasi_numa(1.0, 1.5, 0.5, nu) / (1.0 - 0.5), o);
+  lusa_lana_ko(lusa_wusaka, ke, la, lusa_ti);
+  ku_lana_ko(ku, pai, lusa_wusaka, o, wusaka(pai_loke), wusaka(pai_lase), wusaka(lusa_ti), wusaka(lusa_ti + 1));
+  seke_lana(ke > 0.5, ku, kima, natopa_soa(ka, po, ke), wusaka(lusa_ti) / wusaka(pai_lase), wusaka(lusa_ti + 1) / wusaka(pai_loke), kima_loke, kima_lase, soa_loke, soa_lase);
+}
+
+mutosa lusa_lana_ko(a: wusaka, ke: wusaka, la: numa, lusa_ti: numa)
+  nijo a >= 0.0 && a * a == ke_mululo(ke) && la > 0 && lusa_ti >= 0
+  nijo lusa_koi(ke, la, lusa_ti)
+  kuawo wusaka(lusa_ti) <= a * wusaka(la) <= wusaka(lusa_ti + 1)
+{
+  nekulo ki := ke_mululo(ke);
+  nekulo o := wusaka(la);
+  nekulo e := a * o;
+  nekulo i := wusaka(lusa_ti);
+  nekulo u := wusaka(lusa_ti + 1);
+  lasi_pa(a, o);
+  numa_ni_wusaka(la);
+  numa_ni_wusaka(lusa_ti);
+  numa_ni_wusaka(lusa_ti + 1);
+  jejo numa_ni(la) == la * la;
+  jejo numa_ni(lusa_ti) == lusa_ti * lusa_ti;
+  lusa_ku(a, o, ki, e, wusaka(la * la), ki * wusaka(la * la));
+  lusa_lana(i, e);
+  lusa_lana(e, u);
+}
+
+mutosa numa_ni_wusaka(a: numa)
+  kuawo wusaka(numa_ni(a)) == wusaka(a) * wusaka(a)
+{ }
+
+mutosa lusa_ku(a: wusaka, o: wusaka, ki: wusaka, e: wusaka, olo: wusaka, pa: wusaka)
+  nijo a * a == ki && e == a * o && olo == o * o && pa == ki * olo
+  kuawo e * e == pa
+{ mululo_ku(a, a, o, o); jejo o * a == e; }
+
+mutosa ku_lana_ko(ku: wusaka, pai: wusaka, lusa_ti: wusaka, o: wusaka, pai_loke: wusaka, pai_lase: wusaka, lusa_loke: wusaka, lusa_lase: wusaka)
+  nijo ku >= 0.0 && o > 0.0 && ku * pai == lusa_ti
+  nijo 0.0 < pai_loke <= pai * o <= pai_lase && 0.0 <= lusa_loke <= lusa_ti * o <= lusa_lase
+  kuawo 0.0 <= lusa_loke / pai_lase <= ku <= lusa_lase / pai_loke
+{ jejo ku * (pai * o) == lusa_ti * o; ku_lana(ku, pai * o, lusa_ti * o, pai_loke, pai_lase, lusa_loke, lusa_lase); }
+
+mutosa ku_lana(ku: wusaka, pai: wusaka, lusa_ti: wusaka, pai_loke: wusaka, pai_lase: wusaka, lusa_loke: wusaka, lusa_lase: wusaka)
+  nijo ku >= 0.0 && 0.0 < pai_loke <= pai <= pai_lase && 0.0 <= lusa_loke <= lusa_ti <= lusa_lase && ku * pai == lusa_ti
+  kuawo 0.0 <= lusa_loke / pai_lase <= ku <= lusa_lase / pai_loke
+{
+  mululo_loke(ku, ku, pai, pai_lase);
+  mululo_loke(ku, ku, pai_loke, pai);
+  lajea_lana(lusa_loke, ku, pai_lase);
+  lajea_lana_lase(ku, lusa_lase, pai_loke);
+}
+
+mutosa lajea_lana(a: wusaka, o: wusaka, la: wusaka)
+  nijo la > 0.0 && a <= o * la
+  kuawo a / la <= o
+{ ipu a / la > o { mululo_lana(o, a / la, la); jejo (a / la) * la == a; paua_seme(o, a / la, la); } }
+
+mutosa lajea_lana_lase(o: wusaka, a: wusaka, la: wusaka)
+  nijo la > 0.0 && o * la <= a
+  kuawo o <= a / la
+{ jejo (a / la) * la == a; paua_seme(a / la, o, la); }
+
+mutosa lusa_koto(ka: numa, ki: wusaka, la: numa, ole: wusaka)
+  nijo la > 0 && ka >= 0 && ki >= 0.0 && ole >= 0.0 && ole == ki * wusaka(la * la)
+  nijo ka * ka <= numa(ole) < (ka + 1) * (ka + 1)
+  kuawo (wusaka(ka) / wusaka(la)) * (wusaka(ka) / wusaka(la)) <= ki
+  kuawo ki <= (wusaka(ka + 1) / wusaka(la)) * (wusaka(ka + 1) / wusaka(la))
+  kuawo wusaka(ka) / wusaka(la) >= 0.0 && wusaka(ka + 1) / wusaka(la) >= 0.0
+{
+  nekulo a := wusaka(ka) / wusaka(la);
+  nekulo e := wusaka(ka + 1) / wusaka(la);
+  nekulo pa := wusaka(la * la);
+  jejo a * wusaka(la) == wusaka(ka) && e * wusaka(la) == wusaka(ka + 1);
+  nekulo i := a * a;
+  nekulo o := e * e;
+  lusa_seme(a, i, ka, la);
+  lusa_seme(e, o, ka + 1, la);
+  jejo wusaka(numa(ole)) <= ole < wusaka(numa(ole)) + 1.0;
+  jejo wusaka(ka * ka) <= wusaka(numa(ole));
+  jejo numa(ole) + 1 <= (ka + 1) * (ka + 1);
+  jejo wusaka(numa(ole)) + 1.0 <= wusaka((ka + 1) * (ka + 1));
+  jejo i * pa == wusaka(ka * ka);
+  jejo ki * pa == ole;
+  jejo i * pa <= ki * pa;
+  jejo o * pa == wusaka((ka + 1) * (ka + 1));
+  paua_seme(ki, i, pa);
+  paua_seme(o, ki, pa);
+  jejo i <= ki;
+  jejo ki <= o;
+}
+
+mutosa lusa_seme(a: wusaka, ti: wusaka, ka: numa, la: numa)
+  nijo la > 0 && ti == a * a && a * wusaka(la) == wusaka(ka)
+  kuawo ti * wusaka(la * la) == wusaka(ka * ka) && wusaka(la * la) > 0.0
+{
+  nekulo o := wusaka(la);
+  jejo wusaka(la * la) == o * o;
+  jejo wusaka(ka * ka) == wusaka(ka) * wusaka(ka);
+  mululo_ku(a, o, a, o);
+  jejo (a * a) * (o * o) == (a * o) * (a * o);
+}
+
+// 組ごとの、平均からのずれの2乗を、全部の組で足したもの。pa は、組の平均。
+lunaja tipeka_inute(sa: semuna<semuna<wusaka>>, pa: semuna<wusaka>): wusaka
+  nijo |sa| == |pa|
+  tekupo |sa|
+{ ipu |sa| == 0 { 0.0 } otepi { tipeka_inute(sa[..|sa| - 1], pa[..|pa| - 1]) + tipeka(sa[|sa| - 1], sa[|sa| - 1], pa[|pa| - 1], pa[|pa| - 1]) } }
+
+// 組の平均と全体の平均 la のずれの2乗に、組の人数を掛けて足したもの。
+lunaja tipeka_petute(sa: semuna<semuna<wusaka>>, pa: semuna<wusaka>, la: wusaka): wusaka
+  nijo |sa| == |pa|
+  tekupo |sa|
+{ ipu |sa| == 0 { 0.0 } otepi { tipeka_petute(sa[..|sa| - 1], pa[..|pa| - 1], la) + wusaka(|sa[|sa| - 1]|) * ((pa[|pa| - 1] - la) * (pa[|pa| - 1] - la)) } }
+
+// どの人も、全体の平均 la からどれだけずれているか（2乗の合計）。
+lunaja tipeka_epule(sa: semuna<semuna<wusaka>>, la: wusaka): wusaka
+  tekupo |sa|
+{ ipu |sa| == 0 { 0.0 } otepi { tipeka_epule(sa[..|sa| - 1], la) + tipeka(sa[|sa| - 1], sa[|sa| - 1], la, la) } }
+
+lunaja totala_epule(sa: semuna<semuna<wusaka>>): wusaka
+  tekupo |sa|
+{ ipu |sa| == 0 { 0.0 } otepi { totala_epule(sa[..|sa| - 1]) + totala(sa[|sa| - 1]) } }
+
+lunaja numa_epule(sa: semuna<semuna<wusaka>>): numa
+  kuawo numa_epule(sa) >= 0
+  tekupo |sa|
+{ ipu |sa| == 0 { 0 } otepi { numa_epule(sa[..|sa| - 1]) + |sa[|sa| - 1]| } }
+
+mutosa tipeka_pujowo(sa: semuna<wusaka>, pa: wusaka, la: wusaka)
+  kuawo tipeka(sa, sa, la, la) == tipeka(sa, sa, pa, pa) + 2.0 * ((pa - la) * (totala(sa) - wusaka(|sa|) * pa)) + wusaka(|sa|) * ((pa - la) * (pa - la))
+  tekupo |sa|
+{
+  ipu |sa| > 0 {
+    nekulo pusi := sa[..|sa| - 1];
+    nekulo e := sa[|sa| - 1];
+    tipeka_pujowo(pusi, pa, la);
+    nekulo u := wusaka(|pusi|);
+    jejo wusaka(|sa|) == u + 1.0;
+    tipeka_pa(e, pa, la, u, totala(pusi));
+  }
+}
+
+mutosa tipeka_pa(e: wusaka, pa: wusaka, la: wusaka, u: wusaka, o: wusaka)
+  kuawo (e - la) * (e - la) == (e - pa) * (e - pa) + 2.0 * ((pa - la) * ((o + e) - (u + 1.0) * pa)) - 2.0 * ((pa - la) * (o - u * pa)) + (u + 1.0) * ((pa - la) * (pa - la)) - u * ((pa - la) * (pa - la))
+{ }
+
+mutosa tipeka_ni(pa: wusaka, la: wusaka, o: wusaka, u: wusaka)
+  nijo pa * u == o
+  kuawo 2.0 * ((pa - la) * (o - u * pa)) == 0.0
+{ jejo o - u * pa == 0.0; }
+
+mutosa tipeka_totala_seme(sa: semuna<semuna<wusaka>>, pa: semuna<wusaka>, la: wusaka)
+  nijo |pa| == |sa| && epule i: 0..|sa| { pa[i] * wusaka(|sa[i]|) == totala(sa[i]) }
+  kuawo tipeka_inute(sa, pa) + tipeka_petute(sa, pa, la) == tipeka_epule(sa, la)
+  tekupo |sa|
+{
+  ipu |sa| > 0 {
+    tipeka_totala_seme(sa[..|sa| - 1], pa[..|pa| - 1], la);
+    nekulo e := sa[|sa| - 1];
+    nekulo o := pa[|pa| - 1];
+    tipeka_pujowo(e, o, la);
+    tipeka_ni(o, la, totala(e), wusaka(|e|));
+  }
+}
+
+mutosa inute_koto(sa: semuna<semuna<wusaka>>, pa: semuna<wusaka>) leta (ka: wusaka)
+  nijo |sa| == |pa|
+  kuawo ka == tipeka_inute(sa, pa)
+{
+  ka := 0.0;
+  nekulo i := 0;
+  wailu i < |sa|
+    aloi 0 <= i <= |sa| && ka == tipeka_inute(sa[..i], pa[..i])
+  {
+    jejo sa[..i + 1][..i] == sa[..i] && pa[..i + 1][..i] == pa[..i];
+    nekulo ti := tipeka_koto(sa[i], sa[i], pa[i], pa[i]);
+    ka := ka + ti;
+    i := i + 1;
+  }
+  jejo sa[..|sa|] == sa && pa[..|sa|] == pa;
+}
+
+mutosa petute_koto(sa: semuna<semuna<wusaka>>, pa: semuna<wusaka>, la: wusaka) leta (ka: wusaka)
+  nijo |sa| == |pa|
+  kuawo ka == tipeka_petute(sa, pa, la)
+{
+  ka := 0.0;
+  nekulo i := 0;
+  wailu i < |sa|
+    aloi 0 <= i <= |sa| && ka == tipeka_petute(sa[..i], pa[..i], la)
+  {
+    jejo sa[..i + 1][..i] == sa[..i] && pa[..i + 1][..i] == pa[..i];
+    nekulo sa_nue := sa[..i + 1];
+    nekulo pa_nue := pa[..i + 1];
+    jejo |sa_nue| == i + 1 && sa_nue[|sa_nue| - 1] == sa[i] && pa_nue[|pa_nue| - 1] == pa[i];
+    jejo tipeka_petute(sa_nue, pa_nue, la) == ka + wusaka(|sa[i]|) * ((pa[i] - la) * (pa[i] - la));
+    ka := ka + wusaka(|sa[i]|) * ((pa[i] - la) * (pa[i] - la));
+    i := i + 1;
+  }
+  jejo sa[..|sa|] == sa && pa[..|sa|] == pa;
+}
+
+// 組ごとの平均と、全部の合計・人数。
+mutosa amosa_epule(sa: semuna<semuna<wusaka>>) leta (pa: semuna<wusaka>, ole: wusaka, kisa: numa)
+  nijo epule i: 0..|sa| { |sa[i]| > 0 }
+  kuawo |pa| == |sa| && epule i: 0..|sa| { pa[i] * wusaka(|sa[i]|) == totala(sa[i]) }
+  kuawo kisa == numa_epule(sa) && kisa >= |sa| && ole == totala_epule(sa)
+{
+  pa := [];
+  kisa := 0;
+  ole := 0.0;
+  wailu |pa| < |sa|
+    aloi |pa| <= |sa| && epule i: 0..|pa| { pa[i] * wusaka(|sa[i]|) == totala(sa[i]) }
+    aloi kisa == numa_epule(sa[..|pa|]) && ole == totala_epule(sa[..|pa|]) && kisa >= |pa|
+    tekupo |sa| - |pa|
+  {
+    nekulo i := |pa|;
+    jejo sa[..i + 1][..i] == sa[..i];
+    nekulo ka := amosa(sa[i]);
+    nekulo totala_ka := totala_koto(sa[i]);
+    kisa := kisa + |sa[i]|;
+    ole := ole + totala_ka;
+    pa := pa + [ka];
+  }
+  jejo sa[..|sa|] == sa;
+}
+
+// 分散分析に使う、ずれの2乗の合計。「組の中」と「組の間」を足すと、全体になる。
+mutosa tipeka_ekuka(sa: semuna<semuna<wusaka>>) leta (pa: semuna<wusaka>, la: wusaka, kisa: numa, inute_wusaka: wusaka, petute_wusaka: wusaka)
+  nijo |sa| > 0 && epule i: 0..|sa| { |sa[i]| > 0 }
+  kuawo |pa| == |sa| && epule i: 0..|sa| { pa[i] * wusaka(|sa[i]|) == totala(sa[i]) }
+  kuawo kisa == numa_epule(sa) && kisa > 0 && la * wusaka(kisa) == totala_epule(sa)
+  kuawo inute_wusaka == tipeka_inute(sa, pa) && petute_wusaka == tipeka_petute(sa, pa, la)
+  kuawo inute_wusaka + petute_wusaka == tipeka_epule(sa, la)
+{
+  nekulo ole := 0.0;
+  pa, ole, kisa := amosa_epule(sa);
+  la := ole / wusaka(kisa);
+  inute_wusaka := inute_koto(sa, pa);
+  petute_wusaka := petute_koto(sa, pa, la);
+  tipeka_totala_seme(sa, pa, la);
+}
+
 // --- 尺度の信頼性 ---
 
 // 1人分の、全部の問いの点の合計。sa[u] は、問い u への全員の答え。

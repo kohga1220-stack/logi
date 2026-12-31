@@ -7,13 +7,13 @@ import shutil
 import statistics
 from fractions import Fraction
 from itertools import combinations
-from math import comb
+from math import comb, exp, lgamma, log
 from pathlib import Path
 
 import pytest
 
 from logilang.stats import __main__ as cli
-from logilang.stats import call
+from logilang.stats import call, normal
 
 EXAMPLE = Path(call.HERE) / "example.csv"
 MICRO = Fraction(1, 1_000_000)
@@ -250,6 +250,78 @@ def test_the_one_sided_rule_seldom_misses_the_true_value():
 def test_too_few_people_for_a_range(lib, capsys):
     cli.span(lib, [Fraction(1), Fraction(2)], [Fraction(3), Fraction(5)])
     assert "出さない" in capsys.readouterr().out
+
+
+def beta(a, b, x):
+    """不完全ベータ関数（連分数）。F 分布の右はしを、ここでの公式とは別のやり方で計算する。"""
+    if x >= 1 or x <= 0:
+        return float(x >= 1)
+    if x > (a + 1) / (a + b + 2):
+        return 1 - beta(b, a, 1 - x)
+    front = exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * log(x) + b * log(1 - x))
+    c, d = 1.0, 1 / (1 - (a + b) * x / (a + 1))
+    h = d
+    for m in range(1, 3000):
+        for k in (m * (b - m) * x / ((a + 2 * m - 1) * (a + 2 * m)), -(a + m) * (a + b + m) * x / ((a + 2 * m) * (a + 2 * m + 1))):
+            d, c = 1 / (1 + k * d), 1 + k / c
+            h *= c * d
+        if abs(c * d - 1) < 1e-15:
+            break
+    return front * h / a
+
+
+@pytest.mark.parametrize("up, down, strength", [(1, 10, 4), (1, 2, "0.3"), (1, 200, "3.84"), (2, 21, "2.657961"), (2, 7, 3), (4, 45, "5.5"), (3, 20, "1.1"), (3, 40, 9), (6, 3, 2), (1, 3556, "10.8"), (2, 3555, "2.9"), (5, 100, "0.02"), (1, 1, 2), (1, 11, "11.18"), (1, 3557, 4), (3, 1, 4), (3, 11, "2.5"), (5, 7, "0.4"), (7, 33, "1.7"), (3, 301, 4)])
+def test_the_tail_agrees_with_another_formula(lib, up, down, strength):
+    f = Fraction(strength)
+    low, high = normal.tail(lib, up, down, f)
+    right = beta(down / 2, up / 2, float(down / (down + up * f)))
+    assert 0 <= high - low < Fraction(1, 10 ** 18) and abs(float(low) - right) < 1e-11
+
+
+@pytest.mark.parametrize("down, strength", [(Fraction(173, 10), 6), (Fraction(39, 10), 2), (Fraction(3495001, 1000), 4)])
+def test_broken_degrees_are_held_from_both_sides(lib, down, strength):
+    low, high = normal.tail(lib, 1, down, Fraction(strength))
+    right = beta(float(down) / 2, 0.5, float(down / (down + Fraction(strength))))
+    assert low <= right <= high and high - low < Fraction(1, 30)
+
+
+def test_t_values_in_the_tables(lib):
+    """統計の本の表にある、両側 5% の t の値（小数第3位まで）。"""
+    for down, value in ((4, "2.776"), (5, "2.571"), (10, "2.228"), (20, "2.086"), (60, "2.000"), (29, "2.045"), (120, "1.980")):
+        assert abs(normal.critical(lib, down) - Fraction(value)) <= Fraction(6, 10000)
+
+
+def test_t_test_and_analysis_of_variance(lib, tmp_path, capsys):
+    r = random.Random(4)
+    sets = {k: [Fraction(r.randint(0, 20) + 4 * i) for _ in range(7 + i)] for i, k in enumerate("あいう")}
+    path = tmp_path / "a.csv"
+    path.write_text("値,組\n" + "".join(f"{x},{k}\n" for k, xs in sets.items() for x in xs), encoding="utf-8")
+    assert cli.main(["分散分析", str(path), "値", "組"]) == 0
+    out = capsys.readouterr().out
+    everyone = [x for xs in sets.values() for x in xs]
+    inside = sum((x - statistics.mean(xs)) ** 2 for xs in sets.values() for x in xs)
+    outside = sum((x - statistics.mean(everyone)) ** 2 for x in everyone) - inside
+    f = (outside / 2) / (inside / (len(everyone) - 3))
+    assert f"F の値: {cli.show(f)}（自由度 2、{len(everyone) - 3}）" in out and f"{beta((len(everyone) - 3) / 2, 1, float(inside / (inside + outside))):.6f}"[:7] in out
+    one, two = sets["あ"], sets["い"]
+    a, b = statistics.variance(one) / len(one), statistics.variance(two) / len(two)
+    gap, square, down, error = normal.groups(lib, one, two)
+    assert (gap, error, square) == (statistics.mean(one) - statistics.mean(two), a + b, gap ** 2 / (a + b)) and abs(down - (a + b) ** 2 / (a ** 2 / (len(one) - 1) + b ** 2 / (len(two) - 1))) == 0
+    assert cli.main(["対応t検定", str(EXAMPLE), "前", "後"]) == 0 and "自由度 11" in capsys.readouterr().out
+    assert cli.main(["t検定", str(EXAMPLE), "前", "組"]) == 0 and "95%信頼区間" in capsys.readouterr().out
+
+
+def test_published_t_test_and_analysis_of_variance(lib):
+    """R に付いているデータ（sleep と PlantGrowth）と、公表されている結果（出典は stats/README.md）。"""
+    numbers = lambda text: [Fraction(x) for x in text.split()]      # noqa: E731
+    one, two = numbers("0.7 -1.6 -0.2 -1.2 -0.1 3.4 3.7 0.8 0.0 2.0"), numbers("1.9 0.8 1.1 0.1 -0.1 4.4 5.5 1.6 4.6 3.4")
+    gap, square, down, _ = normal.groups(lib, one, two)
+    low, high = normal.tail(lib, 1, down, square)
+    assert gap < 0 and abs(float(square) - 1.8608 ** 2) < 1e-3 and abs(float(down) - 17.776) < 1e-3 and low < Fraction("0.07939") < high
+    sets = [numbers("4.17 5.58 5.18 6.11 4.50 4.61 5.17 4.53 5.33 5.14"), numbers("4.81 4.17 4.41 3.59 5.87 3.83 6.03 4.89 4.32 4.69"), numbers("6.31 5.12 5.54 5.50 5.37 5.29 4.92 6.15 5.80 5.26")]
+    *_, up, down, f = normal.variance(lib, sets)
+    low, high = normal.tail(lib, up, down, f)
+    assert (up, down, f"{float(f):.3f}", f"{float(low):.4f}", f"{float(high):.4f}") == (2, 27, "4.846", "0.0159", "0.0159")
 
 
 def test_published_exact_p_values(lib):

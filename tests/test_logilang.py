@@ -405,3 +405,17 @@ def test_membership_means_what_it_says(ka, holds, tmp_path):
 def test_a_keyword_used_as_a_name_is_explained():
     with pytest.raises(LogiError, match="「leta」は、この言語の決まった語"):
         parse(MAIN.format("nekulo leta := 1;"))
+
+
+@real
+def test_a_changed_file_is_verified_again(tmp_path):
+    """合格したファイルと1文字も違わないときだけ、変換のときの検証を省く。"""
+    path = tmp_path / "a.dfy"
+    path.write_text("method Main() { assert 1 + 1 == 2; }\n", encoding="utf-8")
+    verdict = dafny.verify(path)
+    assert verdict.ok and verdict.source
+    assert (dafny.to_python(path, verdict) / "__main__.py").exists()
+    path.write_text("method Main() { assert 1 + 1 == 3; }\n", encoding="utf-8")
+    with pytest.raises(RuntimeError):
+        dafny.to_python(path, verdict)
+    assert not dafny.verify(path).source

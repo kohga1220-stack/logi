@@ -85,7 +85,7 @@ class Library:
             if not outcome.clean:
                 weak = sorted({c.pos.line for c, st in zip(outcome.conditions, outcome.statuses) if st != "proven" and c.kind != "requires"})
                 raise RuntimeError(f"{path}: 証明できない条件があるので、動かしません（{'、'.join(map(str, weak[:5])) or '?'}行目。{outcome.verdict.summary}）")
-            made = dafny.to_python(outcome.dfy)
+            made = dafny.to_python(outcome.dfy, outcome.verdict)
             self.folder.parent.mkdir(parents=True, exist_ok=True)
             fresh = Path(tempfile.mkdtemp(dir=self.folder.parent))         # 途中で止まっても、半端なものを使い回さない
             shutil.copytree(made, fresh, dirs_exist_ok=True)
