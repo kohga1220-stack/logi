@@ -1,0 +1,153 @@
+# 会話文（場面4: 店や駅や窓口でのやりとり）
+# 150文（日本語120文・英語30文）。2026-12-31 自作。
+
+すみません、東京駅へ行く電車は何番線から出ますか？
+三番線です、階段を下りてすぐ右手にありますよ。
+急行と各駅停車、どちらのほうが早く着きますか？
+次の急行に乗れば、十五分ほど早く着きますよ。
+この電車は渋谷に停まりますか？
+いいえ、これは通過するので、次の普通電車をお待ちください。
+すみません、乗り換えはどこですればいいですか？
+二つ先の駅で降りて、向かいのホームへ移ってください。
+改札でICカードが残高不足になってしまいました。
+そちらの精算機でチャージしてから、もう一度タッチしてください。
+切符を間違えて買ってしまったのですが、払い戻しできますか？
+使用前でしたら手数料なしで払い戻せますよ。
+指定席の時間を一本あとの電車に変更したいのですが。
+かしこまりました、発車前でしたら一度だけ無料で変更できます。
+窓側の席は空いていますか？
+あいにく窓側は満席で、通路側でしたらご用意できます。
+それでは通路側でお願いします。
+この乗車券で途中下車はできますか？
+百キロ以上ありますので、途中下車していただけます。
+終電は何時何分に出ますか？
+二十三時五十二分が最終です、お気をつけください。
+すみません、コインロッカーはどこにありますか？
+北口を出てすぐ左の壁沿いに並んでいますよ。
+大きいスーツケースが入るロッカーは空いていますか？
+大きいサイズは今すべて使用中なので、手荷物預かり所をご利用ください。
+車内に傘を忘れてしまったのですが、どうすればいいですか？
+降りた時間と車両の位置を教えていただければ、すぐお調べします。
+見つかったら、こちらから電話でご連絡しますね。
+エレベーターはどこから乗れますか？
+ホームの中央付近にございますので、そちらをご利用ください。
+ベビーカーがあるので、広い改札を通ってもいいですか？
+はい、一番端の窓口横が広くなっております。
+こんにちは、チェックインをお願いします。
+ご予約のお名前をお伺いしてもよろしいでしょうか？
+高橋と申します、二泊で予約しています。
+確認いたしました、こちらに住所とお名前をご記入ください。
+朝食は何時からどこで食べられますか？
+朝七時から九時半まで、一階の食堂でご用意しております。
+Wi-Fiのパスワードはどこに書いてありますか？
+お部屋の机の上にある案内の紙に記載がございます。
+チェックアウトの時間を一時間延ばせますか？
+追加料金が千円かかりますが、十一時まで延長できます。
+荷物を夕方までフロントに預けてもいいですか？
+もちろんです、お引換券をお渡ししますので、戻られた際にお見せください。
+すみません、部屋のエアコンがうまく動かないみたいなんです。
+申し訳ございません、すぐに係の者を向かわせます。
+タオルをもう一枚いただけますか？
+かしこまりました、すぐにお部屋へお持ちいたします。
+近くにおすすめの居酒屋や食堂はありますか？
+ホテルを出て左に三分ほど歩くと、おいしい定食屋がありますよ。
+タクシーを一台呼んでいただけますか？
+承知しました、五分ほどで正面玄関に到着いたします。
+郵便局で、この荷物を北海道まで送りたいのですが。
+中身に割れ物や危険物は入っていますか？
+いいえ、本と服だけが入っています。
+それではこちらの伝票に、お届け先とご依頼主を書いてください。
+速達にすると、明日の午前中には届きますか？
+はい、この時間までにお出しいただければ明日中に届きます。
+切手を八十四円分、十枚ください。
+こちらの記念切手と通常の切手、どちらになさいますか？
+普通の切手で大丈夫です、ありがとう。
+書留で送る場合、料金はいくらになりますか？
+基本料金に四百八十円が加算されます。
+市役所で住民票を取りたいのですが、どの窓口ですか？
+二番の窓口で申請書を書いてから、番号札を取ってお待ちください。
+本人確認の書類は何が必要ですか？
+運転免許証かマイナンバーカードをお持ちでしたら、そちらをご提示ください。
+手数料は一通三百円です、お渡しするときにいただきます。
+住所変更の手続きも一緒にできますか？
+はい、転入届の用紙をこちらにお出しいただければ一緒に進められます。
+印鑑は必要ですか？
+ご本人の手続きでしたら、署名だけで大丈夫ですよ。
+混み合っておりますので、呼ばれるまで二十分ほどかかります。
+番号でお呼びしますので、ロビーの椅子にかけてお待ちください。
+銀行で新しい口座を開きたいのですが。
+お住まいが確認できる書類と、お届け印はお持ちでしょうか？
+キャッシュカードはいつごろ届きますか？
+およそ一週間ほどで、ご自宅へ簡易書留でお送りします。
+暗証番号を忘れてしまったので、再設定の手続きをお願いします。
+かしこまりました、本人確認のうえ窓口で手続きいたします。
+振込の手数料は、ATMと窓口で違いますか？
+ATMのほうが手数料がお安くなりますよ。
+図書館で初めて本を借りたいのですが、利用カードを作れますか？
+はい、こちらの申込書にご記入いただければ、その場で発行します。
+何冊まで何日間借りられますか？
+お一人十冊まで、二週間借りられます。
+借りている本の期限を延長したいのですが。
+次の予約が入っていなければ、二週間だけ延長できますよ。
+探している本が棚に見当たらないのですが、調べてもらえますか？
+ただいま貸出中になっております、予約されますか？
+はい、戻ったらメールで知らせてもらえるように予約します。
+病院の受付ですが、初めて受診します。
+保険証はお持ちでしょうか？こちらの問診票にご記入ください。
+今の症状はいつごろから続いていますか？
+三日ほど前から熱と喉の痛みがあります。
+診察が終わりましたら、会計窓口でお名前が呼ばれるまでお待ちください。
+処方箋が出ましたので、四日以内に薬局へお持ちください。
+お薬は一日三回、毎食後に一錠ずつ飲んでください。
+眠くなる成分が入っているので、運転は控えてください。
+すみません、この美術館の入場券を大人二枚ください。
+音声ガイドの貸し出しはありますか？
+はい、一台五百円で受付の横にてお貸ししております。
+館内での写真撮影はできますか？
+フラッシュを使わなければ、常設展のみ撮影していただけます。
+再入場はできますか？
+半券をお見せいただければ、当日中なら何度でも再入場できます。
+すみません、お手洗いはどこにありますか？
+突き当たりを右に曲がったところにございます。
+コインを両替してもらえますか？
+申し訳ありませんが、両替機は一階の入口の横にございます。
+この辺りに交番はありますか？
+大通りに出てまっすぐ二百メートルほど進むと左側にありますよ。
+落とし物を届けるのは、ここでも大丈夫ですか？
+はい、拾った場所と時間をお伺いして書類を作りますね。
+営業時間は何時までですか？
+平日は夜八時まで、土日は夕方六時まで営業しております。
+定休日はいつですか？
+毎週水曜日と祝日がお休みになっております。
+駐車場の割引サービスはありますか？
+ありがとうございました、またのお越しをお待ちしております。
+Excuse me, which platform does the train to Tokyo leave from?
+Does this express train stop at Shibuya Station?
+No, you need to transfer to a local train two stops ahead.
+My transit card does not have enough balance to pass the gate.
+You can top it up at the machine right behind you.
+Could I change my reserved seat to a later train?
+Do you have any window seats left on the ten o'clock train?
+What time is the last train back to the city center?
+Where can I find a coin locker big enough for this suitcase?
+I think I left my umbrella on the train just now.
+Hello, I would like to check in under the name Takahashi.
+What time is breakfast served, and which floor is it on?
+Is it possible to leave our luggage at the front desk until evening?
+Could we get an extra bath towel sent up to our room?
+The air conditioner in our room does not seem to be cooling properly.
+Could you call a taxi to the main entrance for us?
+I would like to send this package to Hokkaido, please.
+Does this parcel contain anything fragile or flammable?
+How much does it cost to send this letter by express mail?
+Which counter handles address changes and residence certificates?
+Please fill out this form and take a waiting number from the machine.
+Do I need to show a photo ID for this procedure?
+Can I get a library card made today?
+How many books can I borrow at once, and for how long?
+Is it possible to renew these books for another two weeks?
+I am a new patient here; where should I hand in my insurance card?
+Please take one tablet after each meal, three times a day.
+Two adult tickets for the museum exhibition, please.
+Are we allowed to take photos inside the gallery without flash?
+Does the store validate parking tickets if we spend over three thousand yen?
