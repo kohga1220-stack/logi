@@ -24,7 +24,7 @@ from fractions import Fraction
 from math import gcd, lcm
 
 from ..errors import ToolMissing
-from . import data, kiku, normal
+from . import data, kiku, multi, normal
 from .call import Library, NotAllowed
 
 LIMIT = 90                      # 並べかえ検定にかかる時間の見込み（秒）の上限。見込みは、作り手の Linux で計った時間に合わせた、おおよその値
@@ -56,6 +56,14 @@ def columns(path, names, text=()):
     if not rows:
         raise NotAllowed("使える行がない")
     return [list(c) for c in zip(*rows)], dropped
+
+
+def numeric(values):
+    """全部が数として読める列は、数にする。そうでなければ、文字のまま。"""
+    try:
+        return [number(v) for v in values]
+    except (ValueError, ZeroDivisionError):
+        return values
 
 
 def show(x, exact=True):
@@ -113,6 +121,46 @@ def regression(lib, names, xs, ys):
     if len(xs) > 2 and squared < 1:
         between(lib, "p値（傾きが 0 か。両側）", 1, len(xs) - 2, squared * (len(xs) - 2) / (1 - squared))
         print("  この p値は、「直線からのずれは、どこでも同じばらつきの正規分布」と仮定したときの確率。仮定が合うかは、証明していない")
+
+
+def regress_many(lib, names, ys, *columns):
+    """重回帰。names の1つ目が、予測したい列。文字の列は、値ごとの 0・1 の列に分ける。"""
+    labels, used, notes = [], [], []
+    for name, values in zip(names[1:], columns):
+        if all(isinstance(v, Fraction) for v in values):
+            labels.append(name)
+            used.append(values)
+            continue
+        base, parts = multi.spread(name, values)
+        if not parts:
+            raise NotAllowed(f"列「{name}」の値が1種類しかない")
+        if len(parts) > 20:
+            raise NotAllowed(f"文字の列「{name}」の値が{len(parts) + 1}種類ある。多すぎるので、まとめるか外す")
+        notes.append(f"{name} は、「{base}」を基準（0）にした")
+        labels += [n for n, _ in parts]
+        used += [v for _, v in parts]
+    found = multi.fit(lib, labels, used, ys)
+    print(f"{names[0]} を、{'・'.join(names[1:])} で予測する（重回帰。{len(ys)}行）")
+    if found.free and found.inside:
+        need, root = normal.critical(lib, found.free), lambda x: (lib.call("lusa", x * 10 ** 12)[0] + Fraction(1, 10 ** 6)) / 10 ** 6
+        for name, slope, error in zip(found.names, found.slopes, found.errors):
+            reach = need * root(error)
+            low, high = normal.tail(lib, 1, found.free, slope ** 2 / error)
+            line(name, f"{show(slope)}（95%信頼区間 {show(slope - reach)} から {show(slope + reach)}、p値 {within(low, high)}）")
+    else:
+        for name, slope in zip(found.names, found.slopes):
+            line(name, slope)
+        print("  （行が足りないか、ぴったり合っているので、範囲と p値は出さない）")
+    for note in notes:
+        print(f"  {note}")
+    line("決定係数 R²", 1 - found.inside / found.whole, "（予測で説明できた、ずれの割合）")
+    if found.free and found.inside:
+        up = len(found.slopes) - 1
+        line("自由度を調整した R²", 1 - found.inside / found.free / (found.whole / (len(ys) - 1)))
+        strength = (found.whole - found.inside) / up / (found.inside / found.free)
+        line("F の値", strength, f"（自由度 {up}、{found.free}）")
+        between(lib, "p値（どの係数も 0 か）", up, found.free, strength)
+        print("  範囲と p値は、「予測からのずれは、どこでも同じばらつきの正規分布」と仮定したときのもの。仮定が合うかは、証明していない")
 
 
 def paired(lib, names, xs, ys):
@@ -270,11 +318,15 @@ def every_pair(lib, names, xs, labels, how):
     print("  この p値は、「どちらの組に入ったかは、値と関係がない」と仮定したときの確率。仮定が合うかは、証明していない")
 
 
-def between(lib, label, up, down, strength):
-    """正規分布を仮定する検定の p値。上と下からはさんだ値を、見せる桁で同じなら1つにする。"""
-    low, high = normal.tail(lib, up, down, strength)
+def within(low, high):
+    """上と下からはさんだ p値。見せる桁で同じなら1つにする。"""
     a, b = small(low), small(high)
-    line(label, a if a == b and a.startswith(("約", "0.000001")) else f"約 {a}" if a == b else f"{a} から {b} の間" if high >= Fraction(1, 10 ** 6) else "0.000001 より小さい")
+    return a if a == b and a.startswith(("約", "0.000001")) else f"約 {a}" if a == b else f"{a} から {b} の間" if high >= Fraction(1, 10 ** 6) else "0.000001 より小さい"
+
+
+def between(lib, label, up, down, strength):
+    """正規分布を仮定する検定の p値。"""
+    line(label, within(*normal.tail(lib, up, down, strength)))
 
 
 def t_groups(lib, names, xs, labels):
@@ -318,6 +370,33 @@ def one_way(lib, names, xs, labels):
     line("効果の大きさ η²（全体のずれのうち、組の間の割合）", outside / (outside + inside))
     between(lib, "p値", up, down, strength)
     print("  この p値は、「どの組も、同じばらつきの正規分布」と仮定したときの確率。仮定が合うかは、証明していない。差があると言えても、どの組の間かは分からない（それは「群」で比べる）")
+
+
+def cross(lib, names, ones, twos):
+    """クロス集計と、カイ2乗検定。"""
+    a, b = sorted(set(ones)), sorted(set(twos))
+    if min(len(a), len(b)) < 2:
+        raise NotAllowed(f"列「{names[0] if len(a) < 2 else names[1]}」の値が1種類しかない")
+    if max(len(a), len(b)) > 30:
+        raise NotAllowed("値の種類が多すぎる（30種類まで）")
+    count = len(ones)
+    cells = [[sum(x == p and y == q for x, y in zip(ones, twos)) for q in b] for p in a]
+    fine, square, one, two = lib.call("konimo_ekuka", [a.index(x) for x in ones], [b.index(x) for x in twos], len(a), len(b))
+    if not fine or list(one) != [sum(row) for row in cells]:
+        raise RuntimeError("数えた結果が合わない")
+    print(f"{names[0]} と {names[1]} の関係（カイ2乗検定。{count}行）")
+    for p, row in zip(a, cells):
+        line(p, "、".join(f"{q} {n}" for q, n in zip(b, row)) + f"（計 {sum(row)}）")
+    free = (len(a) - 1) * (len(b) - 1)
+    line("カイ2乗の値", square, f"（自由度 {free}）")
+    strength = square / (count * (min(len(a), len(b)) - 1))
+    root = lib.call("lusa", strength)[0]
+    line("関係の強さ（クラメールの V。0 から 1）", show(root, root ** 2 == strength))
+    line("p値", within(*normal.round_tail(lib, free, square)))
+    print("  この p値は、「2つの列は関係がない」と仮定し、人数が多いときに成り立つ近似で出したもの。近似がどれだけ合うかは、証明していない")
+    few = sum(Fraction(p * q, count) < 5 for p in one for q in two)
+    if few * 5 > len(a) * len(b):
+        print(f"  見込みの人数が5より少ないますが、{len(a) * len(b)}ますのうち {few}ますある。近似が合わないおそれがあるので、値をまとめるか、「割合群」で比べる")
 
 
 def groups(lib, names, xs, labels):
@@ -420,7 +499,7 @@ def guide(path):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m logilang.stats", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["記述", "度数", "相関", "回帰", "前後", "群", "順位前後", "順位群", "割合群", "t検定", "対応t検定", "分散分析", "信頼性", "聞く", "例"])
+    ap.add_argument("what", choices=["記述", "度数", "相関", "回帰", "前後", "群", "順位前後", "順位群", "割合群", "t検定", "対応t検定", "分散分析", "重回帰", "カイ2乗", "信頼性", "聞く", "例"])
     ap.add_argument("file")
     ap.add_argument("columns", nargs="*")
     args = ap.parse_args(argv)
@@ -428,8 +507,8 @@ def main(argv=None):
     if args.what in ("記述", "度数") and not names:
         print(f"「{args.what}」には、列の名前を1つ以上渡す（列の一覧は「例」で見られる）", file=sys.stderr)
         return 2
-    if args.what not in ("記述", "度数", "信頼性", "聞く", "例") and len(names) != 2 or args.what == "信頼性" and len(names) < 2:
-        print(f"「{args.what}」に渡す列は、{'2つ以上' if args.what == '信頼性' else 'ちょうど2つ'}", file=sys.stderr)
+    if args.what not in ("記述", "度数", "重回帰", "信頼性", "聞く", "例") and len(names) != 2 or args.what in ("重回帰", "信頼性") and len(names) < 2:
+        print(f"「{args.what}」に渡す列は、{'2つ以上' if args.what in ('重回帰', '信頼性') else 'ちょうど2つ'}", file=sys.stderr)
         return 2
     try:
         if args.what == "聞く":
@@ -437,7 +516,7 @@ def main(argv=None):
             table = kiku.Table(fields, rows)
             for note in notes:
                 print(f"（{note}）", file=sys.stderr)
-            tests = {"前後": paired, "群": groups, "順位前後": ranked_paired, "順位群": ranked_groups, "割合群": rates, "t前後": t_paired, "t群": t_groups, "分散群": one_way}
+            tests = {"前後": paired, "群": groups, "順位前後": ranked_paired, "順位群": ranked_groups, "割合群": rates, "t前後": t_paired, "t群": t_groups, "分散群": one_way, "重回帰": regress_many, "カイ2乗": cross}
             lib = Library(say=lambda text: print(text, file=sys.stderr))
             if names:
                 return kiku.ask(table, "".join(names), lib, show, tests=tests)
@@ -457,6 +536,11 @@ def main(argv=None):
             if wanted not in values:
                 raise NotAllowed(f"列「{column}」に「{wanted}」という値がない。ある値: {'、'.join(sorted(set(values))[:10])}")
             pieces = [([[Fraction(v == wanted) for v in values], labels], dropped)]
+        elif args.what == "重回帰":
+            table, dropped = columns(args.file, names, text=names[1:])
+            pieces = [([table[0], *map(numeric, table[1:])], dropped)]
+        elif args.what == "カイ2乗":
+            pieces = [columns(args.file, names, text=names)]
         else:
             pieces = [columns(args.file, names, text=names[1:] if args.what.endswith("群") or args.what in ("t検定", "分散分析") else ())]
         lib = Library(say=lambda text: print(text, file=sys.stderr))
@@ -468,7 +552,7 @@ def main(argv=None):
             elif args.what == "信頼性":
                 reliability(lib, names, values)
             else:
-                {"相関": correlation, "回帰": regression, "前後": paired, "群": groups, "順位前後": ranked_paired, "順位群": ranked_groups, "割合群": rates, "t検定": t_groups, "対応t検定": t_paired, "分散分析": one_way}[args.what](lib, names, *values)
+                {"相関": correlation, "回帰": regression, "重回帰": regress_many, "カイ2乗": cross, "前後": paired, "群": groups, "順位前後": ranked_paired, "順位群": ranked_groups, "割合群": rates, "t検定": t_groups, "対応t検定": t_paired, "分散分析": one_way}[args.what](lib, names, *values)
             if dropped:
                 print(f"  （空の値がある {dropped}行は除いた）")
         return 0

@@ -3,8 +3,9 @@
 p値は、F 分布の右はしの面積（t 検定は、F = t の2乗、分子の自由度 1）。この面積は不完全ベータ関数の値で、足し算の公式で書ける
 （漸化式は、たとえば DLMF 8.17(iv) にある）。
 公式の値を、証明ずみの手順が上と下からはさむ。どちらかの自由度が偶数なら lase_ekuka、どちらも奇数なら lase_seke。
+カイ2乗検定の p値は、カイ2乗分布の右はしの面積。同じように、konupo_ekuka（自由度が偶数）と konupo_seke（奇数）がはさむ。
 自由度が整数でないとき（ウェルチの t 検定）は、すぐ下とすぐ上の整数の自由度ではさむ（t 分布では、自由度が増えると右はしは小さくなる）。
-公式が F 分布の面積と等しいことは、ここでは証明していない。
+公式が、それぞれの分布の面積と等しいことは、ここでは証明していない。
 """
 
 from fractions import Fraction
@@ -38,6 +39,23 @@ def tail(lib, up, down, strength):
     if down == int(down):
         return at(int(down))
     return at(floor(down) + 1)[0], at(floor(down))[1]
+
+
+def round_tail(lib, free, square):
+    """カイ2乗分布（自由度 free）で、square 以上になる確率。(下, 上)"""
+    def at(half):
+        more = 2 * floor(half) + 140                                      # ここから先の項は、1つごとに半分以下になる
+        if free % 2 == 0:
+            return lib.call("konupo_ekuka", free // 2, half, more, FINE)[:2]
+        return lib.call("konupo_seke", free // 2, half, more, FINE)[:2]
+    half = square / 2
+    if half > 2000:                                                       # 大きすぎるときは、2000 のときの値を上限にする（値が大きいほど、確率は小さい）
+        return Fraction(0), min(Fraction(1), max(at(Fraction(2000))[1], Fraction(1, 10 ** 28)))
+    low = high = half
+    if half.denominator > 10 ** 24:
+        low = Fraction(floor(half * 10 ** 20), 10 ** 20)
+        high = low + Fraction(1, 10 ** 20)
+    return max(Fraction(0), at(high)[0]), min(Fraction(1), at(low)[1])
 
 
 def critical(lib, down):

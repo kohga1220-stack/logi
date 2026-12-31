@@ -79,7 +79,7 @@ class Library:
         if (self.folder / "module_.py").exists():
             say("証明: 済み（前に確かめたものと同じ中身）")
             return
-        say("証明しています（初めの1回だけ。1〜2分かかります）…")
+        say("証明しています（初めの1回だけ。数分かかります）…")
         with tempfile.TemporaryDirectory() as temporary:
             outcome = check.check(self.program, translate(self.program, self.table), self.table, temporary)
             if not outcome.clean:

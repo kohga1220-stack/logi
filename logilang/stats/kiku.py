@@ -42,7 +42,7 @@ def rule(left, pattern, build, cost=0.0):
 
 POINT = "(の?(点数|得点|スコア|点|値|数値))?"
 NUMBER = "(点|人|個|歳|才|回|円|万円|分|秒|ミリ秒|ms|時間|cm|mm|km|kg|g|m|L|ml|%|度|℃|位|年|日|か月|週間|件|本|枚|台|冊|歩|語|ページ|問|票|品|店|杯)?"
-WHO = "(人たち|人|行|データ|生徒|学生|回答者|参加者|もの|ケース|子|児童|方|グループ|チーム|群|組|部|課|科|支店|場合|とき|時|日|店|月|週|年|曜日|商品|品|物|回|試合|クラス|学校|会社|国|県|市|町|地域|都市|本|曲|作品|人々|メンバー|会員|客|顧客|社員|患者)"
+WHO = "(人たち|人|行|データ|生徒|学生|回答者|参加者|もの|ケース|子|児童|方|グループ|チーム|群|組|部|課|科|支店|場合|とき|時|日|店|月|週|年|曜日|商品|品|物|回|試合|クラス|学校|会社|国|県|市|町|地域|都市|本|曲|作品|人々|メンバー|会員|客|顧客|社員|患者|教員|教師|先生|職員|保護者|親|選手|利用者|受講者|受験者|対象者|被験者|看護師|医師|園児|部員)"
 rule("R", "{COL}" + POINT, lambda c: c)
 rule("R", "{R}と{R}の(差|違い)", lambda x, y: e("-", y, x), 0.1)
 rule("R", "{R}(から|と){R}(への|の)(変化量?|伸び|増加量?|上昇量?|増えた量)", lambda x, y: e("-", y, x))
@@ -121,7 +121,7 @@ rule("C", "{PAIR}(が|は|の)(上がった|増えた|伸びた|高くなった|
 rule("C", "{PAIR}(が|は|の)(下がった|減った|落ちた|低くなった|悪くなった|低下した|減少した)", lambda p: e("<", p[1], p[0]))
 rule("R", "{PAIR}の(変化量?|伸び|増加量?|上昇量?)", lambda p: e("-", p[1], p[0]))
 rule("S", "{R}の?{AGG}が(一番)?(高い|低い|大きい|小さい|多い|少ない)のは、?(どの|どちらの?|どっちの?){TEXT}", lambda r, a, c: e("each", c, e("agg", a, r, None)))
-rule("S", "{TEXT}(と|、|・|×){TEXT}(ごと|別)(の|に|で)?、?{S}", lambda c, d, s: e("each", c, e("each", d, s)) if c != d and s.op not in ("each", "minus") else None)
+rule("S", "{TEXT}(と|、|・|×){TEXT}(ごと|別|で)(の|に|で)?、?{S}", lambda c, d, s: e("each", c, e("each", d, s)) if c != d and s.op not in ("each", "minus") else None)
 rule("S", "{R}を、?{TEXT}(ごとに|別に|で)", lambda r, c: e("each", c, e("list", e("agg", "平均", r, None), e("agg", "標準偏差", r, None))), 0.05)
 rule("S", "{R}の(範囲|幅|レンジ)", lambda r: e("minus", e("agg", "最大", r, None), e("agg", "最小", r, None)))
 rule("S", "{G}(は|が)(いる|いますか|ある|ありますか|います|あります|いた|いましたか)", lambda g: e("count", g))
@@ -152,9 +152,9 @@ rule("S", SHARE + "(は|に|の|が)?、?{TWO}(で|の間で|の間に|では|�
 rule("S", "{R}と{R}" + DIFFER, lambda x, y: e("paired", x, y) if x != y else None)
 rule("S", "{PAIR}(は|が)(有意に)?(変化した|変わった|上がった|下がった|増えた|減った)", lambda p: e("paired", *p))
 # 検定のくだけた尋ね方。「比べる値」と「組」が1つずつ見つかり、残りが、意味の決まったつなぎの語だけなら読む。知らない語が残れば、読まない
-FILL = ("((?:ほうが|方が|は|が|を|に|の|で|と|も|、|か|より|よりも|から|間|平均|それぞれ|ごと|別|によって|によれば|により|による|について|有意|統計的|はっきり|した|な|本当に|差|違い|ちがい|違う|違います|違った|違って|異なる|異なります|変わる|変わります|変わった|変わらない|変化|同じ|等しい|関係|関連|影響|"
+FILL = ("((?:ほうが|方が|は|が|を|に|の|で|と|も|、|か|より|よりも|から|間|平均|それぞれ|ごと|別|によって|によれば|により|による|について|有意|統計的|はっきり|した|な|本当に|差|違い|ちがい|違う|違います|違った|違って|異なる|異なります|変わる|変わります|変わった|変わらない|変化|減った|減る|増えた|増える|下がった|下がる|上がった|上がる|同じ|等しい|関係|関連|影響|"
         "ある|あった|あります|ありますか|いる|する|して|出る|出た|見られる|見られた|言える|言えます|かどうか|調べて|調べたい|知りたい|比べて|比べる|比べたい|比較して|比較したい|比較する|比較|検定して|検定|教えて|ください|高い|高く|高かった|低い|低く|低かった|多い|多く|少ない|大きい|小さい)*)")
-INTENT = re.compile("ほうが|方が|同じ|等し|差|違|ちが|異な|変わ|有意|関係|関連|影響|比べ|比較|検定|より")
+INTENT = re.compile("ほうが|方が|同じ|等し|差|違|ちが|異な|変わ|有意|関係|関連|影響|比べ|比較|検定|より|減っ|減る|増え|下が|上が")
 MAN = "(?:(?:の|した|だった|な)?(?:人たち|人|者|方|子|児童|生徒|学生|教師|教員|先生|患者|社員|客|会員|参加者|回答者|群|組|グループ|側)(?:のほう|の方)?|のほう|の方)?"
 rule("WAY", "((2|3|4|5|二|三)つの|どの|各|それぞれの)?{TEXT}(の(有無|種類|ちがい|違い))?", lambda c: (c, None, False))
 SAME_COLUMN = lambda a, b: (a.args[0], (same(a.args[0], a), same(b.args[0], b)), False) if a.args[0] == b.args[0] and a != b and "common" not in (a.op, b.op) else None      # noqa: E731
@@ -190,8 +190,28 @@ rule("S", "{WAY}" + FILL + "{YES}" + FILL, lambda way, out: loose(out, way), 0.5
 rule("S", "{YES}(は|に|が|も)、?{WAY}" + FILL, lambda out, way: loose(out, way), 0.55)
 rule("S", "{R}(より|よりも|から|と|は|に比べて){R}" + FILL, lambda x, y: e("loose", e("paired", x, y), False) if x != y else None, 0.45)
 rule("S", "{OUT}(は|が)、?{ONE}(が|で|は)" + FILL, lambda out, way: loose(out, way), 0.5)
-rule("S", "{G}(では|だけで見ると|だけで見て|だけで|に限ると|に限って|の中で|の中では|のうち)、?{S}", lambda g, s: e("where", g, s) if s.op in ("loose", "groups", "rates", "paired") else None, 0.05)
+# 重回帰: 「数学を、英語と勉強時間で予測すると？」
+for one in ("{COL}", "{TEXT}"):
+    rule("MANY", one, lambda c: (c,))
+    rule("MANY", "{MANY}(と|、|・|や|と、|に加えて)" + one, lambda xs, c: (*xs, c) if c not in xs else None)
+many = lambda y, xs: e("many", y, *xs) if y not in xs and not (y.op == "/" or y.op == "agg") else None      # noqa: E731
+HOW = "(どれくらい|どのくらい|どの程度|どれだけ)?(うまく)?"
+GUESS = "(予測|説明|予想|決ま)(する(式|モデル)(を(作って|作りたい|立てて))?|できる式|すると|る|って|して|した(い|ら|とき)|する|できる(割合|程度)?|される|できますか|してください)?(どうなる|どうなりますか)?"
+rule("S", "{R}(を|は)、?(重回帰で、?)?{MANY}(で|から|によって|を使って)、?" + HOW + GUESS, many)
+rule("S", "{MANY}(で|から|によって|を使って|は、?|が、?)、?(重回帰で、?)?{R}(を|は)、?" + HOW + GUESS, lambda xs, y: many(y, xs))
+rule("S", "{MANY}(が|は|の)、?{R}(に|への|に対する)、?(どう|どのように|どれくらい|どのくらい|どの程度)?(与える|およぼす|及ぼす)?(影響|効果)(する|している|を与える|を与えている|は|がある)?(どれくらい|どのくらい|どの程度)?(ある)?", lambda xs, y: many(y, xs) if len(xs) > 1 or xs[0].op == "col" else None)          # 文字の列1つなら、組で比べる検定にする
+rule("S", "{R}に(一番|いちばん|最も)?影響(する|している|を与える|を与えている)(の|要因|もの|列|項目)は、?{MANY}(の(うち|中で?|なかで?)?、?(どれ|どちら))?", many)
+rule("S", "{R}を(目的変数|従属変数|被説明変数)(に|と|とし|にし)?て?、?{MANY}を(説明変数|独立変数|予測変数)(に|と)(した|して|する)?、?(重回帰(分析)?|回帰(分析)?)(して|をして|する)?", many)
+rule("S", "{MANY}を(説明変数|独立変数|予測変数)、?{R}を(目的変数|従属変数|被説明変数)(に|と)(した|して|する)?、?(重回帰(分析)?|回帰(分析)?)(して|をして|する)?", lambda xs, y: many(y, xs))
+rule("S", "(目的変数|従属変数|被説明変数)(は|が|を|に)、?{R}(で)?、?(説明変数|独立変数|予測変数)(は|が|を|に)、?{MANY}(で|にして)?", many)
+rule("S", "{R}(は|が)、?{MANY}(の|から|による)影響を?(受ける|受けている|受けて(いる)?)", many)
+rule("S", "{G}の、?{S}", lambda g, s: grouped(s, g) if s.op == "list" else None, 0.1)
+rule("S", "{MANY}(、|で|では|で、|では、)?(どちら|どれ)が(一番|より)?、?{R}と(の)?(関係|関連|相関)が?(強い|高い|ある)", lambda xs, y: e("list", *(e("corr", x, y, None) for x in xs)) if len(xs) > 1 and y not in xs and all(x.op == "col" for x in xs) else None)
+rule("S", "{MANY}(の中で|のうち|の中では|のうちで)、?{R}と(一番|いちばん|最も)(関係|関連|相関)が?(の)?(強い|高い|ある)(の|列|もの)?", lambda xs, y: e("list", *(e("corr", x, y, None) for x in xs)) if len(xs) > 1 and y not in xs and all(x.op == "col" for x in xs) else None)
+rule("S", "{R}と(一番|いちばん|最も)(関係|関連|相関)が?(の)?(強い|高い|ある)のは、?{MANY}(の(うち|中で?|なかで?)?、?(どれ|どちら))?", lambda y, xs: e("list", *(e("corr", x, y, None) for x in xs)) if len(xs) > 1 and y not in xs and all(x.op == "col" for x in xs) else None)
+rule("S", "{G}(では|で、|だけで見ると|だけで見て|だけで|に限ると|に限って|の中で|の中では|のうち)、?{S}", lambda g, s: e("where", g, s) if s.op in ("loose", "groups", "rates", "paired", "many", "cross") else grouped(s, g) if s.op in ("agg", "count", "rate", "corr", "list") else None, 0.05)
 rule("S", "{VALUE}" + MAN + "の?{OUT}(は|が|と|より){VALUE}" + MAN + "の?" + FILL, lambda a, out, b: loose(out, way) if (way := SAME_COLUMN(a, b)) else None, 0.5)
+rule("S", "{TEXT}(と|、|・|×|別の?){TEXT}(の|で|を)?、?(人数の)?(クロス集計(表)?|クロス表|集計表|表)(して|した(い|もの)|は|を出して|を作って|を見たい)?", lambda c, d: e("cross", c, d) if c != d else None)
 rule("S", "{TEXT}と{TEXT}" + FILL, lambda c, d: e("loose", e("both", c, d), False) if c != d else None, 0.5)
 
 COMMA = "(と|、|・|、?および)"
@@ -223,12 +243,17 @@ rule("TEXT", "{TEXT}(の?(種類|区分|グループ))", lambda c: c)
 rule("S", "{S}を?{TEXT}(ごと|別)(に|で)?", lambda s, c: per(c, s), 0.05)
 rule("S", "{S}は{S}(より|よりも|と比べて|に比べて)(どれだけ|どれくらい|どのくらい|何点|いくつ)(高い|低い|違う|大きい|多い)", lambda a, b: e("minus", a, b) if a.op == b.op and a.op in ("agg", "count", "rate") else None)
 rule("S", "{R}が(高い|長い|多い|大きい|低い|短い|少ない|小さい)" + WHO + "?ほど、?{R}(が|は|も)(高い|長い|多い|大きい|低い|短い|少ない|小さい|良い|悪い)", lambda x, y: e("corr", x, y, None) if x != y else None)
-rule("S", "{R}と{R}(に|の|の間に)(は)?(関係|関連|相関)(が|は)?(ある|あります)?", lambda x, y: e("corr", x, y, None) if x != y else None, 0.05)
+rule("S", "{TEXT}(によって|により|ごとに|別に|で)、?{TEXT}(に|は|が|の)、?(有意な|有意に)?(違い|差|違う|異なる|変わる)(が|は)?(ある|あります|ない)?", lambda c, d: e("loose", e("both", c, d), True) if c != d else None, 0.1)
+rule("S", "{R}が" + MOST + "(高い|低い|大きい|小さい|多い|少ない|長い|短い|良い|悪い){TEXT}", lambda r, c: e("each", c, e("agg", "平均", r, None)), 0.1)
+rule("S", "{R}が(高い|長い|多い|大きい|低い|短い|少ない|小さい|増える|減る|上がる|下がる|高くなる|低くなる|長くなる|短くなる)(と|ほうが|方が|と、|ほうが、|方が、){R}(が|は|も)(高い|長い|多い|大きい|低い|短い|少ない|小さい|良い|悪い|上がる|下がる|増える|減る|高くなる|低くなる|長くなる|短くなる|良くなる|悪くなる)", lambda x, y: e("corr", x, y, None) if x != y else None)
+rule("C", "{TEXT}の{VALUE}(の)?", lambda c, v: same(c, v) if v.args[0] == c and v.op == "value" else None, 0.05)
+rule("S", "{PAIR}(に|で|の)?(は)?、?" + FILL, lambda p: e("loose", e("paired", *p), False), 0.45)
+rule("S", "{R}と{R}(に|の|の間に|は|には)?(は)?(関係|関連|相関)(が|は)?(ある|あります)?", lambda x, y: e("corr", x, y, None) if x != y else None, 0.05)
 rule("S", WHO + "?(は|の)?、?(全体で|全部で|全員で|合計で)、?(何人|何行|何件)(いる|ある)?", lambda: e("count", None))
 for word, pattern in (("平均", "平均(値|点)?"), ("中央値", "(中央値|真ん中の(値|点))"), ("分散", "(不偏)?分散"), ("標準偏差", "(標準偏差|SD|ばらつき|散らばり)"), ("合計", "(合計(点|値)?|総和|総計)"),
                       ("最大", "(最大(値)?|最高(点|値)?|一番(高い|大きい)(値|点|数)?|いちばん(高い|大きい)(値|点|数)?)"), ("最小", "(最小(値)?|最低(点|値)?|一番(低い|小さい)(値|点|数)?|いちばん(低い|小さい)(値|点|数)?)")):
     rule("AGG", pattern, lambda w=word: w)
-TAIL = re.compile(r"((を|が)?(求めて|教えて|出して|計算して|調べて|知りたい|見せて|比べて|比較して|比べたい|比べる|比較する|求める|調べる|出す|計算する|表示して)(ください|下さい|ほしい|欲しい)?|は(いくつ|何点|どれくらい|どのくらい|どれだけ|何人|何日|いくら|何時間|何分|何円|何歳|何|どう)?(ですか|なのか|です|か|だろう)?|(ですか|なのか|です|でしょうか|か))?[。？?！!]*$")
+TAIL = re.compile(r"((を|が)?(求めて|教えて|出して|計算して|調べて|知りたい|見たい|見せて|比べて|比較して|比べたい|比べる|比較する|求める|調べる|出す|計算する|表示して)(ください|下さい|ほしい|欲しい)?|は(いくつ|何点|どれくらい|どのくらい|どれだけ|何人|何日|いくら|何時間|何分|何円|何歳|何|どう|どこ|どれ|どの?組)?(ですか|なのか|です|か|だろう)?|(ですか|なのか|です|でしょうか|か))?[。？?！!]*$")
 
 
 def added(columns):
@@ -290,6 +315,7 @@ def plain(text):
 
 class Reader:
     def __init__(self, table):
+        self.square = False                                               # 「カイ2乗検定で」と言われたか
         self.table = table
         self.columns = {plain(n): n for n in table.numeric}
         self.texts = {plain(n): n for n in table.text}
@@ -316,7 +342,7 @@ class Reader:
         self.s = s = s[:TAIL.search(s).start()] or s
         whole = plain(question).rstrip("。?!")
         found = {}
-        for text, extra in dict.fromkeys([(s, 0.0), (whole, 0.0), (re.sub("(なのですか|なのか|でしょうか|ですか|か)$", "", whole), 0.0)]):
+        for text, extra in dict.fromkeys([(s, 0.0), (whole, 0.0), *((x, 0.2) for y in (s, whole) for x in self.twins(y)), (re.sub("(なのですか|なのか|でしょうか|ですか|か)$", "", whole), 0.0)]):
             self.s = text
             self.look = lru_cache(None)(self._look)
             for x, c in self.look("S", 0, len(text)).items():
@@ -324,11 +350,33 @@ class Reader:
                 if inner.op == "loose":
                     if (inner := self.tight(inner, text)) is None:
                         continue
+                if inner.op == "many" and any(y.op == "text" and y.args[0] in self.table.numeric for y in inner.args):
+                    continue                                              # 数の列は、数として使う
                 if inner.op in ("groups", "rates") and len(inner.args) > 2 and len(set(self.table.text[inner.args[1].args[0]])) == len(inner.args[2].args):
                     inner = e(inner.op, *inner.args[:2])                  # 名前を挙げた組で、全部
                 x = e("where", x.args[0], inner) if x.op == "where" else inner
                 found[x] = min(found.get(x, 99), c + extra)
         return sorted(((c, n, x) for n, (x, c) in enumerate(found.items())), key=lambda t: t[:2])
+
+    def twins(self, text):
+        """「夏と冬でストレスに差はある？」を、「夏のストレスと冬のストレスで差はある？」に言いかえる（その2つの列があるとき）。"""
+        names, out = list(self.columns), []
+        for a in names:
+            for b in names:
+                size = 0
+                while size < min(len(a), len(b)) and a[-1 - size] == b[-1 - size]:
+                    size += 1
+                tail = a[len(a) - size:]
+                if "の" in tail[1:]:                                      # 「1学期の満足度」と「3学期の満足度」では、「学期」を前に残す
+                    size = len(tail) - tail.index("の", 1)
+                stem, one, two = a[len(a) - size:].lstrip("の"), a[:len(a) - size], b[:len(b) - size]
+                if a == b or len(stem) < 2 or not one or not two or text.count(stem) != 1 or a in text or b in text:
+                    continue
+                p, q, s = map(re.escape, (one, two, stem))
+                for pattern in (f"{p}(?P<and>と|より|から){q}(で|では|の|、)?、?{s}(に|は|が|の)?", f"{s}(は|が|に|で)、?{p}(?P<and>と|より|よりも|から){q}"):
+                    if m := re.search(pattern, text):
+                        out.append(text[:m.start()] + a + m["and"] + b + ("で" if m.re.pattern.startswith(p) else "") + text[m.end():])
+        return out
 
     def tight(self, x, text):
         """くだけた尋ね方を、検定に決める。決められなければ None。"""
@@ -338,12 +386,12 @@ class Reader:
             return None
         if test.op == "both":                                          # 「性別と合否に関係はある？」。2つに分かれるほうを、割合にする
             c, d = test.args
-            if not re.search("関係|関連", text):
+            if not only and not re.search("関係|関連", text):
                 return None
             for out, way in ((d, c), (c, d)):
-                if len(kinds(out)) == 2 and len(kinds(way)) <= 10:
+                if len(kinds(out)) == 2 and len(kinds(way)) <= 10 and not self.square:
                     return self.tight(e("loose", e("kinds", out, way), False), text)
-            return None
+            return e("cross", c, d)                                    # どちらも3つ以上に分かれるなら、カイ2乗検定
         if test.op == "paired":
             return None if re.search("関係|関連|影響|効果", text) else test
         if only and len(kinds(test.args[1])) != 2:
@@ -467,6 +515,10 @@ def said(x):
         return f"{said(a[0])}を、{sides(a)}で比べる検定"
     if op == "rates":
         return f"{said(a[0])} の行の割合を、{sides(a)}で比べる検定"
+    if op == "cross":
+        return f"{said(a[0])}と{said(a[1])}の関係の検定（カイ2乗検定）"
+    if op == "many":
+        return f"{said(a[0])}を、{'・'.join(said(y) for y in a[1:])}で予測する重回帰"
     if op == "paired":
         return f"同じ行の{said(a[0])}から{said(a[1])}への変化の検定"
     if op == "each":
@@ -631,15 +683,25 @@ mutosa tuso_nu({head}) leta (nue: semuna<wusaka>)
 ORDERS = {"": "", "順位": "（順位にして）", "t": "（t 検定で）", "分散": "（分散分析で）"}
 
 
+def read(table, question):
+    """問いの読み方の一覧と、検定のやり方（「順位」「t」「分散」か、空）。"""
+    question = unicodedata.normalize("NFKC", question)
+    if late := re.search(r"[、,]?\s*((?:対応のある|ウェルチの)?(?:[tT]\s*検定|分散分析|重回帰(?:分析)?|カイ(?:2|二|自)乗検定))で(?:確かめて|調べて|検定して|比べて|比較して|見て|分析して)?(?:ください|ほしい|みて)?[。?]?$", question):          # やり方を、終わりに言うとき
+        question = f"{late[1]}で、{question[:late.start()]}"
+    order = re.match(r"\s*(?:順位(?:で|にして|に直して|を使って)(?:比べて|比べると|は)?|(対応のある|ウェルチの)?([tT]\s*検定|分散分析|重回帰(?:分析)?|カイ(?:2|二|自)乗検定)(?:で|をして|をすると|すると|を使って)(?:比べて|比べると|は)?)[、,。]?\s*", question)          # 検定のやり方
+    reader = Reader(table)
+    reader.square = bool(order and order[2] and "乗" in order[2])
+    readings = reader.read(question[order.end():] if order else question)
+    if order:
+        fit = ("many",) if (order[2] or "").startswith("重回帰") else ("groups",) if order[2] == "分散分析" or order[1] == "ウェルチの" else ("paired",) if order[1] else ("cross",) if reader.square else ("groups", "paired")
+        readings = [r for r in readings if (r[2].args[1] if r[2].op == "where" else r[2]).op in fit]
+    order = "" if not order else "順位" if not order[2] else "" if reader.square or order[2].startswith("重回帰") else "分散" if order[2] == "分散分析" else "t"
+    return readings, order
+
+
 def ask(table, question, library, show, say=print, answer=Answer, tests=None):
     """問いに答えて、行の一覧を返す。終了コード 0 は、答えたとき。"""
-    question = unicodedata.normalize("NFKC", question)
-    order = re.match(r"\s*(?:順位(?:で|にして|に直して|を使って)(?:比べて|比べると|は)?|(対応のある|ウェルチの)?([tT]\s*検定|分散分析)(?:で|をして|をすると|すると|を使って)(?:比べて|比べると|は)?)[、,]?\s*", question)          # 検定のやり方
-    readings = Reader(table).read(question[order.end():] if order else question)
-    if order:
-        fit = ("groups",) if order[2] == "分散分析" or order[1] == "ウェルチの" else ("paired",) if order[1] else ("groups", "paired")
-        readings = [r for r in readings if (r[2].args[1] if r[2].op == "where" else r[2]).op in fit]
-    order = "" if not order else "順位" if not order[2] else "分散" if order[2] == "分散分析" else "t"
+    readings, order = read(table, question)
     if not readings:
         say("読めない問い。列の名前と、「平均」「人数」「割合」「相関」などを使って、短く書いてください。")
         say(f"  列: {'、'.join(table.names)}")
@@ -662,9 +724,14 @@ def ask(table, question, library, show, say=print, answer=Answer, tests=None):
         if len(x.args) > 2 and x.op in ("groups", "rates"):                 # 名前を挙げた2つの組だけにする
             column, chosen = x.args[1].args[0], [v.args[1] for v in x.args[2].args]
             rows = [r for r in rows if any(Fraction(r[column].strip()) == v.args[0] if v.op == "num" else r[column].strip() == v.args[1] for v in chosen)]
-        if x.op in ("groups", "paired", "rates"):
+        if x.op in ("groups", "paired", "rates", "many", "cross"):
             try:
-                if x.op == "paired":
+                if x.op == "many":
+                    raw = [[r[c.args[0]].strip() for r in rows] for c in x.args[1:]]
+                    tests["重回帰"](library, [said(y) for y in x.args], maker.picked(x.args[0], None, rows), *([Fraction(v.replace(",", "")) for v in vs] if c.op == "col" else vs for c, vs in zip(x.args[1:], raw)))
+                elif x.op == "cross":
+                    tests["カイ2乗"](library, [said(y) for y in x.args], *([r[c.args[0]].strip() for r in rows] for c in x.args))
+                elif x.op == "paired":
                     tests[order + "前後"](library, [said(y) for y in x.args], *(maker.picked(y, None, rows) for y in x.args))
                 elif x.op == "rates":                                 # 組ごとに、当てはまる行を選んで数える
                     column = x.args[1].args[0]
@@ -746,6 +813,9 @@ def examples(table):
     pairs = [(x, y) for x in numbers for y in numbers for one, after in (("前", "後"), ("事前", "事後"), ("pre", "post")) if one in x and x.replace(one, after) == y]
     out += [f"{pairs[0][0]}と{pairs[0][1]}に有意な差がある？"] if pairs else []
     out += [f"{two[-1]}と{many[0]}に関係はある？"] if two and many and two[-1] != many[0] else []
+    out += [f"{numbers[-1]}を、{numbers[-2]}と{numbers[-3]}で予測すると？"] if len(numbers) > 2 else []
+    wide = [n for n in many if sizes[n] > 2]
+    out += [f"{wide[0]}と{wide[1]}に関係はある？"] if len(wide) > 1 else []
     clear = []
     for q in out:
         found = Reader(table).read(q)
