@@ -1,4 +1,4 @@
-# v0.78 の新しい言い方の点検（作った文88）
+# v0.78・v0.79 の新しい言い方の点検（作った文）
 
 v0.78 の下書き（提案073、95368e7）で新しく入った言い方と、仕事・旅行・病院・学校の会話を、直した本人でない担当（Duet）が、別に作った短い文で確かめた記録です。会話の対訳の文と同じ文はない。
 
@@ -28,7 +28,16 @@ v0.78 の下書き（提案073、95368e7）で新しく入った言い方と、�
 | 定時に | 定時に帰りたい。 | `wonuto letulona [定?] tote [とき?].` 決まった時間 |
 | 〜れそうですか | 定時に帰れそうですか。 | `[帰れ?] [そうです?]` |
 
-## 4. 気をつけること
+## 4. 前の版より悪くなった形（v0.78・v0.79）
 
-- 88文は、私が思いついた文なので、割合を会話全体の正しさとは読まない。
+最後の測定の組（T と B、4,789文）を v0.77 と v0.79 の下書き（a785447）で訳すと、違ったのは24文。よくなったものが多いが、次の2つは悪くなっていた。例文は、別に作ったもの。
+
+| 形 | 例 | 前 | いま | どこから |
+|---|---|---|---|---|
+| **I'm sorry I'm late** | I'm sorry I'm late. | `mi pio moke, pikosu mi pio jame.` | `mi pio mi [am?] [sorry?]. mi pio jame.` | v0.78（main に入っている）。会話でよく使う。`I'm sorry I forgot.` や `I'm glad I'm here.` は正しいので、late だけの規則に当たっている |
+| the day when + 人称代名詞 | I remember the day when she got the letter. | `mi upo teia, wenute li pasu leso sita.` | `mi upo teia [got?] teliu li sita.` | v0.79。`Monday is the day when I clean my room.` も `[that?] [i?] [clean?]` になる。`when he died`・`when we met` は正しく、前よりよい |
+
+## 5. 気をつけること
+
+- §2・§3 の88文は、私が思いついた文なので、割合を会話全体の正しさとは読まない。
 - 判定は Duet 1人。
