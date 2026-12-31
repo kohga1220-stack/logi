@@ -152,6 +152,20 @@ v0.73（[提案068](../proposals/068-same-as-and-remaining-forms.md)）と v0.74
 - 読みは判定の前に（SHA-256 の先頭 bf6aa8d061621561）、判定は版との対応を開く前に（先頭 4b3499ed52f1fba6）保存した。
 - 判定の全部は [translation_check_round8.csv](translation_check_round8.csv)（対訳の番号と判定だけ。`set` が new_quiet の100文は、新しく注意が消えた訳）。
 
+## 6. 同じ人がもう一度判定したら、どれだけ変わるか
+
+会話の文から120文を選び（固定した種の乱数）、前の判定を見ずに、v0.74 の訳だけを、もう一度読んで判定した（2026-12-31、最初の判定と同じ日）。
+
+| くらべ方 | 一致 | κ |
+|---|---|---|
+| A・B・C・D の4つ | 108/120（90%）| 0.85 |
+| A か、そうでないか | 111/120（93%）| 0.85 |
+
+- 正しい（A）は、1回目 47文、2回目 52文。**同じ訳でも、判定だけで120文に5文（4ポイント）動いた**。回をまたいだ率の差が数ポイントなら、訳がよくなったとは言えない。
+- 版どうしの比較は、同じ回の中で、同じ訳には同じ判定をつけるので、このぶれの影響は小さい。訳が変わった文の判定には、同じぶれがある。
+- 分かれた12文のうち7文は、A と B の間（訳のことばが足りないが、意味は通るもの）。
+- 2回とも Duet が判定した。ほかの人とどれだけ合うかは、これでは分からない。
+
 ## 出典
 
 - Rikters, M., Ri, R., Li, T., & Nakazawa, T. (2019). Designing the Business Conversation Corpus. *Proceedings of the 6th Workshop on Asian Translation*. https://www.aclweb.org/anthology/D19-5204.pdf （再配布: https://huggingface.co/datasets/ryo0634/bsd_ja_en 、CC BY-NC-SA 4.0）
