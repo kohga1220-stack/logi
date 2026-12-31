@@ -108,6 +108,8 @@ rule("S", "{G}(で|では|の中で|の中での|について|のうち)、?{S}"
 rule("S", "{G}(なの|という人)?は、?(何人|何日|何回|何件|いくつ)(いる|ある|います|あります)?", lambda g: e("count", g))
 rule("S", "{G}", lambda g: e("count", g), 0.5)
 rule("S", "{R}の?{AGG}が" + MOST + "(高い|低い|大きい|小さい|多い|少ない|良い|悪い){TEXT}", lambda r, a, c: e("each", c, e("agg", a, r, None)))
+rule("S", "(どの|どちらの){TEXT}の{R}(の平均)?が" + MOST + "(高い|低い|大きい|小さい|多い|少ない|長い|短い|良い|悪い)", lambda c, r: e("each", c, e("agg", "平均", r, None)))
+rule("S", "{TEXT}で" + MOST + "{R}が(高い|低い|大きい|小さい|多い|少ない|長い|短い)の(は)?(どこ|どれ)?", lambda c, r: e("each", c, e("agg", "平均", r, None)))
 rule("S", "(どの|どちらの){TEXT}(が|の方が|のほうが)、?{R}の?{AGG}(が|は)(高い|低い|大きい|小さい|多い|少ない)", lambda c, r, a: e("each", c, e("agg", a, r, None)))
 rule("S", "{R}の?{AGG}と{AGG}の(差|違い)", lambda r, a, b: e("minus", e("agg", a, r, None), e("agg", b, r, None)) if a != b else None)
 rule("S", "{R}と{R}(、|で|では|は|で、|では、|は、)?どちらの{AGG}が(高い|低い|大きい|小さい|多い|少ない)", lambda x, y, a: e("minus", e("agg", a, x, None), e("agg", a, y, None)) if x != y else None)
@@ -217,7 +219,7 @@ for n in (3, 4, 5, 6):
     rule("S", "(と|、|・|と、)".join(["{R}"] * n) + "(で|の間で)(は)?、?(有意に)?(違う|異なる|変わる)", again)
 for one in ("{COL}", "{TEXT}"):                                             # 「経験年数と困難感の関係は、学校種で違う？」
     rule("S", "{R}と{R}の(関係|関連|相関)(は|が)、?" + one + "(で|によって|により)(違う|異なる|変わる)", lambda x, y, c: crossed(y, (x, c)) if x.op == "col" and x != y else None)
-rule("S", "{SPAN}(の)?" + DIFFER, lambda cs: again(*cs) if len(cs) > 2 else None)
+rule("S", "{SPAN}(の)?(平均(点|値)?(の)?)?" + DIFFER, lambda cs: again(*cs) if len(cs) > 2 else None)
 rule("S", "{SPAN}(の|の間の|どうしの)相関(表|行列|係数)?(は|を(出して|見たい))?", lambda cs: matrix(cs))
 for some in ("{SPAN}", "{MANY}"):
     rule("S", some + "(の|で)、?(信頼性(係数)?|(クロンバックの)?(アルファ|α|アルファー)(係数)?|内的整合性|内的一貫性)(は|を(出して|計算して))?", lambda cs: e("alpha", *cs) if len(cs) > 1 and all(x.op == "col" for x in cs) else None)
@@ -277,7 +279,7 @@ rule("VALUE", "{VALUE}{TEXT}", lambda v, c: v if v.args[0] == c else None)
 rule("TEXT", "{TEXT}(の?(種類|区分|グループ))", lambda c: c)
 rule("S", "{S}を?{TEXT}(ごと|別)(に|で)?", lambda s, c: per(c, s), 0.05)
 rule("S", "{S}は{S}(より|よりも|と比べて|に比べて)(どれだけ|どれくらい|どのくらい|何点|いくつ)(高い|低い|違う|大きい|多い)", lambda a, b: e("minus", a, b) if a.op == b.op and a.op in ("agg", "count", "rate") else None)
-rule("S", "{R}が(高い|長い|多い|大きい|低い|短い|少ない|小さい)" + WHO + "?ほど、?{R}(が|は|も)(高い|長い|多い|大きい|低い|短い|少ない|小さい|良い|悪い)", lambda x, y: e("corr", x, y, None) if x != y else None)
+rule("S", "{R}が(高い|長い|多い|大きい|低い|短い|少ない|小さい|上がる|下がる|増える|減る|伸びる|進む|高くなる|低くなる|長くなる|短くなる)" + WHO + "?ほど、?{R}(が|は|も)(高い|長い|多い|大きい|低い|短い|少ない|小さい|良い|悪い|上がる|下がる|増える|減る|高くなる|低くなる|長くなる|短くなる|良くなる|悪くなる)", lambda x, y: e("corr", x, y, None) if x != y else None)
 rule("S", "{TEXT}(によって|により|ごとに|別に|で)、?{TEXT}(に|は|が|の)、?(有意な|有意に)?(違い|差|違う|異なる|変わる)(が|は)?(ある|あります|ない)?", lambda c, d: e("loose", e("both", c, d), True) if c != d else None, 0.1)
 rule("S", "{R}が" + MOST + "(高い|低い|大きい|小さい|多い|少ない|長い|短い|良い|悪い){TEXT}", lambda r, c: e("each", c, e("agg", "平均", r, None)), 0.1)
 rule("S", "{R}が(高い|長い|多い|大きい|低い|短い|少ない|小さい|増える|減る|上がる|下がる|高くなる|低くなる|長くなる|短くなる)(と|ほうが|方が|と、|ほうが、|方が、){R}(が|は|も)(高い|長い|多い|大きい|低い|短い|少ない|小さい|良い|悪い|上がる|下がる|増える|減る|高くなる|低くなる|長くなる|短くなる|良くなる|悪くなる)", lambda x, y: e("corr", x, y, None) if x != y else None)
@@ -394,7 +396,7 @@ class Reader:
                 x = e("where", x.args[0], inner) if x.op == "where" else inner
                 found[x] = min(found.get(x, 99), c + extra)
         if any(x.op == "again" for x in found):                             # 「1回目と2回目と3回目で」。数の列を組として使う読み方より、くり返しの比較
-            found = {x: c for x, c in found.items() if x.op != "twice"}
+            found = {x: c for x, c in found.items() if x.op not in ("twice", "groups")}
         return sorted(((c, n, x) for n, (x, c) in enumerate(found.items())), key=lambda t: t[:2])
 
     def twins(self, text):
