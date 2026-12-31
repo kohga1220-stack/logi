@@ -214,6 +214,44 @@ def test_three_groups(lib, tmp_path, capsys):
         assert [f"直した p値 {cli.show(q)}（直す前 {cli.show(a)}）" in x for a, q, x in zip(found, fixed, shown)] == [True] * 3
 
 
+@pytest.mark.parametrize("seed", range(4))
+def test_the_range_agrees_with_trying_every_split(lib, seed):
+    """信頼区間の端が、1つずつ試す片側の検定で、p値が 0.025 を超える境目になっている。"""
+    r = random.Random(seed)
+    limit = Fraction(25, 1000)
+    one, two = [Fraction(r.randint(0, 30), 1 + seed % 2) for _ in range(5)], [Fraction(r.randint(5, 40), 2) for _ in range(6)]
+
+    def above(la):                                                     # 差が la だと仮定して、1つ目の組の合計が、実際以上になる分け方の割合
+        moved = [x - la for x in one]
+        return Fraction(sum(sum(c) >= sum(moved) for c in combinations(moved + two, 5)), comb(11, 5))
+
+    def flips(xs, la):
+        moved = [x - la for x in xs]
+        return Fraction(sum(sum(x if bits >> i & 1 else -x for i, x in enumerate(moved)) >= sum(moved) for bits in range(2 ** len(xs))), 2 ** len(xs))
+    low, unit = cli.edge(lib, "lana_ekuka", one, two)
+    assert above(low) <= limit < above(low + unit)
+    assert [above(low + unit * k) for k in range(-40, 41, 10)] == sorted(above(low + unit * k) for k in range(-40, 41, 10))
+    change = one + [Fraction(r.randint(-10, 30)) for _ in range(4)]
+    low, unit = cli.edge(lib, "lana_lasi_ekuka", change, [])
+    assert flips(change, low) <= limit < flips(change, low + unit)
+
+
+def test_the_one_sided_rule_seldom_misses_the_true_value():
+    """差が 3 のデータを何度も作ると、範囲が 3 を外すのは 5% ほどより少ない（同じ形の分布で、差だけが違うとき）。片側の p値で確かめる。"""
+    r, missed = random.Random(8), 0
+    for _ in range(400):
+        one, two = [Fraction(r.randint(0, 12) + 3) for _ in range(5)], [Fraction(r.randint(0, 12)) for _ in range(5)]
+        moved = [x - 3 for x in one]
+        sums = [sum(c) for c in combinations(moved + two, 5)]
+        missed += min(sum(x >= sum(moved) for x in sums), sum(x <= sum(moved) for x in sums)) <= 252 * 0.025
+    assert missed <= 400 * 0.05 + 2 * (400 * 0.05 * 0.95) ** 0.5
+
+
+def test_too_few_people_for_a_range(lib, capsys):
+    cli.span(lib, [Fraction(1), Fraction(2)], [Fraction(3), Fraction(5)])
+    assert "出さない" in capsys.readouterr().out
+
+
 def test_published_exact_p_values(lib):
     """ほかの人が R で出して公表した、正確な p値と合うか（Hothorn, 2001 の例と、Geyer の授業ページの例3.1）。"""
     treat, control = [94, 108, 110, 90], [80, 94, 85, 90, 90, 90, 108, 94, 78, 105, 88]

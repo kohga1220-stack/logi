@@ -111,6 +111,7 @@ def paired(lib, names, xs, ys):
     line("同じ（検定では使わない）", f"{len(xs) - up - down}組")
     change = [y - x for x, y in zip(xs, ys)]
     line("変化の平均", lib.call("amosa", change)[0])
+    span(lib, change)
     chance("p値（符号検定・両側）", p, "（増えたか減ったかだけを見る）")
     whole, step, _ = aligned([Fraction(0), *map(abs, change)])
     try:
@@ -134,9 +135,14 @@ def many(n):
     return f"{n:,} 通り" if n < 10 ** 15 else f"約 {n:.2e} 通り" if n < 10 ** 300 else f"{len(str(n))}けたの数の通り"
 
 
+def cost(people, total, few=0):
+    """並べかえ検定1回の、時間の見込み（秒）。total は整数にそろえた値の合計、few は少ないほうの組の人数。"""
+    return 0.6 * (people * total / 2.5e6) ** 1.5 + people ** 2 * few * total / 7e9
+
+
 def heavy(people, total, few=0):
-    """時間の見込みが長すぎれば、断る。total は整数にそろえた値の合計、few は少ないほうの組の人数。"""
-    seconds = 0.6 * (people * total / 2.5e6) ** 1.5 + people ** 2 * few * total / 7e9
+    """時間の見込みが長すぎれば、断る。"""
+    seconds = cost(people, total, few)
     if seconds > LIMIT:
         raise NotAllowed(f"人数が多いか、値が細かすぎて、並べかえ検定の数え上げに時間がかかりすぎる（およそ{show(max(2, round(seconds / 60)))}分の見込み）。値を丸める（たとえば整数にする）と、数えられることがある")
 
@@ -166,6 +172,59 @@ def shuffle(lib, one, two):
     whole, step, low = aligned(one + two)
     heavy(len(whole), sum(whole), len(one))
     return lib.call("wewuma_konimo", one, two, whole, step, low)
+
+
+def edge(lib, name, one, two):
+    """差の範囲の、下の端。「差は la だ」と仮定した片側の検定（p値は la とともに増えることを証明ずみ）で、p値が 0.025 以下になる、いちばん大きい la。
+    前と後のときは、two を空にする。戻り値は (la, 刻み)。人数が少なくて決まらないとき、時間がかかりすぎるときは None。"""
+    everyone = one + two or [Fraction(0)]
+    unit = aligned(everyone if two else [Fraction(0), *one])[1]
+    start = min(one) - (max(two) if two else 0) - unit                   # ここでは、実際の分け方が、いちばん端になる
+    middle = Fraction(sum(one), len(one)) - (Fraction(sum(two), len(two)) if two else 0)
+
+    def share(la):
+        moved = [x - la for x in one]
+        whole, step, low = aligned(moved + two if two else [Fraction(0), *map(abs, moved)])
+        extreme, every = lib.call(name, one, two, la, whole, step, low) if two else lib.call(name, one, la, whole[1:], step)
+        return Fraction(extreme, every)
+
+    # 刻みは、差のばらつき（標準誤差）の4分の1より細かくする。3秒ほどで済むなら、もっと細かくする
+    spread = sum(sum((float(x) - sum(map(float, xs)) / len(xs)) ** 2 for x in xs) / len(xs) ** 2 for xs in (one, two) if xs) ** 0.5
+    first, wide = float(middle - start) - 1.96 * spread, max(spread / 4, float(unit) / 100)          # 端の見当と、その前後を探す幅。見当が外れても、答えは変わらない
+
+    def seconds(fine):                                                # 端を探すのに、およそ何秒かかるか
+        moved = [x - start - unit / fine for x in one]
+        whole = aligned(moved + two if two else [Fraction(0), *map(abs, moved)])[0]
+        return (3 + int(2 * wide / float(unit) * fine).bit_length()) * (0.15 + cost(len(everyone), sum(whole), min(len(one), len(two))))
+    choices = (1000, 500, 200, 100, 50, 40, 25, 20, 10, 8, 5, 4, 2, 1)
+    enough = [k for k in choices if float(unit) / k <= max(spread / 4, float(unit) / 1000)]
+    fine = next((k for k in enough if seconds(k) <= 3), enough[-1])
+    if seconds(fine) > 40 or share(start) > Fraction(25, 1000):
+        return None
+    if seconds(fine) > 5:
+        print(f"信頼区間を計算しています（片側に、およそ{round(seconds(fine))}秒）…", file=sys.stderr)
+    step, last = unit / fine, int((middle - start) / unit * fine) + 1
+    out = lambda k: share(start + step * k) <= Fraction(25, 1000)      # noqa: E731
+    low, high, jump = max(0, int((first - wide) / float(step))), min(last, int((first + wide) / float(step)) + 1), max(1, int(wide / float(step)))
+    while low > 0 and not out(low):                                    # low では p値が 0.025 以下、high ではそれより大きい、というところまで広げる
+        low, high, jump = max(0, low - jump), low, 2 * jump
+    while high < last and out(high):
+        low, high, jump = high, min(last, high + jump), 2 * jump
+    while high - low > 1:
+        k = (low + high) // 2
+        low, high = (k, high) if out(k) else (low, k)
+    return start + step * low, step
+
+
+def span(lib, one, two=()):
+    """差（変化）の 95% 信頼区間を書く。"""
+    two = list(two)
+    first = edge(lib, "lana_ekuka" if two else "lana_lasi_ekuka", one, two)
+    second = edge(lib, "lana_ekuka", two, one) if two else edge(lib, "lana_lasi_ekuka", [-x for x in one], [])
+    if first is None or second is None:
+        line("95%信頼区間", "出さない（人数が少なすぎて決まらないか、多くて時間がかかりすぎる）")
+        return
+    line("95%信頼区間", f"{show(first[0])} から {show(-second[0])} まで", f"（{show(max(first[1], second[1]))} 刻みで、広いほうに取った）")
 
 
 def every_pair(lib, names, xs, labels, how):
@@ -206,6 +265,7 @@ def groups(lib, names, xs, labels):
     p, extreme, every, gap = shuffle(lib, one, two)
     print(f"{names[0]} を {names[1]} で比べる（{kinds[0]} {len(one)}個、{kinds[1]} {len(two)}個）")
     line(f"平均の差（{kinds[0]} - {kinds[1]}）", gap)
+    span(lib, one, two)
     if len(set(one)) > 1 or len(set(two)) > 1:
         d, square, *_ = lib.call("ejewa", one, two)
         line("効果量 d（差 ÷ 2組を合わせた標準偏差）", show(d, d ** 2 == square))

@@ -179,6 +179,52 @@ def test_a_bare_number_is_not_guessed():
     assert not kiku.Reader(SURVEY).read("5の人の平均")
 
 
+PEOPLE = """番号,校種,性別,研修,点数,経験年数,合否,介入前,介入後
+1,小学校,男,受けた,70,3,合格,3,5
+2,中学校,女,受けていない,55,12,不合格,4,4
+3,高校,女,受けた,81,8,合格,2,6
+4,小学校,男,受けていない,64,21,合格,5,7
+5,中学校,女,受けた,47,15,不合格,1,2
+6,高校,男,受けていない,90,30,合格,6,8
+7,小学校,女,受けた,58,9,不合格,2,3
+8,中学校,男,受けた,73,11,合格,3,3
+"""
+
+
+@pytest.mark.parametrize("question, reading", [line.split(" → ") for line in """点数に男女差はある？ → 点数を、性別の組で比べる検定
+点数に性差はありますか → 点数を、性別の組で比べる検定
+点数は校種で違いますか？ → 点数を、校種の組で比べる検定
+校種間で点数に差があるか → 点数を、校種の組で比べる検定
+研修の有無で点数に差は出る？ → 点数を、研修の組で比べる検定
+研修を受けた人は受けていない人より点数が高い？ → 点数を、研修の組で比べる検定
+点数は研修を受けた人のほうが高い？ → 点数を、研修の組で比べる検定
+小学校と高校の点数の差は有意？ → 点数を、「小学校」と「高校」（校種）で比べる検定
+中学校の教師は小学校の教師より点数が高いか検定して → 点数を、「中学校」と「小学校」（校種）で比べる検定
+小学校、中学校、高校で点数に差はある？ → 点数を、校種の組で比べる検定
+合格率は校種によって違う？ → 合否が「合格」 の行の割合を、校種の組で比べる検定
+男女で合否に差がある？ → 合否が「合格」 の行の割合を、性別の組で比べる検定
+研修と合否に関係はある？ → 合否が「合格」 の行の割合を、研修の組で比べる検定
+点数が60点以上の人の割合は研修で違う？ → 点数が60以上 の行の割合を、研修の組で比べる検定
+小学校では研修の有無で点数に差がある？ → 校種が「小学校」 の行だけで、点数を、研修の組で比べる検定
+介入前と介入後の差は有意？ → 同じ行の介入前から介入後への変化の検定
+点数と経験年数に関係はある？ → 点数と経験年数の相関係数""".splitlines()])
+def test_ways_to_ask_for_a_test(question, reading):
+    table = table_of(PEOPLE)
+    readings = kiku.Reader(table).read(question)
+    near = [x for c, _, x in readings if c - readings[0][0] <= 0.04]
+    assert [kiku.said(x) for x in near] == [reading]
+
+
+@pytest.mark.parametrize("question", ["研修の効果はある？", "校種と性別で点数は違う？", "40代と20代で点数に差がある？", "塾の有無で点数に差がある？", "校種と性別と合否に関係はある？"])
+def test_a_test_that_is_not_clear_is_refused(question):
+    assert kiku.Reader(table_of(PEOPLE)).read(question) == []
+
+
+def table_of(text):
+    rows = list(csv.DictReader(text.splitlines()))
+    return kiku.Table(list(rows[0]), rows)
+
+
 def test_with_the_proof(capsys):
     if shutil.which("dafny") is None:
         pytest.skip("dafny が入っていない")
@@ -213,3 +259,7 @@ def test_with_the_proof(capsys):
     assert all(f"{k} {sum(r['学年'] == k and bool(r['数学'].strip()) for r in data)}個" in out for k in "13")
     assert main(["聞く", str(HERE / "example2.csv"), "数学は性別で差がある？"]) == 0
     assert "どの2つの組も。3回" in capsys.readouterr().out
+    # 条件に合う行だけで、比べる
+    assert main(["聞く", str(HERE / "example2.csv"), "Aクラスでは、男と女で数学に差がある？"]) == 0
+    out = capsys.readouterr().out
+    assert all(f"{k} {sum(r['性別'] == k and r['クラス'] == 'A' and bool(r['数学'].strip()) for r in data)}個" in out for k in ("男", "女"))
