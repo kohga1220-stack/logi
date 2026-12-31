@@ -453,6 +453,8 @@ def test_products_and_standard_coefficients(lib, tmp_path, capsys):
     other = "男" if base == "女" else "女"
     assert f"  x: {cli.show(2 + mean[1] / 2)}\n" in out and f"  z: {cli.show(-1 + mean[0] / 2)}\n" in out and "  x×z: 0.5\n" in out and f"  性別={other}: {4 if other == '男' else -4}\n" in out
     assert cli.main(["重回帰", str(path), "y", "x*z*性別"]) == 1
+    assert cli.main(["重回帰", str(path), "y", "x*y"]) == 1 and cli.main(["重回帰", str(path), "y", "x", "x*x"]) == 0
+    assert "  x×x: " in capsys.readouterr().out
     capsys.readouterr()
     # 列が1つなら、標準化した係数は相関係数と同じ
     xs, ys = [Fraction(x) for x, _, _ in rows], [y for y, *_ in data]

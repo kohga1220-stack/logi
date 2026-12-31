@@ -75,7 +75,9 @@ def expand(names, fields):
         parts = [name] if name in fields else [x.strip() for x in name.replace("×", "*").split("*")]
         if len(parts) > 2:
             raise NotAllowed("かけ合わせられるのは、2つの列まで")
-        out += [x for x in parts if x not in out]
+        if names[0] in parts:
+            raise NotAllowed(f"予測したい列「{names[0]}」を、予測に使う側にも書いている")
+        out += [x for x in dict.fromkeys(parts) if x not in out]
         products += [tuple(parts)] if len(parts) == 2 else []
     return out, products
 
