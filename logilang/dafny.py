@@ -56,7 +56,8 @@ def call(args):
 def verify(dfy, options=()):
     """検証する。合格とするのは、終了コードが 0 で、誤りの報告がなく、Dafny が「0 errors」と言ったときだけ。"""
     source = fingerprint(dfy)
-    done = call([find_dafny(), "verify", "--json-output", *options, *solver_option(), str(dfy)])
+    cores = [] if "--cores" in options else ["--cores", str(min(4, os.cpu_count() or 1))]
+    done = call([find_dafny(), "verify", "--json-output", *cores, *options, *solver_option(), str(dfy)])
     diagnostics, summary, other = [], "", []
     for line in done.stdout.splitlines():
         try:

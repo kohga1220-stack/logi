@@ -215,6 +215,34 @@ def test_ways_to_ask_for_a_test(question, reading):
     assert [kiku.said(x) for x in near] == [reading]
 
 
+@pytest.mark.parametrize("question, reading, order", [(*line.split(" → "), "") if line.count(" → ") == 1 else tuple(line.split(" → ")) for line in """点数を、経験年数と研修で予測すると？ → 点数を、経験年数・研修で予測する重回帰
+点数に影響しているのは、経験年数と介入前のどちら？ → 点数を、経験年数・介入前で予測する重回帰
+重回帰分析をして。目的変数は点数、説明変数は経験年数と校種 → 点数を、経験年数・校種で予測する重回帰
+女性だけで、点数を経験年数と介入前で説明できる？ → 性別が「女」 の行だけで、点数を、経験年数・介入前で予測する重回帰
+点数は、経験年数、研修、性別の影響を受ける？ → 点数を、経験年数・研修・性別で予測する重回帰
+経験年数が増えると点数は上がる？ → 経験年数と点数の相関係数
+経験年数と介入前、どちらが点数と関係が強い？ → 経験年数と点数の相関係数、介入前と点数の相関係数
+校種と研修のクロス集計を見たい → 校種と研修の関係の検定（カイ2乗検定）
+カイ二乗検定で、性別と研修に関係はある？ → 性別と研修の関係の検定（カイ2乗検定）
+点数が一番高い校種はどこ？ → 校種ごとに、点数の平均
+研修は点数に影響する？ → 点数を、研修の組で比べる検定
+校種によって点数に差があるか、分散分析で確かめて → 点数を、校種の組で比べる検定 → 分散
+t検定で男女の点数を比べる → 点数を、性別の組で比べる検定 → t
+順位で、点数は性別で差がある？ → 点数を、性別の組で比べる検定 → 順位""".splitlines()])
+def test_ways_to_ask_for_an_analysis(question, reading, order):
+    readings, asked = kiku.read(table_of(PEOPLE), question)
+    near = [x for c, _, x in readings if c - readings[0][0] <= 0.04]
+    assert ([kiku.said(x) for x in near], asked) == ([reading], order)
+
+
+def test_two_columns_named_alike():
+    """「夏と冬でストレスに差は？」で、「夏のストレス」と「冬のストレス」を選ぶ。"""
+    table = table_of("夏のストレス,冬のストレス,1学期の点(数),3学期の点(数)\n1,2,3,4\n2,3,4,5\n3,3,1,2\n")
+    for question, one, two in (("夏と冬でストレスに差はある？", "夏のストレス", "冬のストレス"), ("ストレスは夏より冬のほうが高い？", "夏のストレス", "冬のストレス"), ("1学期と3学期で点(数)は変わった？", "1学期の点(数)", "3学期の点(数)")):
+        readings, _ = kiku.read(table, question)
+        assert kiku.said(readings[0][2]) == f"同じ行の{one}から{two}への変化の検定"
+
+
 @pytest.mark.parametrize("question", ["研修の効果はある？", "校種と性別で点数は違う？", "40代と20代で点数に差がある？", "塾の有無で点数に差がある？", "校種と性別と合否に関係はある？"])
 def test_a_test_that_is_not_clear_is_refused(question):
     assert kiku.Reader(table_of(PEOPLE)).read(question) == []
@@ -248,11 +276,16 @@ def test_with_the_proof(capsys):
     direct = capsys.readouterr().out
     assert main(["聞く", str(HERE / "example.csv"), "順位で、前は組で差がある？"]) == 0
     assert direct.strip() in capsys.readouterr().out
-    for command, question in ((["t検定", "前", "組"], "ｔ検定で、前は組で差がある？"), (["対応t検定", "前", "後"], "対応のあるt検定で、前と後に差がある？"), (["分散分析", "前", "組"], "分散分析で、組によって前に差がある？")):
+    for command, question in ((["t検定", "前", "組"], "ｔ検定で、前は組で差がある？"), (["対応t検定", "前", "後"], "対応のあるt検定で、前と後に差がある？"), (["分散分析", "前", "組"], "分散分析で、組によって前に差がある？"), (["重回帰", "後", "前", "組"], "後を、前と組で予測すると？"), (["重回帰", "後", "前", "問1"], "前と問1が後に与える影響は？")):
         assert main([command[0], str(HERE / "example.csv"), *command[1:]]) == 0
         direct = capsys.readouterr().out
         assert main(["聞く", str(HERE / "example.csv"), question]) == 0
         assert direct.strip() in capsys.readouterr().out
+    assert main(["カイ2乗", str(HERE / "example2.csv"), "性別", "クラス"]) == 0
+    direct = capsys.readouterr().out
+    for question in ("性別とクラスに関係はある？", "性別とクラスのクロス集計", "カイ2乗検定で、性別とクラスに関係はある？"):
+        assert main(["聞く", str(HERE / "example2.csv"), question]) == 0
+        assert direct.split("（空の値")[0].strip() in capsys.readouterr().out
     assert main(["聞く", str(HERE / "example.csv"), "分散分析で、前と後に差がある？"]) == 1          # 前後の変化は、分散分析では答えない
     capsys.readouterr()
     for question in ("男と女で、数学が50点以上の人の割合に差がある？", "数学が50点以上の人の割合は、男と女で違う？"):

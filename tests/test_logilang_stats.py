@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 from logilang.stats import __main__ as cli
-from logilang.stats import call, normal
+from logilang.stats import call, multi, normal
 
 EXAMPLE = Path(call.HERE) / "example.csv"
 MICRO = Fraction(1, 1_000_000)
@@ -322,6 +322,128 @@ def test_published_t_test_and_analysis_of_variance(lib):
     *_, up, down, f = normal.variance(lib, sets)
     low, high = normal.tail(lib, up, down, f)
     assert (up, down, f"{float(f):.3f}", f"{float(low):.4f}", f"{float(high):.4f}") == (2, 27, "4.846", "0.0159", "0.0159")
+
+
+def gamma_tail(a, x):
+    """不完全ガンマ関数（連分数。x が大きいとき）と級数（小さいとき）。カイ2乗分布の右はしを、別のやり方で計算する。"""
+    front = exp(-x + a * log(x) - lgamma(a))
+    if x < a + 1:
+        term = total = 1 / a
+        for n in range(1, 5000):
+            term *= x / (a + n)
+            total += term
+        return 1 - front * total
+    b = x + 1 - a
+    c, d = 1e300, 1 / b
+    h = d
+    for n in range(1, 5000):
+        k = -n * (n - a)
+        b += 2
+        d = 1 / (k * d + b)
+        c = b + k / c
+        h *= c * d
+        if abs(c * d - 1) < 1e-15:
+            break
+    return front * h
+
+
+@pytest.mark.parametrize("free, square", [(1, "3.84"), (1, "0.01"), (2, "30.07"), (3, "7.81"), (4, 2), (9, "138.29"), (15, 25), (36, "1944.5"), (7, "0.5"), (99, 120), (100, 120)])
+def test_the_chi_square_tail_agrees_with_another_formula(lib, free, square):
+    low, high = normal.round_tail(lib, free, Fraction(square))
+    assert 0 <= high - low < Fraction(1, 10 ** 18) and abs(float(low) - gamma_tail(free / 2, float(Fraction(square)) / 2)) < 1e-11
+
+
+def test_a_huge_chi_square_is_only_bounded(lib):
+    low, high = normal.round_tail(lib, 3, Fraction(10 ** 6))
+    assert low == 0 and high < Fraction(1, 10 ** 20)
+
+
+def test_published_chi_square(lib):
+    """公表されている R の結果（出典は stats/README.md）。"""
+    hair = [[68, 20, 15, 5], [119, 84, 54, 29], [26, 17, 14, 14], [7, 94, 10, 16]]
+    sex = [[56, 52], [143, 143], [34, 37], [46, 81]]
+    for table, square, free, p in ((hair, "138.29", 9, None), (sex, "7.9942", 3, "0.04613")):
+        ones = [i for i, row in enumerate(table) for n in row for _ in range(n)]
+        twos = [j for row in table for j, n in enumerate(row) for _ in range(n)]
+        fine, value, *_ = lib.call("konimo_ekuka", ones, twos, len(table), len(table[0]))
+        assert fine and f"{float(value):.{len(square.split('.')[1])}f}" == square
+        low, high = normal.round_tail(lib, free, value)
+        assert (f"{float(low):.5f}", f"{float(high):.5f}") == (p, p) if p else high < 2.2e-16
+
+
+def test_cross_table(lib, tmp_path, capsys):
+    r = random.Random(8)
+    rows = [(r.choice("アイウ"), r.choice(["x", "x", "y", "z", "w"])) for _ in range(90)]
+    path = tmp_path / "a.csv"
+    path.write_text("組,答え\n" + "".join(f"{a},{b}\n" for a, b in rows), encoding="utf-8")
+    assert cli.main(["カイ2乗", str(path), "組", "答え"]) == 0
+    out = capsys.readouterr().out
+    want = Fraction(0)
+    for a in "アイウ":
+        for b in "xyzw":
+            hope = Fraction(sum(x == a for x, _ in rows) * sum(y == b for _, y in rows), 90)
+            want += (rows.count((a, b)) - hope) ** 2 / hope
+    assert f"カイ2乗の値: {cli.show(want)}（自由度 6）" in out and f"p値: 約 {gamma_tail(3, float(want) / 2):.6f}".rstrip("0") in out
+    path.write_text("組,答え\nア,x\nア,y\n", encoding="utf-8")
+    assert cli.main(["カイ2乗", str(path), "組", "答え"]) == 1
+
+
+LONGLEY = """60323 83.0 234289 2356 1590 107608 1947
+61122 88.5 259426 2325 1456 108632 1948
+60171 88.2 258054 3682 1616 109773 1949
+61187 89.5 284599 3351 1650 110929 1950
+63221 96.2 328975 2099 3099 112075 1951
+63639 98.1 346999 1932 3594 113270 1952
+64989 99.0 365385 1870 3547 115094 1953
+63761 100.0 363112 3578 3350 116219 1954
+66019 101.2 397469 2904 3048 117388 1955
+67857 104.6 419180 2822 2857 118734 1956
+68169 108.4 442769 2936 2798 120445 1957
+66513 110.8 444546 4681 2637 121950 1958
+68655 112.6 482704 3813 2552 123366 1959
+69564 114.2 502601 3931 2514 125368 1960
+69331 115.7 518173 4806 2572 127852 1961
+70551 116.9 554894 4007 2827 130081 1962"""
+CERTIFIED = [("-3482258.63459582", "890420.383607373"), ("15.0618722713733", "84.9149257747669"), ("-0.0358191792925910", "0.0334910077722432"), ("-2.02022980381683", "0.488399681651699"),
+             ("-1.03322686717359", "0.214274163161675"), ("-0.0511041056535807", "0.226073200069370"), ("1829.15146461355", "455.478499142212")]
+
+
+def test_regression_agrees_with_the_certified_values(lib):
+    """NIST の検査用データ（Longley）。丸めて計算すると、けたが落ちやすいことで知られる。出典は stats/README.md。"""
+    ys, *columns = zip(*[[Fraction(x) for x in row.split()] for row in LONGLEY.splitlines()])
+    found = multi.fit(lib, list("abcdef"), [list(c) for c in columns], list(ys))
+    for slope, error, (want, spread) in zip(found.slopes, found.errors, CERTIFIED):
+        assert abs(float(slope) / float(want) - 1) < 1e-13 and abs(float(error) ** 0.5 / float(spread) - 1) < 1e-13
+    assert abs(float(found.inside) / 836424.055505915 - 1) < 1e-13 and abs(float(1 - found.inside / found.whole) / 0.995479004577296 - 1) < 1e-13
+
+
+def test_regression_command(lib, tmp_path, capsys):
+    path = tmp_path / "a.csv"
+    r = random.Random(3)
+    rows = [(r.randint(0, 20), r.randint(0, 9), r.choice("男女"), r.choice("ABC")) for _ in range(40)]
+    path.write_text("y,x,性別,組\n" + "".join(",".join(map(str, row)) + "\n" for row in rows), encoding="utf-8")
+    assert cli.main(["重回帰", str(path), "y", "x", "性別", "組"]) == 0
+    out = capsys.readouterr().out
+    assert all(f"  {n}: " in out for n in ("切片", "x", "性別=男" if "性別=男" in out else "性別=女", "組=B", "組=C")) and "自由度 4、35" in out
+    # 列が1つのときは、回帰・相関と同じ
+    assert cli.main(["重回帰", str(path), "y", "x"]) == 0
+    many = capsys.readouterr().out
+    assert cli.main(["回帰", str(path), "x", "y"]) == 0
+    one = capsys.readouterr().out
+    slope, p = re.search(r"傾き: (.*)", one)[1], re.search(r"両側）: (.*)", one)[1]
+    assert f"  x: {slope}（" in many and f"p値 {p}）" in many
+    # 重なった列は断る
+    path.write_text("y,a,b\n1,2,4\n3,3,6\n2,5,10\n9,1,2\n", encoding="utf-8")
+    assert cli.main(["重回帰", str(path), "y", "a", "b"]) == 1 and "重なっていて" in capsys.readouterr().err
+
+
+def test_a_wrong_answer_does_not_pass_the_check(lib):
+    rows, ys = [[Fraction(1), Fraction(x)] for x in range(5)], [Fraction(y) for y in (1, 3, 2, 5, 4)]
+    fine, *_ = lib.call("sulola_epule", rows, ys, [Fraction(7, 5), Fraction(4, 5)])
+    wrong, *_ = lib.call("sulola_epule", rows, ys, [Fraction(7, 5), Fraction(81, 100)])
+    assert fine and not wrong
+    assert lib.call("seke_epule", rows, [[Fraction(3, 5), Fraction(-1, 5)], [Fraction(-1, 5), Fraction(1, 10)]]) == [True]
+    assert lib.call("seke_epule", rows, [[Fraction(3, 5), Fraction(-1, 5)], [Fraction(-1, 5), Fraction(1, 9)]]) == [False]
 
 
 def test_published_exact_p_values(lib):
