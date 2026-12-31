@@ -127,6 +127,107 @@ def test_a_hundred_people(lib):
     assert extreme == sum(n for (k, s), n in subsets(map(abs, change)).items() if abs(2 * s - size) >= far) and every == 2 ** 150 and p == Fraction(extreme, every)
 
 
+def middle_ranks(xs):
+    order = sorted(xs)
+    return [Fraction(2 * order.index(x) + 1 + order.count(x), 2) for x in xs]
+
+
+@pytest.mark.parametrize("seed", range(5))
+def test_ranks_agree_with_counting(lib, seed, tmp_path, capsys):
+    """順位の検定が、順位を並べて数えたものと同じ答えになる。同じ値があるデータも。"""
+    r = random.Random(seed)
+    one, two = [Fraction(r.randint(1, 6 + 20 * seed), 2) for _ in range(4)], [Fraction(r.randint(1, 6 + 20 * seed), 2) for _ in range(6)]
+    everyone = one + two
+    ranks = middle_ranks(everyone)
+    assert lib.call("jewuna_semuna", everyone) == [tuple(ranks)] and sum(ranks) == 55
+    chance = Fraction(sum(2 * (a > b) + (a == b) for a in one for b in two), 2 * 24)
+    assert lib.call("wino_natopa", one, two) == [chance]
+    ways = [abs(sum(ranks[i] for i in c) - 22) for c in combinations(range(10), 4)]
+    p, extreme, every, _ = cli.shuffle(lib, ranks[:4], ranks[4:])
+    assert (extreme, every) == (sum(w >= ways[0] for w in ways), len(ways))
+    path = tmp_path / "a.csv"
+    path.write_text("値,組\n" + "".join(f"{float(x)},{k}\n" for xs, k in ((one, "あ"), (two, "い")) for x in xs), encoding="utf-8")
+    assert cli.main(["順位群", str(path), "値", "組"]) == 0
+    out = capsys.readouterr().out
+    assert f"{every:,} 通りの分け方のうち {extreme:,} 通り" in out and cli.show(chance) in out
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_signed_ranks_agree_with_counting(lib, seed, tmp_path, capsys):
+    r = random.Random(seed)
+    before, after = [r.randint(0, 9) for _ in range(9)], [r.randint(2, 11) for _ in range(9)]
+    change = [b - a for a, b in zip(before, after) if a != b]
+    ranks = middle_ranks([abs(d) for d in change])
+    up = sum(k for k, d in zip(ranks, change) if d > 0)
+    sums = [sum(k for i, k in enumerate(ranks) if bits >> i & 1) for bits in range(2 ** len(ranks))]
+    extreme = sum(abs(2 * x - sum(ranks)) >= abs(2 * up - sum(ranks)) for x in sums)
+    path = tmp_path / "a.csv"
+    path.write_text("前,後\n" + "".join(f"{a},{b}\n" for a, b in zip(before, after)), encoding="utf-8")
+    assert cli.main(["順位前後", str(path), "前", "後"]) == 0
+    out = capsys.readouterr().out
+    assert f"増えた組の順位の合計: {cli.show(up)}（" in out and f"{len(sums):,} 通りの符号の付け方のうち {extreme:,} 通り" in out
+
+
+def test_rates_agree_with_the_hypergeometric_count(lib, tmp_path, capsys):
+    """割合の検定は、4つのマスの表の、超幾何分布で数えたものと同じ。"""
+    path = tmp_path / "a.csv"
+    rows = [("合格", "男")] * 18 + [("不合格", "男")] * 12 + [("合格", "女")] * 27 + [("不合格", "女")] * 8
+    path.write_text("合否,性別\n" + "".join(f"{a},{b}\n" for a, b in rows), encoding="utf-8")
+    assert cli.main(["割合群", str(path), "合否=合格", "性別"]) == 0
+    out = capsys.readouterr().out
+    far = abs(Fraction(27, 35) - Fraction(18, 30))
+    extreme = sum(comb(45, k) * comb(20, 30 - k) for k in range(10, 31) if abs(Fraction(45 - k, 35) - Fraction(k, 30)) >= far)
+    assert "男: 60%（30個のうち 18個）" in out and f"p値（並べかえ検定・両側）: {cli.show(Fraction(extreme, comb(65, 30)))}（" in out
+    assert cli.main(["割合群", str(path), "合否", "性別"]) == 1 and cli.main(["割合群", str(path), "合否=優", "性別"]) == 1
+    assert "列=値" in (err := capsys.readouterr().err) and "ある値: 不合格、合格" in err
+
+
+@pytest.mark.parametrize("seed", range(5))
+def test_the_correction_for_many_tests_is_the_step_down_one(lib, seed):
+    r = random.Random(seed)
+    ps = sorted(Fraction(r.randint(0, 100), 100 if seed % 2 else 800) for _ in range(6))
+    better, = lib.call("lepelo_semuna", ps)
+    assert better == tuple(max(min(Fraction(1), (6 - u) * ps[u]) for u in range(i + 1)) for i in range(6))
+    for level in (Fraction(1, 100), Fraction(1, 20), Fraction(1, 5)):              # 1つずつ見て、初めて超えたら止まる方法と、同じものを選ぶ
+        passed = 0
+        while passed < 6 and ps[passed] <= level / (6 - passed):
+            passed += 1
+        assert [q <= level for q in better] == [i < passed for i in range(6)]
+
+
+def test_three_groups(lib, tmp_path, capsys):
+    path = tmp_path / "a.csv"
+    data = {"い": [1, 2, 2, 3, 4], "ろ": [2, 4, 5, 5, 6], "は": [7, 8, 8, 9]}
+    path.write_text("値,組,可\n" + "".join(f"{x},{k},{'○' if x > 4 else '×'}\n" for k, xs in data.items() for x in xs), encoding="utf-8")
+
+    def p(one, two, key=lambda one, two: abs(statistics.mean(one) - statistics.mean(two))):
+        one, two = [Fraction(x) for x in one], [Fraction(x) for x in two]
+        rest = lambda c: [x for i, x in enumerate(one + two) if i not in c]      # noqa: E731
+        ways = [key([(one + two)[i] for i in c], rest(c)) for c in combinations(range(len(one + two)), len(one))]
+        return Fraction(sum(w >= ways[0] for w in ways), len(ways))
+    for what, column, change in (("群", "値", lambda x, both: x), ("順位群", "値", lambda x, both: middle_ranks(both)[both.index(x)]), ("割合群", "可=○", lambda x, both: x > 4)):
+        assert cli.main([what, str(path), column, "組"]) == 0
+        out = capsys.readouterr().out
+        found = sorted(p([change(x, data[a] + data[b]) for x in data[a]], [change(x, data[a] + data[b]) for x in data[b]]) for a, b in combinations(data, 2))
+        fixed = [max(min(Fraction(1), (3 - u) * found[u]) for u in range(i + 1)) for i in range(3)]
+        shown = [x for x in out.splitlines() if "直した p値" in x]
+        assert [f"直した p値 {cli.show(q)}（直す前 {cli.show(a)}）" in x for a, q, x in zip(found, fixed, shown)] == [True] * 3
+
+
+def test_published_exact_p_values(lib):
+    """ほかの人が R で出して公表した、正確な p値と合うか（Hothorn, 2001 の例と、Geyer の授業ページの例3.1）。"""
+    treat, control = [94, 108, 110, 90], [80, 94, 85, 90, 90, 90, 108, 94, 78, 105, 88]
+    ranks = list(lib.call("jewuna_semuna", [Fraction(x) for x in treat + control])[0])
+    assert f"{float(cli.shuffle(lib, ranks[:4], ranks[4:])[0]):.4f}" == "0.0989"
+    before = "1.83 0.50 1.62 2.48 1.68 1.88 1.55 3.06 1.30".split()
+    after = "0.878 0.647 0.598 2.05 1.06 1.29 1.06 3.14 1.29".split()
+    change = [Fraction(b) - Fraction(a) for a, b in zip(before, after)]
+    ranks, = lib.call("jewuna_semuna", [abs(d) for d in change])
+    whole, step, _ = cli.aligned([Fraction(0), *ranks])
+    p = lib.call("wewuma_lasi_ekuka", [r if d > 0 else -r for r, d in zip(ranks, change)], whole[1:], step)[0]
+    assert f"{float(p / 2):.5f}" == "0.01953"                         # 公表は片側。同じ値がないので、両側のちょうど半分
+
+
 def test_a_wrong_alignment_is_refused(lib):
     """整数へのそろえ方が、もとの値と合わなければ、動かさない。"""
     one, two = [Fraction(1), Fraction(2)], [Fraction(3)]
