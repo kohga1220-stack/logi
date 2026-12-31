@@ -634,7 +634,7 @@ def rates(lib, names, xs, labels):
     print("  この p値は、「どちらの組に入ったかは、結果と関係がない」と仮定したときの確率。仮定が合うかは、証明していない")
 
 
-def reliability(lib, names, items):
+def reliability(lib, names, *items):
     """戻り値は、1人ずつの合計。"""
     alpha, totals = lib.call("lejoa", items)
     print(f"{'、'.join(names)}（{len(items)}問、{len(items[0])}人）")
@@ -704,13 +704,13 @@ def scale(lib, path, title, names, turned, ends, out):
     items = [list(c) for c in zip(*whole.values())]
     if len({sum(xs) for xs in whole.values()}) == 1:
         raise NotAllowed("だれの得点も同じになるので、尺度にできない")
-    totals = reliability(lib, [f"{n}（逆転）" if f else n for n, f in zip(names, flip)], items)
+    totals = reliability(lib, [f"{n}（逆転）" if f else n for n, f in zip(names, flip)], *items)
     scores = {k: a / len(names) for k, a in zip(whole, totals)}
     describe(lib, title, list(scores.values()))
     if len(whole) < len(rows):
         print(f"  （空の値がある {len(rows) - len(whole)}行は、得点を空にした）")
     if out:
-        write_new(out, [[*fields, title], *([*(row[n] for n in fields), plain(scores[k]) if k in scores else ""] for k, row in enumerate(rows))])
+        write_new(out, [[*fields, title], *([*(row.shown.get(n, row[n]) for n in fields), plain(scores[k]) if k in scores else ""] for k, row in enumerate(rows))])
         print(f"得点の列「{title}」を足して、{out} に書き出した（得点は、小数第10位で四捨五入）")
 
 
@@ -774,7 +774,7 @@ def main(argv=None):
             table = kiku.Table(fields, rows)
             for note in notes:
                 print(f"（{note}）", file=sys.stderr)
-            tests = {"前後": paired, "群": groups, "順位前後": ranked_paired, "順位群": ranked_groups, "割合群": rates, "t前後": t_paired, "t群": t_groups, "分散群": one_way, "2要因": two_way, "くり返し": repeated, "相関表": correlations, "重回帰": regress_many, "カイ2乗": cross}
+            tests = {"前後": paired, "群": groups, "順位前後": ranked_paired, "順位群": ranked_groups, "割合群": rates, "t前後": t_paired, "t群": t_groups, "分散群": one_way, "2要因": two_way, "くり返し": repeated, "相関表": correlations, "信頼性": reliability, "重回帰": regress_many, "カイ2乗": cross}
             lib = Library(say=lambda text: print(text, file=sys.stderr))
             if names:
                 return kiku.ask(table, "".join(names), lib, show, tests=tests)
@@ -820,7 +820,7 @@ def main(argv=None):
             elif args.what == "相関表":
                 correlations(lib, names, *values, out=extra["出力"])
             elif args.what == "信頼性":
-                reliability(lib, names, values)
+                reliability(lib, names, *values)
             else:
                 {"相関": correlation, "回帰": regression, "カイ2乗": cross, "前後": paired, "群": groups, "順位前後": ranked_paired, "順位群": ranked_groups, "割合群": rates, "t検定": t_groups, "対応t検定": t_paired, "対応分散分析": repeated, "分散分析": one_way if len(names) == 2 else two_way}[args.what](lib, names, *values)
             if dropped:

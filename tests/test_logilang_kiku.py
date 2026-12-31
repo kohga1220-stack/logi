@@ -312,3 +312,18 @@ def test_with_the_proof(capsys):
     assert main(["聞く", str(HERE / "example2.csv"), "Aクラスでは、男と女で数学に差がある？"]) == 0
     out = capsys.readouterr().out
     assert all(f"{k} {sum(r['性別'] == k and r['クラス'] == 'A' and bool(r['数学'].strip()) for r in data)}個" in out for k in ("男", "女"))
+
+
+@pytest.mark.parametrize("question, reading", [line.split(" → ") for line in """Q1からQ3の信頼性は？ → Q1・Q2・Q3の信頼性（クロンバックのアルファ）
+Q1、Q3のα係数 → Q1・Q3の信頼性（クロンバックのアルファ）
+Q1〜Q3の相関 → Q1・Q2・Q3の相関表
+Q1からQ3に差がある？ → 同じ行のQ1・Q2・Q3の差の検定（対応のある分散分析）
+Q1とQ3の相関 → Q1とQ3の相関係数
+Q1からQ3の平均は？ → Q1の平均、Q2の平均、Q3の平均
+年数と困難感の関係は校種で違う？ → 困難感を、年数・校種・年数×校種で予測する重回帰
+年数が長い教師は困難感が低い？ → 年数と困難感の相関係数""".splitlines()])
+def test_ways_to_ask_about_a_questionnaire(question, reading):
+    names = ["校種", "年数", "Q1", "Q2", "Q3", "困難感"]
+    rows = [dict(zip(names, (k, *map(str, v)))) for k, *v in (("小", 3, 1, 2, 5, 2.5), ("中", 12, 4, 4, 1, 3), ("高", 7, 5, 3, 2, 3.5), ("小", 30, 2, 2, 4, 1), ("中", 8, 3, 5, 2, 4), ("高", 21, 4, 1, 1, 2), ("小", 15, 2, 3, 3, 1.5), ("中", 2, 5, 5, 1, 4.5))]
+    readings, order = kiku.read(kiku.Table(names, rows), question)
+    assert [kiku.said(x) for _, _, x in readings if x == readings[0][2]] == [reading] and order == ""

@@ -93,3 +93,12 @@ def test_a_file_that_only_looks_like_excel(tmp_path):
         data.read(tmp_path / "a.xls")
     with pytest.raises(OSError):
         data.read(tmp_path / "nothing.xlsx")
+
+
+def test_rounded_fractions_are_put_back(tmp_path):
+    path = tmp_path / "a.csv"
+    path.write_text("得点,はかった値,答え\n2.6666666667,2.66666,1.3333333333\n0.333333333333333,2.1234567891,はい\n-1.25,3,いいえ\n", encoding="utf-8")
+    names, rows, notes = data.read(path)
+    assert [r["得点"] for r in rows] == ["8/3", "1/3", "-1.25"] and rows[0].shown == {"得点": "2.6666666667"} and rows[2].shown == {}
+    assert [r["はかった値"] for r in rows] == ["2.66666", "2.1234567891", "3"] and rows[0]["答え"] == "1.3333333333"
+    assert len(notes) == 1 and "2.6666666667 など" in notes[0] and "8/3" in notes[0]

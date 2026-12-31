@@ -14,8 +14,8 @@ THOUSANDS = re.compile(r"[-+]?\d{1,3}(,\d{3})+(\.\d+)?")
 
 
 class Row(dict):
-    """1行。line は、ファイルの何行目か。"""
-    line = 0
+    """1行。line は、ファイルの何行目か。shown は、読むときに直した値の、もとの書き方。"""
+    line, shown = 0, {}
 
 
 def is_number(text):
@@ -24,6 +24,15 @@ def is_number(text):
         return True
     except (ValueError, ZeroDivisionError):
         return False
+
+
+def cut_off(text):
+    """「2.6666666667」のように、割り切れない値を途中で丸めたものなら、もとの分数（8/3）。違えば None。"""
+    if not re.fullmatch(r"-?\d+\.\d{9,}", text):
+        return None
+    places, value = len(text.split(".")[1]), Fraction(text)
+    near = value.limit_denominator(60)
+    return near if near != value and abs(near - value) <= Fraction(1, 10 ** places) else None
 
 
 def sheet(path):
@@ -74,6 +83,13 @@ def read(path):
         gone = Counter(c for c in cells if c in MISSING)
         for r in rows:
             r[name] = "" if r[name] in MISSING else r[name].replace(",", "") if THOUSANDS.fullmatch(r[name]) else r[name]
+        guessed = [(r, f) for r in rows if r[name] and (f := cut_off(r[name])) is not None]
+        for r, f in guessed:
+            r.shown = {**r.shown, name: r[name]}
+            r[name] = str(f)
+        if guessed:
+            r, f = guessed[0]
+            notes.append(f"列「{name}」の {r.shown[name]} などは、割り切れない値を丸めたものと見て、{f} のような分数に戻した")
         if gone:
             notes.append(f"列「{name}」の{'、'.join(f'「{c}」{k}個' for c, k in gone.items())}は、空の値として読んだ")
     return names, rows, notes
