@@ -56,8 +56,8 @@ def solve(table, right):
     return [[rows[i][size + j] for i in range(size)] for j in range(len(right))]
 
 
-def fit(lib, names, columns, ys):
-    """names と columns は、予測に使う列。"""
+def fit(lib, names, columns, ys, only_gaps=False):
+    """names と columns は、予測に使う列。only_gaps は、ずれの2乗の合計だけが要るとき（標準誤差に使う逆行列を出さないので速い）。"""
     count, size = len(ys), len(columns) + 1
     if count < size:
         raise NotAllowed(f"行が足りない（{count}行。係数が{size}個なので、{size}行以上が要る）")
@@ -67,14 +67,16 @@ def fit(lib, names, columns, ys):
     rows = [list(r) for r in zip(*full)]
     products = [[sum(a * b for a, b in zip(x, y)) for y in full] for x in full]
     unit = [[Fraction(i == j) for i in range(size)] for j in range(size)]
-    answers = solve(products, [[sum(a * b for a, b in zip(x, ys)) for x in full], *unit])
+    answers = solve(products, [[sum(a * b for a, b in zip(x, ys)) for x in full], *([] if only_gaps else unit)])
     if answers is None:
         raise NotAllowed("予測に使う列が重なっていて、係数が1つに決まらない（ほかの列から計算できてしまう列を、1つ外す）")
     slopes, *inverse = answers
     fine, inside, _ = lib.call("sulola_epule", rows, ys, slopes)
-    if not fine or lib.call("seke_epule", rows, inverse) != [True]:
+    if not fine or not only_gaps and lib.call("seke_epule", rows, inverse) != [True]:
         raise RuntimeError("重回帰の答えが、確かめに通らなかった")
     spread_y, _ = lib.call("jatoa", ys)
     free = count - size
+    if only_gaps:
+        return Fit(["切片", *names], slopes, [], inside, spread_y * (count - 1), free, [], [])
     errors = [inside / free * inverse[j][j] for j in range(size)] if free else []
     return Fit(["切片", *names], slopes, errors, inside, spread_y * (count - 1), free, [inverse[j][j] for j in range(size)], [products[j][j] - products[0][j] ** 2 / count for j in range(size)])

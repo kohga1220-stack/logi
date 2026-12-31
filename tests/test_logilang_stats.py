@@ -510,7 +510,22 @@ def test_results_in_the_form_for_papers(lib, tmp_path, capsys):
     path = tmp_path / "plant.csv"
     path.write_text("weight,group\n" + "".join(f"{x},{g}\n" for g, xs in PLANTS.items() for x in xs.split()), encoding="utf-8")
     assert cli.main(["分散分析", str(path), "weight", "group"]) == 0
-    assert "F(2, 27) = 4.85, η² = .26, p = .016（" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "F(2, 27) = 4.85, η² = .26, p = .016（" in out
+    # あとの比較: 1組ずつの t 検定の p値（上と下）を、別に書いたホルムの方法で直したものと比べる
+    sets = {g: [Fraction(x) for x in xs.split()] for g, xs in PLANTS.items()}
+    chances = {}
+    for a, b in combinations(sets, 2):
+        _, square, down, _ = normal.groups(lib, sets[a], sets[b])
+        chances[a, b] = normal.tail(lib, 1, down, square)
+    for side in (0, 1):
+        most = Fraction(0)
+        for k, pair in enumerate(sorted(chances, key=lambda c: chances[c][side])):
+            most = max(most, min(Fraction(1), (3 - k) * chances[pair][side]))
+            shown = re.search(rf"{pair[0]} と {pair[1]}: .*直した p値 約 ([0-9.]+) から 約 ([0-9.]+) の間（", out)[side + 1]
+            assert abs(float(shown) - float(most)) < 2e-6
+    path.write_text("y,g\n1,a\n2,a\n4,b\n5,b\n3,c\n", encoding="utf-8")
+    assert cli.main(["分散分析", str(path), "y", "g"]) == 0 and "足りないので、出さない" in capsys.readouterr().out
 
 
 TEETH = {("VC", "a"): "4.2 11.5 7.3 5.8 6.4 10 11.2 11.2 5.2 7", ("VC", "b"): "16.5 16.5 15.2 17.3 22.5 17.3 13.6 14.5 18.8 15.5", ("VC", "c"): "23.6 18.5 33.9 25.5 26.4 32.5 26.7 21.5 23.3 29.5",

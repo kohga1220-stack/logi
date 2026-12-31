@@ -472,6 +472,33 @@ def t_lines(lib, label, gap, square, down, error):
     paper([f"t({down if Fraction(down).denominator == 1 else digits(down)}) = {digits(-size if gap < 0 else size)}"], *chances)
 
 
+def afterwards(lib, names, compare):
+    """分散分析のあとに、どの2つの間に差があるかを、t 検定で比べる（ホルムの方法で直す）。compare(i, j) は (差, t の2乗, 自由度, …)。"""
+    pairs = [(i, j) for i in range(len(names)) for j in range(i + 1, len(names))]
+    if len(pairs) < 2 or len(pairs) > 45:
+        return
+
+    def one(pair):
+        try:
+            gap, square, down, _ = compare(*pair)
+        except NotAllowed:                                                # 人数やばらつきが足りない組
+            return None
+        return pair, gap, *normal.tail(lib, 1, down, square)
+    with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
+        found = list(pool.map(one, pairs))
+    if None in found:
+        print("  2つずつの比較は、2人以上でばらつきのある組が足りないので、出さない")
+        return
+    better = {}
+    for side in (2, 3):                                                   # p値は上下からはさんであるので、直すのも、上下それぞれ
+        order = sorted(found, key=lambda f: f[side])
+        for f, q in zip(order, lib.call("lepelo_semuna", [Fraction(f[side]) for f in order])[0]):
+            better.setdefault(f[0], []).append(q)
+    print(f"  2つずつの比較（t 検定。{len(pairs)}回比べるぶん、ホルムの方法で p値を直した）")
+    for (i, j), gap, low, high in found:
+        print(f"    {names[i]} と {names[j]}: 平均の差 {show(gap)}、直した p値 {within(*better[i, j])}（直す前 {within(low, high)}）")
+
+
 def one_way(lib, names, xs, labels):
     kinds = sorted(set(labels))
     sets = [[x for x, k in zip(xs, labels) if k == kind] for kind in kinds]
@@ -486,7 +513,8 @@ def one_way(lib, names, xs, labels):
     line("効果の大きさ η²（全体のずれのうち、組の間の割合）", outside / (outside + inside))
     chances = between(lib, "p値", up, down, strength)
     paper([f"F({up}, {down}) = {digits(strength)}", f"η² = {digits(outside / (outside + inside), 2, True)}"], *chances)
-    print("  この p値は、「どの組も、同じばらつきの正規分布」と仮定したときの確率。仮定が合うかは、証明していない。差があると言えても、どの組の間かは分からない（それは「群」で比べる）")
+    afterwards(lib, kinds, lambda i, j: normal.groups(lib, sets[i], sets[j]))
+    print("  この p値は、「どの組も、同じばらつきの正規分布」と仮定したときの確率。仮定が合うかは、証明していない。2つずつの比較は、ばらつきが等しいとは仮定しない（ウェルチ）")
 
 
 def two_way(lib, names, ys, ones, twos):
@@ -500,7 +528,7 @@ def two_way(lib, names, ys, ones, twos):
     if gone := [f"{a}・{b}" for (a, b), values in cells.items() if not values]:
         raise NotAllowed(f"1つもデータのない組み合わせがある（{'、'.join(gone[:5])}）ので、この検定はできない")
     both = [(f"{a}×{b}", [x * z for x, z in zip(xs, zs)]) for a, xs in first for b, zs in second]
-    fit = lambda parts: multi.fit(lib, [n for n, _ in parts], [v for _, v in parts], ys)      # noqa: E731
+    fit = lambda parts: multi.fit(lib, [n for n, _ in parts], [v for _, v in parts], ys, only_gaps=True)      # noqa: E731
     whole = fit(first + second + both)
     if not whole.free or not whole.inside:
         raise NotAllowed("組み合わせの中に、ばらつきがない（または、人数が足りない）")
@@ -538,7 +566,8 @@ def repeated(lib, names, *columns):
     if k > 2:
         line("いちばん厳しく見た p値", within(*normal.tail(lib, 1, people - 1, strength)), f"（自由度 1、{people - 1}。条件どうしの差のばらつきが、組み合わせによって違う（球面性がない）ときの、最も控えめな値）")
     paper([f"F({up}, {down}) = {digits(strength)}", f"ηp² = {digits(outside / (outside + left), 2, True)}"], low, high)
-    print("  p値は、「正規分布で、条件どうしの差のばらつきが、どの組み合わせでも同じ（球面性）」と仮定したときのもの。仮定が合うかは、証明していない。2つの p値で結論が変わるときは、球面性の検討が要る。どの条件の間に差があるかは、「対応t検定」などで比べる")
+    afterwards(lib, names, lambda i, j: normal.paired(lib, [y - x for x, y in zip(columns[j], columns[i])]))
+    print("  p値は、「正規分布で、条件どうしの差のばらつきが、どの組み合わせでも同じ（球面性）」と仮定したときのもの。仮定が合うかは、証明していない。2つの p値で結論が変わるときは、球面性の検討が要る")
 
 
 def cross(lib, names, ones, twos):
