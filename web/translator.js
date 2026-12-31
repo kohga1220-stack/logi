@@ -6201,7 +6201,14 @@
       while (k < t.length && (BE[t[k]] || MODALS[t[k]] || AUX_START[t[k]] || t[k] === 'not' || (findAdv(t[k]) && !findVerb(t[k])))) k++;
       if (start === 0) {
         end = -1;
-        for (var q = Math.max(k, from + 1); q < t.length; q++) if (q > k - (BE[t[k - 1]] ? 1 : 0) && finiteAt(t, q)) { end = q; break; }
+        // People who travel know …: 複数の主語のあとの定動詞は原形なので、finiteAt だけでは関係節の終わりが分からない（docs/proposals/074 §5）
+        function zMainBase(q) {
+          var v = findVerb(t[q]), pp = t[q - 1], i, fv;
+          if (q <= k || !v || v.form !== 'base' || findNoun(t[q]) || findAdj(t[q]) || findAdv(t[q]) || pp === 'to' || pp === 'not' || MODALS[pp] || BE[pp] || AUX_START[pp]) return false;
+          for (i = k; i < q; i++) { fv = findVerb(t[i]); if (fv && !findAdv(t[i])) return !/^(?:help|let|make|watch|see|hear|feel|notice|have)$/.test(fv.lemma); }   // help clean・make others feel の原形は主の動詞ではない
+          return false;
+        }
+        for (var q = Math.max(k, from + 1); q < t.length; q++) if (q > k - (BE[t[k - 1]] ? 1 : 0) && (finiteAt(t, q) || zMainBase(q))) { end = q; break; }
         if (end < 0 && inv) end = t.length;
         if (end < 0) return null;
       }
@@ -10193,6 +10200,24 @@
       }],
       // the last train back to X = X へ戻る電車（背中 naka ではない）
       [/\b(train|bus|flight|ferry|shinkansen|subway|tram|coach|bullet train) back to (the |a |my |our |your |his |her |their |this |that )?([a-z][a-z ]{1,24})(?=[.!?]|$| at| in| on| tomorrow| today| tonight| from| and| or|,)/gi, '$1 that returns to $2$3'],
+      // 〔zcode 段階3〕translation_check_final_1231 §3・probe_v078 §2 に残っていた形
+      // Okay, then let's …: 文頭の then（そのあとで）は落ちる
+      [/^((?:okay|ok|all right|alright|right|sure|fine|well|yeah|yes)),? then,? +(?=(?:let's|lets|let us|shall we|why don't we|how about|what about)\b)/i, '$1, '],
+      // requirements = 必要なもの（What are the requirements for X? → What is necessary for X?）
+      [/\b(what|which) (are|were|is|was) ((?:the |their |our |your |his |her |its )?)((?:\w+ )*)requirements\b/gi, function (m, w, be) { return w + ' ' + (/were|was/i.test(be) ? 'was' : 'is') + ' necessary'; }],
+      [/\brequirements\b/gi, 'necessary things'], [/\brequirement\b/gi, 'necessary thing'],
+      // update + 人 = 知らせる（I will update my sister. が「姉を新しくする」になっていた）
+      [/\b(update|updates|updated|updating) (him|her|them|me|you|us|my|your|his|their|our|everyone|everybody)\b/gi, function (m, v, o) { return ({ update: 'inform', updates: 'informs', updated: 'informed', updating: 'informing' })[v.toLowerCase()] + ' ' + o; }],
+      // sacred・holy = 神のような（神の近くにいる、にはならない）
+      [/\b(is|are|was|were|be|been|seems?|seemed|considered|regarded as|seen as|treated as) (very |deeply |truly |highly |)?(sacred|holy)\b/gi, function (m, be, a) { return be + ' ' + (a || '') + 'like gods'; }],
+      [/\b(sacred|holy) (place|places|site|sites|ground|grounds|mountain|mountains|river|rivers|tree|trees|forest|forests|city|cities|land|lands|temple|temples|building|buildings|object|objects|text|texts|book|books|fire|water|animal|animals|cow|cows|bird|birds|sword|relic|relics|shrine|grove|stone|stones|day|days|rite|ritual|rituals|ceremony|ceremonies|music|song|songs|word|words|name|names|law|laws|duty|tradition|traditions)\b/gi, '$2 of the gods'],
+      // classic mistake = 典型的な誤り。ほかの classic X = 古くて有名な X
+      [/\bclassic (mistake|mistakes|example|examples|case|cases|symptom|symptoms|sign|signs|error|errors|problem|problems|excuse|excuses|answer|answers|reply|replies|reaction|reactions|response|responses|reason|reasons|scenario|scenarios|situation|situations|dilemma|dilemmas|trap|traps|pattern|patterns|trick|tricks|joke|jokes|story|stories|tale|tales)\b/gi, 'typical $1'],
+      [/\b(a|an|the|this|that|these|those|some|her|his|my|your|our|their) classic ([a-z]+)\b/gi, '$1 old and famous $2'],
+      // The machine is manual. = 手で動く（案内の本ではない）
+      [/\b(is|are|was|were|be|been) manual\b/gi, function (m, be) { return ({ is: 'works', are: 'work', was: 'worked', were: 'worked', be: 'work', been: 'working' })[be.toLowerCase()] + ' by hand'; }],
+      // The steak is well done = よく焼けた（誰かがよくした、ではない）。料理の名前のあとだけ
+      [/\b(steak|beef|pork|lamb|meat|chicken|fish|salmon|duck|turkey|burger|sausages?|ribs?|brisket|loin|chops?)( (?:is|are|was|were))? well[- ]done\b/gi, '$1$2 cooked well'],
       // 〔070A〕逆の意味になる形、節のつなぎ（docs/review/translation_check_round8.md・probe_negation_and_clauses_v074.md、docs/proposals/070）
       // everyone's …（持ち主か is か）・the only … here・年代（docs/proposals/070）
       [/\b((?:every|some|any|no)(?:one|body)|no one)( else)?'s (?=(\w+)(?: (\w+))?)/gi, function (m, p, e, a, b) {
@@ -11669,6 +11694,19 @@
       var u = { い: 'う', き: 'く', ぎ: 'ぐ', し: 'す', ち: 'つ', び: 'ぶ', み: 'む', り: 'る' }[a.slice(-1)]; return u ? a.slice(0, -1) + u : '';
     }
     function te70(d) { var f = forms65(d); return f ? f.t + (f.v ? 'で' : 'て') : d; }
+    // 〔zcode 段階3〕連用形（書き・食べ・確認し）からて形を返す。なければ null
+    var zTe73 = function (stem) { var h = STEM_TA64[stem], f = h && forms65(h[1]); return f ? f.t + (f.v ? 'で' : 'て') : null; };
+    // 〔zcode 段階3〕「〜させていただきます」を「〜します」に（話す → 話します、確認する → 確認します、見る → 見ます）。a は せて の前、c は その一つ前の仮名（させるなら さ）。できないときは null
+    var zHum73 = function (a, c, t) {
+      var f = t === 'く' ? null : t === 'きました' ? 'ました' : 'ます', L = verbLemmas(), U = { か: 'く', が: 'ぐ', さ: 'す', た: 'つ', な: 'ぬ', ば: 'ぶ', ま: 'む', ら: 'る', わ: 'う' }, I = { か: 'き', が: 'ぎ', さ: 'し', た: 'ち', な: 'に', ば: 'び', ま: 'み', ら: 'り', わ: 'い' }, x, st, k = a.search(/[一-鿿](?!.*[一-鿿])/);
+      if (!c) return null;
+      for (x = 0; x < a.length; x++) { st = a.slice(x); if (L[st + U[c]]) return a.slice(0, x) + st + (f ? I[c] + f : U[c]); }   // 話す・持ち帰る・探す
+      for (x = 0; x < a.length; x++) { st = a.slice(x); if (L[st + 'する']) return a.slice(0, x) + st + (f ? 'し' + f : 'する'); }    // 確認する・登録する
+      st = k < 0 ? a : a.slice(k);                                                                                                  // 見る・食べる・来る（最後の漢字から）
+      return a.slice(0, a.length - st.length) + st + (f || 'る');
+    };
+    // 〔zcode 段階3〕漢数字・全角数字を半角数字にする（九十 → 90）
+    var zNum73 = function (n) { var D = '〇一二三四五六七八九', t = 0, c = 0; if (/^[0-9０-９]+$/.test(n)) return n.replace(/[０-９]/g, function (x) { return String('０１２３４５６７８９'.indexOf(x)); }); n.split('').forEach(function (x) { if (x === '百') { t += (c || 1) * 100; c = 0; } else if (x === '十') { t += (c || 1) * 10; c = 0; } else c = c * 10 + D.indexOf(x); }); return String(t + c); };
     var PRE73A = [
       // 〔zcode〕注意が出ないまま意味が変わる日本語の形（docs/review/rewordings_from_talk.md §4）
       // どうしてる？= どうしている？（なぜ waia ではない）
@@ -11726,6 +11764,25 @@
       [/(元気|親切|幸せ|暇|便利|丈夫|簡単|大変|無理|可能|安全|危険|必要|静か|にぎやか|賑やか|複雑|大切|重要|不安|幸福|不幸|退屈|正直|健康|残念|心配|大丈夫|不便|無駄|駄目|不可能|寂しい|うれしい|楽しい|悲しい|痛い|重い)そう(?=[。！!？?]|$)/g, '$1そうだ'],
       // なくなる（無くなる）= 消える: 〜なくなる（食べなくなる）ではなく、副詞が入っても読めるように
       [/なくなる|無くなる/g, function (m, off, all) { for (var x = 1; x <= 6 && off - x >= 0; x++) { var h = jaMap[all.slice(off - x, off) + 'ない']; if (h && h.tags && h.tags.neg) return m; } return /[一-鿿][ぁ-ん]{0,3}(?<![がはをもにでへとやの])$/.test(all.slice(Math.max(0, off - 10), off)) ? m : '消える'; }],
+      // 〔zcode 段階3〕translation_check_final_1231 §3・probe_v078 §2・提案073 §5・提案074 §5 に残っていた形
+      // それはXが原因でしょうか → Xが原因でしょうか（それ が主語になって X が落ちていた）
+      [/^(?:それ|これ|あれ)(?:は|が)((?:[一-鿿ぁ-んァ-ヶー]{1,10})が原因)(?=(?:でしょうか|ですか|だ|です|だった|でした|のだ|ので|から|と思います|$))/, '$1'],
+      // 〜させていただきました・ます（へりくだった「した・する」）→ 〜しました・します（見させていただきました が「誰かに見せた」になっていた）
+      [/([一-鿿ぁ-んァ-ヶー]{1,10}?)([かがさたなばまらわ])?せていただ(きました|きます|ます|く)(?=[。！!？?、]|$)/g, function (m, a, c, t) { return zHum73(a, c, t) || m; }],
+      // 角度・向きの「度」、今日は30度だ、零下五度（回数の taima にならないように 〔度〕 で書く。角度 は辞書にないので 向き に）
+      [/(角度|向き|方角)([^、。]{0,4}?)((?:[0-9０-９]+|[〇一二三四五六七八九十百]+))度(?!目|々|分|建|胴)/g, function (m, k, mid, n) { return (k === '角度' ? '向き' : k) + mid + zNum73(n) + '〔度〕'; }],
+      [/^((?:(?!気温|温度|体温|熱|水|湯|酒|油|スープ|角度|向き)[^、。]){1,10}?は)((?:[0-9０-９]+|[〇一二三四五六七八九十百]+))度(?=(?:だ|です|でした|だった|だろう|でしょう|ですか|でしょうか)(?:[。！!？?]|$|、))/, function (m, subj, n) { return subj.slice(0, -1) + 'の気温は' + zNum73(n) + '〔度〕'; }],
+      [/零下((?:[0-9０-９]+|[〇一二三四五六七八九十百]+))度/g, function (m, n) { return '0〔度〕より' + zNum73(n) + '〔度〕低い'; }],
+      // 〜し終えていない → 〜していない（まだ終わっていない）。終わる が「いない」とつながらず、e no alo になっていた
+      [/([一-鿿ぁ-んァ-ヶー]{1,8})終え(た|て)(い)(ない|ません|なかった|ませんでした)(?=[。！!？?、]|$)/g, function (m, a, te, i, neg) { var x, te2; for (x = 0; x < a.length; x++) { te2 = zTe73(a.slice(x)); if (te2) break; } return te2 ? a.slice(0, x) + te2 + 'い' + neg : m; }],
+      // この小説は最後まで犯人が分からなかった・この公園は隅まで桜が咲いている: 主題が場所・範囲で、後ろに別の主語があるときは では
+      [/^((?:この|その|あの|どの|同じ)?[一-鿿ァ-ヶー]{0,6}?(?:小説|映画|本|物語|記事|論文|作品|ドラマ|詩|絵|公園|町|村|国|地域|地方|島|部屋|建物|駅|空港|大学|学校|教室|職場|世界|宇宙))は(?=[^、。]*?[一-鿿ァ-ヶー]{1,8}が[^、。]*?(?:分から|分か|咲いて|咲く|育って|育つ|多い|少ない|暮らして|住んで|働いて|いる|ある|起こ|発生|登場|出て|載って|描かれ|扱われ|使われて|流れて|残って|隠されて|写って|映って|聞こえ|見え|開いて|閉まって|話され|歌われ|演じ|飼われて|植えられて|置かれて|並んで|集まって|開かれて|行われ|開催され|配られ|売られ))/, '$1では'],
+      // この問題は誰が責任を持つのか分からない → この問題について、誰が…（主題が疑問節の中に入る）
+      [/^((?!.*(?:私|僕|俺|彼|彼女|あなた|君|みんな|皆))[^、。]{1,11}?)は((?:誰|だれ|何|なに|いつ|どこ|どちら|なぜ|どう)(?:が|を|に|で|と)?[^、。]*?(?:のか|か)(?=(?:分から|わから|知ら|知らない|理解で)))/, '$1について、$2'],
+      // 副業 = 別の仕事（「二番目の仕事」が「仕事、番号2」に崩れる）
+      [/副業(?=[がをはにもでへ](?![一-鿿])|$)/g, '別の仕事'],
+      // リンク（名詞）= ページの住所（リンクする は動詞のまま）
+      [/リンク(?=[がをはのもにでへと])/g, 'ページの住所'],
       // 〔074〕（docs/proposals/074）
       // 点検（docs/review/probe_v078_conversation.md）
       [/((?:温度|気温|体温|室温|水温|熱)[^、。]*?)([〇一二三四五六七八九十百]+)(?:度|℃)(?!目)/g, function (m, p, n) { { var D = '〇一二三四五六七八九', t = 0, c = 0; n.split('').forEach(function (x) { if (x === '百') { t += (c || 1) * 100; c = 0; } else if (x === '十') { t += (c || 1) * 10; c = 0; } else c = c * 10 + D.indexOf(x); }); n = String(t + c); } return p + n + '度'; }], [/([うくぐすつぬぶむるただ]|ない|なかった)と認め(た|ました|ている|ています)/g, function (m, a, b) { return a + 'と言' + ({ 'た': 'った', 'ました': 'いました', 'ている': 'っている', 'ています': 'っています' })[b]; }],
@@ -11860,7 +11917,7 @@
       // 〔070A おわり〕
       // 〔071A〕会話の続き（docs/proposals/071）
       // 敬語の受け身: 社長も出席される
-      [/((?:社長|部長|課長|店長|校長|会長|先生|教授|お客様|お客さん|[^、。はがをにでと]{1,4}(?:さん|様)|皆様|ご両親|お[父母]様))(は|が|も)((?:[^、。]*?[をにでへと])?)([一-鿿]{2})され(る|ます|た|ました|て|ない|ません)(?!て)/g, function (m, a, p, o, v, e) { return /に$/.test(o) && /[人者父母兄弟姉妹達]に$|さんに$|先生に$/.test(o) || /逮捕|批判|評価|尊敬|紹介|解雇|招待|注意|誤解|選出|表彰|任命|攻撃|非難|感動|魅了|期待/.test(v) ? m : a + p + o + v + 'し' + ({ る: '〔為〕' })[e] || '' ; }],
+      [/((?:社長|部長|課長|店長|校長|会長|先生|教授|お客様|お客さん|[^、。はがをにでと]{1,4}(?:さん|様)|皆様|ご両親|お[父母]様))(は|が|も)((?:[^、。]*?[をにでへと])?)([一-鿿]{2})され(る|ます|た|ました|て|ない|ません)(?!て)/g, function (m, a, p, o, v, e) { return /に$/.test(o) && /[人者父母兄弟姉妹達]に$|さんに$|先生に$/.test(o) || /逮捕|批判|評価|尊敬|紹介|解雇|招待|注意|誤解|選出|表彰|任命|攻撃|非難|感動|魅了|期待/.test(v) ? m : a + p + o + v + 'し' + (({ る: '〔為〕', ます: 'ます', た: 'た', ました: 'ました', て: 'て', ない: 'ない', ません: 'ません' })[e] || '') ; }],   // 〔zcode 段階3〕ます・ない で「しundefined」になっていたのを直した
       [/し〔為〕/g, 'する'],
       // 〜てくれる？・〜てきてくれる？
       [/([^。]*?)([いきぎしちにびみりえけげせてねべめれっん来見])([てで])(?:おいて|きて|来て)?くれ(?:る|ない)(?:かな|の)?[？?]/g, function (m, p, a, t) { return /どうして|なんで|何で|なぜ|誰|だれ|何が|どれ|いつも|なら|ば、|たら/.test(p) ? m : p + a + t + 'くれますか？'; }],
@@ -12385,7 +12442,7 @@
       // 〔zcode 段階2〕会話4場面の未登録語の言いかえ（docs/review/rewordings_from_talk.md §2）。訳せない文だけで使う
       [/マイバッグ/g, '自分の袋'], [/エコバッグ/g, '買い物の袋'], [/レジ袋/g, '店の袋'], [/ランチタイム/g, '昼食の時間'], [/アイスティー/g, '冷たい紅茶'], [/弱火/g, '弱い火'], [/セール品/g, '安い商品'], [/紙皿/g, '紙の皿'],
       [/夜食/g, '夜の食事'], [/新作スイーツ/g, '新しい甘い菓子'], [/電子マネー/g, '電気のお金'], [/ポイントカード/g, '点数のカード'], [/冬本番/g, '本当の冬'], [/留守電/g, '電話の録音'], [/着信/g, '電話の知らせ'], [/件名/g, '題名'], [/ショートメッセージ/g, '短いメッセージ'], [/誤植/g, '文字の間違い'],
-      [/定食屋/g, '食事の店'], [/危険物/g, '危ない物'], [/キャッシュカード/g, '銀行のカード'], [/定休日/g, '休みの日'], [/停ま/g, '止ま'], [/空欄/g, '空の場所'], [/豆屋/g, '豆の店'], [/大通り/g, '大きい通り'], [/グループチャット/g, 'みんなの会話'], [/窓口横/g, '窓口の横'],
+      [/定食屋/g, '食事の店'], [/危険物/g, '危ない物'], [/定期券/g, '毎日乗れる切符'], [/キャッシュカード/g, '銀行のカード'], [/定休日/g, '休みの日'], [/停ま/g, '止ま'], [/空欄/g, '空の場所'], [/豆屋/g, '豆の店'], [/大通り/g, '大きい通り'], [/グループチャット/g, 'みんなの会話'], [/窓口横/g, '窓口の横'],
     ];
     // 元の文がそのまま訳せるなら、元の文を使う。訳せないときだけ、PRE73 で読みかえた文と比べて、よく訳せるほうを使う
     var NO_JA73 = false;
