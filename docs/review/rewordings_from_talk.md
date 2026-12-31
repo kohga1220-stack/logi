@@ -12,13 +12,13 @@
 
 | | 文 | 語が残らず、空でもない訳 | 注意も出ない訳 |
 |---|---|---|---|
-| 日本語 | 480 | 228 → 248（+20） | 168 → 182（+14） |
+| 日本語 | 480 | 228 → 247（+19） | 168 → 181（+13） |
 | 英語 | 120 | 67 → 70（+3） | 58 → 61（+3） |
 
 - すべて `main` `0869e9a`（v0.78）での実測値。
 - 長い形を先に当てる。
 
-## 2. 日本語（29件）
+## 2. 日本語（31件）
 
 | 形 | 言いかえ | ① 主語のある文 → 訳（v0.78） | ② 前に飾る言葉がある文 → 訳（v0.78） | ③ 過去か疑問の文 → 訳（v0.78） | 意味が変わらないかの判断 |
 |---|---|---|---|---|---|
@@ -43,9 +43,11 @@
 | 定食屋 | 食事の店 | 父は定食屋で食べます。 → `pama ito atute mipa sopa.` | 安い定食屋を見つけます。 → `paino site mipa sopa.` | 定食屋に行きましたか？ → `pasu iko tote mipa sopa ka?` | 変わらない。`mipa sopa`（食事の店）で3文とも修飾語が保たれる。 |
 | 危険物 | 危ない物 | 係の人は危険物を調べます。 → `lesute mana okuso tene sina.` | 大きい危険物を運びません。 → `no kalo lase tene sina.` | 危険物は入っていますか？ → `tene sina konu enato ka?` | 変わらない。`tene sina`（危険な物）で同義。 |
 | キャッシュカード | 銀行のカード | 母はキャッシュカードを使います。 → `mama juso puka jiluwa.` | 新しいキャッシュカードが届きます。 → `nue puka jiluwa liwo.` | キャッシュカードを持ちましたか？ → `pasu oto puka jiluwa ka?` | 変わらない。`puka jiluwa`（銀行のカード）で同義。 |
-| 簡易書留 | 大切な郵便 | 私は簡易書留で送ります。 → `mi seno atute palese mela.` | 大事な簡易書留が届きます。 → `ime palese mela liwo.` | 簡易書留で送りましたか？ → `pasu seno atute palese mela ka?` | 変わらない。`palese mela`（大切な郵便）で3文とも崩れない。 |
 | 定休日 | 休みの日 | 店は定休日を知らせます。 → `sopa iniko olima teia.` | 毎週の定休日を確認します。 → `jejo olima teia epule wika.` | 明日は定休日ですか？ → `moloa pio olima teia ka?` | 変わらない。`olima teia`（休みの日）で同義。 |
 | 停まります | 止まります | この電車は駅に停まります。 → `iliu tulena sutopo tote sutea.` | 速い電車はここに停まります。 → `pasute tulena sutopo tote ili.` | この電車は渋谷に停まりますか？ → `iliu tulena sutopo tote Sipuja ka?` | 変わらない。`sutopo`（止まる）で同義。 |
+| 停まる | 止まる | バスは駅前に停まる。 → `puwa sutopo atute sutea pukona.` | 白い電車がここに停まる。 → `waite tulena sutopo tote ili.` | 急行はあの駅に停まるか？ → `pasute tulena sutopo tote teliu sutea ka?` | 変わらない。`sutopo`（止まる）で同義。 |
+| 停まった | 止まった | バスが店の前に停まった。 → `puwa pasu sutopo atute sopa pukona.` | 赤い車が駅に停まった。 → `lete kala pasu sutopo tote sutea.` | 電車は駅に停まったか？ → `tulena pasu sutopo tote sutea ka?` | 変わらない。`pasu sutopo`（止まった）で同義。 |
+| 停まって | 止まって | バスは駅に停まって、客が降りた。 → `puwa pasu sutopo tote sutea, e kesuta pasu teseno.` | 大きい車が駅に停まって、人が降りた。 → `lase kala pasu sutopo tote sutea, e mana pasu teseno.` | 電車はここに停まって、客が乗りましたか？ → `tulena pasu sutopo tote ili, e kesuta pasu laio ka?` | 変わらない。`sutopo`（止まって）で同義。 |
 | 空欄 | 空の場所 | 私は空欄を残します。 → `mi lipipo eme pupaka.` | 小さい空欄があります。 → `sumole eme pupaka alo.` | 空欄に書きましたか？ → `pasu kako onute eme pupaka ka?` | 変わらない。`eme pupaka`（空の場所）で3文とも修飾語が保たれる。 |
 | 豆屋 | 豆の店 | 父は豆屋へ行きます。 → `pama iko tote mina sopa.` | 古い豆屋を見つけます。 → `paino ole mina sopa.` | 豆屋で買いましたか？ → `pasu puo atute mina sopa ka?` | 変わらない。`mina sopa`（豆の店）で同義。 |
 | 大通り | 大きい通り | 私は大通りを歩きます。 → `mi wako lase sutala.` | 明るい大通りに出ます。 → `iko tote pulaite lase sutala.` | 大通りを渡りましたか？ → `pasu kulupo lase sutala ka?` | 変わらない。`lase sutala`（大きい通り）で同義。 |
@@ -53,6 +55,7 @@
 | 窓口横 | 窓口の横 | 私は窓口横で待ちます。 → `mi mato pesate leseka.` | 広い窓口横を歩きます。 → `wako wite leseka sesa.` | 窓口横で見ましたか？ → `pasu sio pesate leseka ka?` | 変わらない。`leseka sesa` / `pesate leseka`（窓口の横）で意味が通る。 |
 
 外した主な候補（3文テストまたは意味・部分一致の基準で除外）:
+- 簡易書留 → 大切な郵便（記録の残る送り方という意味が消えるため除外）
 - 煮卵 → 煮た卵、セルフレジ → 自分で払う機械、集合場所 → 集まる場所、再入場 → もう一度入ること、残高 → 残っているお金、貸し出し → 貸すこと、転入届 → 引っ越しの書類、年内 → 今年の中、営業時間 → 店が開いている時間（②前に飾る言葉がある文で修飾語が落ちる・構文が崩れる）
 - キャッシュレス決済 → 現金を使わない支払い、フリマアプリ → 中古の品物を売るアプリ、内線番号 → 会社の中の番号、一斉メール → みんなへのメール、両替機 → お金を換える機械（②前の修飾語が別の語へ掛かる）
 - 常設展 → いつもの展示（`いつもの`が副詞 `aloi` になり動詞へ掛かり、前の修飾語も落ちる）
@@ -66,7 +69,7 @@
 |---|---|---|---|---|---|
 | voicemail | voice message | I checked my voicemail. → `mi pasu jejo mi pisa mesaka.` | There is a new voicemail. → `nue pisa mesaka alo.` | Did you leave a voicemail? → `tu pasu lepo pisa mesaka ka?` | 変わらない。`pisa mesaka`（声の伝言）で3文とも崩れない。 |
 | reusable bag | shopping bag | I brought a reusable bag. → `mi pasu pulino sopina teka.` | She uses a strong reusable bag. → `li juso tulone sopina teka.` | Did you forget your reusable bag? → `tu pasu poko tu sopina teka ka?` | 変わらない。`sopina teka`（買い物の袋）で3文とも修飾語が保たれる。 |
-| muted | silent | My microphone is muted. → `mi mikala pio kue.` | The new microphone was muted. → `nue mikala pasu pio kue.` | Is your microphone muted? → `tu mikala pio kue ka?` | 変わらない。`kue`（静かな・無音の）で3文とも意味が通る。 |
+| is/was muted（be のあと） | is/was silent | My microphone is muted. → `mi mikala pio kue.` | The new microphone is muted. → `nue mikala pio kue.` | The television was muted yesterday. → `tipia pasu pio kue jesutea.` | 変わらない（`be` 動詞の直後だけに限定。`He muted the TV.` のような動詞用法では崩れるため当てない）。`pio kue`（無音である）で3文とも意味が通る。 |
 | half off | half price | The coat is half off. → `kuta pio alema pelika.` | The new bag was half off. → `nue teka pasu pio alema pelika.` | Is this shirt half off? → `iliu sota alema pelika pio ka?` | 変わらない。`alema pelika`（半分の値段）で同義。 |
 
 外した主な候補:
@@ -94,6 +97,8 @@
 | お部屋の机の上にある案内の紙に記載がございます。 | `somi kako kueja ta li alo onute luma tesuka onute pipa.` | 「ございます」の一部が `somi`（時々）になり、「時々書く」になる（注意なし）。 |
 | 車内に傘を忘れてしまったのですが、どうすればいいですか？ | `pinu poko umuta atute kala, patu sati topo wata ka?` | 電車の「車内」が `atute kala`（自動車で）になる（注意なし）。 |
 | 落とし物を届けるのは、ここでも大丈夫ですか？ | `mana ta li telipo sina ta pasu tulopo ta ili pio oke ka?` | 「届けるのは」が `mana ta li telipo ...`（届ける人は）になる（注意なし）。 |
+| 車が大きい通りを走っている。 | `konu lano sutala ta li kala pio lase.` | 「車が大きい通り」と読まれ、主語と修飾関係が崩れる（注意なし。Duet 点検で追加）。 |
+| 紙の皿と紙コップを買った。 | `pasu puo kapa pipa pula e pipa.` | 「紙の皿と紙コップ」の語順が崩れ、`kapa pipa pula e pipa` になる（注意なし。Duet 点検で追加）。 |
 | Should we leave a tip on the table or pay at the counter? | `misu sati puto atena onute tepa, o misu sati pako atute tesuka ka?` | `tip` が `atena`（助言）、`counter` が `tesuka`（机）になる（注意なし）。 |
 | My brother just started a new job in Osaka last month. | `mi pulata onuli pasu sutato nue soja atute Osaka sese monata.` | 完了・直前の `just` が `onuli`（〜だけ）になる（注意なし）。 |
 | What time is the last train back to the city center? | `sese tulena naka alo tote sima nenita wata ula ka?` | 戻りの `back` が `naka`（背中）になる（注意なし）。 |
