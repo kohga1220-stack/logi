@@ -7,6 +7,7 @@
   python -m logilang.trial ask ファイル.logi 問い.txt        # 「〜か？」（… ka?）に、証明の結果の印を付けて Logi で答える
   python -m logilang.trial complete ファイル.logi 文章.txt   # 文章から、契約と不変条件を足したプログラムを作って出す
   python -m logilang.trial logi ファイル.logi 文章.txt       # 日本語の行（HAJIMETE.md の決まった言い方）を、Logi の文に直して出す。complete は、はじめに同じことをする
+  python -m logilang.trial tanomu 頼み.txt                   # 自由な日本語の頼みごとと例から、プログラムを作って、検証する（読めない言い方も多い）
 """
 
 import re
@@ -16,7 +17,7 @@ from pathlib import Path
 from .. import keywords
 from ..__main__ import main, report
 from ..errors import LogiError, ToolMissing
-from . import complete, dialogue, kikitoru, nihongo, speech
+from . import complete, dialogue, kikitoru, nihongo, speech, tanomu
 from .parser import parse
 
 WHERE = re.compile(r"そのものが、(?=\d+行目)")
@@ -86,10 +87,24 @@ def write_program(path, prose, text, table):
     return 0 if outcome.verdict.ok and not wrong and not unread else 1
 
 
+def request(path):
+    """頼みごとからプログラムを作る。プログラムは標準出力、読み返しなどは標準エラー。終了コード 0 は、検証を通ったとき。"""
+    try:
+        made = tanomu.make(Path(path).read_text(encoding="utf-8"))
+    except ToolMissing as e:
+        print(e, file=sys.stderr)
+        return 3
+    print(made.source, end="", flush=True)
+    print("\n".join(made.notes), file=sys.stderr)
+    return 0 if made.ok else 1
+
+
 if __name__ == "__main__":
     command, count = (sys.argv[1:2] or [""])[0], len(sys.argv) - 2
     if command in ("say", "nihongo", "tell", "ask", "complete", "logi"):
         if count < (1 if command in ("say", "nihongo") else 2):
             sys.exit(__doc__)
         sys.exit(talk(command, sys.argv[2:]))
+    if command == "tanomu":
+        sys.exit(request(sys.argv[2]) if count else __doc__)
     sys.exit(main(parse=parse, prog="python -m logilang.trial"))

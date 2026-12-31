@@ -123,6 +123,29 @@ posipa pio moli lase tanute |pona_semuna| ka?
 
 決まった形の英語でプログラムの仕様や説明を書く研究は、前からあります（Kuhn & Bergel, 2014; Gordon & Matskevich, 2023）。日本語で同じことをしたものがあるかは、調べきれていません。
 
+## 自由な日本語で頼む
+
+`python -m logilang.trial tanomu 頼み.txt` は、頼みの文と例から、Logi のプログラムを作ります（使い方は [`HAJIMETE.md`](HAJIMETE.md#手順も書かずに頼むだけ)）。上の「決まった言い方」と違い、読めるとは限りません。
+
+1. 文の読み方の候補を全部作ります。候補は「リストの中の正の数」「その合計」のような、値を言う式です。
+2. 例に合わない候補を捨てます。
+3. 残った候補で答えが分かれる入力を探します。見つかれば、作らずに、その入力を見せて尋ねます。
+4. 残った1つを Logi のプログラムにし、日本語で読み返し、どの入力でも答えが決まることを証明します。
+
+文の並べ方が読めないときは、出てくる語だけを部品にして、例に合う小さい式を探します。並べ方を見ずに部品から組み立てる考え方は、Pasupat と Liang（2015）の floating parser から借りました。これは推測なので、いつも「推測」と出ます。
+
+人が書いた頼みの文で測りました。直す組は、文を読みながら規則を足した組です。最後の組は、規則を止めてから1度だけ使いました。
+
+| 題材（最後の組） | 件数 | 正しく作れた | 間違えた | 推測して合った | 推測して間違えた | 読めないと断った |
+|---|---|---|---|---|---|---|
+| JHumanEval（人が直した訳文） | 56 | 1 | 0 | 1 | 2 | 52 |
+| mbpp-ja（機械の訳文） | 387 | 55 | 1 | 6 | 2 | 323 |
+
+- 正しく作れたのは、443件のうち56件（13%）です。直す組では471件のうち191件（41%）だったので、規則の多くは、見た文に合わせただけでした。
+- 「作れた」と言った57件のうち、56件は正しい答えでした。読めない文は、ほとんどの場合、間違えずに断っています。
+- 推測は、11件のうち7件しか合っていません。読み返しを見ずに使わないでください。
+- 自由な文を広く読む役は、文章を読む AI のほうが向いています。この道具は、短い頼みを AI なしで読むことと、作ったものが何をするかを日本語で確かめることに使えます。
+
 ## 証明の結果に応じた印を、Logi の文に付ける
 
 話す言葉の印は、ふつう**話し手の申告**です。言っただけで付きます。ここでは、文末に `pulonu`（証明済み）と書いても信じず、文を1つずつ検証器に尋ねて、証明できたときだけ認めます。
@@ -405,6 +428,7 @@ Lahiri, S. K. (2026). *Intent Formalization: A Grand Challenge for Reliable Codi
 
 Li, Z., & Song, C. (2026). *Natural Language based Specification and Verification*. arXiv. https://arxiv.org/abs/2605.11315
 
+- Austin, J., Odena, A., Nye, M., Bosma, M., Michalewski, H., Dohan, D., Jiang, E., Cai, C., Terry, M., Le, Q., & Sutton, C. (2021). *Program Synthesis with Large Language Models*. arXiv. https://arxiv.org/abs/2108.07732
 - Amaral, I., Mendes, A., & Campos, J. (2025). *MutDafny: A Mutation-Based Approach to Assess Dafny Specifications*. arXiv. https://arxiv.org/abs/2511.15403
 - Amster, M., Baker, H., Henniger, S., An, O., Graciolli, F., & Amin, N. (n.d.). *claimcheck: Measuring and Improving Specification Faithfulness*. arXiv. https://arxiv.org/pdf/2610.17358
 - Claessen, K., Johansson, M., Rosén, D., & Smallbone, N. (2013). Automating Inductive Proofs using Theory Exploration. *Lecture Notes in Computer Science, 7898*, 392–406. https://research.chalmers.se/en/publication/175485
@@ -418,6 +442,9 @@ Li, Z., & Song, C. (2026). *Natural Language based Specification and Verificatio
 - Johansson, M., Dixon, L., & Bundy, A. (2010). Case-Analysis for Rippling and Inductive Proof. *Interactive Theorem Proving (ITP 2010), Lecture Notes in Computer Science, 6172*. https://doi.org/10.1007/978-3-642-14052-5_21
 - Kuhn, T., & Bergel, A. (2014). *Verifiable Source Code Documentation in Controlled Natural Language*. arXiv. https://arxiv.org/abs/1311.2702
 - Loughridge, C., Sun, Q., Ahrenbach, S., Cassano, F., Sun, C., Sheng, Y., Mudide, A., Misu, M. R. H., Amin, N., & Tegmark, M. (2024). *DafnyBench: A Benchmark for Formal Software Verification*. arXiv. https://arxiv.org/abs/2406.08467
+- LLM-jp. (n.d.). *mbpp-ja* [Data set]. Hugging Face. https://huggingface.co/datasets/llm-jp/mbpp-ja
+- Pasupat, P., & Liang, P. (2015). *Compositional Semantic Parsing on Semi-Structured Tables*. arXiv. https://arxiv.org/abs/1508.00305
+- 佐藤美唯・髙野志歩・梶浦照乃・倉光君郎 (2024). LLM は日本語追加学習により言語間知識転移を起こすのか？ *言語処理学会第30回年次大会発表論文集*. https://www.anlp.jp/proceedings/annual_meeting/2024/pdf_dir/P10-9.pdf
 - Silva, Á., Amaral, I., Martins, R., & Mendes, A. (n.d.). *DafnyCert: Certifying Specification Strength in Dafny*. arXiv. https://arxiv.org/pdf/2611.15548
 - Sistla, M., Balakrishnan, G., Rondon, P., Cambronero, J., Tufano, M., & Chandra, S. (2025). *Towards Verified Code Reasoning by LLMs*. arXiv. https://arxiv.org/abs/2509.26546
 - Sun, C., Sheng, Y., Padon, O., & Barrett, C. (2024). *Clover: Closed-Loop Verifiable Code Generation*. arXiv. https://arxiv.org/abs/2310.17807
