@@ -1,0 +1,203 @@
+# zcode 段階4 第1周 会話200文（場面: カフェ・レストラン）。訳を見る前に書いてコミットした。あとで文を替えない。
+# 日本語 120
+いらっしゃいませ。何名様ですか。
+二人です。窓際の席は空いていますか。
+申し訳ありませんが、窓際は満席です。
+では、奥の席でお願いします。
+メニューをください。
+おすすめは何ですか。
+今日のランチセットはありますか。
+パスタセットにはサラダとスープが付きます。
+ドリンクはセットに含まれていますか。
+含まれていません。別途150円です。
+では、セットにドリンクを付けてください。
+ドリンクは何になさいますか。
+アイスコーヒーをください。砂糖は入れないでください。
+かしこまりました。他に何かございますか。
+あと、ポテトを一つお願いします。
+ポテトのサイズはSとMとLがございます。
+Mサイズをください。すぐ出てきますか。
+10分ほどお待ちいただきます。
+それほど急いでいませんので、ゆっくりで大丈夫です。
+お水はセルフサービスですか。
+はい、あちらの機械からお取りください。
+すみません、フォークを落としてしまいました。
+新しいフォークをお持ちしますね。
+すみません、注文したものがまだ来ないのですが。
+大変申し訳ありません。すぐ確認します。
+お会計はレジでお願いします。
+カードは使えますか。
+はい、カードと電子マネーどちらも使えます。
+領収書をいただけますか。
+かしこまりました。宛名はどうされますか。
+会社名でお願いします。
+お持ち帰りはできますか。
+スープ以外でしたらできます。
+では、残りのケーキを持ち帰りたいです。
+この袋にお入れしますね。
+割引クーポンは使えますか。
+申し訳ありませんが、ランチタイムには使えません。
+じゃあ、ディナーのときにまた来ます。
+営業時間は何時までですか。
+夜は9時までやっています。ラストオーダーは8時半です。
+予約をしたいのですが。
+何名様で、何時ごろでしょうか。
+明日の夜7時に、4人でお願いします。
+かしこまりました。お名前と電話番号をお願いします。
+田中です。電話番号は090の1234の5678です。
+テラス席で喫煙はできますか。
+申し訳ありませんが、店内は全面禁煙です。
+分かりました。それでは予約をお願いします。
+ネットから予約できますか。
+はい、ホームページからどうぞ。
+Wi-Fiはありますか。
+パスワードはレシートに書いてあります。
+パスワードが分かりません。教えてもらえますか。
+少々お待ちください。確認してまいります。
+電源は使えますか。
+あの席だけ使えます。コンセントは足元にあります。
+トイレはどこですか。
+階段を上がった二階にあります。
+お手洗いは混雑していますか。
+今はすいていますよ。
+豚肉が入っていないメニューはありますか。
+このサラダには豚肉が入っていますか。
+入っていません。アレルゲンの一覧はメニューの裏にあります。
+卵アレルギーがあるので、卵抜きにできますか。
+はい、できますので、調理する人に伝えておきます。
+辛いものは苦手です。このカレーは辛いですか。
+それほど辛くありませんが、辛さを選べます。
+では、甘口にしてください。
+冷めないうちにどうぞ。
+いただきます。とてもおいしいです。
+おかわりはできますか。
+はい、ご飯はおかわり自由です。
+次は何を注文しましょうか。
+私はケーキセットにします。あなたは？
+私はアイスクリームが食べたいです。
+二つで分けようよ。
+いいね。じゃあ、一つずつ注文して半分こにしよう。
+ここのチーズケーキが一番人気らしいですよ。
+売り切れだったらどうしよう。
+まだありますよ。さっき確認しました。
+食べ過ぎてお腹がいっぱいです。
+私ももう入りません。
+残りは持ち帰りましょうか。
+そうしよう。もったいないから。
+ごちそうさまでした。とても満足です。
+また来ますね。
+ありがとうございました。またのお越しをお待ちしております。
+支払いは別々にできますか。
+すみませんが、一緒にお会計していただくことになっています。
+じゃあ、私は自分の分を払うから、いくらだったか教えて。
+あなたの分は1,200円でした。
+じゃあ、ここに置いておきますね。
+チップは必要ですか。
+日本ではチップはいりません。
+店員さん、すみません。水をもう一杯もらえますか。
+かしこまりました。氷は入れますか。
+氷抜きでください。
+この席は予約席ですか。
+はい、その席は6時から予約が入っています。
+では、別の席に移ってもいいですか。
+どうぞ。あちらの席へどうぞ。
+荷物を置いたまま席を外してもいいですか。
+はい、問題ありません。お荷物をお預かりしましょうか。
+いえ、いいです。ありがとうございます。
+荷物が多いので、少し手伝ってもらえますか。
+お皿を下げてもよろしいですか。
+はい、どうぞ。まだ使っていますのは、そのカップだけです。
+隣の席との距離を少し空けてもらえますか。
+はい、少々お待ちください。すぐに動かします。
+赤ちゃん用の椅子はありますか。
+はい、ございます。お持ちしましょうか。
+お願いします。あと、ストローも一本ください。
+スプーンとフォークはどちらにありますか。
+手前の引き出しに入っています。
+熱いので、気をつけてください。
+子どもがいるので、辛いものは別の皿にしてください。
+分かりました。お料理はすべて別々のお皿でお出しします。
+このお店は何年やっていますか。
+去年で10周年でした。父の代から続いています。
+そうなんですか。それはすごいですね。
+# 英語 80
+Good evening. Table for two, please.
+Sure. Would you like to sit by the window or at the counter?
+By the window, if possible.
+I'm afraid the window tables are all booked tonight.
+That's fine. The counter is okay.
+Here are the menus. Can I get you something to drink first?
+I'll have a glass of red wine, please.
+And for you, sir?
+Just water for me, thanks. Still, not sparkling.
+Are you ready to order, or do you need a few more minutes?
+Could you give us a little more time?
+Of course. Take your time.
+What do you recommend tonight?
+The grilled salmon is very popular, and the steak special is also excellent.
+Does the salmon come with any sides?
+It comes with roasted potatoes and seasonal vegetables.
+Can I substitute a salad for the potatoes?
+I'm sorry, but substitutions aren't possible with this dish.
+No problem. I'll take the salmon anyway.
+I'd like the steak, medium rare, please.
+How would you like it cooked? Rare, medium, or well done?
+Medium, please. And no onions.
+Is there anything in it that I should be aware of? I'm allergic to nuts.
+I'll check with the kitchen for you. One moment, please.
+The chef says he can prepare it without nuts.
+Great, thank you. That's very kind.
+Excuse me, we haven't ordered yet. Could someone take our order?
+I'm so sorry for the wait. It's busier than usual today.
+No worries. We're not in a hurry.
+How long will it take for the food to come?
+It should take about fifteen minutes.
+Could we get some bread while we wait?
+Of course. I'll bring some right away.
+Is the bread free, or do we have to pay for it?
+It's free of charge. Please help yourself.
+This isn't what I ordered. I asked for the pasta, not the pizza.
+I sincerely apologize. I must have mixed up the orders.
+It's all right. But could you bring the pasta as well?
+Certainly. I'll bring it right out.
+Could I get some more water, please?
+Would you like ice with that?
+No ice, please. And could we have an extra fork?
+Here you go. Sorry about the wait.
+Excuse me, where is the restroom?
+It's at the end of the hallway, on the left.
+Do you have a changing table in the restroom?
+Yes, there's one in the accessible restroom.
+Could we move to a bigger table? We're expecting two more friends.
+Of course. I'll set up a table for four by the window.
+Thank you. That's very helpful.
+Is service included in the bill?
+Yes, service is included. Tips are appreciated but not required.
+Can we split the bill three ways?
+I'm afraid we can only split it in two.
+That's fine. We'll figure it out ourselves.
+Can I pay by card?
+We accept cards and mobile payments, but we don't take checks.
+Could I have a receipt, please?
+Here you are. Have a nice evening.
+Could you wrap this up for me? I can't finish it.
+Sure. I'll put it in a box for you.
+Is there a delivery service?
+Yes, we deliver within three kilometers until nine.
+How much is the delivery fee?
+It's free for orders over three thousand yen.
+Do you have any vegetarian options?
+We have a vegetable curry and a tofu salad.
+Does the curry contain dairy products?
+No, it's made with coconut milk instead of cream.
+Perfect. I'll have the curry then.
+This is delicious. What's in the sauce?
+It's a secret family recipe, but I can tell you it has lemon and garlic.
+Would you mind turning down the music a little?
+Not at all. I'll ask the manager to lower it.
+It's a bit cold in here. Could you close the window?
+I'm sorry, the window doesn't open, but I can bring you a blanket.
+That would be great, thank you.
+We've been waiting for over an hour for our main courses.
+I apologize deeply. Let me check on it right now.
+We'd like to cancel the desserts if the mains aren't ready soon.
