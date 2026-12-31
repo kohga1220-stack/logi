@@ -14,13 +14,13 @@ import argparse
 import csv
 import sys
 from fractions import Fraction
-from math import comb
+from math import gcd, lcm
 
 from ..errors import ToolMissing
 from . import kiku
 from .call import Library, NotAllowed
 
-LIMIT = 200_000                 # 並べかえ検定で試す、分け方の数の上限
+LIMIT = 120_000_000_000         # 並べかえ検定の手間（人数 × 整数にそろえた値の合計の2乗、など）の上限。1分ほどで終わるくらい
 
 
 def number(text):
@@ -106,8 +106,39 @@ def paired(lib, names, xs, ys):
     line("増えた", f"{up}組")
     line("減った", f"{down}組")
     line("同じ（検定では使わない）", f"{len(xs) - up - down}組")
-    line("p値（符号検定・両側）", p)
-    print("  この p値は、「増えるのと減るのは半々で、組どうしは関係がない」と仮定したときの確率。仮定が合うかは、証明していない")
+    change = [y - x for x, y in zip(xs, ys)]
+    line("変化の平均", lib.call("amosa", change)[0])
+    chance("p値（符号検定・両側）", p, "（増えたか減ったかだけを見る）")
+    whole, step, _ = aligned([Fraction(0), *map(abs, change)])
+    try:
+        heavy(len(xs) * sum(whole) ** 2)
+        p, extreme, every = lib.call("wewuma_lasi_ekuka", change, whole[1:], step)
+        chance("p値（並べかえ検定・両側）", p, f"（変化の大きさも見る。{many(every)}の符号の付け方のうち {many(extreme)}）")
+    except NotAllowed as why:                                         # 符号検定の答えは、もう出ている
+        print(f"  並べかえ検定は、しない: {why}")
+    print("  どちらの p値も、「増えるのと減るのは半々で、組どうしは関係がない」と仮定したときの確率（並べかえ検定では、変化の大きさごとに半々）。仮定が合うかは、証明していない")
+
+
+def aligned(xs):
+    """値を、0 以上の整数にそろえる。(整数, ko, la)。もとの値 = ko × 整数 + la。合っていることは、手順の前提条件で確かめる。"""
+    low, scale = min(xs), lcm(*(x.denominator for x in xs))
+    whole = [int((x - low) * scale) for x in xs]
+    step = gcd(*whole) or 1
+    return [n // step for n in whole], Fraction(step, scale), low
+
+
+def many(n):
+    return f"{n:,} 通り" if n < 10 ** 15 else f"約 {n:.2e} 通り" if n < 10 ** 300 else f"{len(str(n))}けたの数の通り"
+
+
+def heavy(work):
+    if work > LIMIT:
+        raise NotAllowed("人数が多いか、値が細かすぎて、並べかえ検定の数え上げに時間がかかりすぎる。値を丸める（たとえば整数にする）と、数えられることがある")
+
+
+def chance(label, p, note=""):
+    """p値。とても小さいときは、0 と見せない。"""
+    line(label, show(p) if p >= Fraction(1, 10 ** 6) else f"0.000001 より小さい（約 {p.numerator / p.denominator:.2g}）", note)
 
 
 def groups(lib, names, xs, labels):
@@ -115,15 +146,15 @@ def groups(lib, names, xs, labels):
     if len(kinds) != 2:
         raise NotAllowed(f"組は、ちょうど2つ要る（{len(kinds)}つある: {'、'.join(kinds[:5])}）")
     one, two = ([x for x, k in zip(xs, labels) if k == kind] for kind in kinds)
-    if comb(len(xs), len(one)) > LIMIT:
-        raise NotAllowed(f"分け方が {comb(len(xs), len(one)):,} 通りあり、全部は試せない（{LIMIT:,} 通りまで）")
-    p, extreme, every, gap = lib.call("wewuma_ekuka", one, two)
+    whole, step, low = aligned(one + two)
+    heavy(len(xs) * sum(whole) ** 2 + len(xs) ** 2 * len(one) * sum(whole))
+    p, extreme, every, gap = lib.call("wewuma_konimo", one, two, whole, step, low)
     print(f"{names[0]} を {names[1]} で比べる（{kinds[0]} {len(one)}個、{kinds[1]} {len(two)}個）")
     line(f"平均の差（{kinds[0]} - {kinds[1]}）", gap)
     if len(set(one)) > 1 or len(set(two)) > 1:
         d, square, *_ = lib.call("ejewa", one, two)
         line("効果量 d（差 ÷ 2組を合わせた標準偏差）", show(d, d ** 2 == square))
-    line("p値（並べかえ検定・両側）", p, f"（{every:,} 通りの分け方のうち {extreme:,} 通り）")
+    chance("p値（並べかえ検定・両側）", p, f"（{many(every)}の分け方のうち {many(extreme)}）")
     print("  この p値は、「どちらの組に入ったかは、値と関係がない」と仮定したときの確率。仮定が合うかは、証明していない")
 
 

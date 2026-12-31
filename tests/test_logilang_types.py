@@ -145,3 +145,11 @@ def test_invariants_are_found(name):
     program = parse(SEARCH, TABLE)
     method = next(m for m in program.items if m.name == name)
     assert invariants.suggest(program, method, translate(program, TABLE).types[name], TABLE)
+
+
+def test_a_number_can_become_a_fraction_inside_every():
+    """「すべての i について」の中でも、範囲の変数を使った「型を変える」が書ける（前は、変数の型が分からず断っていた）。"""
+    program = parse("""mutosa a(sa: semuna<numa>, su: semuna<wusaka>)
+  nijo |sa| == |su| && epule i: 0..|sa| { su[i] == wusaka(sa[i]) }
+{ }""", TABLE)
+    assert "(su[i] == (sa[i] as real))" in translate(program, TABLE).text
