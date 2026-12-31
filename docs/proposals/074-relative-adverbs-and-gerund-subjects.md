@@ -24,6 +24,18 @@ Claude が、中学・高校の文法で習う形（関係節・動名詞・仮�
 - 英語: who / that + never・always・often・usually・really・still、the kind of person who、the reason he didn't come is that、the day when / the way you do it、so hard, but、had gotten married、water it。
 - 日本語: 見たことのない花、〜そうな顔をしている、AというよりB、言われなければ、〜かもしれないし〜かもしれない、花を贈る、重くて持てない。
 
+### v0.78 の点検への対応
+
+[点検（Duet、#251）](https://github.com/kohga1220-stack/logi/pull/251) で、注意が出ないまま意味が違う形が5つ見つかった。どれも前の版からあったもの。5つとも直した。
+
+- 体温は三十九度です = `pota temupa pio te pulu ja tekila.`。文法書で決めてある「度」（`tekila`）に、漢数字のときだけ届いていなかった。
+- When I was young, I would swim … = `mi poluli pasu suwimo …`（昔の習慣。used to と同じ）。if・wish のある文は、これまでどおり `wutu`。
+- I would rather stay home = `mi moli wonuto suteona atute usa.`（than のある文は、これまでどおり `laiko … moli … tanute`）。
+- leave a message = `kako mesaka`（伝言を書く）。
+- I will be off next week = `mi putu no woko nete wika.`
+
+ほかに、on another line、The line is busy、「〜と認めた」、「定時に」、「〜れそうですか」、be allowed to、neither … nor も直した。
+
 ## 4. 測った結果
 
 | 文 | v0.78 日 / 英 | v0.79 日 / 英 |
@@ -40,8 +52,8 @@ Claude が、中学・高校の文法で習う形（関係節・動名詞・仮�
 ## 5. 残っているもの
 
 - `People who often travel know …` のように、節の動詞と主の動詞が続く文（travel を名詞と読む）。
-- `It doesn't matter how old you are.`、`It is not important how you do it.`。
-- `the day we first met` の first。
+- `It is not important how you do it.`。
+- 漢数字の角度（九十度）と「零下五度」、「今日は30度だ」（回数の `taima` になる）。
 - 日本語の「〜し終えていない」。
 - 提案073 §5 の残り。
 
