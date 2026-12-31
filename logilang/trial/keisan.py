@@ -538,11 +538,13 @@ def obvious(e, source=None):
     return e.op == "<=" and e.args[0] is num(0) and e.args[1].op in ("len", "at")
 
 
-def program(name, params, e):
-    """e を返す関数 name と、使う関数を、Logi で書く。params: [(名前, 型)]"""
+def program(name, params, e, leave=()):
+    """leave は、書かない前提（いつも成り立ちそうなもの。なくてよいかは、証明器が確かめる）。
+
+    e を返す関数 name と、使う関数を、Logi で書く。params: [(名前, 型)]"""
     w = Writer()
     body = w.write(e)
-    asks = [w.write(x) for x in needed(e) if not obvious(x)]
+    asks = [w.write(x) for x in needed(e) if not obvious(x) and x not in leave]
     head = f"lunaja {name}({', '.join(f'{n}: {spell(t)}' for n, t in params)}): {spell(e.type)}" + "".join(f"\n  nijo {x}" for x in dict.fromkeys(asks))
     if body.startswith("(") and body.endswith(")") and balanced(body[1:-1]):
         body = body[1:-1]
