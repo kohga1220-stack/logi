@@ -29,7 +29,7 @@
 - 言いかえの規則: 日本語は 折り返し・担当・売り切れ・乗り継ぎ・割り勘・おごる・時給・三日坊主・お先にどうぞ・手が離せない など、英語は make the deadline・get along・feel down・book a hotel・check out this book・push the meeting back to four・run late など。
 - 「He took great care, yet he made a mistake.」のような文の途中の yet（逆接）を、but と同じに読む（前は「まだ」と読んでいた）。
 - 翻訳機の内部の記号が訳に出る文が2つ残っていたのを直した。Tatoeba の約1万7千組（日英）で、0 を確かめた。
-- 検査の表（`tools/grid_check.js`、74型）で語が落ちる文の数は、words-ja が 390 → 384 に減り、ほかは v0.75 と同じ。
+- 検査の表（`tools/grid_check.js`、74型）で語が落ちる文の数は、v0.75 と同じ。
 
 ## 4. 測った結果
 
