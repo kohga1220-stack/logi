@@ -34,9 +34,10 @@ class Fit:
 
 
 def spread(name, values):
-    """文字の列を、0 と 1 の列に分ける。五十音などの順で最初の値を、基準にする。"""
+    """文字の列を、0 と 1 の列に分ける。いちばん多い値を、基準にする（少ない値を基準にすると、どの係数の範囲も広くなるため）。"""
     kinds = sorted(set(values))
-    return kinds[0], [(f"{name}={k}", [Fraction(v == k) for v in values]) for k in kinds[1:]]
+    base = max(kinds, key=values.count)
+    return base, [(f"{name}={k}", [Fraction(v == k) for v in values]) for k in kinds if k != base]
 
 
 def solve(table, right):

@@ -15,6 +15,7 @@
   python -m logilang.stats 分散分析 データ.csv 値 組     3つ以上の組を1度に比べる（正規分布を仮定する。組の列を2つ書けば、2要因）
   python -m logilang.stats 対応分散分析 データ.csv 1回目 2回目 3回目   同じ人の、3つ以上の条件を1度に比べる
   python -m logilang.stats 重回帰 データ.csv 予測したい列 列…   いくつもの列から予測する（英語*時間 で、かけ合わせの効果も）
+  python -m logilang.stats 階層的重回帰 データ.csv 予測したい列 列… + 足す列… + 足す列…   列を足したとき、予測がどれだけ良くなるか
   python -m logilang.stats カイ2乗 データ.csv 列 列      文字の列どうしの、クロス集計と検定
   python -m logilang.stats 信頼性 データ.csv 列 列…      クロンバックのアルファと、問いごとの相関
   python -m logilang.stats 尺度 データ.csv 得点の名前 Q1〜Q5 --逆転 Q3 --段階 1 5 --出力 新しい.csv   問いの平均を得点にする
@@ -189,8 +190,8 @@ def regression(lib, names, xs, ys):
         print("  この p値は、「直線からのずれは、どこでも同じばらつきの正規分布」と仮定したときの確率。仮定が合うかは、証明していない")
 
 
-def regress_many(lib, names, ys, *columns, products=()):
-    """重回帰。names の1つ目が、予測したい列。文字の列は、値ごとの 0・1 の列に分ける。products は、かけ合わせる列の名前の組。"""
+def design(lib, names, columns, products):
+    """予測に使う列を作る。文字の列は、値ごとの 0・1 の列に分ける。(列の名前, 列, 説明, 数のまま使う列の名前)"""
     labels, used, notes, made = [], [], [], {}
     for name, values in zip(names[1:], columns):
         if all(isinstance(v, Fraction) for v in values):
@@ -203,7 +204,7 @@ def regress_many(lib, names, ys, *columns, products=()):
             raise NotAllowed(f"列「{name}」の値が1種類しかない")
         if len(parts) > 20:
             raise NotAllowed(f"文字の列「{name}」の値が{len(parts) + 1}種類ある。多すぎるので、まとめるか外す")
-        notes.append(f"{name} は、「{base}」を基準（0）にした")
+        notes.append(f"{name} は、「{base}」（いちばん多い値）を基準（0）にした")
         made[name] = parts
         labels += [n for n, _ in parts]
         used += [v for _, v in parts]
@@ -216,6 +217,37 @@ def regress_many(lib, names, ys, *columns, products=()):
             for two, zs in made[b]:
                 labels.append(f"{one}×{two}")
                 used.append([(x - middle[a]) * (z - middle[b]) for x, z in zip(xs, zs)])
+    return labels, used, notes, plain
+
+
+def by_steps(lib, names, steps, ys, *columns):
+    """階層的重回帰。列を少しずつ足して、予測がどれだけ良くなったかを比べる。steps は、足す順の [(列の名前の一覧, 積の組の一覧)]。"""
+    values, before, own, pairs = dict(zip(names[1:], columns)), None, [], []
+    print(f"{names[0]} を、列を足しながら予測する（階層的重回帰。{len(ys)}行）")
+    whole = None
+    for k, (more, products) in enumerate(steps, 1):
+        own, pairs = own + more, pairs + products
+        labels, used, *_ = design(lib, [names[0], *own], [values[n] for n in own], pairs)
+        fit = multi.fit(lib, labels, used, ys, only_gaps=True)
+        if not fit.free or not fit.inside:
+            raise NotAllowed("行が足りないか、ぴったり合っているので、比べられない")
+        share, added = 1 - fit.inside / fit.whole, "・".join([*more, *map("×".join, products)])
+        if before is None:
+            up, gain, base = len(labels), share, fit.whole
+        else:
+            up, gain, base = len(labels) - len(before.names) + 1, share - whole, before.inside
+        strength = (base - fit.inside) / up / (fit.inside / fit.free)
+        low, high = normal.tail(lib, up, fit.free, strength)
+        line(f"{k}段目（{added} を{'使う' if before is None else '足す'}）", f"R² {show(share)}、増えた分 ΔR² {show(gain)}、F = {show(strength)}（自由度 {up}、{fit.free}）、p値 {within(low, high)}")
+        paper([f"ΔR² = {digits(gain, 2, True)}", f"ΔF({up}, {fit.free}) = {digits(strength)}"], low, high)
+        before, whole = fit, share
+    print("最後の段の係数:")
+    regress_many(lib, [names[0], *own], ys, *(values[n] for n in own), products=pairs)
+
+
+def regress_many(lib, names, ys, *columns, products=()):
+    """重回帰。names の1つ目が、予測したい列。products は、かけ合わせる列の名前の組。"""
+    labels, used, notes, plain = design(lib, names, columns, products)
     found = multi.fit(lib, labels, used, ys)
     print(f"{names[0]} を、{'・'.join([*names[1:], *map('×'.join, products)])} で予測する（重回帰。{len(ys)}行）")
     if found.free and found.inside:
@@ -777,7 +809,7 @@ def guide(path):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m logilang.stats", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["記述", "度数", "相関", "相関表", "回帰", "前後", "群", "順位前後", "順位群", "割合群", "t検定", "対応t検定", "分散分析", "対応分散分析", "重回帰", "カイ2乗", "信頼性", "尺度", "聞く", "例"])
+    ap.add_argument("what", choices=["記述", "度数", "相関", "相関表", "回帰", "前後", "群", "順位前後", "順位群", "割合群", "t検定", "対応t検定", "分散分析", "対応分散分析", "重回帰", "階層的重回帰", "カイ2乗", "信頼性", "尺度", "聞く", "例"])
     ap.add_argument("file")
     ap.add_argument("columns", nargs="*")
     ap.add_argument("--逆転", nargs="+", default=[], metavar="列", help="「尺度」で、向きが逆の問い")
@@ -794,7 +826,7 @@ def main(argv=None):
     if args.what in ("記述", "度数") and not names:
         print(f"「{args.what}」には、列の名前を1つ以上渡す（列の一覧は「例」で見られる）", file=sys.stderr)
         return 2
-    if args.what not in ("記述", "度数", "重回帰", "信頼性", "尺度", "聞く", "例", "対応分散分析", "相関表") and len(names) != 2 and not (args.what == "分散分析" and len(names) == 3) or args.what in ("重回帰", "信頼性", "対応分散分析", "相関表") and len(names) < 2 and not (args.what in ("信頼性", "相関表") and names and re.search("[〜～]", names[0])):
+    if args.what not in ("記述", "度数", "重回帰", "信頼性", "尺度", "聞く", "例", "対応分散分析", "相関表", "階層的重回帰") and len(names) != 2 and not (args.what == "分散分析" and len(names) == 3) or args.what in ("重回帰", "信頼性", "対応分散分析", "相関表") and len(names) < 2 and not (args.what in ("信頼性", "相関表") and names and re.search("[〜～]", names[0])):
         print(f"「{args.what}」に渡す列は、{'2つか3つ' if args.what == '分散分析' else '2つ以上' if args.what in ('重回帰', '信頼性', '対応分散分析', '相関表') else 'ちょうど2つ'}", file=sys.stderr)
         return 2
     try:
@@ -828,6 +860,25 @@ def main(argv=None):
             if wanted not in values:
                 raise NotAllowed(f"列「{column}」に「{wanted}」という値がない。ある値: {'、'.join(sorted(set(values))[:10])}")
             pieces = [([[Fraction(v == wanted) for v in values], labels], dropped)]
+        elif args.what == "階層的重回帰":
+            fields, groups_, steps = data.read(args.file)[0], [[]], []
+            for name in names[1:]:
+                groups_ += [[]] if name in ("+", "＋") else []
+                groups_[-1] += [name] if name not in ("+", "＋") else []
+            if len(groups_) < 2 or not all(groups_):
+                raise NotAllowed("足す順に、+ で区切って書く（たとえば 困難感 経験年数 性別 + 形成的評価 + 形成的評価*経験年数）")
+            seen = [names[0]]
+            for more in groups_:
+                every, products = expand([names[0], *more], fields)
+                steps.append(([n for n in every[1:] if n not in seen], products))
+                seen += steps[-1][0]
+            if any(not own and not products for own, products in steps):
+                raise NotAllowed("前の段と同じ列しかない段がある")
+            table, dropped = columns(args.file, seen, text=seen[1:])
+            by_steps(Library(say=lambda text: print(text, file=sys.stderr)), seen, steps, table[0], *map(numeric, table[1:]))
+            if dropped:
+                print(f"  （空の値がある {dropped}行は除いた）")
+            return 0
         elif args.what == "重回帰":
             names, products = expand(names, data.read(args.file)[0])
             table, dropped = columns(args.file, names, text=names[1:])
