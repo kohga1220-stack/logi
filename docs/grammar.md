@@ -782,6 +782,15 @@ SVO + 前置詞句で代替。
 - **〜てくれてよかった** = わけ + `pio kulate`: `pikosu sula pasu komo, pio kulate.`（姉が来てくれてうれしい）。
 - **1語の形容詞がないもの**（legal・unknown など）= `ta` の節: `li pio ekupa ta li pio laie atute loa.`
 
+### that 節をとる動詞・時制の一致・負ける（v0.78 確定、提案073）
+- **agree / argue / deny / confirm / recommend / regret などの that 節** = say・think と同じ形で、節をそのまま置く: `li pasu akulo puloa pasu pio kute.`（計画は良いと、彼は同意した）。
+- **mention / note / joke の that 節** = `juo`: `li pasu juo li sula lipo atute Kioto.`
+- **hoped / swore / expected … would** = 主の動詞は `pasu`、節は `putu`: `li pasu opo li putu wino.`（勝つことを望んだ）。`wutu` は仮の話だけに使う。
+- **〜ないうちに** = `pipolu` + 動詞（否定をつけない）: `pipolu sijo, ito!`（冷めないうちに食べて）。
+- **〜するのが好きな人** = `mana ta li laiko` + 動名詞: `mana ta li laiko tiwona pika`（絵を描くのが好きな人）。
+- **試合や戦争に負ける** = `laso`: `misu pasu laso kema.` 物をなくすときは `luso`: `li pasu luso li kia.`
+- **〜してから長い時間がたった** = `lote taima pasu paso, aputi …`: `lote taima pasu paso, aputi misu pasu mito.`
+
 ### 短い返事（v0.48 確定、提案043）
 - **名詞・時の語**だけの返事は、その語だけを置く: `mi pulata.`（兄です）、`moloa.`（明日）。
 - **場所・相手・手段**は前置詞から始める: `atute kisena.`（台所で）、`witute pulena.`（友達と）。
@@ -1112,6 +1121,7 @@ v0.5 で po を **tulimo**（英 dream の音訳: d→t, r→l, 子音連続を 
 | v0.74 | A社・Company B のような記号つきの名前 = 種類の名詞 + 文字（`komapa A`）、年末・月末 = `ila enapa`・`monata enapa`、そう + 動詞 = `li`、〜ように要求する・指示する = `sati` の節 を決め、会話に残っていた25の形と、よく残る言い方を直した（提案069、§7）。見出し語も文法の語も増やしていない |
 | v0.76 | つなぎの語で始まる疑問文（`patu tu kani … ka?`）、「A か、それとも B か」（`A, o B ka?`）、〜に違いない = `suli pio`、頼みの 〜てくれる？ を決め、会話の決まった言い方を足した。言いかえた候補を、節ごとに訳した結果で比べ直すようにした（提案071、§7）。見出し語も文法の語も増やしていない |
 | v0.77 | 順番の then（`… . … aputi teliu.`）、それなら（`inute teliu kawa`）、物が苦手 = `no laiko`、物がいる = `pio nese`、〜てくれてよかった = `pio kulate` を決めた。よく使うのに訳せない語（英語 約1,560・日本語 約1,580）を、辞書にある語で言いかえて読む。点検 第9回の形を直した（提案072、§7）。見出し語も文法の語も増やしていない |
+| v0.78 | that 節をとる動詞を増やし（agree・deny・recommend など）、hoped … would を `pasu opo … putu` にした。試合に負ける = `laso`、〜ないうちに = `pipolu` + 肯定、〜するのが好きな人 = `mana ta li laiko …` を決めた。仕事・旅行・病院・学校の会話の形を直し、v0.77 の言いかえのうち意味の変わる語を外した（提案073、§7）。見出し語も文法の語も増やしていない |
 | v0.75 | 節がつながった文を、訳せないときだけ節ごとに訳してつなぐようにし、逆の意味になる形（〜とは限らない = `no suli`、don't have to = `no nijo`、人に〜てと言われた = 人 + `pasu juo sati`、名詞 + でしょう = `putu pio`）を直した。会話に多い108語の言いかえ、everyone's など（提案070、§7）。見出し語も文法の語も増やしていない |
 | v0.72 | 訳せない文だけ、近い言い方に直してもう一度訳す仕組みを入れた。〜してはいけない（be not allowed to）= `masi no`、自分で = `aloni`、大声で = `witute`、役所 = `sima opisa` を決め、会話の短い文と点検 第6回の形を直した。名前を109件足した（提案067、§7）。見出し語も文法の語も増やしていない |
 | v0.71 | 訳に残る漢字の語296語とカタカナ27語を、辞書にある近い意味の語で読むようにした。名前を21件足した。全 + 名詞 = `epule`（提案066、§7）。内容語を50語追加（第42弾）。文法の語は増やしていない |
