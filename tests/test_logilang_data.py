@@ -1,5 +1,7 @@
 """表計算ソフトが書き出した CSV を、そのまま読めるか。証明器は使わない。"""
 
+import zipfile
+
 import pytest
 
 from logilang.stats import data, kiku
@@ -55,3 +57,39 @@ def test_the_guide_offers_questions_that_can_be_read(tmp_path, capsys):
 
 def test_a_column_name_is_needed(capsys, tmp_path):
     assert main(["記述", str(tmp_path / "a.csv")]) == 2 and "列の名前" in capsys.readouterr().err
+
+
+def workbook(path, rows, more="", shared=""):
+    """小さな .xlsx。Excel が書く形（共有の文字、ふりがな、日付の見せ方、2枚目のシート）を入れる。"""
+    head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    main_ns, rel = "http://schemas.openxmlformats.org/spreadsheetml/2006/main", "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr("xl/workbook.xml", f'{head}<workbook xmlns="{main_ns}" xmlns:r="{rel}"><sheets><sheet name="隠し" sheetId="9" state="hidden" r:id="rId9"/><sheet name="回答" sheetId="1" r:id="rId1"/>{more}</sheets></workbook>')
+        z.writestr("xl/_rels/workbook.xml.rels", f'{head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Target="worksheets/sheet2.xml"/></Relationships>')
+        z.writestr("xl/sharedStrings.xml", f'{head}<sst xmlns="{main_ns}">{shared}</sst>')
+        z.writestr("xl/styles.xml", f'{head}<styleSheet xmlns="{main_ns}"><numFmts><numFmt numFmtId="170" formatCode="yyyy&quot;年&quot;m&quot;月&quot;"/><numFmt numFmtId="171" formatCode="0.0&quot;days&quot;"/></numFmts><cellXfs><xf numFmtId="0"/><xf numFmtId="14"/><xf numFmtId="170"/><xf numFmtId="171"/></cellXfs></styleSheet>')
+        z.writestr("xl/worksheets/sheet1.xml", f'{head}<worksheet xmlns="{main_ns}"><sheetData>{rows}</sheetData></worksheet>')
+
+
+def test_an_excel_file_is_read(tmp_path):
+    path = tmp_path / "a.xlsx"
+    shared = '<si><t>名前</t><rPh sb="0" eb="2"><t>ナマエ</t></rPh></si><si><r><t>点</t></r><r><t>数</t></r></si><si><t>日付</t></si><si><t>長さ</t></si><si><t>三橋</t></si>'
+    rows = ('<row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="C1" t="s"><v>2</v></c><c r="D1" t="s"><v>3</v></c><c r="E1" t="inlineStr"><is><t>可否</t></is></c></row>'
+            '<row r="2"><c r="A2" t="s"><v>4</v></c><c r="B2"><v>5.0999999999999996</v></c><c r="C2" s="1"><v>46113</v></c><c r="D2" s="3"><v>1.5</v></c><c r="E2" t="b"><v>1</v></c></row>'
+            '<row r="4"><c r="A4" t="str"><v>花子</v></c><c r="C4" s="2"><v>46114.5</v></c><c r="D4"><v>1E-3</v></c><c r="E4" t="b"><v>0</v></c></row>')
+    workbook(path, rows, '<sheet name="メモ" sheetId="2" r:id="rId2"/>', shared)
+    names, table, notes = data.read(path)
+    assert names == ["名前", "点数", "日付", "長さ", "可否"]
+    assert [list(r.values()) for r in table] == [["三橋", "5.1", "2026-04-01", "1.5", "TRUE"], ["花子", "", "2026-04-02 12:00:00", "0.001", "FALSE"]]
+    assert [r.line for r in table] == [2, 4] and notes == ["シート「回答」だけを読んだ（ほかに 「メモ」）"]
+
+
+def test_a_file_that_only_looks_like_excel(tmp_path):
+    path = tmp_path / "a.xlsx"
+    path.write_text("a,b\n1,2\n", encoding="utf-8")
+    with pytest.raises(NotAllowed, match="Excel のファイルとして読めない"):
+        data.read(path)
+    with pytest.raises(NotAllowed, match="保存し直して"):
+        data.read(tmp_path / "a.xls")
+    with pytest.raises(OSError):
+        data.read(tmp_path / "nothing.xlsx")

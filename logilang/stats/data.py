@@ -1,4 +1,4 @@
-"""CSV を読む。表計算ソフトが書き出した形（Shift_JIS・タブ区切り・桁区切りのコンマ・NA など）も、そのまま使えるようにする。"""
+"""CSV と Excel のファイルを読む。表計算ソフトが書き出した形（Shift_JIS・タブ区切り・桁区切りのコンマ・NA など）も、そのまま使えるようにする。"""
 
 import csv
 import re
@@ -6,6 +6,7 @@ from collections import Counter
 from fractions import Fraction
 from pathlib import Path
 
+from . import excel
 from .call import NotAllowed
 
 MISSING = {"NA", "N/A", "#N/A", "NaN", "nan", "NULL", "null", "欠損", "欠測", "未回答", "無回答", "-", "－", "―", "ー", "."}
@@ -25,8 +26,8 @@ def is_number(text):
         return False
 
 
-def read(path):
-    """(列の名前, 行の一覧, 読むときに直したことの説明)。"""
+def sheet(path):
+    """CSV の行。(何行目か, 値の一覧) の形。"""
     raw, notes = Path(path).read_bytes(), []
     for code in ("utf-8-sig", "cp932", None):
         if code is None:
@@ -39,8 +40,18 @@ def read(path):
     if code == "cp932":
         notes.append("Shift_JIS の文字として読んだ")
     top = text.split("\n", 1)[0]
-    lines = list(csv.reader(text.splitlines(keepends=True), delimiter="\t" if "\t" in top and "," not in top else ","))
-    lines = [(n, [c.strip() for c in cells]) for n, cells in enumerate(lines, 1) if any(c.strip() for c in cells)]
+    return list(enumerate(csv.reader(text.splitlines(keepends=True), delimiter="\t" if "\t" in top and "," not in top else ","), 1)), notes
+
+
+def read(path):
+    """(列の名前, 行の一覧, 読むときに直したことの説明)。"""
+    if str(path).lower().endswith((".xlsx", ".xlsm")):
+        lines, notes = excel.read(path)
+    elif str(path).lower().endswith((".xls", ".numbers", ".ods")):
+        raise NotAllowed("この形式は読めない。.xlsx か CSV で保存し直してください")
+    else:
+        lines, notes = sheet(path)
+    lines = [(n, [c.strip() for c in cells]) for n, cells in lines if any(c.strip() for c in cells)]
     if not lines:
         raise NotAllowed("空のファイル")
     names = lines[0][1]

@@ -1,4 +1,4 @@
-"""証明つきの統計の計算を、CSV のデータで動かす。
+"""証明つきの統計の計算を、CSV か Excel（.xlsx）のデータで動かす。
 
   python -m logilang.stats 記述 データ.csv 列…           個数・平均・分散・標準偏差・中央値・最小・最大
   python -m logilang.stats 度数 データ.csv 列…           出てきた値と、その個数
@@ -11,14 +11,20 @@
   python -m logilang.stats 割合群 データ.csv 列=値 組    その値になった人の割合を、組で比べる
   python -m logilang.stats t検定 データ.csv 値 組        2つの組の平均の差（正規分布を仮定する。何千人でも速い）
   python -m logilang.stats 対応t検定 データ.csv 前 後    同じ人の前と後（正規分布を仮定する）
-  python -m logilang.stats 分散分析 データ.csv 値 組     3つ以上の組を1度に比べる（正規分布を仮定する）
-  python -m logilang.stats 信頼性 データ.csv 列 列…      クロンバックのアルファ
+  python -m logilang.stats 分散分析 データ.csv 値 組     3つ以上の組を1度に比べる（正規分布を仮定する。組の列を2つ書けば、2要因）
+  python -m logilang.stats 対応分散分析 データ.csv 1回目 2回目 3回目   同じ人の、3つ以上の条件を1度に比べる
+  python -m logilang.stats 重回帰 データ.csv 予測したい列 列…   いくつもの列から予測する（英語*時間 で、かけ合わせの効果も）
+  python -m logilang.stats カイ2乗 データ.csv 列 列      文字の列どうしの、クロス集計と検定
+  python -m logilang.stats 信頼性 データ.csv 列 列…      クロンバックのアルファと、問いごとの相関
+  python -m logilang.stats 尺度 データ.csv 得点の名前 Q1〜Q5 --逆転 Q3 --段階 1 5 --出力 新しい.csv   問いの平均を得点にする
   python -m logilang.stats 例 データ.csv                 列の一覧と、尋ね方の例
   python -m logilang.stats 聞く データ.csv               続けて尋ねる
   python -m logilang.stats 聞く データ.csv 問い          日本語で尋ねる（「後が前より高い人の割合は？」など）
 """
 
 import argparse
+import csv
+import re
 import sys
 from fractions import Fraction
 from math import gcd, lcm
@@ -56,6 +62,18 @@ def columns(path, names, text=()):
     if not rows:
         raise NotAllowed("使える行がない")
     return [list(c) for c in zip(*rows)], dropped
+
+
+def expand(names, fields):
+    """「英語*勉強時間」を、英語・勉強時間・その積に分ける。(列の名前, 積の組)"""
+    out, products = [names[0]], []
+    for name in names[1:]:
+        parts = [name] if name in fields else [x.strip() for x in name.replace("×", "*").split("*")]
+        if len(parts) > 2:
+            raise NotAllowed("かけ合わせられるのは、2つの列まで")
+        out += [x for x in parts if x not in out]
+        products += [tuple(parts)] if len(parts) == 2 else []
+    return out, products
 
 
 def numeric(values):
@@ -108,7 +126,8 @@ def correlation(lib, names, xs, ys):
     line("相関係数 r", show(r, r ** 2 == squared))
     line("r の2乗", squared)
     if len(xs) > 2 and squared < 1:
-        between(lib, "p値（相関が 0 か。両側）", 1, len(xs) - 2, squared * (len(xs) - 2) / (1 - squared))
+        chances = between(lib, "p値（相関が 0 か。両側）", 1, len(xs) - 2, squared * (len(xs) - 2) / (1 - squared))
+        paper([f"r({len(xs) - 2}) = {digits(r, 2, True)}"], *chances)
         print("  この p値は、「2つの列は関係がなく、正規分布に従う」と仮定したときの確率。仮定が合うかは、証明していない")
 
 
@@ -123,11 +142,12 @@ def regression(lib, names, xs, ys):
         print("  この p値は、「直線からのずれは、どこでも同じばらつきの正規分布」と仮定したときの確率。仮定が合うかは、証明していない")
 
 
-def regress_many(lib, names, ys, *columns):
-    """重回帰。names の1つ目が、予測したい列。文字の列は、値ごとの 0・1 の列に分ける。"""
-    labels, used, notes = [], [], []
+def regress_many(lib, names, ys, *columns, products=()):
+    """重回帰。names の1つ目が、予測したい列。文字の列は、値ごとの 0・1 の列に分ける。products は、かけ合わせる列の名前の組。"""
+    labels, used, notes, made = [], [], [], {}
     for name, values in zip(names[1:], columns):
         if all(isinstance(v, Fraction) for v in values):
+            made[name] = [(name, values)]
             labels.append(name)
             used.append(values)
             continue
@@ -137,10 +157,20 @@ def regress_many(lib, names, ys, *columns):
         if len(parts) > 20:
             raise NotAllowed(f"文字の列「{name}」の値が{len(parts) + 1}種類ある。多すぎるので、まとめるか外す")
         notes.append(f"{name} は、「{base}」を基準（0）にした")
+        made[name] = parts
         labels += [n for n, _ in parts]
         used += [v for _, v in parts]
+    plain = [n for n, parts in made.items() if parts[0][0] == n]
+    if products:                                                          # 数の列は、平均からのずれに直してから掛ける（もとの列の係数が、「相手が平均のときの効き方」になる）
+        middle = {n: lib.call("amosa", made[n][0][1])[0] if n in plain else Fraction(0) for pair in products for n in pair}
+        notes.append("かけ合わせ（×）は、数の列を平均からのずれに直してから掛けた。もとの列の係数は、相手の列が平均（文字の列なら基準）のときの効き方")
+    for a, b in products:
+        for one, xs in made[a]:
+            for two, zs in made[b]:
+                labels.append(f"{one}×{two}")
+                used.append([(x - middle[a]) * (z - middle[b]) for x, z in zip(xs, zs)])
     found = multi.fit(lib, labels, used, ys)
-    print(f"{names[0]} を、{'・'.join(names[1:])} で予測する（重回帰。{len(ys)}行）")
+    print(f"{names[0]} を、{'・'.join([*names[1:], *map('×'.join, products)])} で予測する（重回帰。{len(ys)}行）")
     if found.free and found.inside:
         need, root = normal.critical(lib, found.free), lambda x: (lib.call("lusa", x * 10 ** 12)[0] + Fraction(1, 10 ** 6)) / 10 ** 6
         for name, slope, error in zip(found.names, found.slopes, found.errors):
@@ -153,13 +183,24 @@ def regress_many(lib, names, ys, *columns):
         print("  （行が足りないか、ぴったり合っているので、範囲と p値は出さない）")
     for note in notes:
         print(f"  {note}")
+    if plain and not products:
+        parts = []
+        for name in plain:
+            square, slope = found.standard(name)
+            size = lib.call("lusa", square)[0]
+            parts.append(f"{name} {show(-size if slope < 0 else size, size ** 2 == square)}")
+        line("標準化した係数 β（予測の強さを、列どうしで比べるとき）", "、".join(parts))
+    alike = [f"{n} {show(found.inflation(n))}" for n in plain if found.inflation(n) > 10]
+    if alike:
+        line("ほかの列と似すぎている列（VIF が 10 より大きい）", "、".join(alike), "。係数が不安定になりやすい")
     line("決定係数 R²", 1 - found.inside / found.whole, "（予測で説明できた、ずれの割合）")
     if found.free and found.inside:
         up = len(found.slopes) - 1
         line("自由度を調整した R²", 1 - found.inside / found.free / (found.whole / (len(ys) - 1)))
         strength = (found.whole - found.inside) / up / (found.inside / found.free)
         line("F の値", strength, f"（自由度 {up}、{found.free}）")
-        between(lib, "p値（どの係数も 0 か）", up, found.free, strength)
+        chances = between(lib, "p値（どの係数も 0 か）", up, found.free, strength)
+        paper([f"R² = {digits(1 - found.inside / found.whole, 2, True)}", f"F({up}, {found.free}) = {digits(strength)}"], *chances)
         print("  範囲と p値は、「予測からのずれは、どこでも同じばらつきの正規分布」と仮定したときのもの。仮定が合うかは、証明していない")
 
 
@@ -324,9 +365,31 @@ def within(low, high):
     return a if a == b and a.startswith(("約", "0.000001")) else f"約 {a}" if a == b else f"{a} から {b} の間" if high >= Fraction(1, 10 ** 6) else "0.000001 より小さい"
 
 
+def digits(x, places=2, below_one=False):
+    """論文に書く形の数。below_one は、1 を超えない量（r や p）。はじめの 0 を書かない。"""
+    n = abs(x) * 10 ** places
+    n = n.numerator // n.denominator + (2 * (n.numerator % n.denominator) >= n.denominator)                     # 四捨五入
+    text = f"{n // 10 ** places}.{n % 10 ** places:0{places}d}"
+    return ("−" if x < 0 and n else "") + (text.removeprefix("0") if below_one else text)
+
+
+def paper(parts, low, high):
+    """論文に書く形の1行（APA の書き方）。p値の範囲が、小数第3位まで1つに決まらなければ、範囲で書く。"""
+    a, b = digits(low, 3, True), digits(high, 3, True)
+    if high < Fraction(1, 1000):
+        p = "p < .001"
+    elif a == "1.000":
+        p = "p > .999"
+    else:
+        p = f"p = {a}" if a == b else f"p = {a}–{b}"
+    print(f"  論文に書く形: {', '.join([*parts, p])}（t・F・p などの記号は、斜体にする）")
+
+
 def between(lib, label, up, down, strength):
     """正規分布を仮定する検定の p値。"""
-    line(label, within(*normal.tail(lib, up, down, strength)))
+    low, high = normal.tail(lib, up, down, strength)
+    line(label, within(low, high))
+    return low, high
 
 
 def t_groups(lib, names, xs, labels):
@@ -335,7 +398,12 @@ def t_groups(lib, names, xs, labels):
     kinds, one, two = split(xs, labels)
     gap, square, down, error = normal.groups(lib, one, two)
     print(f"{names[0]} を {names[1]} で比べる（ウェルチの t 検定。{kinds[0]} {len(one)}個、{kinds[1]} {len(two)}個）")
+    for kind, values in zip(kinds, (one, two)):
+        deviation, variance, mean = lib.call("nejea", values)
+        line(kind, f"平均 {show(mean)}、標準偏差 {show(deviation, deviation ** 2 == variance)}")
     t_lines(lib, f"平均の差（{kinds[0]} - {kinds[1]}）", gap, square, down, error)
+    d, exact, *_ = lib.call("ejewa", one, two)
+    line("効果量 d（差 ÷ 2組を合わせた標準偏差）", show(d, d ** 2 == exact))
     print("  この p値と範囲は、「どちらの組も正規分布」と仮定したときのもの（組が30人ずつくらいあれば、少しずれていても大きくは変わらない）。仮定が合うかは、証明していない")
 
 
@@ -353,7 +421,8 @@ def t_lines(lib, label, gap, square, down, error):
     line("95%信頼区間", f"{show(gap - reach)} から {show(gap + reach)} まで")
     size = root(square)
     line("t の値", show(-size if gap < 0 else size, size ** 2 == square), f"（自由度 {show(down)}）")
-    between(lib, "p値（両側）", 1, down, square)
+    chances = between(lib, "p値（両側）", 1, down, square)
+    paper([f"t({down if Fraction(down).denominator == 1 else digits(down)}) = {digits(-size if gap < 0 else size)}"], *chances)
 
 
 def one_way(lib, names, xs, labels):
@@ -368,8 +437,61 @@ def one_way(lib, names, xs, labels):
     line("ずれの2乗の合計", f"組の間 {show(outside)}、組の中 {show(inside)}")
     line("F の値", strength, f"（自由度 {up}、{down}）")
     line("効果の大きさ η²（全体のずれのうち、組の間の割合）", outside / (outside + inside))
-    between(lib, "p値", up, down, strength)
+    chances = between(lib, "p値", up, down, strength)
+    paper([f"F({up}, {down}) = {digits(strength)}", f"η² = {digits(outside / (outside + inside), 2, True)}"], *chances)
     print("  この p値は、「どの組も、同じばらつきの正規分布」と仮定したときの確率。仮定が合うかは、証明していない。差があると言えても、どの組の間かは分からない（それは「群」で比べる）")
+
+
+def two_way(lib, names, ys, ones, twos):
+    """2要因の分散分析（タイプ II）。予測に使う列を増やしたときに、ずれの2乗の合計がどれだけ減るかを比べる。"""
+    first, second = multi.spread(names[1], ones)[1], multi.spread(names[2], twos)[1]
+    if not first or not second:
+        raise NotAllowed(f"列「{names[2] if first else names[1]}」の値が1種類しかない")
+    cells = {(a, b): [y for y, p, q in zip(ys, ones, twos) if (p, q) == (a, b)] for a in sorted(set(ones)) for b in sorted(set(twos))}
+    if len(cells) > 60:
+        raise NotAllowed("組み合わせが多すぎる（60通りまで）")
+    if gone := [f"{a}・{b}" for (a, b), values in cells.items() if not values]:
+        raise NotAllowed(f"1つもデータのない組み合わせがある（{'、'.join(gone[:5])}）ので、この検定はできない")
+    both = [(f"{a}×{b}", [x * z for x, z in zip(xs, zs)]) for a, xs in first for b, zs in second]
+    fit = lambda parts: multi.fit(lib, [n for n, _ in parts], [v for _, v in parts], ys)      # noqa: E731
+    whole = fit(first + second + both)
+    if not whole.free or not whole.inside:
+        raise NotAllowed("組み合わせの中に、ばらつきがない（または、人数が足りない）")
+    added, alone, other = fit(first + second), fit(second), fit(first)
+    print(f"{names[0]} を {names[1]} と {names[2]} で比べる（2要因の分散分析。{len(ys)}個）")
+    for (a, b), values in cells.items():
+        line(f"{a}・{b}", f"平均 {show(lib.call('amosa', values)[0])}（{len(values)}個）")
+    for name, gap, up in ((names[1], alone.inside - added.inside, len(first)), (names[2], other.inside - added.inside, len(second)), (f"{names[1]}×{names[2]}（組み合わせの効果）", added.inside - whole.inside, len(both))):
+        strength = gap / up / (whole.inside / whole.free)
+        low, high = normal.tail(lib, up, whole.free, strength)
+        line(name, f"F = {show(strength)}（自由度 {up}、{whole.free}）、p値 {within(low, high)}、偏η² {show(gap / (gap + whole.inside))}")
+        paper([f"F({up}, {whole.free}) = {digits(strength)}", f"ηp² = {digits(gap / (gap + whole.inside), 2, True)}"], low, high)
+    if len({len(v) for v in cells.values()}) > 1:
+        print("  組み合わせごとの数がそろっていないので、1つずつの効果は、もう片方の列のぶんを除いて計算した（タイプ II の平方和。ほかのソフトの初期設定とは、値が違うことがある）")
+    print("  組み合わせの効果があるときは、1つずつの効果だけを見て決めない。p値は、「どの組み合わせも、同じばらつきの正規分布」と仮定したときのもの。仮定が合うかは、証明していない")
+
+
+def repeated(lib, names, *columns):
+    """対応のある分散分析（1要因）。同じ人が、いくつもの条件を受けたとき。"""
+    people, k = len(columns[0]), len(columns)
+    if people < 2:
+        raise NotAllowed("人数が足りない")
+    means, _, _, inside, outside = lib.call("tipeka_ekuka", columns)
+    *_, persons = lib.call("tipeka_ekuka", [list(row) for row in zip(*columns)])
+    left, up, down = inside - persons, k - 1, (k - 1) * (people - 1)                                         # 条件でも、人でも説明できないずれ
+    if not left:
+        raise NotAllowed("だれの変わり方も同じで、ばらつきがない")
+    strength = (outside / up) / (left / down)
+    print(f"{'・'.join(names)} の差（対応のある分散分析。{people}人）")
+    for name, mean in zip(names, means):
+        line(name, f"平均 {show(mean)}")
+    line("F の値", strength, f"（自由度 {up}、{down}）")
+    line("効果の大きさ 偏η²", outside / (outside + left))
+    low, high = between(lib, "p値", up, down, strength)
+    if k > 2:
+        line("いちばん厳しく見た p値", within(*normal.tail(lib, 1, people - 1, strength)), f"（自由度 1、{people - 1}。条件どうしの差のばらつきが、組み合わせによって違う（球面性がない）ときの、最も控えめな値）")
+    paper([f"F({up}, {down}) = {digits(strength)}", f"ηp² = {digits(outside / (outside + left), 2, True)}"], low, high)
+    print("  p値は、「正規分布で、条件どうしの差のばらつきが、どの組み合わせでも同じ（球面性）」と仮定したときのもの。仮定が合うかは、証明していない。2つの p値で結論が変わるときは、球面性の検討が要る。どの条件の間に差があるかは、「対応t検定」などで比べる")
 
 
 def cross(lib, names, ones, twos):
@@ -392,7 +514,9 @@ def cross(lib, names, ones, twos):
     strength = square / (count * (min(len(a), len(b)) - 1))
     root = lib.call("lusa", strength)[0]
     line("関係の強さ（クラメールの V。0 から 1）", show(root, root ** 2 == strength))
-    line("p値", within(*normal.round_tail(lib, free, square)))
+    low, high = normal.round_tail(lib, free, square)
+    line("p値", within(low, high))
+    paper([f"χ²({free}, N = {count}) = {digits(square)}", f"V = {digits(root, 2, True)}"], low, high)
     print("  この p値は、「2つの列は関係がない」と仮定し、人数が多いときに成り立つ近似で出したもの。近似がどれだけ合うかは、証明していない")
     few = sum(Fraction(p * q, count) < 5 for p in one for q in two)
     if few * 5 > len(a) * len(b):
@@ -464,9 +588,93 @@ def rates(lib, names, xs, labels):
 
 
 def reliability(lib, names, items):
-    alpha, _ = lib.call("lejoa", items)
+    """戻り値は、1人ずつの合計。"""
+    alpha, totals = lib.call("lejoa", items)
     print(f"{'、'.join(names)}（{len(items)}問、{len(items[0])}人）")
     line("クロンバックのアルファ", alpha)
+    if len(items) < 3:
+        return totals
+    against = []
+    print("  問いごとに見ると（ほかの問いの合計との相関、その問いを除いたときのアルファ）")
+    for k, (name, xs) in enumerate(zip(names, items)):
+        rest, others = [a - x for a, x in zip(totals, xs)], items[:k] + items[k + 1:]
+        if len(set(xs)) == 1 or len(set(rest)) == 1:
+            print(f"    {name}: 値が全部同じなので、出せない")
+            continue
+        r, squared, _ = lib.call("jonela", xs, rest)
+        spread = len({sum(row) for row in zip(*others)}) > 1
+        print(f"    {name}: 相関 {show(r, r * r == squared)}、除くと {show(lib.call('lejoa', others)[0]) if spread else '出せない'}")
+        if r < 0:
+            against.append(name)
+    if against:
+        print(f"  {'、'.join(against)} は、ほかの問いとの相関がマイナス。向きが逆の問い（逆転項目）でないか、確かめてください（「尺度」の --逆転 で向きをそろえられる）")
+    return totals
+
+
+def spread_out(names, fields):
+    """「Q1〜Q5」を、ファイルの並び順で Q1 から Q5 までに広げる。"""
+    out = []
+    for name in names:
+        ends = re.split("[〜～]", name) if name not in fields else [name]
+        for e in ends:
+            if e not in fields:
+                raise NotAllowed(f"列「{e}」がない。ある列: {'、'.join(fields)}")
+        a, b = fields.index(ends[0]), fields.index(ends[-1])
+        if len(ends) > 2 or a > b:
+            raise NotAllowed(f"「{name}」は、左の列から右の列への範囲になっていない")
+        out += [f for f in fields[a:b + 1] if f not in out]
+    return out
+
+
+def scale(lib, path, title, names, turned, ends, out):
+    """逆転項目の向きをそろえて、1人ずつの平均を、尺度の得点にする。得点の列を足した CSV を書き出せる。"""
+    fields, rows, notes = data.read(path)
+    names, turned = spread_out(names, fields), spread_out(turned, fields)
+    if title in fields:
+        raise NotAllowed(f"「{title}」という列は、もうある。得点に別の名前を付けてください")
+    if len(names) < 2:
+        raise NotAllowed("尺度には、問いの列が2つ以上いる")
+    if set(turned) - set(names):
+        raise NotAllowed(f"逆転項目の「{next(n for n in turned if n not in names)}」が、尺度の列に入っていない")
+    for note in notes:
+        print(f"（{note}）", file=sys.stderr)
+    whole = {}
+    for k, row in enumerate(rows):
+        try:
+            whole.update({k: [Fraction(row[n]) for n in names]} if all(row[n] for n in names) else {})
+        except (ValueError, ZeroDivisionError):
+            raise NotAllowed(f"{row.line}行目に、数として読めない値がある") from None
+    if not whole:
+        raise NotAllowed("使える行がない")
+    seen = min(map(min, whole.values())), max(map(max, whole.values()))
+    low, high = ends or seen
+    if low >= high or seen[0] < low or seen[1] > high:
+        raise NotAllowed(f"段階が {show(low)} から {show(high)} なのに、データには {show(seen[0])} から {show(seen[1])} の値がある")
+    flip = [n in turned for n in names]
+    whole = {k: [low + high - x if f else x for x, f in zip(xs, flip)] for k, xs in whole.items()}
+    if turned:
+        print(f"逆転項目 {'、'.join(turned)} は、{show(low + high)} から引いて向きをそろえた（段階は {show(low)} から {show(high)}{'' if ends else '。データの最小と最大から決めた。違えば --段階 で書く'}）")
+    items = [list(c) for c in zip(*whole.values())]
+    if len({sum(xs) for xs in whole.values()}) == 1:
+        raise NotAllowed("だれの得点も同じになるので、尺度にできない")
+    totals = reliability(lib, [f"{n}（逆転）" if f else n for n, f in zip(names, flip)], items)
+    scores = {k: a / len(names) for k, a in zip(whole, totals)}
+    describe(lib, title, list(scores.values()))
+    if len(whole) < len(rows):
+        print(f"  （空の値がある {len(rows) - len(whole)}行は、得点を空にした）")
+    if out:
+        try:
+            with open(out, "x", encoding="utf-8-sig", newline="") as f:
+                w = csv.writer(f)
+                w.writerow([*fields, title])
+                w.writerows([*(row[n] for n in fields), plain(scores[k]) if k in scores else ""] for k, row in enumerate(rows))
+        except FileExistsError:
+            raise NotAllowed(f"{out} は、もうある。上書きはしないので、別の名前を書いてください") from None
+        print(f"得点の列「{title}」を足して、{out} に書き出した（得点は、小数第10位で四捨五入）")
+
+
+def plain(x):
+    return str(x.numerator) if x.denominator == 1 else f"{round(x, 10):.10f}".rstrip("0")
 
 
 def prompt():
@@ -499,16 +707,25 @@ def guide(path):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m logilang.stats", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["記述", "度数", "相関", "回帰", "前後", "群", "順位前後", "順位群", "割合群", "t検定", "対応t検定", "分散分析", "重回帰", "カイ2乗", "信頼性", "聞く", "例"])
+    ap.add_argument("what", choices=["記述", "度数", "相関", "回帰", "前後", "群", "順位前後", "順位群", "割合群", "t検定", "対応t検定", "分散分析", "対応分散分析", "重回帰", "カイ2乗", "信頼性", "尺度", "聞く", "例"])
     ap.add_argument("file")
     ap.add_argument("columns", nargs="*")
+    ap.add_argument("--逆転", nargs="+", default=[], metavar="列", help="「尺度」で、向きが逆の問い")
+    ap.add_argument("--段階", nargs=2, type=Fraction, metavar=("最小", "最大"), help="「尺度」で、答えの段階（たとえば 1 5）")
+    ap.add_argument("--出力", metavar="新しい.csv", help="「尺度」で、得点の列を足した CSV の置き場所")
     args = ap.parse_args(argv)
-    names = args.columns
+    names, extra = args.columns, vars(args)
+    if args.what != "尺度" and (extra["逆転"] or extra["段階"] or extra["出力"]):
+        print("--逆転・--段階・--出力 は、「尺度」で使う", file=sys.stderr)
+        return 2
+    if args.what == "尺度" and len(names) < 2:
+        print("「尺度」には、得点の名前と、問いの列を渡す（たとえば 困難感 Q1〜Q5）", file=sys.stderr)
+        return 2
     if args.what in ("記述", "度数") and not names:
         print(f"「{args.what}」には、列の名前を1つ以上渡す（列の一覧は「例」で見られる）", file=sys.stderr)
         return 2
-    if args.what not in ("記述", "度数", "重回帰", "信頼性", "聞く", "例") and len(names) != 2 or args.what in ("重回帰", "信頼性") and len(names) < 2:
-        print(f"「{args.what}」に渡す列は、{'2つ以上' if args.what in ('重回帰', '信頼性') else 'ちょうど2つ'}", file=sys.stderr)
+    if args.what not in ("記述", "度数", "重回帰", "信頼性", "尺度", "聞く", "例", "対応分散分析") and len(names) != 2 and not (args.what == "分散分析" and len(names) == 3) or args.what in ("重回帰", "信頼性", "対応分散分析") and len(names) < 2:
+        print(f"「{args.what}」に渡す列は、{'2つか3つ' if args.what == '分散分析' else '2つ以上' if args.what in ('重回帰', '信頼性', '対応分散分析') else 'ちょうど2つ'}", file=sys.stderr)
         return 2
     try:
         if args.what == "聞く":
@@ -516,7 +733,7 @@ def main(argv=None):
             table = kiku.Table(fields, rows)
             for note in notes:
                 print(f"（{note}）", file=sys.stderr)
-            tests = {"前後": paired, "群": groups, "順位前後": ranked_paired, "順位群": ranked_groups, "割合群": rates, "t前後": t_paired, "t群": t_groups, "分散群": one_way, "重回帰": regress_many, "カイ2乗": cross}
+            tests = {"前後": paired, "群": groups, "順位前後": ranked_paired, "順位群": ranked_groups, "割合群": rates, "t前後": t_paired, "t群": t_groups, "分散群": one_way, "2要因": two_way, "くり返し": repeated, "重回帰": regress_many, "カイ2乗": cross}
             lib = Library(say=lambda text: print(text, file=sys.stderr))
             if names:
                 return kiku.ask(table, "".join(names), lib, show, tests=tests)
@@ -526,6 +743,9 @@ def main(argv=None):
             return 0
         if args.what == "例":
             return guide(args.file)
+        if args.what == "尺度":
+            scale(Library(say=lambda text: print(text, file=sys.stderr)), args.file, names[0], names[1:], extra["逆転"], extra["段階"], extra["出力"])
+            return 0
         if args.what in ("記述", "度数"):                       # 1列ずつ、空の所だけを除く
             pieces = [columns(args.file, [n]) for n in names]
         elif args.what == "割合群":
@@ -537,8 +757,13 @@ def main(argv=None):
                 raise NotAllowed(f"列「{column}」に「{wanted}」という値がない。ある値: {'、'.join(sorted(set(values))[:10])}")
             pieces = [([[Fraction(v == wanted) for v in values], labels], dropped)]
         elif args.what == "重回帰":
+            names, products = expand(names, data.read(args.file)[0])
             table, dropped = columns(args.file, names, text=names[1:])
-            pieces = [([table[0], *map(numeric, table[1:])], dropped)]
+            lib = Library(say=lambda text: print(text, file=sys.stderr))
+            regress_many(lib, names, table[0], *map(numeric, table[1:]), products=products)
+            if dropped:
+                print(f"  （空の値がある {dropped}行は除いた）")
+            return 0
         elif args.what == "カイ2乗":
             pieces = [columns(args.file, names, text=names)]
         else:
@@ -552,7 +777,7 @@ def main(argv=None):
             elif args.what == "信頼性":
                 reliability(lib, names, values)
             else:
-                {"相関": correlation, "回帰": regression, "重回帰": regress_many, "カイ2乗": cross, "前後": paired, "群": groups, "順位前後": ranked_paired, "順位群": ranked_groups, "割合群": rates, "t検定": t_groups, "対応t検定": t_paired, "分散分析": one_way}[args.what](lib, names, *values)
+                {"相関": correlation, "回帰": regression, "カイ2乗": cross, "前後": paired, "群": groups, "順位前後": ranked_paired, "順位群": ranked_groups, "割合群": rates, "t検定": t_groups, "対応t検定": t_paired, "対応分散分析": repeated, "分散分析": one_way if len(names) == 2 else two_way}[args.what](lib, names, *values)
             if dropped:
                 print(f"  （空の値がある {dropped}行は除いた）")
         return 0

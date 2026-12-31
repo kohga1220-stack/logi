@@ -19,6 +19,18 @@ class Fit:
     inside: Fraction       # ずれの2乗の合計
     whole: Fraction        # y のずれの2乗の合計（平均から）
     free: int              # 人数 - 係数の数
+    inverse: list          # 逆行列の、対角の値
+    own: list              # 予測に使う列の、平均からのずれの2乗の合計
+
+    def standard(self, name):
+        """標準化した係数（どの列も、ばらつきを1にそろえたときの係数）の、2乗と、もとの係数。"""
+        k = self.names.index(name)
+        return self.slopes[k] ** 2 * self.own[k] / self.whole, self.slopes[k]
+
+    def inflation(self, name):
+        """分散拡大係数（VIF）。ほかの列と似ているほど大きい。似ていなければ1。"""
+        k = self.names.index(name)
+        return self.inverse[k] * self.own[k]
 
 
 def spread(name, values):
@@ -65,4 +77,4 @@ def fit(lib, names, columns, ys):
     spread_y, _ = lib.call("jatoa", ys)
     free = count - size
     errors = [inside / free * inverse[j][j] for j in range(size)] if free else []
-    return Fit(["切片", *names], slopes, errors, inside, spread_y * (count - 1), free)
+    return Fit(["切片", *names], slopes, errors, inside, spread_y * (count - 1), free, [inverse[j][j] for j in range(size)], [products[j][j] - products[0][j] ** 2 / count for j in range(size)])
