@@ -5503,7 +5503,6 @@ test('提案072: よく使う語の穴うめと、点検 第9回の形（v0.77�
     ["He banned smoking.", "li pasu pujio sumokona.", 'en'],
     ["The law bans smoking.", "loa pujio sumokona.", 'en'],
     ["They reported the accident.", "lisu pasu juo akika.", 'en'],
-    ["He represented our company.", "li pasu mowo misu komapa.", 'en'],
     ["We analyzed the data.", "misu pasu anajo tewa.", 'en'],
     ["He was inspired by the book.", "pupa pasu enomo li.", 'en'],
     ["The company launched a new product.", "komapa pasu sutato nue paloa.", 'en'],
@@ -5569,7 +5568,7 @@ test('提案072: よく使う語の穴うめと、点検 第9回の形（v0.77�
     ["イベントに参加した。", "pasu joino epena.", 'ja'],
     ["この設定を変えてください。", "pilisu, taso iliu posona!", 'ja'],
     ["映像がきれいだ。", "mupa pio kulene.", 'ja'],
-    ["彼は勝手な人だ。", "li pio pupe mana.", 'ja'],
+    ["彼は勝手な人だ。", "li pio seluke mana.", 'ja'],
     ["新しい制度が導入された。", "somena pasu sutato nue mesena.", 'ja'],
     ["店舗の数が増えた。", "sopa numa pasu ipuko.", 'ja'],
     ["彼女は有名な声優だ。", "li pio pamuse pisa akuwa.", 'ja'],
@@ -5999,10 +5998,30 @@ test('提案073: 仕事・旅行・病院・学校の会話、that 節の動詞�
     ["この道は工事中です。", "iliu loka konu topo konaka.", 'ja'],
     ["Those two don't get along.", "teliu to mana no pio mene pulena.", 'en'],
     ["He has trouble finding a job.", "li pio tipike pote li pote painona soja.", 'en'],
+    ["彼らは新米だ。", "lisu pio nue mana.", 'ja'],
+    ["会社のトップが辞めた。", "komapa jiteta pasu kuino.", 'ja'],
+    ["母にラインした。", "pasu seno mesaka tote mama.", 'ja'],
+    ["ラインで連絡してください。", "pilisu, monumo atute mesaka!", 'ja'],
+    ["コードを抜いた。", "pasu ekino eleme laina.", 'ja'],
+    ["弟は証拠を捏造した。", "pulata pasu meko lija jukupa.", 'ja'],
+    ["弟が勝手に車を使った。", "pulata pasu juso kala wipate pokiona.", 'ja'],
+    ["勝手に入るな。", "no enato wipate pokiona!", 'ja'],
+    ["本気で勉強する。", "loli sutuko.", 'ja'],
+    ["本気で言っているのか。", "loli konu juo ka?", 'ja'],
+    ["都合が悪い。", "taima no alo.", 'ja'],
+    ["ポイントを貯めた。", "pasu akamo pina.", 'ja'],
+    ["新米の先生が来た。", "nue titusa pasu komo.", 'ja'],
   ];
   for (const [text, want, lang] of rows) {
     const r = translator.translate(text, lang);
     assert.equal(r.logi, want, text);
     assert.deepEqual(r.unknown, [], text);
+  }
+});
+
+test('提案073: 意味が変わる言いかえはせず、注意を残す（v0.78）', () => {
+  for (const [s, lang] of [['マッチで火をつけた。', 'ja'], ['バックの中に財布がある。', 'ja'], ['フィルムを買った。', 'ja'], ['彼には愛人がいる。', 'ja'], ['広報に電話した。', 'ja'], ['He is infamous.', 'en'], ['All men are mortal.', 'en']]) {
+    const r = translator.translate(s, lang);
+    assert.ok(r.unknown.length > 0, s + ' → ' + r.logi);
   }
 });

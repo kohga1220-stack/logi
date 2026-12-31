@@ -10998,131 +10998,126 @@
       'advisor:person who gives advice|adviser:person who gives advice|editor:person who makes books|producer:person who makes it|maker:person who makes it|creator:person who makes it|developer:person who makes it|' +
       'designer:person who designs|founder:person who started it|operator:person who uses the machine|provider:company|supplier:company|publisher:company that makes books|contractor:company|' +
       'sponsor:person who gives money|donor:person who gives money|senator:politician|congressman:politician|commissioner:leader|ceo:boss|commander:leader|colonel:soldier|lieutenant:soldier|sergeant:soldier|' +
-      'marine:soldier|sheriff:police officer|inspector:person who checks|officials:government workers|terrorist:criminal|killer:murderer|gang:group of criminals|squad:team|defense:protection|defence:protection|' +
-      'combat:fight|clash:fight|bombing:attack|terror:fear|terrorism:attack|abuse:bad treatment|weaponry:weapons|missile:weapon|rifle:gun|funding:money|earnings:income|mortgage:loan|transaction:trade|trading:trade|' +
-      'retail:shop|shipping:sending|object:thing|hardware:machine|gadget:machine|apparatus:machine|kit:tools|therapy:treatment|vaccine:medicine|dose:amount of medicine|syndrome:disease|disorder:disease|' +
-      'bacteria:small living things|diabetes:blood sugar disease|healthcare:medical care|fitness:health|yoga:exercise|birth:being born|species:kind of animal|wildlife:wild animals|mammal:animal|flesh:meat|steel:iron|' +
-      'chemicals:medicine|cargo:freight|fluid:water|dirt:mud|honey:sweet food of bees|web:internet|blog:internet diary|profile:introduction|link:connection|server:computer|iphone:phone|browser:internet program|' +
-      'input:information|output:result|info:information|stats:numbers|index:list|listing:list|graphics:pictures|graphic:picture|icon:small picture|logo:mark|label:name paper|brand:company name|copyright:right|' +
-      'patent:right|coverage:news|reporting:news|journalism:news work|journal:magazine|tale:story|narrative:story|plot:story|verse:poem|lyrics:words of the song|documentary:true film|trailer:short film|footage:film|' +
-      'premiere:first show|debut:first show|session:meeting|convention:meeting|assembly:meeting|forum:meeting|entertainment:fun|gaming:games|hockey:sport on ice|boxing:sport|wrestling:sport|racing:race|' +
-      'finals:last match|playoffs:last matches|trophy:prize|fighter:person who fights|warrior:soldier|knight:old soldier|myth:old story|tribute:thanks|glory:fame|honour:fame|gender:man or woman|minority:small group|' +
-      'racism:hatred between races|discrimination:unfair treatment|privacy:private life|slavery:life of slaves|corruption:bad politics|conspiracy:secret plan|controversy:argument|lawsuit:trial|verdict:decision|' +
-      'petition:request|poll:vote|ballot:vote|referendum:vote|amendment:change|transition:change|transformation:change|evolution:slow change|adaptation:change|innovation:new idea|breakthrough:great discovery|' +
-      'expansion:growth|extension:growth|enhancement:improvement|upgrade:improvement|boost:increase|vision:dream|inspiration:good idea|intent:purpose|priority:most important thing|preference:favorite|' +
-      'commitment:promise|obligation:duty|loyalty:faithful heart|integrity:honest heart|mercy:kind heart|compassion:kind heart|awareness:consciousness|perception:feeling|insight:deep understanding|discipline:training|' +
-      'duration:period|frequency:number of times|timeline:plan|gap:difference|contrast:difference|similarity:same point|equivalent:same thing|proportion:rate|density:rate|intensity:strength|harmony:good relationship|' +
-      'chaos:confusion|hazard:danger|barrier:wall|margin:edge|core:center|airline:plane company|fleet:group of ships|cruise:ship trip|housing:houses|infrastructure:roads and buildings|architecture:buildings|' +
-      'panel:board|pipe:cylinder|cable:rope|settlement:agreement|warrant:permission|custody:care|tip:advice|reminder:message|alert:warning|banner:flag|seal:mark|bishop:church leader|pope:church leader|' +
-      'saint:god\'s person|ritual:religious event|heritage:tradition|academy:school|programme:program|phrase:words|interaction:talk|batch:group|scope:range|spectrum:range|restriction:limit|mode:way|employment:work|' +
-      'grace:beauty|bunch:group|tons:many things|possession:thing|possessions:things|immigration:moving to another country|membership:being a member|circuit:way of electricity|enforcement:rule|flash:light|rating:score|' +
-      'exposure:contact|elite:best people|compensation:money|representation:picture|transmission:sending|romance:love|tissue:thin paper|implementation:start|involvement:part|equity:money|accounting:money work|' +
-      'carrier:company|celebrity:famous person|celebrities:famous people|franchise:shop|collaboration:cooperation|auction:sale|quest:trip|radiation:dangerous light|acquisition:buying|intervention:help|ratings:scores|' +
-      'conversion:change|treasury:government office|usage:use|integration:cooperation|unity:cooperation|gravity:power of the earth|holder:owner|patch:cloth|electronics:electric machines|emphasis:strength|' +
-      'census:survey of people|scenario:plan|bias:unfair opinion|bits:small parts|grid:map|identification:name proof|lap:knees|adoption:choice|compliance:following rules|lease:loan|propaganda:government advertisement|' +
-      'surveillance:watching|acceptance:permission|counsel:advice|legislature:parliament|liability:responsibility|paradise:heaven|presidency:job of the president|portfolio:list|productivity:amount of work|' +
-      'protocol:rule|screening:check|strain:stress|addiction:bad habit|curve:bent line|inflation:rise in prices|inventory:list of goods|migration:movement|patrol:police watch|peer:friend|' +
-      'activist:person who works for change|controller:manager|courtesy:politeness|embassy:office of a foreign country|financing:money|infection:disease|mechanics:machines|retreat:escape|rookie:new person|' +
-      'valve:machine part|appreciation:thanks|colony:area ruled by another country|curriculum:plan of classes|entity:thing|interface:screen|jewelry:rings and necklaces|variable:number|artwork:picture|' +
-      'bankruptcy:loss of all money|capabilities:abilities|closure:end|division:part|editorial:newspaper opinion|overview:short explanation|restoration:repair|archive:old records|archives:old records|array:line|' +
-      'civilian:citizen|civilians:citizens|consensus:agreement|declaration:announcement|hurricane:storm|jurisdiction:area|rental:loan|pose:shape of the body|cult:strange religion|dairy:milk|entry:entrance|' +
-      'entries:records|governance:management|marker:mark|receiver:person who gets it|setup:plan|skull:head bone|variation:difference|allegation:claim|allegations:words|dump:garbage place|dynamics:movement|' +
-      'fairy:small magic person|freak:strange person|hub:center|layout:plan|pet:animal|provincial:local|rotation:turn|toll:money for the road|administrator:manager|assumption:thought|emission:gas|emissions:gas|' +
-      'excellence:best quality|inhabitant:person who lives there|inhabitants:people who live there|nomination:recommendation|penny:small money|reed:tall grass|span:length|accommodation:hotel|blessing:happiness|' +
-      'deficit:lack of money|detection:discovery|expertise:knowledge|grocery:food|groceries:food|hull:body of the ship|indication:sign|instance:example|prosecution:trial|realm:country|subscription:contract|' +
-      'tolerance:patience|whites:white people|blacks:black people|limitation:limit|majesty:king|mobility:movement|orientation:direction|shooter:person who shot|tablet:small computer|warfare:war|audit:check|echo:sound|' +
-      'finale:end|lineup:list|placement:place|calorie:energy of food|calories:energy of food|cowboy:man who takes care of cows|essence:center|headline:title of the news|headlines:news titles|hype:big talk|junk:garbage|' +
+      'sheriff:police officer|inspector:person who checks|officials:government workers|terrorist:criminal|killer:murderer|gang:group of criminals|squad:team|defense:protection|defence:protection|combat:fight|' +
+      'clash:fight|bombing:attack|terror:fear|terrorism:attack|abuse:bad treatment|weaponry:weapons|missile:weapon|rifle:gun|funding:money|earnings:income|mortgage:loan|transaction:trade|trading:trade|retail:shop|' +
+      'shipping:sending|object:thing|hardware:machine|gadget:machine|apparatus:machine|therapy:treatment|vaccine:medicine|dose:amount of medicine|syndrome:disease|disorder:disease|bacteria:small living things|' +
+      'diabetes:blood sugar disease|healthcare:medical care|fitness:health|yoga:exercise|birth:being born|species:kind of animal|wildlife:wild animals|mammal:animal|flesh:meat|steel:iron|cargo:freight|fluid:water|' +
+      'dirt:mud|honey:sweet food of bees|web:internet|blog:internet diary|profile:introduction|server:computer|iphone:phone|browser:internet program|input:information|output:result|info:information|stats:numbers|' +
+      'index:list|listing:list|graphics:pictures|graphic:picture|icon:small picture|logo:mark|label:name paper|brand:company name|copyright:right|patent:right|coverage:news|reporting:news|journalism:news work|' +
+      'journal:magazine|tale:story|narrative:story|plot:story|verse:poem|lyrics:words of the song|documentary:true film|trailer:short film|footage:film|premiere:first show|debut:first show|session:meeting|' +
+      'convention:meeting|assembly:meeting|forum:meeting|entertainment:fun|gaming:games|hockey:sport on ice|boxing:sport|wrestling:sport|racing:race|finals:last match|playoffs:last matches|trophy:prize|' +
+      'fighter:person who fights|warrior:soldier|knight:old soldier|myth:old story|tribute:thanks|glory:fame|gender:man or woman|minority:small group|racism:hatred between races|discrimination:unfair treatment|' +
+      'privacy:private life|slavery:life of slaves|corruption:bad politics|conspiracy:secret plan|controversy:argument|lawsuit:trial|verdict:decision|petition:request|poll:vote|ballot:vote|referendum:vote|' +
+      'amendment:change|transition:change|transformation:change|evolution:slow change|adaptation:change|innovation:new idea|breakthrough:great discovery|expansion:growth|extension:growth|enhancement:improvement|' +
+      'upgrade:improvement|boost:increase|vision:dream|inspiration:good idea|intent:purpose|priority:most important thing|preference:favorite|commitment:promise|obligation:duty|loyalty:faithful heart|' +
+      'integrity:honest heart|mercy:kind heart|compassion:kind heart|awareness:consciousness|perception:feeling|insight:deep understanding|discipline:training|duration:period|frequency:number of times|timeline:plan|' +
+      'gap:difference|contrast:difference|similarity:same point|equivalent:same thing|proportion:rate|density:rate|intensity:strength|harmony:good relationship|chaos:confusion|hazard:danger|barrier:wall|margin:edge|' +
+      'core:center|airline:plane company|fleet:group of ships|cruise:ship trip|housing:houses|infrastructure:roads and buildings|architecture:buildings|panel:board|pipe:cylinder|settlement:agreement|warrant:permission|' +
+      'custody:care|tip:advice|reminder:message|alert:warning|banner:flag|bishop:church leader|pope:church leader|saint:god\'s person|ritual:religious event|heritage:tradition|academy:school|programme:program|' +
+      'phrase:words|interaction:talk|batch:group|scope:range|spectrum:range|restriction:limit|employment:work|bunch:group|tons:many things|possession:thing|possessions:things|immigration:moving to another country|' +
+      'membership:being a member|circuit:way of electricity|enforcement:rule|flash:light|rating:score|elite:best people|compensation:money|representation:picture|transmission:sending|romance:love|tissue:thin paper|' +
+      'implementation:start|involvement:part|equity:money|accounting:money work|celebrity:famous person|celebrities:famous people|franchise:shop|collaboration:cooperation|auction:sale|quest:trip|' +
+      'radiation:dangerous light|acquisition:buying|intervention:help|ratings:scores|conversion:change|treasury:government office|usage:use|integration:cooperation|unity:cooperation|gravity:power of the earth|' +
+      'holder:owner|patch:cloth|electronics:electric machines|emphasis:strength|census:survey of people|scenario:plan|bias:unfair opinion|bits:small parts|grid:map|identification:name proof|lap:knees|adoption:choice|' +
+      'compliance:following rules|lease:loan|propaganda:government advertisement|surveillance:watching|acceptance:permission|counsel:advice|legislature:parliament|liability:responsibility|paradise:heaven|' +
+      'presidency:job of the president|portfolio:list|productivity:amount of work|protocol:rule|screening:check|addiction:bad habit|curve:bent line|inflation:rise in prices|inventory:list of goods|migration:movement|' +
+      'patrol:police watch|peer:friend|activist:person who works for change|controller:manager|courtesy:politeness|embassy:office of a foreign country|financing:money|infection:disease|mechanics:machines|' +
+      'retreat:escape|rookie:new person|valve:machine part|appreciation:thanks|colony:area ruled by another country|curriculum:plan of classes|entity:thing|interface:screen|jewelry:rings and necklaces|variable:number|' +
+      'artwork:picture|bankruptcy:loss of all money|capabilities:abilities|closure:end|division:part|editorial:newspaper opinion|overview:short explanation|restoration:repair|archive:old records|archives:old records|' +
+      'array:line|civilian:citizen|civilians:citizens|consensus:agreement|declaration:announcement|hurricane:storm|jurisdiction:area|rental:loan|pose:shape of the body|cult:strange religion|dairy:milk|entry:entrance|' +
+      'entries:records|governance:management|marker:mark|receiver:person who gets it|setup:plan|skull:head bone|variation:difference|allegation:claim|allegations:words|dynamics:movement|fairy:small magic person|' +
+      'freak:strange person|hub:center|layout:plan|pet:animal|provincial:local|rotation:turn|toll:money for the road|administrator:manager|assumption:thought|emission:gas|emissions:gas|excellence:best quality|' +
+      'inhabitant:person who lives there|inhabitants:people who live there|nomination:recommendation|penny:small money|reed:tall grass|span:length|accommodation:hotel|blessing:happiness|deficit:lack of money|' +
+      'detection:discovery|expertise:knowledge|grocery:food|groceries:food|hull:body of the ship|indication:sign|instance:example|prosecution:trial|realm:country|subscription:contract|tolerance:patience|' +
+      'whites:white people|blacks:black people|limitation:limit|majesty:king|mobility:movement|orientation:direction|shooter:person who shot|tablet:small computer|warfare:war|audit:check|echo:sound|finale:end|' +
+      'lineup:list|placement:place|calorie:energy of food|calories:energy of food|cowboy:man who takes care of cows|essence:center|headline:title of the news|headlines:news titles|hype:big talk|junk:garbage|' +
       'kidney:part of the body|mob:angry group of people|remainder:rest|sentiment:feeling|threshold:limit|tribe:group|uncertainty:doubt|vampire:monster|algorithm:way of calculation|axis:line|' +
-      'broadcasting:television work|carol:song|complexity:difficulty|dignity:pride|ego:pride|equation:number sentence|gut:stomach|helmet:hard hat|ideology:idea|inclusion:joining|instructor:teacher|' +
-      'isolation:being alone|machinery:machines|premise:idea|probability:chance|starter:first person|workout:exercise|bail:money for freedom|harassment:bad treatment|precision:correctness|reasoning:thought|' +
-      'seller:person who sells|timber:wood|void:empty space|betting:gambling|coup:sudden change of government|disclosure:telling secrets|disposal:throwing away|drone:flying machine|escort:guide|holdings:things|' +
-      'locals:people who live there|magnitude:size|outlet:exit|parameter:condition|pledge:promise|portal:entrance|protester:person who protests|protesters:people who protest|publicity:advertisement|shorts:short pants|' +
-      'subscriber:person who pays|subscribers:people who pay|asylum:safe place|barn:house for animals|clause:sentence|consistency:order|denial:refusal|entrepreneur:person who starts a company|feat:great work|' +
-      'interference:trouble|outbreak:sudden start|perfection:perfect thing|rehabilitation:training|rider:person who rides|sculptor:artist|speculation:guess|complication:problem|complications:problems|cord:rope|' +
-      'defendant:suspect|habitat:home of animals|intake:amount|jaw:mouth bone|porter:person who carries bags|sequel:next story|township:town|capitalism:money system|clan:big family|configuration:shape|flooding:flood|' +
-      'frontier:border|frustration:anger|incentive:reason|mandate:order|poker:card game|suspicion:doubt|therapist:doctor|tumor:bad lump|artillery:big guns|canvas:cloth for pictures|casino:gambling place|' +
-      'circulation:movement|clearance:permission|coincidence:chance|comedian:funny person|dame:woman|dedication:effort|detention:prison|infantry:soldiers|offence:crime|patriot:person who loves the country|' +
-      'reconstruction:repair|revelation:surprising news|accessory:small decoration|accessories:small decorations|collision:crash|depot:storehouse|documentation:documents|meditation:quiet thought|plea:request|' +
-      'rhetoric:words|sanction:punishment|sanctions:punishment|sensitivity:feeling|sovereign:king|spouse:wife or husband|wilderness:wild land|anatomy:body|colonies:countries ruled by another country|' +
-      'generator:machine that makes electricity|grove:small forest|idol:star|junction:crossing|networking:meeting people|recipient:person who gets it|supervision:management|swap:exchange|trio:three people|vibe:feeling|' +
-      'workforce:workers|zombie:dead person who moves|acre:land|battlefield:place of war|casualty:injured person|casualties:injured people|clown:funny man|directory:list|guild:group of workers|' +
-      'inability:lack of ability|litigation:trial|mentor:teacher|miner:person who works in a mine|regiment:soldiers|revival:return|siege:attack|soundtrack:music of the film|texture:surface|' +
-      'treasurer:person who manages money|delegation:group of representatives|enrollment:number of students|heroin:drug|illustration:picture|inequality:unfairness|lounge:waiting room|notification:message|retailer:shop|' +
-      'runway:road for planes|subsidiary:small company|velocity:speed|accountability:responsibility|ammunition:bullets|anthem:song of the country|catalogue:list of goods|collector:person who collects|' +
-      'coordinator:manager|deployment:sending|fury:anger|glow:light|immunity:protection from disease|likelihood:possibility|liberation:freedom|nationalist:person who loves the country|observer:person who watches|' +
-      'paste:glue|refuge:safe place|sphere:ball|vocals:song|wool:hair of sheep|advocacy:support|aftermath:result|aggression:attack|brigade:soldiers|burial:funeral|clarity:clearness|elevation:height|' +
-      'historian:person who studies history|literacy:ability to read|migrant:person who moves|migrants:people who move|mortality:number of deaths|obsession:strange love|progression:progress|rejection:refusal|' +
-      'scrap:garbage|shaft:stick|shepherd:person who takes care of sheep|shuttle:bus|trafficking:illegal trade|vault:room for money|broker:person who sells|imprisonment:prison|landmark:famous place|' +
-      'solidarity:cooperation|tomb:grave|trademark:company mark|adjustment:change|choir:group of singers|credibility:trust|estates:land|geometry:study of shapes|militia:soldiers|tenant:person who rents|' +
-      'tenants:people who rent|villain:bad person|alley:narrow street|dynasty:family of kings|economist:person who studies the economy|forgiveness:forgiving heart|surplus:extra|abundance:large amount|commodity:goods|' +
-      'correlation:relationship|correspondent:reporter|dough:bread|fellowship:friendship|handbook:guide book|irony:strange thing|lime:sour fruit|maid:woman who cleans|manual:guide book|mistress:lover|outrage:anger|' +
-      'referee:judge of the game|scroll:old book|sovereignty:right of the country|stunt:dangerous act|taxpayer:person who pays taxes|taxpayers:people who pay taxes|accusation:claim|builder:person who builds|' +
-      'censorship:control of words|composer:person who makes music|flaw:fault|genesis:beginning|ivory:tooth of an elephant|niche:small place|recession:bad economy|exile:life in a foreign country|goose:big duck|' +
-      'inmate:person in prison|inmates:people in prison|monopoly:control by one company|paperwork:documents|poisoning:poison|treason:crime against the country|discourse:talk|gateway:entrance|justification:reason|' +
-      'missionary:person who teaches religion|oversight:mistake|prototype:first model|ramp:slope|remedy:cure|remedies:cures|superstar:famous star|assassination:murder|certainty:sure thing|compression:pressure|' +
-      'injustice:unfairness|inquiry:question|inquiries:questions|marketplace:market|methodology:method|modification:change|modifications:changes|pier:bridge to the sea|predecessor:person before|redemption:rescue|' +
-      'surge:sudden increase|accord:agreement|advancement:progress|assurance:promise|battalion:soldiers|boycott:refusal to buy|doom:bad end|enjoyment:joy|manor:big house|narrator:person who tells the story|' +
-      'obesity:being too fat|pony:small horse|reliance:trust|salvation:rescue|taxation:taxes|temper:anger|altar:table for a god|awe:respect|cavalry:soldiers on horses|coffin:box for a dead person|constraint:limit|' +
-      'constraints:limits|homicide:murder|inheritance:money from parents|organism:living thing|organisms:living things|practitioner:doctor|providence:god\'s plan|psychic:person with magic|rivalry:competition|' +
-      'royalty:family of the king|tutorial:lesson|vent:hole for air|vicinity:area|wardrobe:clothes|clinic:hospital|explosive:bomb|explosives:bombs|faction:group|hierarchy:order of people|oppression:cruel control|' +
-      'projection:guess|spokesman:person who speaks for the company|vendor:person who sells|alignment:line|distraction:trouble|fertility:power to have children|metabolism:work of the body|newborn:new baby|' +
-      'precedent:earlier example|sociology:study of society|algebra:math|ecosystem:nature|diploma:school proof|extinction:end|flagship:best goods|vegetation:plants|vein:blood road|wrath:anger|' +
-      'accountant:person who works with numbers|bypass:side road|dementia:memory disease|epidemic:spread of a disease|pandemic:spread of a disease|resurrection:coming back to life|username:name|transplant:operation|' +
-      'worm:small insect without legs|deed:act|deeds:acts|syrup:sweet water|technologies:skills|communities:groups of people|agencies:offices|ministries:government office|counties:areas|categories:kinds|' +
-      'strategies:plans|weaponries:weapons|therapies:treatments|documentaries:true film|assemblies:meetings|trophies:prizes|glories:fames|minorities:small group|privacies:private life|slaveries:lifes of slaves|' +
-      'conspiracies:secret plan|controversies:arguments|priorities:most important thing|loyalties:faithful heart|integrities:honest heart|mercies:kind heart|frequencies:numbers of times|similarities:same point|' +
-      'densities:rates|intensities:strengths|harmonies:good relationship|custodies:cares|academies:schools|equities:moneys|treasuries:government office|unities:cooperations|gravities:powers of the earth|' +
-      'liabilities:responsibilities|presidencies:jobs of the president|productivities:amounts of work|inventories:lists of goods|courtesies:politeness|embassies:offices of a foreign country|entities:things|' +
-      'jewelries:rings and necklaces|bankruptcies:loss of all money|dairies:milks|fairies:small magic person|pennies:small money|majesties:kings|mobilities:movements|uncertainties:doubts|complexities:difficulties|' +
-      'dignities:prides|ideologies:ideas|machineries:machines|probabilities:chances|publicities:advertisements|consistencies:orders|artilleries:big guns|infantries:soldiers|sensitivities:feelings|anatomies:bodies|' +
-      'directories:lists|inabilities:lacks of ability|inequalities:unfairness|subsidiaries:small company|velocities:speeds|accountabilities:responsibilities|furies:angers|immunities:protections from disease|' +
-      'advocacies:supports|clarities:clearness|literacies:ability to read|mortalities:numbers of deaths|solidarities:cooperations|credibilities:trusts|geometries:studies of shapes|dynasties:families of kings|' +
-      'commodities:goods|ironies:strange thing|sovereignties:rights of the country|ivories:tooths of an elephant|monopolies:control by one company|missionaries:people who teache religion|certainties:sure thing|' +
-      'methodologies:methods|obesities:being too fat|ponies:small horse|cavalries:soldiers on horses|rivalries:competitions|royalties:families of the king|vicinities:areas|hierarchies:orders of people|' +
-      'fertilities:power to have children|sociologies:studies of society|primary:main|prime:main|core:main|supreme:highest|initial:first|preliminary:first|prior:earlier|subsequent:next|upcoming:next|constant:usual|' +
-      'classic:old|vintage:old|conventional:usual|mainstream:usual|collective:shared|multiple:many|diverse:various|substantial:big|considerable:big|grand:big|extensive:wide|widespread:common|minimal:smallest|' +
-      'maximum:biggest|gross:total|absolute:complete|comprehensive:complete|thorough:careful|elementary:easy|secondary:second|alternative:other|equivalent:same|corresponding:same|distinct:different|exclusive:special|' +
-      'unbelievable:surprising|astonishing:surprising|stunning:beautiful|sexy:attractive|decent:good|ideal:best|super:great|legendary:famous|iconic:famous|prominent:famous|notable:famous|noted:famous|glorious:great|' +
-      'epic:great|crap:bad|vicious:cruel|brutal:cruel|ruthless:cruel|aggressive:rough|offensive:unkind|embarrassing:shameful|apparent:clear|evident:clear|conscious:awake|concerned:worried|stressed:tired|' +
-      'considerate:kind|virtual:fake|organic:natural|talented:skillful|productive:useful|functional:useful|meaningful:important|vulnerable:weak|robust:strong|secure:safe|mighty:strong|dramatic:sudden|radical:sudden|' +
-      'dynamic:active|energetic:active|vibrant:lively|affordable:cheap|premium:expensive|impoverished:poor|worthy:good|challenging:difficult|external:outside|outer:outside|inner:inside|internal:inside|adjacent:next|' +
-      'everyday:usual|male:man|aged:old|teenage:young|mature:adult|damn:bad|blessed:happy|bare:naked|blank:empty|hollow:empty|spare:extra|liberal:free|progressive:new|democratic:free|realistic:possible|' +
-      'feasible:possible|rigid:hard|positive:good|negative:bad|traditional:old|relevant:necessary|controversial:argued|focused:serious|universal:common|scheduled:planned|alleged:suspected|proven:sure|' +
-      'desperate:in great trouble|rated:famous|experimental:new|dominant:strong|magical:magic|revolutionary:new|underlying:basic|ethnic:foreign|corrupt:bad|mandatory:necessary|obligatory:necessary|compulsory:necessary|' +
-      'protective:safe|linear:straight|occasional:rare|generic:common|lasting:long|innovative:new|matching:same|heated:hot|tender:soft|comparable:similar|obsessed:crazy|viral:popular|compact:small|supportive:kind|' +
-      'surgical:medical|creepy:scary|freaking:very|intermediate:middle|thermal:hot|shitty:bad|varied:various|aesthetic:beautiful|sheer:complete|crude:rough|civic:public|instrumental:important|resistant:strong|' +
-      'compelling:interesting|intact:safe|oval:round|circular:round|rounded:round|sensible:wise|memorable:important|portable:light|deceased:dead|integral:important|explicit:clear|implicit:hidden|polar:cold|' +
-      'tricky:difficult|viable:possible|appealing:attractive|imported:foreign|lame:weak|synthetic:fake|tense:nervous|optimal:best|composite:mixed|satisfying:good|orthodox:usual|prone:weak|exotic:foreign|' +
-      'feminine:gentle|masculine:strong|lone:lonely|verbal:spoken|confidential:secret|adverse:bad|destructive:dangerous|pointless:useless|selective:careful|stressful:hard|shiny:bright|abusive:cruel|informal:friendly|' +
-      'problematic:difficult|systematic:careful|unacceptable:bad|unstable:dangerous|cooperative:helpful|endangered:rare|fictional:fake|lethal:dangerous|mortal:dangerous|fatal:dangerous|prestigious:famous|lengthy:long|' +
-      'timely:good|arbitrary:selfish|autonomous:free|geographic:local|inherent:natural|outright:clear|refined:elegant|addictive:dangerous|inadequate:bad|structured:careful|unprecedented:new|infectious:dangerous|' +
-      'sympathetic:kind|colorful:bright|decorative:beautiful|definitive:final|decisive:important|ironic:strange|righteous:right|unrelated:different|hopeful:bright|inconsistent:strange|traumatic:sad|constructive:useful|' +
-      'definite:clear|foremost:first|questionable:strange|unwanted:unnecessary|credible:true|outrageous:terrible|predictable:clear|infamous:famous|gradual:slow|previously:in the past|formerly:in the past|' +
-      'somewhat:a little|slightly:a little|approximately:about|roughly:about|nearly:almost|virtually:almost|practically:almost|specifically:especially|particularly:especially|consistently:always|constantly:always|' +
-      'significantly:a lot|considerably:a lot|substantially:a lot|effectively:well|efficiently:well|entirely:completely|totally:completely|thoroughly:completely|potentially:maybe|reportedly:they say|initially:at first|' +
-      'originally:at first|subsequently:later|afterwards:later|eventually:finally|ultimately:finally|primarily:mainly|largely:mainly|mostly:mainly|simultaneously:at the same time|rapidly:quickly|swiftly:quickly|' +
-      'promptly:quickly|frequently:often|occasionally:sometimes|seldom:rarely|precisely:exactly|merely:only|solely:only|exclusively:only|presumably:probably|evidently:clearly|obviously:clearly|nevertheless:but|' +
-      'nonetheless:but|therefore:so|thus:so|hence:so|consequently:so|furthermore:also|moreover:also|additionally:also|likewise:also|whilst:while|amongst:among|beneath:under|alongside:next to|via:through|versus:against|' +
-      'amid:in|legally:by law|mentally:in the heart|politically:in politics|fairly:rather|genuinely:really|seemingly:maybe|allegedly:they say|supposedly:they say|undoubtedly:surely|emotionally:in the heart|' +
-      'randomly:without a plan|dramatically:suddenly|desperately:hard|accordingly:so|thereby:so|notably:especially|specially:especially|traditionally:for a long time|historically:in the past|technically:really|' +
-      'critically:seriously|selectively:carefully|positively:really|individually:one by one|collectively:together|jointly:together|globally:in the world|nationally:in the country|internally:inside|externally:outside|' +
-      'professionally:as a job|presently:now|thereafter:after that|secondly:second|extensively:widely|predominantly:mainly|sufficiently:enough|ideally:if possible|alternatively:or|wholly:completely|' +
-      'fundamentally:basically|explicitly:clearly|continuously:always|perpetually:always|eternally:forever|underneath:under|besides:also|outta:out of|',
-      VERB77 = 'report:tell|represent:show|determine:decide|issue:give|form:make|define:explain|relate:connect|link:connect|merge:join|attach:connect|ensure:check|enable:help|ban:stop|engage:join|favor:like|inspire:encourage|' +
-      'motivate:encourage|boost:increase|enhance:improve|upgrade:improve|update:make new|simplify:make easy|highlight:show|emphasize:say strongly|stress:say strongly|feature:show|present:show|affect:change|remark:say|' +
-      'comment:say|react:answer|analyse:study|analyze:study|assess:check|monitor:watch|view:see|spot:find|track:follow|trace:follow|supply:give|award:give|transport:carry|ship:send|transmit:send|suspend:stop|' +
-      'eliminate:remove|substitute:change|switch:change|estimate:guess|predict:guess|forecast:guess|intimidate:threaten|terrify:surprise|astonish:surprise|amaze:surprise|impress:surprise|appeal:ask|tempt:invite|' +
-      'embarrass:make ashamed|depress:make sad|frustrate:make angry|upset:make sad|calm:make quiet|wound:hurt|harm:hurt|abuse:hurt|torture:hurt|murder:kill|bomb:attack|trap:catch|craft:make|harvest:gather|breed:raise|' +
-      'comprise:include|train:teach|coach:teach|fund:give money to|finance:give money to|sponsor:give money to|quarrel:argue|gossip:talk|march:walk|rush:hurry|slide:slip|fling:throw|hurl:throw|triumph:win|prevail:win|' +
-      'dominate:rule|click:push|formulate:make|incorporate:include|integrate:join|resemble:look like|constitute:make|accompany:go with|confront:face|cope:manage|coordinate:manage|devote:give|disturb:trouble|' +
-      'elaborate:explain|embrace:hug|endure:bear|equip:prepare|exceed:pass|exclude:remove|exploit:use|flourish:grow|guarantee:promise|hesitate:wait|highlight:show|hint:suggest|invest:use money|isolate:separate|' +
-      'manipulate:move|navigate:guide|outline:explain|oversee:manage|penetrate:enter|preserve:protect|proceed:go on|provoke:make angry|recruit:hire|render:make|restore:repair|retrieve:get back|sustain:continue|' +
-      'thrive:grow|withdraw:leave|dress:wear clothes|forge:make|hook:catch|pitch:throw|blast:destroy|patch:repair|patrol:walk around|cite:say|certify:prove|pledge:promise|evolve:change|flush:wash|clash:fight|' +
-      'surge:increase|relieve:help|evoke:cause|allege:say|induce:cause|prompt:cause|entitle:allow|empower:help|enact:make|embark:start|enlist:join|enroll:join|deem:think|infer:guess|speculate:guess|envision:imagine|' +
-      'envisage:imagine|visualize:imagine|commend:praise|denounce:criticize|allocate:divide|erode:destroy|flood:cover with water|dismantle:break|sabotage:destroy|rip:tear|trim:cut|prune:cut|elevate:raise|uplift:raise|' +
-      'hover:fly|trek:walk|trudge:walk|dodge:avoid|evade:avoid|elude:avoid|taunt:laugh at|rebuke:scold|reprimand:scold|coax:persuade|lure:invite|bribe:give money to|swindle:deceive|fool:deceive|hoard:save|stash:hide|' +
-      'unearth:find|excavate:dig|probe:check|scrutinize:check|verify:check|sample:try|savor:enjoy|relish:enjoy|cherish:love|adore:love|crave:want|long:want|covet:want|dread:fear|jolt:shake|sway:shake|perch:sit|' +
-      'sprawl:lie|vault:jump|',
+      'broadcasting:television work|carol:song|complexity:difficulty|dignity:pride|ego:pride|equation:number sentence|helmet:hard hat|ideology:idea|inclusion:joining|instructor:teacher|isolation:being alone|' +
+      'machinery:machines|premise:idea|probability:chance|starter:first person|workout:exercise|bail:money for freedom|harassment:bad treatment|precision:correctness|reasoning:thought|seller:person who sells|' +
+      'timber:wood|void:empty space|betting:gambling|coup:sudden change of government|disclosure:telling secrets|disposal:throwing away|drone:flying machine|escort:guide|holdings:things|locals:people who live there|' +
+      'magnitude:size|outlet:exit|parameter:condition|pledge:promise|portal:entrance|protester:person who protests|protesters:people who protest|publicity:advertisement|shorts:short pants|subscriber:person who pays|' +
+      'subscribers:people who pay|asylum:safe place|barn:house for animals|consistency:order|denial:refusal|entrepreneur:person who starts a company|feat:great work|interference:trouble|outbreak:sudden start|' +
+      'perfection:perfect thing|rehabilitation:training|rider:person who rides|sculptor:artist|speculation:guess|complication:problem|complications:problems|cord:rope|defendant:suspect|habitat:home of animals|' +
+      'jaw:mouth bone|porter:person who carries bags|sequel:next story|township:town|capitalism:money system|clan:big family|configuration:shape|flooding:flood|frontier:border|frustration:anger|incentive:reason|' +
+      'mandate:order|poker:card game|suspicion:doubt|therapist:doctor|tumor:bad lump|artillery:big guns|canvas:cloth for pictures|casino:gambling place|coincidence:chance|comedian:funny person|dame:woman|' +
+      'dedication:effort|detention:prison|infantry:soldiers|offence:crime|patriot:person who loves the country|reconstruction:repair|revelation:surprising news|accessory:small decoration|accessories:small decorations|' +
+      'collision:crash|depot:storehouse|documentation:documents|meditation:quiet thought|plea:request|rhetoric:words|sanction:punishment|sanctions:punishment|sensitivity:feeling|sovereign:king|spouse:wife or husband|' +
+      'wilderness:wild land|anatomy:body|colonies:countries ruled by another country|generator:machine that makes electricity|grove:small forest|idol:star|junction:crossing|networking:meeting people|' +
+      'recipient:person who gets it|supervision:management|swap:exchange|trio:three people|vibe:feeling|workforce:workers|zombie:dead person who moves|acre:land|battlefield:place of war|casualty:injured person|' +
+      'casualties:injured people|clown:funny man|directory:list|guild:group of workers|inability:lack of ability|litigation:trial|mentor:teacher|miner:person who works in a mine|regiment:soldiers|revival:return|' +
+      'siege:attack|soundtrack:music of the film|texture:surface|treasurer:person who manages money|delegation:group of representatives|enrollment:number of students|heroin:drug|illustration:picture|' +
+      'inequality:unfairness|notification:message|retailer:shop|runway:road for planes|subsidiary:small company|velocity:speed|accountability:responsibility|ammunition:bullets|anthem:song of the country|' +
+      'catalogue:list of goods|collector:person who collects|coordinator:manager|deployment:sending|fury:anger|glow:light|immunity:protection from disease|likelihood:possibility|liberation:freedom|' +
+      'nationalist:person who loves the country|observer:person who watches|refuge:safe place|sphere:ball|vocals:song|wool:hair of sheep|advocacy:support|aftermath:result|aggression:attack|brigade:soldiers|' +
+      'burial:funeral|clarity:clearness|elevation:height|historian:person who studies history|literacy:ability to read|migrant:person who moves|migrants:people who move|mortality:number of deaths|' +
+      'obsession:strange love|progression:progress|rejection:refusal|scrap:garbage|shaft:stick|shepherd:person who takes care of sheep|trafficking:illegal trade|vault:room for money|broker:person who sells|' +
+      'imprisonment:prison|landmark:famous place|solidarity:cooperation|tomb:grave|trademark:company mark|adjustment:change|choir:group of singers|credibility:trust|estates:land|geometry:study of shapes|' +
+      'militia:soldiers|tenant:person who rents|tenants:people who rent|villain:bad person|alley:narrow street|dynasty:family of kings|economist:person who studies the economy|forgiveness:forgiving heart|surplus:extra|' +
+      'abundance:large amount|commodity:goods|correlation:relationship|correspondent:reporter|dough:bread|fellowship:friendship|handbook:guide book|irony:strange thing|lime:sour fruit|maid:woman who cleans|' +
+      'manual:guide book|outrage:anger|referee:judge of the game|sovereignty:right of the country|stunt:dangerous act|taxpayer:person who pays taxes|taxpayers:people who pay taxes|accusation:claim|' +
+      'builder:person who builds|censorship:control of words|composer:person who makes music|flaw:fault|genesis:beginning|ivory:tooth of an elephant|niche:small place|recession:bad economy|' +
+      'exile:life in a foreign country|goose:big duck|inmate:person in prison|inmates:people in prison|monopoly:control by one company|paperwork:documents|poisoning:poison|treason:crime against the country|' +
+      'discourse:talk|gateway:entrance|justification:reason|missionary:person who teaches religion|prototype:first model|ramp:slope|remedy:cure|remedies:cures|superstar:famous star|assassination:murder|' +
+      'certainty:sure thing|compression:pressure|injustice:unfairness|inquiry:question|inquiries:questions|marketplace:market|methodology:method|modification:change|modifications:changes|pier:bridge to the sea|' +
+      'predecessor:person before|redemption:rescue|surge:sudden increase|accord:agreement|advancement:progress|assurance:promise|battalion:soldiers|boycott:refusal to buy|doom:bad end|enjoyment:joy|manor:big house|' +
+      'narrator:person who tells the story|obesity:being too fat|pony:small horse|reliance:trust|salvation:rescue|taxation:taxes|temper:anger|altar:table for a god|awe:respect|cavalry:soldiers on horses|' +
+      'coffin:box for a dead person|constraint:limit|constraints:limits|homicide:murder|inheritance:money from parents|organism:living thing|organisms:living things|practitioner:doctor|providence:god\'s plan|' +
+      'psychic:person with magic|rivalry:competition|royalty:family of the king|tutorial:lesson|vent:hole for air|vicinity:area|wardrobe:clothes|clinic:hospital|explosive:bomb|explosives:bombs|faction:group|' +
+      'hierarchy:order of people|oppression:cruel control|spokesman:person who speaks for the company|vendor:person who sells|alignment:line|distraction:trouble|fertility:power to have children|' +
+      'metabolism:work of the body|newborn:new baby|precedent:earlier example|sociology:study of society|algebra:math|ecosystem:nature|diploma:school proof|extinction:end|flagship:best goods|vegetation:plants|' +
+      'vein:blood road|wrath:anger|accountant:person who works with numbers|bypass:side road|dementia:memory disease|epidemic:spread of a disease|pandemic:spread of a disease|resurrection:coming back to life|' +
+      'username:name|transplant:operation|worm:small insect without legs|deed:act|deeds:acts|syrup:sweet water|technologies:skills|communities:groups of people|agencies:offices|ministries:government office|' +
+      'counties:areas|categories:kinds|strategies:plans|weaponries:weapons|therapies:treatments|documentaries:true film|assemblies:meetings|trophies:prizes|glories:fames|minorities:small group|privacies:private life|' +
+      'slaveries:lifes of slaves|conspiracies:secret plan|controversies:arguments|priorities:most important thing|loyalties:faithful heart|integrities:honest heart|mercies:kind heart|frequencies:numbers of times|' +
+      'similarities:same point|densities:rates|intensities:strengths|harmonies:good relationship|custodies:cares|academies:schools|equities:moneys|treasuries:government office|unities:cooperations|' +
+      'gravities:powers of the earth|liabilities:responsibilities|presidencies:jobs of the president|productivities:amounts of work|inventories:lists of goods|courtesies:politeness|' +
+      'embassies:offices of a foreign country|entities:things|jewelries:rings and necklaces|bankruptcies:loss of all money|dairies:milks|fairies:small magic person|pennies:small money|majesties:kings|' +
+      'mobilities:movements|uncertainties:doubts|complexities:difficulties|dignities:prides|ideologies:ideas|machineries:machines|probabilities:chances|publicities:advertisements|consistencies:orders|' +
+      'artilleries:big guns|infantries:soldiers|sensitivities:feelings|anatomies:bodies|directories:lists|inabilities:lacks of ability|inequalities:unfairness|subsidiaries:small company|velocities:speeds|' +
+      'accountabilities:responsibilities|furies:angers|immunities:protections from disease|advocacies:supports|clarities:clearness|literacies:ability to read|mortalities:numbers of deaths|solidarities:cooperations|' +
+      'credibilities:trusts|geometries:studies of shapes|dynasties:families of kings|commodities:goods|ironies:strange thing|sovereignties:rights of the country|ivories:tooths of an elephant|' +
+      'monopolies:control by one company|missionaries:people who teache religion|certainties:sure thing|methodologies:methods|obesities:being too fat|ponies:small horse|cavalries:soldiers on horses|' +
+      'rivalries:competitions|royalties:families of the king|vicinities:areas|hierarchies:orders of people|fertilities:power to have children|sociologies:studies of society|primary:main|prime:main|core:main|' +
+      'supreme:highest|initial:first|preliminary:first|prior:earlier|subsequent:next|upcoming:next|classic:old|vintage:old|conventional:usual|mainstream:usual|collective:shared|multiple:many|diverse:various|' +
+      'substantial:big|considerable:big|grand:big|extensive:wide|widespread:common|minimal:smallest|maximum:biggest|gross:total|absolute:complete|comprehensive:complete|thorough:careful|secondary:second|' +
+      'alternative:other|equivalent:same|corresponding:same|distinct:different|unbelievable:surprising|astonishing:surprising|stunning:beautiful|sexy:attractive|decent:good|ideal:best|super:great|legendary:famous|' +
+      'iconic:famous|prominent:famous|notable:famous|noted:famous|glorious:great|epic:great|crap:bad|vicious:cruel|brutal:cruel|ruthless:cruel|aggressive:rough|offensive:unkind|embarrassing:shameful|apparent:clear|' +
+      'evident:clear|conscious:awake|concerned:worried|considerate:kind|organic:natural|talented:skillful|productive:useful|functional:useful|meaningful:important|vulnerable:weak|robust:strong|secure:safe|' +
+      'mighty:strong|dramatic:sudden|radical:sudden|dynamic:active|energetic:active|vibrant:lively|affordable:cheap|premium:expensive|impoverished:poor|worthy:good|challenging:difficult|external:outside|outer:outside|' +
+      'inner:inside|internal:inside|adjacent:next|everyday:usual|male:man|teenage:young|damn:bad|blessed:happy|bare:naked|blank:empty|hollow:empty|spare:extra|progressive:new|democratic:free|realistic:possible|' +
+      'feasible:possible|rigid:hard|positive:good|negative:bad|traditional:old|relevant:necessary|focused:serious|universal:common|scheduled:planned|alleged:suspected|proven:sure|desperate:in great trouble|' +
+      'experimental:new|dominant:strong|magical:magic|revolutionary:new|underlying:basic|corrupt:bad|mandatory:necessary|obligatory:necessary|compulsory:necessary|protective:safe|linear:straight|occasional:rare|' +
+      'generic:common|lasting:long|innovative:new|matching:same|heated:hot|tender:soft|comparable:similar|obsessed:crazy|viral:popular|compact:small|supportive:kind|surgical:medical|creepy:scary|freaking:very|' +
+      'intermediate:middle|thermal:hot|shitty:bad|varied:various|aesthetic:beautiful|sheer:complete|crude:rough|civic:public|instrumental:important|compelling:interesting|intact:safe|oval:round|circular:round|' +
+      'rounded:round|sensible:wise|memorable:important|portable:light|deceased:dead|integral:important|explicit:clear|implicit:hidden|polar:cold|tricky:difficult|viable:possible|appealing:attractive|lame:weak|' +
+      'tense:nervous|optimal:best|composite:mixed|satisfying:good|orthodox:usual|exotic:foreign|lone:lonely|verbal:spoken|confidential:secret|adverse:bad|destructive:dangerous|pointless:useless|selective:careful|' +
+      'stressful:hard|shiny:bright|abusive:cruel|informal:friendly|problematic:difficult|systematic:careful|unacceptable:bad|cooperative:helpful|endangered:rare|lethal:dangerous|fatal:dangerous|prestigious:famous|' +
+      'lengthy:long|timely:good|autonomous:free|geographic:local|inherent:natural|outright:clear|refined:elegant|addictive:dangerous|structured:careful|unprecedented:new|infectious:dangerous|sympathetic:kind|' +
+      'colorful:bright|decorative:beautiful|definitive:final|decisive:important|righteous:right|unrelated:different|inconsistent:strange|traumatic:sad|constructive:useful|definite:clear|foremost:first|' +
+      'unwanted:unnecessary|credible:true|outrageous:terrible|predictable:clear|gradual:slow|previously:in the past|formerly:in the past|somewhat:a little|slightly:a little|approximately:about|roughly:about|' +
+      'nearly:almost|virtually:almost|practically:almost|specifically:especially|particularly:especially|consistently:always|constantly:always|significantly:a lot|considerably:a lot|substantially:a lot|' +
+      'effectively:well|efficiently:well|entirely:completely|totally:completely|thoroughly:completely|potentially:maybe|reportedly:they say|initially:at first|originally:at first|subsequently:later|afterwards:later|' +
+      'eventually:finally|ultimately:finally|primarily:mainly|largely:mainly|mostly:mainly|simultaneously:at the same time|rapidly:quickly|swiftly:quickly|promptly:quickly|frequently:often|occasionally:sometimes|' +
+      'seldom:rarely|precisely:exactly|merely:only|solely:only|exclusively:only|presumably:probably|evidently:clearly|obviously:clearly|nevertheless:but|nonetheless:but|therefore:so|thus:so|hence:so|consequently:so|' +
+      'furthermore:also|moreover:also|additionally:also|likewise:also|whilst:while|amongst:among|beneath:under|alongside:next to|via:through|versus:against|amid:in|legally:by law|mentally:in the heart|' +
+      'politically:in politics|genuinely:really|seemingly:maybe|allegedly:they say|supposedly:they say|undoubtedly:surely|emotionally:in the heart|randomly:without a plan|dramatically:suddenly|desperately:hard|' +
+      'accordingly:so|thereby:so|notably:especially|specially:especially|traditionally:for a long time|historically:in the past|critically:seriously|selectively:carefully|positively:really|individually:one by one|' +
+      'collectively:together|jointly:together|globally:in the world|nationally:in the country|internally:inside|externally:outside|professionally:as a job|presently:now|thereafter:after that|secondly:second|' +
+      'extensively:widely|predominantly:mainly|sufficiently:enough|alternatively:or|wholly:completely|fundamentally:basically|explicitly:clearly|continuously:always|perpetually:always|eternally:forever|' +
+      'underneath:under|besides:also|outta:out of|',
+      VERB77 = 'report:tell|determine:decide|issue:give|form:make|define:explain|relate:connect|link:connect|merge:join|attach:connect|ensure:check|enable:help|ban:stop|favor:like|inspire:encourage|motivate:encourage|' +
+      'boost:increase|enhance:improve|upgrade:improve|update:make new|simplify:make easy|highlight:show|emphasize:say strongly|feature:show|present:show|affect:change|remark:say|comment:say|react:answer|analyse:study|' +
+      'analyze:study|assess:check|monitor:watch|view:see|spot:find|track:follow|trace:follow|supply:give|award:give|transport:carry|ship:send|transmit:send|suspend:stop|eliminate:remove|switch:change|estimate:guess|' +
+      'predict:guess|forecast:guess|intimidate:threaten|astonish:surprise|amaze:surprise|appeal:ask|tempt:invite|embarrass:make ashamed|depress:make sad|frustrate:make angry|upset:make sad|calm:make quiet|wound:hurt|' +
+      'harm:hurt|abuse:hurt|torture:hurt|murder:kill|bomb:attack|trap:catch|craft:make|harvest:gather|breed:raise|train:teach|coach:teach|fund:give money to|finance:give money to|sponsor:give money to|quarrel:argue|' +
+      'gossip:talk|march:walk|rush:hurry|slide:slip|fling:throw|hurl:throw|triumph:win|prevail:win|dominate:rule|click:push|formulate:make|incorporate:include|integrate:join|resemble:look like|constitute:make|' +
+      'accompany:go with|confront:face|cope:manage|coordinate:manage|devote:give|disturb:trouble|elaborate:explain|embrace:hug|equip:prepare|exceed:pass|exploit:use|flourish:grow|guarantee:promise|highlight:show|' +
+      'hint:suggest|invest:use money|isolate:separate|navigate:guide|outline:explain|oversee:manage|penetrate:enter|preserve:protect|proceed:go on|provoke:make angry|recruit:hire|restore:repair|retrieve:get back|' +
+      'sustain:continue|thrive:grow|dress:wear clothes|forge:make|hook:catch|pitch:throw|blast:destroy|patrol:walk around|cite:say|certify:prove|pledge:promise|evolve:change|flush:wash|clash:fight|surge:increase|' +
+      'relieve:help|evoke:cause|allege:say|induce:cause|prompt:cause|entitle:allow|empower:help|enact:make|embark:start|enlist:join|enroll:join|deem:think|infer:guess|speculate:guess|envision:imagine|envisage:imagine|' +
+      'visualize:imagine|commend:praise|denounce:criticize|allocate:divide|erode:destroy|flood:cover with water|dismantle:break|sabotage:destroy|rip:tear|trim:cut|prune:cut|elevate:raise|uplift:raise|hover:fly|' +
+      'trek:walk|trudge:walk|dodge:avoid|evade:avoid|elude:avoid|taunt:laugh at|rebuke:scold|reprimand:scold|coax:persuade|lure:invite|bribe:give money to|swindle:deceive|hoard:save|stash:hide|unearth:find|' +
+      'excavate:dig|probe:check|scrutinize:check|verify:check|sample:try|savor:enjoy|relish:enjoy|cherish:love|adore:love|crave:want|covet:want|dread:fear|jolt:shake|sway:shake|perch:sit|sprawl:lie|vault:jump|',
       REL77 = {}, RCL77 = {};
     ('academic:research|national:the country|political:politics|federal:the government|governmental:the government|global:the world|commercial:business|industrial:industry|environmental:the environment|' +
       'ecological:nature|cultural:culture|historical:history|agricultural:agriculture|educational:education|mental:the heart|psychological:the heart|spiritual:the heart|emotional:the heart|technical:skills|' +
@@ -11370,125 +11365,120 @@
       '相場:値段 私立:個人の学校 類似:似ていること 下半身:足 序盤:初めの部分 終盤:終わりの部分 中盤:真ん中の部分 店内:店の中 店外:店の外 車内:車の中 車外:車の外 本文:文章 ' +
       '無敵:強い力 主任:仕事の指導者 比例:割合 開示:公開 タンパク質:体の材料 品種:種類 大将:軍隊の指導者 財務:お金の仕事 身内:家族 車種:車の種類 地雷:地面の爆弾 ' +
       '格差:大きな違い 毛穴:肌の穴 要件:条件 視覚:目の感覚 少佐:軍人 中佐:軍人 検定:試験 洗脳:悪い教育 理念:考え 他者:他の人 放射能:危険な光 東洋:アジア 武将:古い軍人 ' +
-      '物件:家 金利:お金の利益 原爆:原子の爆弾 外観:外の形 指令:命令 議席:議会の席 負荷:重さ 間隔:距離 電撃:電気の攻撃 商標:会社の印 愛人:恋人 気圧:空気の圧力 艦長:船長 ' +
-      '諸島:多くの島 都心:都市の中心 名物:有名な物 好物:好きな食べ物 待遇:扱い 恒例:毎年の行事 稽古:練習 粒子:小さい粒 識別:区別 宴会:パーティー 対談:会話 意欲:やる気 ' +
-      '衰退:減少 趣旨:目的 院長:病院の指導者 除外:例外 中部:真ん中の部分 裏側:裏 前面:前 頭部:頭 体系:仕組み 債務:借金 指標:印 排水:汚い水 機材:道具 紅白:赤と白 ' +
-      '遊戯:遊び 領主:土地の主人 会館:建物 子会社:小さい会社 物資:物 都知事:知事 休止:休み 小売:店 敵対:対立 施工:工事 選考:選択 陛下:王 内定:仕事の約束 制定:決定 ' +
-      '名曲:有名な歌 呪文:魔法の言葉 捏造:嘘 法令:法律 首脳:国の指導者 全長:長さ 幼女:小さい女の子 海洋:海 理系:科学の勉強 雑貨:小さい物 小児:子供 小物:小さい物 快楽:喜び ' +
-      '支障:問題 沿岸:海岸 示唆:助言 鉱山:山の穴 電圧:電気の力 侵攻:攻撃 台本:劇の本 執事:家の使用人 大国:大きな国 娯楽:楽しみ 安値:安い値段 封鎖:禁止 教材:教育の道具 ' +
-      '万能:何でもできる力 与党:政府の政党 備考:説明 共謀:悪い計画 喫茶:お茶 好奇:興味 山手:山の方 工程:仕事の順番 担保:約束の物 挑発:悪い言葉 燃費:油の使い方 臓器:体の部分 ' +
-      '色彩:色 補佐:助け 伯爵:貴族 勲章:賞 感激:感動 抹茶:お茶 腹筋:お腹の筋肉 複製:コピー 造形:形 題材:話題 ダッシュ:走り 液晶:画面 偽装:嘘 仇:敵 宿敵:敵 ' +
-      '玄人:経験のある人 インタビュー:質問 ラスト:最後 ピーク:頂上 ギャップ:違い バリエーション:種類 ウォーキング:歩くこと 本気:真剣 時期:期間 トップ:頂上 ' +
-      'メディア:ニュースの会社 マスコミ:ニュースの会社 リアル:現実 タイミング:時間 パターン:種類 リンク:接続 場面:光景 原発:原子の力の工場 視点:考え 放送局:テレビの会社 ' +
-      '用途:目的 細菌:小さい生物 求人:仕事の募集 遺伝子:体の情報 上位:高い地位 ランク:地位 五輪:世界のスポーツの大会 加工:作業 仕様:計画 目線:考え 側面:部分 録画:記録 ' +
-      '設定:決まり 限定:制限 基本:基礎 シリーズ:続きの作品 ライブ:音楽会 映像:映画 ブログ:日記 ポイント:点 制度:仕組み 勝手:自由 専用:特別 ライン:線 コード:規則 ' +
-      'プレイ:遊び 複数:多く 作戦:計画 定期:決まった時 導入:始まり 報道:ニュース 店舗:店 アイテム:物 カラー:色 年代:時代 キャラクター:人物 キャラ:人物 ベース:基礎 ' +
-      '周辺:近く アカウント:登録 ケース:場合 バック:後ろ イラスト:絵 ストーリー:物語 基地:軍隊の場所 声優:声の俳優 政権:政府 学園:学校 一覧:表 法人:会社 事前:前 日常:毎日 ' +
-      '空間:場所 展示:展覧会 後半:終わりの部分 前半:初めの部分 分野:範囲 書籍:本 部隊:軍隊 演出:劇の作り方 マンガ:漫画 オンライン:インターネット バージョン:種類 妄想:想像 ' +
-      '確率:可能性 きっかけ:理由 崩壊:破壊 強制:命令 職員:働く人 グッズ:商品 戦略:計画 都合:予定 ゲスト:客 モンスター:怪物 性能:力 金融:お金の仕事 サイド:側 コーナー:角 ' +
-      'トーク:話 特集:特別な記事 育成:教育 車両:車 ダメージ:傷 マシン:機械 世の中:世界 審査:検査 特典:利益 コミック:漫画 ショップ:店 バトル:戦い 保障:約束 司令:命令 ' +
-      '形式:形 機器:機械 著作:本 行政:政府の仕事 芸能:芸術 ダウン:減少 ホール:大きな部屋 ボックス:箱 リング:輪 本部:中心の事務所 アート:芸術 コントロール:管理 ピン:針 ' +
-      '事務:事務所の仕事 民間:市民 解消:解決 速報:速いニュース ルート:道 レビュー:批評 美容:美しさ 規定:規則 ニーズ:必要 ハウス:家 初回:最初 大手:大きな会社 長官:指導者 ' +
-      'コミュニティ:集団 ユニット:集団 アクション:動き アーティスト:芸術家 同人:仲間 芸人:喜劇俳優 ナンバー:番号 本体:中心の部分 軍事:軍隊 キャリア:経歴 チャレンジ:挑戦 ' +
-      'ブック:本 各種:いろいろな種類 実績:成果 属性:性質 方式:方法 艦隊:船の集団 路線:道 センス:感覚 ミサイル:武器 ルーム:部屋 手法:方法 無線:ラジオ 端末:機械 領域:範囲 ' +
-      '騎士:王の兵士 リード:指導 パス:券 パートナー:相手 勘違い:誤解 キャスト:俳優 ツール:道具 パート:部分 メイク:化粧 ランド:国 前提:条件 機種:機械の種類 オフ:休み ' +
-      'パーツ:部品 ロゴ:印 ワールド:世界 作用:働き 勢力:力 市内:町の中 直前:すぐ前 アウト:外 ライフ:生活 出力:力 競馬:馬の競走 補助:助け ブーム:流行 認知:理解 連携:協力 ' +
-      'ガキ:子供 ファンタジー:空想の物語 ボディ:体 代理:代わりの人 騒動:騒ぎ クーポン:割引券 マッチ:試合 ミッション:仕事 会見:記者との会 戦後:戦争の後 検証:検査 課金:支払い ' +
-      '逆転:変化 サークル:集団 パフォーマンス:演技 人材:働く人 司法:裁判 実感:感じ 消滅:終わり コール:電話 ナイト:夜 ヒロイン:女の主人公 人事:会社の人の仕事 対抗:競争 ' +
-      '芸能人:有名な俳優 電波:電気の波 ギフト:贈り物 主演:中心の俳優 変身:変化 形態:形 方面:方向 理事:団体の指導者 講座:授業 エピソード:話 ケーブル:線 コア:中心 ' +
-      'チャット:会話 フレンド:友達 ボード:板 妖怪:怪物 拠点:中心の場所 措置:方法 自治:自分の政治 誘導:案内 走行:運転 アップデート:更新 マップ:地図 成分:材料 改造:改良 ' +
-      '統合:統一 サーバー:コンピューター ショット:写真 タウン:町 タレント:有名な人 仕掛け:仕組み 行方:行った場所 言い方:言う方法 譲渡:売買 重量:重さ シナリオ:物語 ' +
-      '不動産:土地と家 名称:名前 好評:良い評判 機体:飛行機 機構:仕組み 自治体:町の政府 同盟:約束の仲間 時刻:時間 経緯:理由 履歴:記録 復興:回復 文庫:小さい本 日時:日と時間 ' +
-      'シティ:町 スクール:学校 メモリ:記憶 形状:形 違和感:変な感じ スタンプ:印 レンタル:貸すこと 人権:人の権利 創業:会社の始まり 妨害:邪魔 幹部:指導者 測定:計算 認証:確認 ' +
-      'コンセプト:考え フィルム:映画 土日:週末 生き物:動物 脂肪:油 スコア:点 スポット:場所 トレンド:流行 中毒:病気 戦場:戦争の場所 救急:急な病気 療法:治療 順位:順番 ' +
-      '予選:最初の試合 師匠:先生 欲求:願い 襲撃:攻撃 ドーム:丸い屋根 フィールド:野原 ポーズ:姿勢 一族:家族 出典:元の本 家電:電気の道具 暗号:秘密の言葉 最中:途中 ' +
-      '本編:中心の物語 人妻:結婚した女の人 修行:訓練 実態:本当の様子 懸念:心配 投手:ボールを投げる選手 本番:本当の試合 自社:自分の会社 飲食:食事 タッチ:触ること パンチ:殴ること ' +
-      'フード:食べ物 マジック:魔法 パネル:板 ソング:歌 仮想:想像 規格:基準 難易:難しさ ステーション:駅 ブース:店 占い:未来を言う遊び 大佐:軍人 本質:中心の意味 根本:基礎 ' +
-      '若手:若い人 ゾーン:地域 ワーク:仕事 出番:順番 初日:最初の日 回路:電気の道 進化:変化 革新:新しい考え 拡大:増加 忠誠:忠実な心 洞察:深い理解 頻度:回数 隙間:狭い場所 ' +
-      '密度:割合 余白:空いた場所 支社:小さい事務所 出産:子供を産むこと 差別:悪い扱い 人種差別:人種の悪い扱い 憎しみ:憎む気持ち 虐待:悪い扱い 社会人:働く人 中年:大人 ' +
-      '加害者:悪い人 高級品:高い物 人工物:人が作った物 広報:お知らせ 上級:高い程度 放射線:危険な光 調教:訓練 予備:余分 対決:戦い 射撃:銃の練習 酵素:体の材料 総務:会社の仕事 ' +
-      '買取:買うこと 新着:新しい物 局長:指導者 精子:命の種 名義:名前 学院:学校 守備:守ること 同一:同じ 番手:順番 認可:許可 決着:結果 テレビ局:テレビの会社 女装:女の服 ' +
-      '作詞:歌の言葉 構図:形 麻酔:眠る薬 進撃:攻撃 下旬:月の終わり 中旬:月の真ん中 上旬:月の初め 周回:回ること 男優:俳優 速攻:速い攻撃 入札:値段の競争 大麻:悪い薬 ' +
-      '子宮:体の部分 耐性:強さ 外来:外国から来ること 性癖:癖 吹奏楽:音楽 同日:同じ日 医学部:医学の学校 有用:役に立つこと 筆頭:一番 資材:材料 衆議院:議会 参議院:議会 ' +
+      '物件:家 金利:お金の利益 原爆:原子の爆弾 外観:外の形 指令:命令 議席:議会の席 負荷:重さ 間隔:距離 電撃:電気の攻撃 商標:会社の印 気圧:空気の圧力 艦長:船長 諸島:多くの島 ' +
+      '都心:都市の中心 名物:有名な物 好物:好きな食べ物 待遇:扱い 恒例:毎年の行事 稽古:練習 粒子:小さい粒 識別:区別 宴会:パーティー 対談:会話 意欲:やる気 衰退:減少 趣旨:目的 ' +
+      '院長:病院の指導者 除外:例外 中部:真ん中の部分 裏側:裏 前面:前 頭部:頭 体系:仕組み 債務:借金 指標:印 排水:汚い水 機材:道具 紅白:赤と白 遊戯:遊び 領主:土地の主人 ' +
+      '会館:建物 子会社:小さい会社 物資:物 都知事:知事 休止:休み 小売:店 敵対:対立 施工:工事 選考:選択 陛下:王 内定:仕事の約束 制定:決定 名曲:有名な歌 呪文:魔法の言葉 ' +
+      '捏造:嘘 法令:法律 首脳:国の指導者 全長:長さ 幼女:小さい女の子 海洋:海 理系:科学の勉強 雑貨:小さい物 小児:子供 小物:小さい物 快楽:喜び 支障:問題 沿岸:海岸 示唆:助言 ' +
+      '鉱山:山の穴 電圧:電気の力 侵攻:攻撃 台本:劇の本 執事:家の使用人 大国:大きな国 娯楽:楽しみ 安値:安い値段 封鎖:禁止 教材:教育の道具 与党:政府の政党 備考:説明 ' +
+      '共謀:悪い計画 喫茶:お茶 好奇:興味 山手:山の方 工程:仕事の順番 担保:約束の物 挑発:悪い言葉 燃費:油の使い方 臓器:体の部分 色彩:色 補佐:助け 伯爵:貴族 勲章:賞 ' +
+      '感激:感動 抹茶:お茶 腹筋:お腹の筋肉 複製:コピー 造形:形 題材:話題 ダッシュ:走り 液晶:画面 偽装:嘘 仇:敵 宿敵:敵 玄人:経験のある人 インタビュー:質問 ラスト:最後 ' +
+      'ギャップ:違い バリエーション:種類 ウォーキング:歩くこと 時期:期間 メディア:ニュースの会社 マスコミ:ニュースの会社 リアル:現実 タイミング:時間 パターン:種類 リンク:接続 ' +
+      '場面:光景 原発:原子の力の工場 視点:考え 放送局:テレビの会社 用途:目的 細菌:小さい生物 求人:仕事の募集 遺伝子:体の情報 上位:高い地位 ランク:地位 五輪:世界のスポーツの大会 ' +
+      '加工:作業 仕様:計画 目線:考え 側面:部分 録画:記録 設定:決まり 限定:制限 基本:基礎 シリーズ:続きの作品 ライブ:音楽会 ブログ:日記 制度:仕組み 専用:特別 プレイ:遊び ' +
+      '複数:多く 作戦:計画 定期:決まった時 導入:始まり 報道:ニュース 店舗:店 アイテム:物 年代:時代 キャラクター:人物 キャラ:人物 周辺:近く アカウント:登録 イラスト:絵 ' +
+      'ストーリー:物語 基地:軍隊の場所 声優:声の俳優 政権:政府 学園:学校 一覧:表 法人:会社 事前:前 日常:毎日 空間:場所 展示:展覧会 後半:終わりの部分 前半:初めの部分 ' +
+      '分野:範囲 書籍:本 部隊:軍隊 演出:劇の作り方 マンガ:漫画 オンライン:インターネット バージョン:種類 妄想:想像 確率:可能性 きっかけ:理由 崩壊:破壊 強制:命令 職員:働く人 ' +
+      'グッズ:商品 戦略:計画 ゲスト:客 モンスター:怪物 性能:力 金融:お金の仕事 コーナー:角 トーク:話 特集:特別な記事 育成:教育 車両:車 ダメージ:傷 マシン:機械 世の中:世界 ' +
+      '審査:検査 特典:利益 コミック:漫画 ショップ:店 バトル:戦い 保障:約束 司令:命令 形式:形 機器:機械 著作:本 行政:政府の仕事 芸能:芸術 ホール:大きな部屋 ボックス:箱 ' +
+      '本部:中心の事務所 アート:芸術 コントロール:管理 事務:事務所の仕事 民間:市民 解消:解決 速報:速いニュース ルート:道 レビュー:批評 美容:美しさ 規定:規則 ニーズ:必要 ' +
+      '初回:最初 大手:大きな会社 長官:指導者 コミュニティ:集団 アクション:動き アーティスト:芸術家 芸人:喜劇俳優 ナンバー:番号 本体:中心の部分 軍事:軍隊 キャリア:経歴 ' +
+      'チャレンジ:挑戦 ブック:本 各種:いろいろな種類 実績:成果 属性:性質 方式:方法 艦隊:船の集団 路線:道 センス:感覚 ミサイル:武器 ルーム:部屋 手法:方法 端末:機械 ' +
+      '領域:範囲 騎士:王の兵士 パートナー:相手 勘違い:誤解 キャスト:俳優 ツール:道具 パート:部分 メイク:化粧 前提:条件 機種:機械の種類 オフ:休み パーツ:部品 ロゴ:印 ' +
+      'ワールド:世界 作用:働き 勢力:力 市内:町の中 直前:すぐ前 ライフ:生活 競馬:馬の競走 補助:助け ブーム:流行 認知:理解 連携:協力 ガキ:子供 ファンタジー:空想の物語 ' +
+      'ボディ:体 代理:代わりの人 騒動:騒ぎ クーポン:割引券 ミッション:仕事 会見:記者との会 戦後:戦争の後 検証:検査 課金:支払い 逆転:変化 サークル:集団 パフォーマンス:演技 ' +
+      '人材:働く人 司法:裁判 実感:感じ 消滅:終わり ヒロイン:女の主人公 人事:会社の人の仕事 芸能人:有名な俳優 電波:電気の波 ギフト:贈り物 主演:中心の俳優 変身:変化 形態:形 ' +
+      '方面:方向 理事:団体の指導者 講座:授業 エピソード:話 ケーブル:線 チャット:会話 フレンド:友達 妖怪:怪物 拠点:中心の場所 措置:方法 自治:自分の政治 誘導:案内 走行:運転 ' +
+      'アップデート:更新 マップ:地図 成分:材料 改造:改良 統合:統一 サーバー:コンピューター タウン:町 タレント:有名な人 仕掛け:仕組み 行方:行った場所 言い方:言う方法 重量:重さ ' +
+      'シナリオ:物語 不動産:土地と家 名称:名前 好評:良い評判 機体:飛行機 機構:仕組み 自治体:町の政府 同盟:約束の仲間 時刻:時間 経緯:理由 履歴:記録 復興:回復 文庫:小さい本 ' +
+      '日時:日と時間 シティ:町 スクール:学校 メモリ:記憶 形状:形 違和感:変な感じ スタンプ:印 レンタル:貸すこと 人権:人の権利 創業:会社の始まり 妨害:邪魔 幹部:指導者 ' +
+      '測定:計算 認証:確認 コンセプト:考え 土日:週末 生き物:動物 脂肪:油 スコア:点 スポット:場所 トレンド:流行 戦場:戦争の場所 救急:急な病気 療法:治療 順位:順番 ' +
+      '予選:最初の試合 師匠:先生 欲求:願い 襲撃:攻撃 ドーム:丸い屋根 ポーズ:姿勢 一族:家族 出典:元の本 家電:電気の道具 暗号:秘密の言葉 最中:途中 本編:中心の物語 ' +
+      '人妻:結婚した女の人 修行:訓練 実態:本当の様子 懸念:心配 投手:ボールを投げる選手 本番:本当の試合 自社:自分の会社 飲食:食事 パンチ:殴ること ソング:歌 仮想:想像 規格:基準 ' +
+      '難易:難しさ ステーション:駅 ブース:店 占い:未来を言う遊び 大佐:軍人 本質:中心の意味 根本:基礎 若手:若い人 ゾーン:地域 出番:順番 初日:最初の日 回路:電気の道 進化:変化 ' +
+      '革新:新しい考え 拡大:増加 忠誠:忠実な心 洞察:深い理解 頻度:回数 隙間:狭い場所 密度:割合 余白:空いた場所 支社:小さい事務所 出産:子供を産むこと 差別:悪い扱い ' +
+      '人種差別:人種の悪い扱い 憎しみ:憎む気持ち 虐待:悪い扱い 社会人:働く人 高級品:高い物 人工物:人が作った物 上級:高い程度 放射線:危険な光 調教:訓練 予備:余分 対決:戦い ' +
+      '射撃:銃の練習 酵素:体の材料 総務:会社の仕事 買取:買うこと 新着:新しい物 局長:指導者 精子:命の種 名義:名前 学院:学校 守備:守ること 同一:同じ 認可:許可 決着:結果 ' +
+      'テレビ局:テレビの会社 女装:女の服 作詞:歌の言葉 構図:形 麻酔:眠る薬 進撃:攻撃 下旬:月の終わり 中旬:月の真ん中 上旬:月の初め 周回:回ること 男優:俳優 速攻:速い攻撃 ' +
+      '入札:値段の競争 大麻:悪い薬 子宮:体の部分 耐性:強さ 性癖:癖 吹奏楽:音楽 同日:同じ日 医学部:医学の学校 有用:役に立つこと 筆頭:一番 資材:材料 衆議院:議会 参議院:議会 ' +
       '債権:お金の権利 前線:戦いの前 区画:部分 国防:国を守ること 接種:注射 根性:強い心 生態:生活 脳みそ:脳 優遇:特別な扱い 原画:元の絵 夜勤:夜の仕事 派閥:集団 ' +
       '特撮:特別な映画 特番:特別な番組 獅子:ライオン 王妃:女王 試作:試しに作った物 傭兵:兵士 家出:家を出ること 感性:感覚 特技:得意なこと 花見:花を見ること 西側:西 東側:東 ' +
       '南側:南 北側:北 集落:村 頭脳:頭 魔物:怪物 主観:自分の考え 他国:他の国 便器:トイレ 原型:元の形 同年:同じ年 死人:死んだ人 水槽:魚の家 王者:王 罪悪:罪 警部:警官 ' +
       '高値:高い値段 上半身:体の上の部分 保全:守ること 勝者:勝った人 敗者:負けた人 広範囲:広い範囲 所在:場所 改装:直すこと 最先端:一番新しい所 課程:授業の計画 賢者:賢い人 ' +
-      '客室:客の部屋 屋内:建物の中 幕府:古い政府 救命:命を救うこと 発祥:始まり 総統:国の指導者 近親:親戚 雑魚:小さい魚 内装:部屋の飾り 助成:助けのお金 家系:家族 富豪:金持ち ' +
-      '戦線:戦いの場所 文献:本 本業:主な仕事 精液:体の水 銃撃:銃の攻撃 高層:高い所 主権:国の権利 同窓会:昔の友達の会 楽譜:音楽の紙 死神:死の神 水面:水の表 配線:電気の線 ' +
-      '階層:程度 一線:線 和風:日本の形 啓発:教育 大作:大きい作品 女児:女の子 男児:男の子 座標:場所の数 後編:後ろの部分 前編:前の部分 態勢:準備 所長:指導者 炭水化物:栄養 ' +
-      '異例:珍しいこと 近辺:近く 地盤:地面 提言:提案 新書:新しい本 暴言:悪い言葉 高温:高い温度 低温:低い温度 党首:政党の指導者 党内:政党の中 景観:景色 盛大:大きいこと ' +
-      '若年:若い人 苦悩:悩み 貸切:借りること 心身:心と体 極限:限界 歌唱:歌うこと 皇室:王の家族 相関:関係 虚偽:嘘 陰陽:光と影 思春期:若い時 海水:海の水 異端:変な考え ' +
-      '終末:終わり 語尾:言葉の終わり 初対面:初めて会うこと 即日:その日 反則:規則を破ること 本性:本当の性質 種子:種 絵師:画家 絶叫:叫び 諜報:秘密の情報 内心:心の中 ' +
-      '出所:元の場所 列島:島 和菓子:お菓子 後部:後ろの部分 撃破:攻撃 母子:母と子 珈琲:コーヒー 種別:種類 素顔:本当の顔 経理:お金の仕事 誤差:小さい違い 震源:地震の中心 ' +
-      '首長:指導者 不祥事:悪い事件 中枢:中心 仮装:変な服 傷害:傷 前髪:髪 勝率:勝つ割合 半日:一日の半分 国営:国の仕事 土木:工事 本命:一番の相手 水晶:石 河川:川 深海:深い海 ' +
-      '焼き鳥:鶏肉 醸造:酒を作ること 音質:音の質 優勢:有利 南海:南の海 名言:有名な言葉 心境:気持ち 心情:気持ち 樹木:木 民家:家 玉座:王の椅子 背面:後ろ 長編:長い話 ' +
-      '風潮:流行 修了:終わり 全文:全部の文 国債:国の借金 甘味:甘い味 酸味:酸っぱい味 発端:始まり 発着:出発と到着 種目:競技 終身:一生 薬剤:薬 迫害:ひどい扱い 進入:入ること ' +
-      '音波:音 万博:大きい展覧会 僧侶:お坊さん 冊子:小さい本 古墳:古い墓 国宝:国の宝 寄生虫:虫 対照:反対 怪談:怖い話 施策:計画 時事:最近のニュース 曲線:曲がった線 ' +
-      '格闘技:スポーツ 準決勝:試合 番長:悪い学生の指導者 称号:名誉の名前 税率:税金の割合 資質:才能 面談:会議 光線:光 圏内:範囲 救世主:救う人 本書:この本 業種:仕事の種類 ' +
-      '片隅:隅 特色:特徴 王家:王の家族 血統:血の関係 配偶者:夫か妻 刃物:ナイフ 地中:地面の中 変装:違う服 外資:外国のお金 大差:大きな違い 市議会:市の議会 惨事:ひどい事故 ' +
-      '手下:部下 支局:小さい事務所 欠片:小さい部分 洋楽:外国の音楽 特大:とても大きい 王冠:王の帽子 王朝:王の時代 童話:子供の話 長文:長い文 予知:未来を知ること 分別:区別 ' +
-      '夏場:夏 左派:左の政党 右派:右の政党 常務:会社の指導者 指針:方針 日報:毎日の報告 溶接:金属の仕事 胃腸:お腹 里親:新しい親 預言:予言 判例:裁判の例 因子:原因 ' +
-      '因果:原因と結果 客席:客の席 工具:道具 故人:死んだ人 本丸:城の中心 染色:色を付けること 残虐:残酷 襲来:攻撃 身元:名前 部類:種類 粉末:粉 馬券:馬の切符 高画質:きれいな絵 ' +
-      'イスラム教:宗教 一帯:地域 土俵:相撲の場所 新党:新しい政党 玉子:卵 祭典:祭り 耐震:地震に強いこと 降水:雨 降水量:雨の量 離島:遠い島 骨盤:骨 低音:低い音 高音:高い音 ' +
-      '体勢:姿勢 利害:利益 化け物:怪物 尊厳:誇り 昼夜:昼と夜 時差:時間の違い 腹部:お腹 金貨:金のお金 頭皮:頭の肌 予告編:短い映画 人件費:人のお金 内訳:細かい説明 ' +
-      '前世:前の人生 夜景:夜の景色 太刀:刀 害虫:悪い虫 山岳:山 性行為:愛の行為 悪者:悪い人 炎症:病気 熱帯:暑い地域 航路:船の道 似顔絵:顔の絵 南国:暖かい国 大河:大きい川 ' +
-      '年頃:年齢 本国:自分の国 人目:他の人の目 和平:平和 外装:外の形 大昔:ずっと昔 投球:投げること 教習所:車の学校 末端:終わり 汚職:悪い仕事 版権:本の権利 特例:特別な例 ' +
-      '独り言:一人の話 紋章:印 置き場:置く場所 隠れ家:隠れる場所 両側:両方の側 墓場:墓 屈辱:恥 市営:市の仕事 文言:言葉 新米:新しい米 点滴:薬 帝王:王 新種:新しい種類 ' +
-      '東亜:アジア 背筋:背中の筋肉 規律:規則 公文書:政府の書類 前夜:前の夜 同種:同じ種類 名詞:物の名前 外傷:傷 密室:閉じた部屋 怪人:変な人 教え子:生徒 異論:反対の意見 ' +
-      '絶景:素晴らしい景色 闘士:戦う人 電磁波:電気の波 一因:原因 全編:全部の部分 冤罪:間違った罪 地球人:地球の人 外相:大臣 大晦日:一年の最後の日 最寄り駅:一番近い駅 ' +
-      '機長:飛行機の船長 波長:波の長さ 湾岸:海岸 無人島:人のいない島 等級:程度 作風:作品の形 同胞:仲間 当人:本人 悪党:悪い人 憲兵:兵士 温室:植物の家 続報:新しいニュース ' +
-      '褐色:茶色 軍勢:軍隊 奥義:秘密の技術 専務:会社の指導者 海鮮:海の食べ物 胸元:胸 血糖:血の砂糖 一派:集団 事典:辞書 凶器:危険な道具 同類:同じ種類 太陽系:太陽の家族 ' +
-      '年賀状:新年の葉書 標本:見本 歩兵:兵士 紙面:紙 船舶:船 饅頭:お菓子 共犯:悪い仲間 利子:お金の利益 失態:失敗 毒性:毒 用具:道具 致命傷:死ぬ傷 覆面:顔を隠す布 証書:書類 ' +
-      '譜面:音楽の紙 車検:車の検査 一直線:真っ直ぐな線 園長:指導者 時限:時間 末路:終わり 訃報:死のお知らせ 見所:いい所 商工:商業 地検:役所 外貨:外国のお金 女医:女の医者 ' +
-      '小人:小さい人 幼虫:虫の赤ちゃん 役場:役所 書面:書類 疾病:病気 総長:大学の指導者 茶番:馬鹿な劇 親分:悪い人の指導者 足場:立つ場所 初級:初めの程度 中級:真ん中の程度 ' +
-      '原材料:材料 建国:国を作ること 条文:法律の文 法学部:法律の学校 王将:王 美少年:美しい少年 貧血:血の病気 アル中:酒の病気 途中下車:途中で降りること 人命:人の命 強者:強い人 ' +
-      '後頭部:頭の後ろ 玄米:米 異国:外国 光沢:光 性質上:性質 手榴弾:爆弾 挿絵:本の絵 特区:特別な地域 白書:政府の本 胸部:胸 院内:病院の中 校内:学校の中 船内:船の中 ' +
-      '機内:飛行機の中 駄菓子:安いお菓子 事故死:事故の死 今宵:今夜 内陸:海から遠い土地 切り札:最後の方法 地表:地面 塗料:色の材料 家中:家の中 弊害:悪い影響 強豪:強いチーム ' +
-      '攻防:戦い 様相:様子 消息:ニュース 白血病:血の病気 節目:変わる時 範疇:範囲 背番号:背中の番号 自室:自分の部屋 重心:重さの中心 金賞:一番の賞 人情:優しい心 人文:文化 ' +
-      '余命:残りの命 余韻:感じ 便宜:便利さ 図面:計画の絵 地質:地面の性質 差分:違い 常温:普通の温度 新春:新年 武者:古い兵士 溶岩:火の石 眼球:目 集大成:一番の作品 ' +
-      '面影:昔の様子 三角形:三つの角の形 公判:裁判 効能:効果 助っ人:助ける人 届け出:報告 強敵:強い敵 快挙:素晴らしい行動 水質:水の質 真冬:冬の真ん中 真夏:夏の真ん中 ' +
-      '輪郭:外の線 有識者:専門家 晩餐:夕食 月面:月の表 織物:布 風情:雰囲気 高貴:高い身分 会費:会のお金 実技:技術 寒冷:寒さ 従者:使用人 揚げ物:油の料理 末尾:終わり ' +
-      '段差:小さい階段 組長:指導者 買い手:買う人 売り手:売る人 効き目:効果 図形:形 天文:星の勉強 専門医:専門の医者 巨匠:有名な芸術家 巻頭:本の初め 御飯:ご飯 晩年:人生の終わり ' +
-      '村長:村の指導者 波紋:波 銀色:銀の色 陶芸:皿を作ること 頭蓋骨:頭の骨 先入観:間違った考え 同業:同じ仕事 執念:強い気持ち 料亭:日本の料理の店 末裔:子孫 症例:病気の例 ' +
-      '積雪:積もった雪 逃げ場:逃げる場所 錠剤:薬 首謀者:悪い人の指導者 乳児:赤ちゃん 人差し指:指 将来性:未来の可能性 ').split(/\s+/).forEach(function (x) { x = x.split(':'); if (x[1] && !own(jaMap, x[0]) && !own(SYN_JA63, x[0])) SYN_JA63[x[0]] = x[1]; });
-    ('抽選:選ぶ 装着:着ける 摂取:取る 自作:自分で作る 完結:終わる 損傷:傷つく 抑制:抑える 通話:話す 射撃:撃つ 還元:返す 提携:協力する 推定:思う 切断:切る 上場:公開する ' +
-      '参入:入る 内蔵:含む 侵害:傷つける 鑑定:調べる 介入:入る 融資:お金を貸す 全滅:全部死ぬ 重複:重なる 類似:似る 開示:見せる 偽装:隠す 壊滅:壊れる 排出:出す ' +
-      '撤去:取り除く 選定:選ぶ 再建:もう一度建てる 厳選:選ぶ 潜入:入る 突撃:攻撃する 来場:来る 洗脳:騙す 立候補:選挙に出る 連勝:続けて勝つ 冷却:冷やす 圧縮:小さくする ' +
-      '建造:作る 弁護:助ける 推移:変わる 放映:見せる 退治:倒す 持続:続く 捕獲:捕まえる 落選:選挙に負ける 出資:お金を出す 就活:仕事を探す 復元:直す 起用:選ぶ 併用:一緒に使う ' +
-      '抽出:取り出す 稽古:練習する 識別:区別する 失格:負ける 巡回:回る 狙撃:撃つ 衰退:弱くなる 除外:取り除く 出撃:出る 制覇:勝つ 存続:続く 復刻:もう一度作る 集結:集まる ' +
-      '休止:休む 再発:もう一度起こる 敵対:争う 施工:作る 浄化:きれいにする 選考:選ぶ 降下:下がる 入居:住み始める 制定:決める 失踪:消える 捏造:作る 撤回:取り消す 増殖:増える ' +
-      '採取:取る 新設:作る 監修:調べる 示唆:言う 駆除:殺す 侵攻:攻撃する 加熱:熱くする 封鎖:閉じる 注入:入れる 感激:感動する 複製:コピーする 録画:記録する 排除:取り除く ' +
-      '開催:開く 発売:売る 配信:送る 設定:決める 限定:限る 導入:始める 報道:伝える 連載:続けて書く 搭載:付ける 認定:認める 運用:使う 演出:作る 崩壊:壊れる 強制:命令する ' +
-      '育成:育てる 実況:伝える 参戦:参加する 審査:調べる 推進:進める 解消:解決する 再現:もう一度作る 回収:集める 変換:変える 起動:動かす 普及:広がる 披露:見せる 回避:避ける ' +
-      '主催:開く 勘違い:誤解する 復帰:戻る 先行:先に行く 実装:付ける 補助:助ける 連携:協力する 拡散:広がる 検証:調べる 表記:書く 課金:お金を払う 逆転:変わる 実感:感じる ' +
-      '消滅:消える 発信:伝える 挿入:入れる 開放:開ける 変身:変わる 該当:合う 誘導:案内する 走行:走る 改造:変える 流出:出る 統合:合わせる 拘束:捕まえる 譲渡:渡す 執行:行う ' +
-      '復興:回復する 推奨:勧める 撤退:引く 解析:調べる 進出:進む 創業:始める 召喚:呼ぶ 妨害:邪魔する 投入:入れる 提示:見せる 測定:測る 認証:確かめる 分離:分ける ' +
-      '発覚:分かる 稼働:動く 表明:言う 量産:たくさん作る 協議:話し合う 応用:使う 到達:着く 襲撃:襲う 買収:買う 離脱:離れる 代行:代わりにする 入社:会社に入る 合体:合う ' +
-      '懸念:心配する 放射:出す 飲食:食べる 検出:見つける 定着:続く 共演:一緒に出る 審議:話し合う 生成:作る 発動:動かす 結成:作る 緩和:弱くする 虐殺:殺す 解体:壊す ' +
-      '差別:悪く扱う 取得:取る 計測:測る 伝達:伝える 処罰:罰する 編成:作る 露出:出す 入荷:入る 活性化:元気にする 射精:出す 放出:出す 駆逐:倒す 潜在:隠れる 転売:売る ' +
-      '拉致:誘拐する 投下:落とす 堪能:楽しむ 自爆:死ぬ 先制:先に攻撃する 出馬:選挙に出る 多発:よく起こる 降臨:来る 隠蔽:隠す 増強:強くする 改定:変える 模索:探す 妥結:決める ' +
-      '直結:つながる 配備:置く 両立:一緒にやる 亡命:外国へ逃げる 休業:休む 分布:広がる 歓喜:喜ぶ 添加:加える 発足:始まる 集客:客を集める 検知:見つける 楽勝:簡単に勝つ ' +
-      '銃撃:撃つ 阻害:邪魔する 消失:消える 策定:作る 啓発:教える 死去:死ぬ 発現:現れる 貫通:通る 配分:分ける 弾圧:押さえる 探査:調べる 提言:提案する 救援:助ける ' +
-      '明示:見せる 略奪:奪う 危惧:心配する 洗練:磨く 制圧:押さえる 多用:よく使う 提起:出す 残留:残る 併設:一緒に作る 反転:逆になる 判別:区別する 反逆:反対する 絶叫:叫ぶ ' +
-      '下落:下がる 分断:分ける 喚起:呼ぶ 抜粋:選ぶ 提唱:提案する 撃破:倒す 発情:興奮する 瞑想:深く考える 討伐:倒す 誘致:呼ぶ 低迷:弱くなる 公言:言う 抹殺:殺す 点灯:つける ' +
-      '発砲:撃つ 盗聴:秘密に聞く 移設:移す 醸造:作る 防護:守る 同棲:一緒に住む 落札:買う 誘発:起こす 配属:送る 修了:終わる 撃墜:落とす 旋回:回る 漏洩:漏れる 発進:出発する ' +
-      '迫害:いじめる 進入:入る 一掃:取り除く 重宝:よく使う 乗務:働く 包括:含む 占拠:取る 悪用:悪く使う 探知:見つける 養殖:育てる 撤廃:取り除く 静止:止まる 退去:出て行く ' +
-      '中略:省く 予知:予想する 加担:助ける 台頭:強くなる 増設:増やす 布教:広める 撃退:倒す 浸水:水が入る 混入:混ざる 終結:終わる 投影:映す 明言:言う 襲来:攻撃する ' +
-      '赴任:行く 乱入:入る 安置:置く 完備:備える 対比:比べる 常駐:いる 招集:集める 熟成:古くする 養育:育てる 乖離:離れる 合致:合う 感知:感じる 算出:計算する 調停:解決する ' +
-      '提訴:訴える 砲撃:攻撃する 切除:切り取る 大破:壊れる 察知:気づく 拡充:広げる 敬遠:避ける 留置:置く 起因:原因になる 転移:移る 錯乱:混乱する 開通:開く 噴出:出る ' +
-      '警護:守る 貯蔵:貯める 争奪:争う 充填:入れる 再編:変える 圧勝:簡単に勝つ 放浪:旅する 楽観:明るく考える 殺戮:殺す 点火:火をつける 着色:色をつける 脱落:落ちる ' +
-      '養護:世話する 就労:働く 敗退:負ける 濃縮:濃くする 精製:きれいにする 控訴:訴える 斡旋:紹介する 泥酔:酔う 結集:集まる 網羅:含む 強奪:奪う 焼却:焼く 発火:火がつく ' +
-      '給水:水を入れる 交尾:愛し合う 昇天:死ぬ 渡航:行く 脱却:抜け出す 凱旋:帰る 問答:話し合う 増幅:大きくする 履修:勉強する 抑止:止める 知覚:感じる 硬化:硬くなる 舗装:直す ' +
-      '躍進:進歩する 逆襲:攻撃する 頒布:配る 中絶:やめる 奇襲:急に攻撃する 密輸:秘密に運ぶ 悶絶:苦しむ 招致:招く 摘出:取り出す 献身:尽くす 着目:注意する 粛清:殺す ' +
-      '精進:努力する 脱水:水を取る 蔓延:広がる 透視:見る 逸脱:離れる 再販:もう一度売る 去勢:切る 憶測:想像する 搾取:取る 査定:調べる 着任:着く 密集:集まる 懇談:話し合う ' +
-      '撲滅:取り除く 殲滅:倒す 殺傷:傷つける 発令:出す 転用:使う 迎撃:攻撃する 配色:色を選ぶ 反復:繰り返す 変質:変わる 精査:調べる 陥落:落ちる 世襲:受け継ぐ 悲観:暗く考える ' +
-      '検閲:調べる 観賞:見る 許諾:許す 通院:病院に通う 高揚:興奮する 収縮:縮む 君臨:支配する 描画:描く 検診:調べる 激化:激しくなる 点滅:光る 独創:作る 退却:逃げる ' +
+      '客室:客の部屋 屋内:建物の中 幕府:古い政府 救命:命を救うこと 発祥:始まり 総統:国の指導者 近親:親戚 内装:部屋の飾り 助成:助けのお金 家系:家族 富豪:金持ち 戦線:戦いの場所 ' +
+      '文献:本 本業:主な仕事 精液:体の水 銃撃:銃の攻撃 高層:高い所 主権:国の権利 同窓会:昔の友達の会 楽譜:音楽の紙 死神:死の神 水面:水の表 配線:電気の線 階層:程度 ' +
+      '和風:日本の形 啓発:教育 大作:大きい作品 女児:女の子 男児:男の子 後編:後ろの部分 前編:前の部分 態勢:準備 所長:指導者 炭水化物:栄養 異例:珍しいこと 近辺:近く 地盤:地面 ' +
+      '提言:提案 新書:新しい本 暴言:悪い言葉 高温:高い温度 低温:低い温度 党首:政党の指導者 党内:政党の中 景観:景色 盛大:大きいこと 若年:若い人 苦悩:悩み 貸切:借りること ' +
+      '心身:心と体 極限:限界 歌唱:歌うこと 皇室:王の家族 相関:関係 虚偽:嘘 陰陽:光と影 思春期:若い時 海水:海の水 異端:変な考え 終末:終わり 語尾:言葉の終わり ' +
+      '初対面:初めて会うこと 即日:その日 反則:規則を破ること 本性:本当の性質 種子:種 絵師:画家 絶叫:叫び 諜報:秘密の情報 内心:心の中 出所:元の場所 列島:島 和菓子:お菓子 ' +
+      '後部:後ろの部分 撃破:攻撃 母子:母と子 珈琲:コーヒー 種別:種類 素顔:本当の顔 経理:お金の仕事 誤差:小さい違い 震源:地震の中心 首長:指導者 不祥事:悪い事件 中枢:中心 ' +
+      '仮装:変な服 傷害:傷 前髪:髪 勝率:勝つ割合 半日:一日の半分 国営:国の仕事 土木:工事 水晶:石 河川:川 深海:深い海 焼き鳥:鶏肉 醸造:酒を作ること 音質:音の質 優勢:有利 ' +
+      '南海:南の海 名言:有名な言葉 心境:気持ち 心情:気持ち 樹木:木 民家:家 玉座:王の椅子 背面:後ろ 長編:長い話 風潮:流行 修了:終わり 全文:全部の文 国債:国の借金 ' +
+      '甘味:甘い味 酸味:酸っぱい味 発端:始まり 発着:出発と到着 種目:競技 終身:一生 薬剤:薬 迫害:ひどい扱い 進入:入ること 音波:音 万博:大きい展覧会 僧侶:お坊さん ' +
+      '冊子:小さい本 古墳:古い墓 国宝:国の宝 寄生虫:虫 怪談:怖い話 施策:計画 時事:最近のニュース 曲線:曲がった線 格闘技:スポーツ 準決勝:試合 番長:悪い学生の指導者 ' +
+      '称号:名誉の名前 税率:税金の割合 資質:才能 面談:会議 光線:光 救世主:救う人 本書:この本 業種:仕事の種類 片隅:隅 特色:特徴 王家:王の家族 血統:血の関係 配偶者:夫か妻 ' +
+      '刃物:ナイフ 地中:地面の中 変装:違う服 外資:外国のお金 大差:大きな違い 市議会:市の議会 惨事:ひどい事故 手下:部下 支局:小さい事務所 欠片:小さい部分 洋楽:外国の音楽 ' +
+      '特大:とても大きい 王冠:王の帽子 王朝:王の時代 童話:子供の話 長文:長い文 予知:未来を知ること 分別:区別 夏場:夏 左派:左の政党 右派:右の政党 常務:会社の指導者 指針:方針 ' +
+      '日報:毎日の報告 溶接:金属の仕事 胃腸:お腹 里親:新しい親 預言:予言 判例:裁判の例 因子:原因 因果:原因と結果 客席:客の席 工具:道具 故人:死んだ人 本丸:城の中心 ' +
+      '染色:色を付けること 残虐:残酷 襲来:攻撃 身元:名前 部類:種類 粉末:粉 馬券:馬の切符 高画質:きれいな絵 イスラム教:宗教 一帯:地域 土俵:相撲の場所 新党:新しい政党 玉子:卵 ' +
+      '祭典:祭り 耐震:地震に強いこと 降水:雨 降水量:雨の量 離島:遠い島 骨盤:骨 低音:低い音 高音:高い音 体勢:姿勢 化け物:怪物 尊厳:誇り 昼夜:昼と夜 時差:時間の違い ' +
+      '腹部:お腹 金貨:金のお金 頭皮:頭の肌 予告編:短い映画 人件費:人のお金 内訳:細かい説明 前世:前の人生 夜景:夜の景色 太刀:刀 害虫:悪い虫 山岳:山 性行為:愛の行為 ' +
+      '悪者:悪い人 炎症:病気 熱帯:暑い地域 航路:船の道 似顔絵:顔の絵 南国:暖かい国 大河:大きい川 年頃:年齢 本国:自分の国 人目:他の人の目 和平:平和 外装:外の形 大昔:ずっと昔 ' +
+      '投球:投げること 教習所:車の学校 末端:終わり 汚職:悪い仕事 版権:本の権利 特例:特別な例 独り言:一人の話 紋章:印 置き場:置く場所 隠れ家:隠れる場所 両側:両方の側 墓場:墓 ' +
+      '屈辱:恥 市営:市の仕事 文言:言葉 点滴:薬 帝王:王 新種:新しい種類 東亜:アジア 背筋:背中の筋肉 規律:規則 公文書:政府の書類 前夜:前の夜 同種:同じ種類 名詞:物の名前 ' +
+      '外傷:傷 密室:閉じた部屋 怪人:変な人 教え子:生徒 異論:反対の意見 絶景:素晴らしい景色 闘士:戦う人 電磁波:電気の波 一因:原因 全編:全部の部分 冤罪:間違った罪 ' +
+      '地球人:地球の人 外相:大臣 大晦日:一年の最後の日 最寄り駅:一番近い駅 機長:飛行機の船長 波長:波の長さ 湾岸:海岸 無人島:人のいない島 等級:程度 作風:作品の形 同胞:仲間 ' +
+      '当人:本人 悪党:悪い人 憲兵:兵士 温室:植物の家 続報:新しいニュース 褐色:茶色 軍勢:軍隊 奥義:秘密の技術 専務:会社の指導者 海鮮:海の食べ物 胸元:胸 血糖:血の砂糖 ' +
+      '一派:集団 事典:辞書 凶器:危険な道具 同類:同じ種類 太陽系:太陽の家族 年賀状:新年の葉書 標本:見本 歩兵:兵士 紙面:紙 船舶:船 饅頭:お菓子 共犯:悪い仲間 利子:お金の利益 ' +
+      '失態:失敗 毒性:毒 用具:道具 致命傷:死ぬ傷 覆面:顔を隠す布 証書:書類 譜面:音楽の紙 車検:車の検査 一直線:真っ直ぐな線 園長:指導者 時限:時間 末路:終わり ' +
+      '訃報:死のお知らせ 見所:いい所 商工:商業 地検:役所 外貨:外国のお金 女医:女の医者 小人:小さい人 幼虫:虫の赤ちゃん 役場:役所 書面:書類 疾病:病気 総長:大学の指導者 ' +
+      '茶番:馬鹿な劇 親分:悪い人の指導者 足場:立つ場所 初級:初めの程度 中級:真ん中の程度 原材料:材料 建国:国を作ること 条文:法律の文 法学部:法律の学校 王将:王 美少年:美しい少年 ' +
+      '貧血:血の病気 アル中:酒の病気 途中下車:途中で降りること 人命:人の命 強者:強い人 後頭部:頭の後ろ 玄米:米 異国:外国 光沢:光 性質上:性質 手榴弾:爆弾 挿絵:本の絵 ' +
+      '特区:特別な地域 白書:政府の本 胸部:胸 院内:病院の中 校内:学校の中 船内:船の中 機内:飛行機の中 駄菓子:安いお菓子 事故死:事故の死 今宵:今夜 内陸:海から遠い土地 ' +
+      '切り札:最後の方法 地表:地面 塗料:色の材料 家中:家の中 弊害:悪い影響 強豪:強いチーム 攻防:戦い 様相:様子 消息:ニュース 白血病:血の病気 節目:変わる時 範疇:範囲 ' +
+      '背番号:背中の番号 自室:自分の部屋 重心:重さの中心 金賞:一番の賞 人情:優しい心 人文:文化 余命:残りの命 便宜:便利さ 図面:計画の絵 地質:地面の性質 差分:違い ' +
+      '常温:普通の温度 新春:新年 武者:古い兵士 溶岩:火の石 眼球:目 集大成:一番の作品 面影:昔の様子 三角形:三つの角の形 公判:裁判 効能:効果 助っ人:助ける人 届け出:報告 ' +
+      '強敵:強い敵 快挙:素晴らしい行動 水質:水の質 真冬:冬の真ん中 真夏:夏の真ん中 輪郭:外の線 有識者:専門家 晩餐:夕食 月面:月の表 織物:布 風情:雰囲気 高貴:高い身分 ' +
+      '会費:会のお金 実技:技術 寒冷:寒さ 従者:使用人 揚げ物:油の料理 末尾:終わり 段差:小さい階段 組長:指導者 買い手:買う人 売り手:売る人 効き目:効果 図形:形 天文:星の勉強 ' +
+      '専門医:専門の医者 巨匠:有名な芸術家 巻頭:本の初め 御飯:ご飯 晩年:人生の終わり 村長:村の指導者 波紋:波 銀色:銀の色 陶芸:皿を作ること 頭蓋骨:頭の骨 先入観:間違った考え ' +
+      '同業:同じ仕事 執念:強い気持ち 料亭:日本の料理の店 末裔:子孫 症例:病気の例 積雪:積もった雪 逃げ場:逃げる場所 錠剤:薬 首謀者:悪い人の指導者 乳児:赤ちゃん 人差し指:指 ' +
+      '将来性:未来の可能性 映像:映画 ').split(/\s+/).forEach(function (x) { x = x.split(':'); if (x[1] && !own(jaMap, x[0]) && !own(SYN_JA63, x[0])) SYN_JA63[x[0]] = x[1]; });
+    ('抽選:選ぶ 装着:着ける 摂取:取る 自作:自分で作る 完結:終わる 損傷:傷つく 抑制:抑える 通話:話す 射撃:撃つ 還元:返す 提携:協力する 推定:思う 切断:切る 参入:入る ' +
+      '内蔵:含む 侵害:傷つける 鑑定:調べる 介入:入る 融資:お金を貸す 全滅:全部死ぬ 重複:重なる 類似:似る 開示:見せる 壊滅:壊れる 排出:出す 撤去:取り除く 選定:選ぶ ' +
+      '再建:もう一度建てる 厳選:選ぶ 潜入:入る 突撃:攻撃する 来場:来る 立候補:選挙に出る 連勝:続けて勝つ 冷却:冷やす 圧縮:小さくする 建造:作る 推移:変わる 放映:見せる ' +
+      '退治:倒す 持続:続く 捕獲:捕まえる 落選:選挙に負ける 出資:お金を出す 就活:仕事を探す 復元:直す 起用:選ぶ 併用:一緒に使う 抽出:取り出す 稽古:練習する 識別:区別する ' +
+      '巡回:回る 狙撃:撃つ 衰退:弱くなる 除外:取り除く 出撃:出る 制覇:勝つ 存続:続く 復刻:もう一度作る 集結:集まる 休止:休む 再発:もう一度起こる 敵対:争う 施工:作る ' +
+      '浄化:きれいにする 選考:選ぶ 降下:下がる 入居:住み始める 制定:決める 失踪:消える 撤回:取り消す 増殖:増える 採取:取る 新設:作る 監修:調べる 駆除:殺す 侵攻:攻撃する ' +
+      '加熱:熱くする 封鎖:閉じる 注入:入れる 感激:感動する 複製:コピーする 録画:記録する 排除:取り除く 開催:開く 発売:売る 配信:送る 設定:決める 限定:限る 導入:始める ' +
+      '報道:伝える 連載:続けて書く 搭載:付ける 認定:認める 運用:使う 演出:作る 崩壊:壊れる 強制:命令する 育成:育てる 実況:伝える 参戦:参加する 審査:調べる 推進:進める ' +
+      '解消:解決する 再現:もう一度作る 回収:集める 変換:変える 起動:動かす 普及:広がる 披露:見せる 回避:避ける 主催:開く 勘違い:誤解する 復帰:戻る 先行:先に行く 実装:付ける ' +
+      '補助:助ける 連携:協力する 拡散:広がる 検証:調べる 表記:書く 課金:お金を払う 実感:感じる 消滅:消える 発信:伝える 挿入:入れる 開放:開ける 変身:変わる 該当:合う ' +
+      '誘導:案内する 走行:走る 改造:変える 流出:出る 統合:合わせる 拘束:捕まえる 譲渡:渡す 執行:行う 復興:回復する 推奨:勧める 撤退:引く 解析:調べる 進出:進む 創業:始める ' +
+      '召喚:呼ぶ 妨害:邪魔する 投入:入れる 提示:見せる 測定:測る 認証:確かめる 分離:分ける 発覚:分かる 稼働:動く 表明:言う 量産:たくさん作る 協議:話し合う 応用:使う ' +
+      '到達:着く 襲撃:襲う 買収:買う 離脱:離れる 代行:代わりにする 入社:会社に入る 懸念:心配する 放射:出す 飲食:食べる 検出:見つける 定着:続く 共演:一緒に出る 審議:話し合う ' +
+      '生成:作る 発動:動かす 結成:作る 緩和:弱くする 虐殺:殺す 解体:壊す 差別:悪く扱う 取得:取る 計測:測る 伝達:伝える 処罰:罰する 編成:作る 露出:出す 入荷:入る ' +
+      '活性化:元気にする 射精:出す 放出:出す 駆逐:倒す 潜在:隠れる 転売:売る 拉致:誘拐する 投下:落とす 堪能:楽しむ 先制:先に攻撃する 出馬:選挙に出る 多発:よく起こる ' +
+      '降臨:来る 隠蔽:隠す 増強:強くする 改定:変える 模索:探す 妥結:決める 直結:つながる 配備:置く 両立:一緒にやる 亡命:外国へ逃げる 休業:休む 分布:広がる 歓喜:喜ぶ ' +
+      '添加:加える 発足:始まる 集客:客を集める 検知:見つける 楽勝:簡単に勝つ 銃撃:撃つ 阻害:邪魔する 消失:消える 策定:作る 啓発:教える 死去:死ぬ 発現:現れる 貫通:通る ' +
+      '配分:分ける 弾圧:押さえる 探査:調べる 提言:提案する 救援:助ける 明示:見せる 略奪:奪う 危惧:心配する 洗練:磨く 制圧:押さえる 多用:よく使う 提起:出す 残留:残る ' +
+      '併設:一緒に作る 反転:逆になる 判別:区別する 反逆:反対する 絶叫:叫ぶ 下落:下がる 分断:分ける 喚起:呼ぶ 抜粋:選ぶ 提唱:提案する 撃破:倒す 発情:興奮する 瞑想:深く考える ' +
+      '討伐:倒す 誘致:呼ぶ 低迷:弱くなる 公言:言う 抹殺:殺す 点灯:つける 発砲:撃つ 盗聴:秘密に聞く 移設:移す 醸造:作る 防護:守る 同棲:一緒に住む 落札:買う 誘発:起こす ' +
+      '配属:送る 修了:終わる 撃墜:落とす 旋回:回る 漏洩:漏れる 発進:出発する 迫害:いじめる 進入:入る 一掃:取り除く 重宝:よく使う 乗務:働く 包括:含む 占拠:取る ' +
+      '悪用:悪く使う 探知:見つける 養殖:育てる 撤廃:取り除く 静止:止まる 退去:出て行く 中略:省く 予知:予想する 加担:助ける 台頭:強くなる 増設:増やす 布教:広める 撃退:倒す ' +
+      '浸水:水が入る 混入:混ざる 終結:終わる 投影:映す 明言:言う 襲来:攻撃する 赴任:行く 乱入:入る 安置:置く 完備:備える 対比:比べる 常駐:いる 招集:集める 熟成:古くする ' +
+      '養育:育てる 乖離:離れる 合致:合う 感知:感じる 算出:計算する 調停:解決する 提訴:訴える 砲撃:攻撃する 切除:切り取る 大破:壊れる 察知:気づく 拡充:広げる 敬遠:避ける ' +
+      '留置:置く 起因:原因になる 転移:移る 錯乱:混乱する 開通:開く 噴出:出る 警護:守る 貯蔵:貯める 争奪:争う 充填:入れる 再編:変える 圧勝:簡単に勝つ 放浪:旅する ' +
+      '楽観:明るく考える 殺戮:殺す 点火:火をつける 着色:色をつける 脱落:落ちる 養護:世話する 就労:働く 敗退:負ける 濃縮:濃くする 精製:きれいにする 控訴:訴える 斡旋:紹介する ' +
+      '泥酔:酔う 結集:集まる 網羅:含む 強奪:奪う 焼却:焼く 発火:火がつく 給水:水を入れる 交尾:愛し合う 昇天:死ぬ 渡航:行く 脱却:抜け出す 凱旋:帰る 問答:話し合う ' +
+      '増幅:大きくする 履修:勉強する 抑止:止める 知覚:感じる 硬化:硬くなる 躍進:進歩する 逆襲:攻撃する 頒布:配る 奇襲:急に攻撃する 密輸:秘密に運ぶ 悶絶:苦しむ 招致:招く ' +
+      '摘出:取り出す 献身:尽くす 着目:注意する 粛清:殺す 精進:努力する 脱水:水を取る 蔓延:広がる 逸脱:離れる 再販:もう一度売る 憶測:想像する 査定:調べる 着任:着く ' +
+      '密集:集まる 懇談:話し合う 撲滅:取り除く 殲滅:倒す 殺傷:傷つける 発令:出す 転用:使う 迎撃:攻撃する 反復:繰り返す 変質:変わる 精査:調べる 陥落:落ちる 世襲:受け継ぐ ' +
+      '悲観:暗く考える 検閲:調べる 観賞:見る 許諾:許す 通院:病院に通う 高揚:興奮する 収縮:縮む 君臨:支配する 描画:描く 検診:調べる 激化:激しくなる 点滅:光る 退却:逃げる ' +
       '通達:知らせる 成就:成功する 採決:決める 根絶:取り除く 浄水:水をきれいにする 混在:混ざる 頻発:よく起こる 体現:表す 兼用:両方に使う 創出:作る 抜擢:選ぶ 暴落:急に下がる ' +
-      '検挙:捕まえる 牽制:止める 収拾:解決する 直進:真っ直ぐ進む 離党:政党を出る 共鳴:共感する 凝縮:濃くする 安堵:安心する 常設:置く 糾弾:非難する 試聴:聞く 同化:同じになる ' +
-      '踏襲:続ける 免責:許す 具現:表す 受診:医者に行く 在留:いる 捻出:作る 摘発:捕まえる 画策:計画する 細分:分ける 払拭:取り除く 断絶:切れる 来訪:来る 照会:聞く ' +
-      '委縮:小さくなる 萎縮:小さくなる 駐在:住む 駐留:いる 分譲:売る 媒介:運ぶ 実演:見せる 彷徨:歩き回る 起爆:爆発する 輩出:出す 退任:辞める 不発:失敗する 出頭:行く ' +
-      '創始:始める 勾留:捕まえる 失脚:落ちる 打開:解決する 拘置:捕まえる ').split(/\s+/).forEach(function (x) { x = x.split(':'); if (x[1] && !own(jaMap, x[0]) && !own(jaMap, x[0] + 'する') && !own(SURU_JA63, x[0])) SURU_JA63[x[0]] = x[1]; });
+      '検挙:捕まえる 収拾:解決する 直進:真っ直ぐ進む 離党:政党を出る 共鳴:共感する 凝縮:濃くする 安堵:安心する 常設:置く 糾弾:非難する 試聴:聞く 同化:同じになる 踏襲:続ける ' +
+      '具現:表す 受診:医者に行く 在留:いる 捻出:作る 摘発:捕まえる 画策:計画する 細分:分ける 払拭:取り除く 来訪:来る 照会:聞く 委縮:小さくなる 萎縮:小さくなる 駐在:住む ' +
+      '駐留:いる 分譲:売る 媒介:運ぶ 実演:見せる 彷徨:歩き回る 起爆:爆発する 輩出:出す 退任:辞める 不発:失敗する 出頭:行く 創始:始める 勾留:捕まえる 打開:解決する ' +
+      '拘置:捕まえる ').split(/\s+/).forEach(function (x) { x = x.split(':'); if (x[1] && !own(jaMap, x[0]) && !own(jaMap, x[0] + 'する') && !own(SURU_JA63, x[0])) SURU_JA63[x[0]] = x[1]; });
     // 〔072J おわり〕
     // 〔言いかえ68〕訳せなかった文に多い語（docs/proposals/068）
     ('善悪:良い物と悪い物 ジェット機:速い飛行機 液体:水のような物 木星:一番大きい惑星 対象:相手 ペラペラ:とても上手 最上:一番良い 往復:行って戻ること 一口:少し 傲慢:失礼 限界:終わり 満席:いっぱい 自己:自分 前途:未来 全体的:全部の 年中:一年中 左手:左の手 右手:右の手 新婚:結婚したばかり 就職:仕事を見つけること 部分的:少しだけ クタクタ:とても疲れた状態 円札:円のお金 首尾:結果 フラフラ:疲れた状態 ' +
@@ -11602,6 +11592,10 @@
     function te70(d) { var f = forms65(d); return f ? f.t + (f.v ? 'で' : 'て') : d; }
     var PRE73A = [
       // 〔073〕会話・仕事の言い方（docs/proposals/073）
+      // 点検（docs/review/rewordings_v077_to_fix.md）
+      [/勝手な(?=人|やつ|奴|男|女|子|態度|行動|こと)/g, 'わがままな'], [/本気(だ|です|だった|でした)(?=。|よ|ね|$)/g, '真剣$1'],
+      [/([一-鿿ァ-ヶー]+)を(?:捏造|ねつ造|でっち上げ|でっちあげ)(?:し)?(た|て|ました)/g, 'うその$1を作っ$2'], [/作っました/g, '作りました'], [/(会社|組織|政府|国|団体|チーム)のトップ/g, '$1の指導者'], [/(に|へ)ライン(?:を)?(した|して|しました|する|します)/g, '$1メッセージを送っ$2'], [/メッセージを送っ(した|して|しました|する|します)/g, function (m, a) { return 'メッセージを' + ({ 'した': '送った', 'して': '送って', 'しました': '送りました', 'する': '送る', 'します': '送ります' })[a]; }], [/ラインで(連絡|知らせ|送|伝え|聞)/g, 'メッセージで$1'], [/ラインを送/g, 'メッセージを送'],
+      [/コードを(抜|差|挿)/g, '電気の線を$1'], [/彼らは新米(だ|です)/g, '彼らは新しい人$1'], [/新米の(先生|教師|社員|医者|記者|母|父|親|警官|刑事)/g, '新しい$1'], [/ポイントを(貯め|ため|集め)/g, '点を$1'],
       [/([一-鿿ぁ-ん]+(?:[うくぐすつぬぶむる]))のが(大好き|好き|嫌い)な(?=(?:[一-鿿]*人|子ども|子供|子|男|女|学生|友達|犬|猫|あなた|私|方))/g, function (m, a, b) { return a + 'ことを' + (b === '嫌い' ? '嫌う' : b === '大好き' ? 'とても好む' : '好む'); }],
       [/([一-鿿ぁ-ん])ないうちに/g, function (m, a) { var i = 'かがさたなばまらわ'.indexOf(a); return (i >= 0 ? 'くぐすつぬぶむるう'[i] : a === 'し' ? 'する' : a + 'る') + '前に'; }], [/が楽しみで(?=[^、。]*(?:ない|ません|なかった))/g, 'を楽しみにしているので、'], [/(?<!私|僕|俺|彼|彼女|あなた|君|人|みんな|皆)が思ったより(?=[^、。]*[いただ])/g, 'は思ったより'],
       [/(授業中|仕事中|会議中|運転中)によく/g, '$1にしばしば'], [/耳が遠い/g, 'よく聞こえない'],
