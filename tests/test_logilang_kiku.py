@@ -196,3 +196,20 @@ def test_with_the_proof(capsys):
     assert direct.strip() in asked
     assert main(["聞く", str(HERE / "example.csv"), "前と後に有意な差はある？"]) == 0
     assert "p値（符号検定・両側）" in capsys.readouterr().out
+    # 順位の検定・割合の検定・名前を挙げた2つの組
+    data = list(csv.DictReader(open(HERE / "example2.csv", encoding="utf-8")))
+    assert main(["順位群", str(HERE / "example.csv"), "前", "組"]) == 0
+    direct = capsys.readouterr().out
+    assert main(["聞く", str(HERE / "example.csv"), "順位で、前は組で差がある？"]) == 0
+    assert direct.strip() in capsys.readouterr().out
+    for question in ("男と女で、数学が50点以上の人の割合に差がある？", "数学が50点以上の人の割合は、男と女で違う？"):
+        assert main(["聞く", str(HERE / "example2.csv"), question]) == 0
+        out = capsys.readouterr().out
+        for kind in ("男", "女"):
+            scores = [float(r["数学"]) for r in data if r["性別"] == kind and r["数学"].strip()]
+            assert f"（{len(scores)}個のうち {sum(x >= 50 for x in scores)}個）" in out
+    assert main(["聞く", str(HERE / "example2.csv"), "1年と3年で、数学に差がある？"]) == 0
+    out = capsys.readouterr().out
+    assert all(f"{k} {sum(r['学年'] == k and bool(r['数学'].strip()) for r in data)}個" in out for k in "13")
+    assert main(["聞く", str(HERE / "example2.csv"), "数学は性別で差がある？"]) == 0
+    assert "どの2つの組も。3回" in capsys.readouterr().out

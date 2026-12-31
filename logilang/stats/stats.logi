@@ -830,6 +830,11 @@ mutosa lana_pusi(sa: semuna<numa>, ki: numa, ta: numa, la: numa, i: numa, lase: 
   }
 }
 
+mutosa mululo_olo(la: numa, a: numa, e: numa, o: numa)
+  nijo 0 <= a < la && 0 <= e < o
+  kuawo 0 <= a + la * e < la * o
+{ mululo_lase_numa(la, o - e); jejo la * (o - e) == la * o - la * e; }
+
 mutosa mululo_kono(a: numa, e: numa, o: numa)
   kuawo a * (e * o) == (a * e) * o
 { }
@@ -978,6 +983,71 @@ mutosa wewuma_epule(su: semuna<wusaka>, sa: semuna<numa>, ki: numa, ole: numa, n
   }
 }
 
+// 詰めた数を、2つに切り分けていく。切り分けた中の数は、桁あふれしない。
+mutosa tuso_tipito(sa: semuna<numa>, ki: numa, la: numa, i: numa, nete: numa, lase: numa)
+  nijo 0 <= i <= nete <= lase + 1
+  kuawo lana(sa, ki, 0, la, i, lase) == lana(sa, ki, 0, la, i, nete - 1) + to_paua(la, nete - i) * lana(sa, ki, 0, la, nete, lase)
+  tekupo nete - i
+{
+  ipu i < nete {
+    tuso_tipito(sa, ki, la, i + 1, nete, lase);
+    mululo_suposo(la, lana(sa, ki, 0, la, i + 1, nete - 1), to_paua(la, nete - i - 1) * lana(sa, ki, 0, la, nete, lase));
+    mululo_kono(la, to_paua(la, nete - i - 1), lana(sa, ki, 0, la, nete, lase));
+  }
+}
+
+mutosa tuso_olo(sa: semuna<numa>, ki: numa, la: numa, i: numa, nete: numa)
+  nijo 0 <= i <= nete && la > to_paua(2, |sa|)
+  kuawo 0 <= lana(sa, ki, 0, la, i, nete - 1) < to_paua(la, nete - i)
+  tekupo nete - i
+{
+  ipu i < nete {
+    tuso_olo(sa, ki, la, i + 1, nete);
+    tuso_lase(sa, ki, i);
+    mululo_olo(la, tuso(sa, ki, i), lana(sa, ki, 0, la, i + 1, nete - 1), to_paua(la, nete - i - 1));
+  }
+}
+
+// 切り分けながら、数を1つずつ取り出して足す。
+mutosa tuso_wala(sa: semuna<numa>, ki: numa, la: numa, pa: numa, i: numa, nete: numa, nu: numa, ma: numa, li: numa, ka_pusi: numa, totale_pusi: numa) leta (ka: numa, totale: numa)
+  nijo 0 <= i <= nete && la > to_paua(2, |sa|)
+  nijo pa == lana(sa, ki, 0, la, i, nete - 1)
+  nijo ka_pusi == tuso_wewuma(sa, ki, 0, nu, ma, li, i - 1)
+  nijo totale_pusi == tuso_wewuma(sa, ki, 0, nu, ma, 0, i - 1)
+  kuawo ka == tuso_wewuma(sa, ki, 0, nu, ma, li, nete - 1)
+  kuawo totale == tuso_wewuma(sa, ki, 0, nu, ma, 0, nete - 1)
+  tekupo nete - i
+{
+  ipu nete - i > 16 {                    // 長いときは、まん中で2つに分ける
+    nekulo pai := (i + nete) / 2;
+    tuso_tipito(sa, ki, la, i, pai, nete - 1);
+    tuso_olo(sa, ki, la, i, pai);
+    nekulo olo := paua_tipito(la, pai - i);
+    salaka_lajea(lana(sa, ki, 0, la, i, pai - 1), olo, lana(sa, ki, 0, la, pai, nete - 1));
+    nekulo nue := pa / olo;             // 余りは、割り算の答えから引いて出す（Python では、% より / のほうがずっと速い）
+    ka, totale := tuso_wala(sa, ki, la, pa - olo * nue, i, pai, nu, ma, li, ka_pusi, totale_pusi);
+    ka, totale := tuso_wala(sa, ki, la, nue, pai, nete, nu, ma, li, ka, totale);
+    letulo;
+  }
+  nekulo ole := pa;
+  nekulo ko := i;
+  ka := ka_pusi;
+  totale := totale_pusi;
+  wailu ko < nete
+    aloi i <= ko <= nete && ole == lana(sa, ki, 0, la, ko, nete - 1)
+    aloi ka == tuso_wewuma(sa, ki, 0, nu, ma, li, ko - 1)
+    aloi totale == tuso_wewuma(sa, ki, 0, nu, ma, 0, ko - 1)
+  {
+    tuso_lase(sa, ki, ko);
+    salaka_lajea(tuso(sa, ki, ko), la, lana(sa, ki, 0, la, ko + 1, nete - 1));
+    nekulo pusi := ole % la;
+    ipu numa_pemija(ko, nu, ma, li) { ka := ka + pusi; }
+    totale := totale + pusi;
+    ole := ole / la;
+    ko := ko + 1;
+  }
+}
+
 // 1つの数に詰めて、まとめて数える。けたを下から読む。
 mutosa tuso_koto(sa: semuna<numa>, ki: numa, nu: numa, ma: numa, li: numa) leta (ka: numa, totale: numa)
   nijo epule i: 0..|sa| { sa[i] >= 0 }
@@ -997,7 +1067,7 @@ mutosa tuso_koto(sa: semuna<numa>, ki: numa, nu: numa, ma: numa, li: numa) leta 
   wailu i < |sa|
     aloi 0 <= i <= |sa| && |lane| == ki + 1
     aloi lase == numa_totala(sa[..i]) && lase >= 0
-    aloi epule e: 0..ki + 1 { lane[e] == konimo(sa[..i], e, la) }
+    aloi epule e: 0..ki + 1 { e >= ki - (|sa| - i) ==> lane[e] == konimo(sa[..i], e, la) }      // 残りを全部選んでも ki 個に届かないところは、数えない
   {
     jejo sa[..i + 1][..i] == sa[..i];
     nekulo paua := paua_koto(la, sa[i]);
@@ -1006,8 +1076,8 @@ mutosa tuso_koto(sa: semuna<numa>, ki: numa, nu: numa, ma: numa, li: numa) leta 
     nekulo e := 1;
     wailu e <= ki
       aloi 1 <= e <= ki + 1 && |nue| == e
-      aloi epule o: 0..e { nue[o] == konimo(sa[..i + 1], o, la) }
-    { nue := nue + [lane[e] + paua * lane[e - 1]]; e := e + 1; }
+      aloi epule o: 0..e { o >= ki - (|sa| - i - 1) ==> nue[o] == konimo(sa[..i + 1], o, la) }
+    { nue := nue + [ipu e < ki - (|sa| - i - 1) || lane[e - 1] == 0 { lane[e] } otepi { lane[e] + paua * lane[e - 1] }]; e := e + 1; }
     lane := nue;
     lase := lase + sa[i];
     i := i + 1;
@@ -1017,23 +1087,9 @@ mutosa tuso_koto(sa: semuna<numa>, ki: numa, nu: numa, ma: numa, li: numa) leta 
   nekulo ole := lane[ki];
   ka := 0;
   totale := 0;
-  nekulo ko := 0;
-  wailu ko <= lase
-    aloi 0 <= ko <= lase + 1
-    aloi ole == lana(sa, ki, 0, la, ko, lase)
-    aloi ka == tuso_wewuma(sa, ki, 0, nu, ma, li, ko - 1)
-    aloi totale == tuso_wewuma(sa, ki, 0, nu, ma, 0, ko - 1)
-  {
-    tuso_lase(sa, ki, ko);
-    paua_lase(2, |sa|);
-    jejo to_paua(2, |sa| + 1) == 2 * to_paua(2, |sa|);
-    salaka_lajea(tuso(sa, ki, ko), la, lana(sa, ki, 0, la, ko + 1, lase));
-    nekulo pusi := ole % la;
-    ipu numa_pemija(ko, nu, ma, li) { ka := ka + pusi; }
-    totale := totale + pusi;
-    ole := ole / la;
-    ko := ko + 1;
-  }
+  paua_lase(2, |sa|);
+  jejo to_paua(2, |sa| + 1) == 2 * to_paua(2, |sa|);
+  ka, totale := tuso_wala(sa, ki, la, ole, 0, lase + 1, nu, ma, li, 0, 0);
   tuso_seme(sa, ki, 0, nu, ma, li, lase);
   tuso_seme(sa, ki, 0, nu, ma, 0, lase);
 }
@@ -1047,6 +1103,27 @@ mutosa paua_koto(la: numa, i: numa) leta (ka: numa)
   wailu u < i
     aloi 0 <= u <= i && ka == to_paua(la, u)
   { ka := la * ka; u := u + 1; }
+}
+
+mutosa paua_suposo(la: numa, i: numa, u: numa)
+  nijo i >= 0 && u >= 0
+  kuawo to_paua(la, i + u) == to_paua(la, i) * to_paua(la, u)
+  tekupo i
+{ ipu i > 0 { paua_suposo(la, i - 1, u); mululo_kono(la, to_paua(la, i - 1), to_paua(la, u)); } }
+
+// 同じ数を、半分ずつ掛けて速く。
+mutosa paua_tipito(la: numa, i: numa) leta (ka: numa)
+  nijo i >= 0
+  kuawo ka == to_paua(la, i)
+  tekupo i
+{
+  ipu i < 8 { ka := paua_koto(la, i); }
+  otepi {
+    nekulo pai := paua_tipito(la, i / 2);
+    paua_suposo(la, i / 2, i / 2);
+    ka := pai * pai;
+    ipu i % 2 == 1 { ka := la * ka; }
+  }
 }
 
 mutosa konimo_lone(sa: semuna<numa>, ki: numa, la: numa)
@@ -1418,41 +1495,127 @@ mutosa jouma_seme(sa: semuna<numa>, ole: numa, ma: numa, li: numa, lase: numa)
   }
 }
 
+mutosa epule_tipito(sa: semuna<numa>, la: numa, i: numa, nete: numa, lase: numa)
+  nijo 0 <= i <= nete <= lase + 1
+  kuawo lana_epule(sa, 0, la, i, lase) == lana_epule(sa, 0, la, i, nete - 1) + to_paua(la, nete - i) * lana_epule(sa, 0, la, nete, lase)
+  tekupo nete - i
+{
+  ipu i < nete {
+    epule_tipito(sa, la, i + 1, nete, lase);
+    mululo_suposo(la, lana_epule(sa, 0, la, i + 1, nete - 1), to_paua(la, nete - i - 1) * lana_epule(sa, 0, la, nete, lase));
+    mululo_kono(la, to_paua(la, nete - i - 1), lana_epule(sa, 0, la, nete, lase));
+  }
+}
+
+mutosa epule_olo(sa: semuna<numa>, la: numa, i: numa, nete: numa)
+  nijo 0 <= i <= nete && la > to_paua(2, |sa|)
+  kuawo 0 <= lana_epule(sa, 0, la, i, nete - 1) < to_paua(la, nete - i)
+  tekupo nete - i
+{
+  ipu i < nete {
+    epule_olo(sa, la, i + 1, nete);
+    epule_lase(sa, i);
+    mululo_olo(la, tuso_epule(sa, i), lana_epule(sa, 0, la, i + 1, nete - 1), to_paua(la, nete - i - 1));
+  }
+}
+
+mutosa epule_wala(sa: semuna<numa>, la: numa, pa: numa, i: numa, nete: numa, ma: numa, li: numa, ka_pusi: numa) leta (ka: numa)
+  nijo 0 <= i <= nete && la > to_paua(2, |sa|)
+  nijo pa == lana_epule(sa, 0, la, i, nete - 1)
+  nijo ka_pusi == epule_jouma(sa, 0, ma, li, i - 1)
+  kuawo ka == epule_jouma(sa, 0, ma, li, nete - 1)
+  tekupo nete - i
+{
+  ipu nete - i > 16 {                    // 長いときは、まん中で2つに分ける
+    nekulo pai := (i + nete) / 2;
+    epule_tipito(sa, la, i, pai, nete - 1);
+    epule_olo(sa, la, i, pai);
+    nekulo olo := paua_tipito(la, pai - i);
+    salaka_lajea(lana_epule(sa, 0, la, i, pai - 1), olo, lana_epule(sa, 0, la, pai, nete - 1));
+    nekulo nue := pa / olo;             // 余りは、割り算の答えから引いて出す（Python では、% より / のほうがずっと速い）
+    ka := epule_wala(sa, la, pa - olo * nue, i, pai, ma, li, ka_pusi);
+    ka := epule_wala(sa, la, nue, pai, nete, ma, li, ka);
+    letulo;
+  }
+  nekulo ole := pa;
+  nekulo ko := i;
+  ka := ka_pusi;
+  wailu ko < nete
+    aloi i <= ko <= nete && ole == lana_epule(sa, 0, la, ko, nete - 1)
+    aloi ka == epule_jouma(sa, 0, ma, li, ko - 1)
+  {
+    epule_lase(sa, ko);
+    salaka_lajea(tuso_epule(sa, ko), la, lana_epule(sa, 0, la, ko + 1, nete - 1));
+    nekulo pusi := ole % la;
+    ipu numa_pemija(ko, 2, ma, li) { ka := ka + pusi; }
+    ole := ole / la;
+    ko := ko + 1;
+  }
+}
+
+mutosa konimo_tipito(sa: semuna<numa>, su: semuna<numa>, la: numa)
+  nijo (epule i: 0..|sa| { sa[i] >= 0 }) && (epule i: 0..|su| { su[i] >= 0 })
+  kuawo konimo_epule(sa + su, la) == konimo_epule(sa, la) * konimo_epule(su, la)
+  tekupo |su|
+{
+  ipu |su| == 0 { jejo sa + su == sa; }
+  otepi {
+    nekulo pusi := su[..|su| - 1];
+    jejo (sa + su)[..|sa + su| - 1] == sa + pusi;
+    konimo_tipito(sa, pusi, la);
+    mululo_epule(konimo_epule(sa, la), konimo_epule(pusi, la), to_paua(la, su[|su| - 1]));
+  }
+}
+
+mutosa mululo_epule(a: numa, e: numa, o: numa)
+  kuawo a * e + o * (a * e) == a * (e + o * e)
+{ }
+
+mutosa totala_tipito(sa: semuna<numa>, su: semuna<numa>)
+  kuawo numa_totala(sa + su) == numa_totala(sa) + numa_totala(su)
+  tekupo |su|
+{
+  ipu |su| == 0 { jejo sa + su == sa; }
+  otepi { jejo (sa + su)[..|sa + su| - 1] == sa + su[..|su| - 1]; totala_tipito(sa, su[..|su| - 1]); }
+}
+
+// 半分ずつ作って掛け合わせる。1つずつ足していくより、ずっと速い。
+mutosa konimo_koto(sa: semuna<numa>, la: numa) leta (ole: numa, lase: numa)
+  nijo epule i: 0..|sa| { sa[i] >= 0 }
+  kuawo ole == konimo_epule(sa, la) && lase == numa_totala(sa) && lase >= 0
+  tekupo |sa|
+{
+  ipu |sa| == 0 { ole := 1; lase := 0; }
+  otepi {
+    ipu |sa| == 1 {
+      jejo |sa[..|sa| - 1]| == 0;
+      nekulo paua := paua_tipito(la, sa[0]);
+      ole := 1 + paua;
+      lase := sa[0];
+    } otepi {
+      nekulo pai := |sa| / 2;
+      jejo sa[..pai] + sa[pai..] == sa;
+      nekulo a, a_lase := konimo_koto(sa[..pai], la);
+      nekulo e, e_lase := konimo_koto(sa[pai..], la);
+      konimo_tipito(sa[..pai], sa[pai..], la);
+      totala_tipito(sa[..pai], sa[pai..]);
+      ole := a * e;
+      lase := a_lase + e_lase;
+    }
+  }
+}
+
 mutosa epule_koto(sa: semuna<numa>, ma: numa, li: numa) leta (ka: numa)
   nijo epule i: 0..|sa| { sa[i] >= 0 }
   kuawo ka == numa_jouma(sa, 0, ma, li)
 {
   nekulo la := paua_koto(2, |sa| + 1);
-  nekulo ole := 1;
-  nekulo lase := 0;
-  nekulo i := 0;
-  wailu i < |sa|
-    aloi 0 <= i <= |sa| && lase == numa_totala(sa[..i]) && lase >= 0
-    aloi ole == konimo_epule(sa[..i], la)
-  {
-    jejo sa[..i + 1][..i] == sa[..i];
-    nekulo paua := paua_koto(la, sa[i]);
-    ole := ole + paua * ole;
-    lase := lase + sa[i];
-    i := i + 1;
-  }
-  jejo sa[..|sa|] == sa;
+  nekulo ole, lase := konimo_koto(sa, la);
   epule_lana(sa, la, lase);
   ka := 0;
-  nekulo ko := 0;
-  wailu ko <= lase
-    aloi 0 <= ko <= lase + 1
-    aloi ole == lana_epule(sa, 0, la, ko, lase)
-    aloi ka == epule_jouma(sa, 0, ma, li, ko - 1)
-  {
-    epule_lase(sa, ko);
-    paua_lase(2, |sa|);
-    jejo to_paua(2, |sa| + 1) == 2 * to_paua(2, |sa|);
-    salaka_lajea(tuso_epule(sa, ko), la, lana_epule(sa, 0, la, ko + 1, lase));
-    ipu numa_pemija(ko, 2, ma, li) { ka := ka + ole % la; }
-    ole := ole / la;
-    ko := ko + 1;
-  }
+  paua_lase(2, |sa|);
+  jejo to_paua(2, |sa| + 1) == 2 * to_paua(2, |sa|);
+  ka := epule_wala(sa, la, ole, 0, lase + 1, ma, li, 0);
   jouma_seme(sa, 0, ma, li, lase);
 }
 
@@ -1552,6 +1715,188 @@ mutosa wewuma_lasi_ekuka(sa: semuna<wusaka>, nu: semuna<numa>, ko: wusaka) leta 
   ki := epule_koto(nu, ma, numa_lase(olo));
   kisa := paua_koto(2, |sa|);
   natopa_wusaka := lajea(wusaka(ki), wusaka(kisa));
+}
+
+// --- 順位 ---
+
+// 列の中に、la より小さい値がいくつあるか。
+lunaja koto_lasi(sa: semuna<wusaka>, la: wusaka): numa
+  kuawo 0 <= koto_lasi(sa, la) && koto_lasi(sa, la) + koto(sa, la) <= |sa|
+{
+  ipu |sa| == 0 { 0 } otepi { koto_lasi(sa[..|sa| - 1], la) + ipu sa[|sa| - 1] < la { 1 } otepi { 0 } }
+}
+
+// 値 la の順番の2倍。小さいほうから数え、同じ値どうしは、その真ん中の順番にする（1番と2番が同じ値なら、どちらも 1.5番）。
+lunaja jewuna(sa: semuna<wusaka>, la: wusaka): numa { 2 * koto_lasi(sa, la) + koto(sa, la) + 1 }
+
+mutosa jewuna_koto(sa: semuna<wusaka>, la: wusaka) leta (ka: numa)
+  kuawo ka == jewuna(sa, la)
+{
+  nekulo i := 0;
+  ka := 1;
+  wailu i < |sa|
+    aloi 0 <= i <= |sa| && ka == jewuna(sa[..i], la)
+  {
+    jejo sa[..i + 1][..i] == sa[..i];
+    ipu sa[i] < la { ka := ka + 2; } otepi { ipu sa[i] == la { ka := ka + 1; } }
+    i := i + 1;
+  }
+  jejo sa[..|sa|] == sa;
+}
+
+// どの値も順番に置きかえた列。順番の平均は、いつも (個数 + 1) / 2 になる。
+mutosa jewuna_semuna(sa: semuna<wusaka>) leta (nue: semuna<wusaka>)
+  kuawo |nue| == |sa| && epule i: 0..|sa| { nue[i] == wusaka(jewuna(sa, sa[i])) / 2.0 }
+  kuawo totala(nue) * 2.0 == wusaka(|sa| * (|sa| + 1))
+{
+  nue := [];
+  wailu |nue| < |sa|
+    aloi |nue| <= |sa| && epule i: 0..|nue| { nue[i] == wusaka(jewuna(sa, sa[i])) / 2.0 }
+    aloi totala(nue) * 2.0 == wusaka(jewuna_totala(sa, sa[..|nue|]))
+    tekupo |sa| - |nue|
+  {
+    nekulo i := |nue|;
+    nekulo ka := jewuna_koto(sa, sa[i]);
+    jejo sa[..i + 1][..i] == sa[..i];
+    nekulo pusi := nue;
+    nue := nue + [wusaka(ka) / 2.0];
+    jejo nue[..|nue| - 1] == pusi;
+  }
+  jejo sa[..|sa|] == sa;
+  jewuna_ano(sa);
+}
+
+lunaja jewuna_totala(sa: semuna<wusaka>, su: semuna<wusaka>): numa {
+  ipu |su| == 0 { 0 } otepi { jewuna_totala(sa, su[..|su| - 1]) + jewuna(sa, su[|su| - 1]) }
+}
+
+// sa に値を1つ足すと、su の値の順番の合計は、「それより大きいもの × 2 + 同じもの」だけ増える。
+mutosa jewuna_suposo(sa: semuna<wusaka>, su: semuna<wusaka>)
+  nijo |sa| > 0
+  kuawo jewuna_totala(sa, su) == jewuna_totala(sa[..|sa| - 1], su) + 2 * (|su| - koto_lasi(su, sa[|sa| - 1])) - koto(su, sa[|sa| - 1])
+  tekupo |su|
+{ ipu |su| > 0 { jewuna_suposo(sa, su[..|su| - 1]); } }
+
+mutosa jewuna_ano(sa: semuna<wusaka>)
+  kuawo jewuna_totala(sa, sa) == |sa| * (|sa| + 1)
+  tekupo |sa|
+{
+  ipu |sa| > 0 {
+    nekulo pusi := sa[..|sa| - 1];
+    jewuna_ano(pusi);
+    jewuna_suposo(sa, pusi);
+    jejo |sa| * (|sa| + 1) == |pusi| * (|pusi| + 1) + 2 * |sa|;
+  }
+}
+
+// 1つ目の組と2つ目の組から1つずつ選ぶ、全部の選び方で、1つ目のほうが大きいものを2、同じものを1と数えた合計。
+lunaja wino(sa: semuna<wusaka>, su: semuna<wusaka>): numa
+{
+  ipu |sa| == 0 { 0 } otepi { wino(sa[..|sa| - 1], su) + 2 * koto_lasi(su, sa[|sa| - 1]) + koto(su, sa[|sa| - 1]) }
+}
+
+mutosa wino_li(sa: semuna<wusaka>, su: semuna<wusaka>)
+  kuawo 0 <= wino(sa, su) <= 2 * (|sa| * |su|)
+  tekupo |sa|
+{
+  ipu |sa| > 0 {
+    wino_li(sa[..|sa| - 1], su);
+    mululo_pa(|sa|, |su|);
+  }
+}
+
+mutosa mululo_pa(a: numa, e: numa)
+  kuawo a * e == (a - 1) * e + e
+{ }
+
+// 1つずつ選んだとき、1つ目の組のほうが大きい確率（同じなら半分と数える）。
+mutosa wino_natopa(sa: semuna<wusaka>, su: semuna<wusaka>) leta (natopa: wusaka)
+  nijo |sa| > 0 && |su| > 0
+  kuawo natopa * wusaka(2 * (|sa| * |su|)) == wusaka(wino(sa, su))
+  kuawo 0.0 <= natopa <= 1.0
+{
+  nekulo i := 0;
+  nekulo ka := 0;
+  wailu i < |sa|
+    aloi 0 <= i <= |sa| && ka == wino(sa[..i], su)
+  {
+    jejo sa[..i + 1][..i] == sa[..i];
+    nekulo e := jewuna_koto(su, sa[i]);
+    ka := ka + e - 1;
+    i := i + 1;
+  }
+  jejo sa[..|sa|] == sa;
+  wino_li(sa, su);
+  jejo |sa| * |su| > 0;
+  natopa := ipu ka == 0 { 0.0 } otepi { lajea(wusaka(ka), wusaka(2 * (|sa| * |su|))) };
+}
+
+// --- いくつも比べるときの p値の直し方（ホルムの方法） ---
+
+lunaja lase_olo(a: wusaka, e: wusaka): wusaka { ipu a >= e { a } otepi { e } }
+
+lunaja lasi_olo(a: wusaka, e: wusaka): wusaka { ipu a <= e { a } otepi { e } }
+
+// i 番目の p値に、「残りの個数」を掛けたもの。
+lunaja mululo_natopa(sa: semuna<wusaka>, i: numa): wusaka
+  nijo 0 <= i < |sa|
+{ wusaka(|sa| - i) * sa[i] }
+
+// 小さい順に並んだ p値の、i 番目を直したもの。u 番目には「残りの個数」(|sa| - u) を掛け、そこまでの最大をとる。1 は超えない。
+lunaja lepelo(sa: semuna<wusaka>, i: numa): wusaka
+  nijo 0 <= i < |sa|
+  tekupo i
+{
+  ipu i == 0 { lasi_olo(1.0, mululo_natopa(sa, 0)) }
+  otepi { lase_olo(lepelo(sa, i - 1), lasi_olo(1.0, mululo_natopa(sa, i))) }
+}
+
+mutosa lepelo_semuna(sa: semuna<wusaka>) leta (nue: semuna<wusaka>)
+  nijo epule i: 0..|sa| { 0.0 <= sa[i] <= 1.0 }
+  nijo epule i: 0..|sa|, u: i..|sa| { sa[i] <= sa[u] }
+  kuawo |nue| == |sa| && epule i: 0..|sa| { nue[i] == lepelo(sa, i) }
+  kuawo epule i: 0..|sa| { sa[i] <= nue[i] <= 1.0 }
+  kuawo epule i: 0..|nue|, u: i..|nue| { nue[i] <= nue[u] }
+{
+  nue := [];
+  wailu |nue| < |sa|
+    aloi |nue| <= |sa| && epule i: 0..|nue| { nue[i] == lepelo(sa, i) }
+    aloi epule i: 0..|nue| { sa[i] <= nue[i] <= 1.0 }
+    aloi epule i: 0..|nue|, u: i..|nue| { nue[i] <= nue[u] }
+    tekupo |sa| - |nue|
+  {
+    nekulo i := |nue|;
+    natopa_lase(sa, i);
+    nekulo a := lasi_olo(1.0, mululo_natopa(sa, i));
+    ipu i > 0 { a := lase_olo(nue[i - 1], a); }
+    jejo a == lepelo(sa, i);
+    jejo sa[i] <= a <= 1.0;
+    nekulo pusi := nue;
+    nue := nue + [a];
+    jejo epule u: 0..|pusi| { nue[u] == pusi[u] };
+  }
+}
+
+mutosa mululo_lase_pa(a: wusaka, e: wusaka)
+  nijo a >= 1.0 && e >= 0.0
+  kuawo a * e >= e
+{ }
+
+mutosa natopa_lase(sa: semuna<wusaka>, i: numa)
+  nijo 0 <= i < |sa| && sa[i] >= 0.0
+  kuawo mululo_natopa(sa, i) >= sa[i]
+{ mululo_lase_pa(wusaka(|sa| - i), sa[i]); }
+
+// 直した p値が la 以下になるのは、「小さいほうから順に、p値 × 残りの個数 が la 以下かを見て、初めて超えたら止まる」方法で、i 番目まで進めるときと同じ。
+mutosa lepelo_seme(sa: semuna<wusaka>, i: numa, la: wusaka)
+  nijo 0 <= i < |sa| && la < 1.0
+  kuawo (lepelo(sa, i) <= la) == (epule u: 0..i + 1 { mululo_natopa(sa, u) <= la })
+  tekupo i
+{
+  ipu i > 0 {
+    lepelo_seme(sa, i - 1, la);
+    jejo (epule u: 0..i + 1 { mululo_natopa(sa, u) <= la }) == ((epule u: 0..i { mululo_natopa(sa, u) <= la }) && mululo_natopa(sa, i) <= la);
+  }
 }
 
 // --- 尺度の信頼性 ---

@@ -141,6 +141,14 @@ DIFFER = "(に|で|の間に|の間で|では|とで|によって|による)(は
 rule("S", "{R}(は|に|の|が)?、?{TEXT}" + DIFFER, lambda r, c: e("groups", r, c))
 rule("S", "{TEXT}(で|によって|により)、?{R}(に|は|が)?(は)?、?(有意な|有意に|統計的な)?(差|違い)(が|は)?(ある|あります|ない|出る|あると言える|見られる)", lambda c, r: e("groups", r, c))
 rule("S", "{TEXT}(で|によって|により)、?{R}(は|が)(有意に)?(違う|異なる|変わる)", lambda c, r: e("groups", r, c))
+SHARE = "{G}(の)?(割合|比率|率)"
+rule("S", SHARE + "(は|に|の|が)?、?{TEXT}" + DIFFER, lambda g, c: e("rates", g, c))
+rule("S", "{TEXT}(で|によって|により)、?" + SHARE + "(に|は|が)?(は)?、?(有意な|有意に|統計的な)?((差|違い)(が|は)?(ある|あります|ない|出る|あると言える|見られる)|違う|異なる|変わる)", lambda c, g: e("rates", g, c))
+IS = "(有意な|有意に|統計的な|はっきりした)?((差|違い)(が|は)?(ある|あります|ない|出る|あると言える|見られる)|違う|異なる)"
+rule("S", "{TWO}(で|の間で|の間に|では|とで)(は)?、?{R}(に|は|が|の)?、?" + IS, lambda two, r: e("groups", r, two[0].args[0], e("or", *two)))
+rule("S", "{R}(は|に|の|が)?、?{TWO}(で|の間で|の間に|では|とで)(は)?、?" + IS, lambda r, two: e("groups", r, two[0].args[0], e("or", *two)))
+rule("S", "{TWO}(で|の間で|の間に|では|とで)(は)?、?" + SHARE + "(に|は|が|の)?、?" + IS, lambda two, g: e("rates", g, two[0].args[0], e("or", *two)))
+rule("S", SHARE + "(は|に|の|が)?、?{TWO}(で|の間で|の間に|では|とで)(は)?、?" + IS, lambda g, two: e("rates", g, two[0].args[0], e("or", *two)))
 rule("S", "{R}と{R}" + DIFFER, lambda x, y: e("paired", x, y) if x != y else None)
 rule("S", "{PAIR}(は|が)(有意に)?(変化した|変わった|上がった|下がった|増えた|減った)", lambda p: e("paired", *p))
 COMMA = "(と|、|・|、?および)"
@@ -256,6 +264,8 @@ class Reader:
             if n in table.numeric and plain(n) == "学年":
                 for c in dict.fromkeys(cells):
                     self.values[f"{plain(c)}年生"] = [(n, c)]                 # 「2」だけでは、どの列のことか分からないので読まない
+                    if n == "学年":
+                        self.values[f"{plain(c)}年"] = [(n, c)]
 
     def read(self, question):
         """読み方。[(点, 式)]。点の小さい順。"""
@@ -287,7 +297,7 @@ class Reader:
         if sort == "TEXT":
             return [e("text", self.texts[q])] if q in self.texts else []
         if sort == "VALUE":
-            return [e("common" if n not in self.table.numeric and COMMON.fullmatch(q) else "value" if n not in self.table.numeric else "grade" if q.endswith("年生") else "code", e("text", n), c) for n, c in self.values.get(q, [])]
+            return [e("common" if n not in self.table.numeric and COMMON.fullmatch(q) else "value" if n not in self.table.numeric else "grade" if q.endswith("年生") or n == "学年" and q.endswith("年") else "code", e("text", n), c) for n, c in self.values.get(q, [])]
         if sort == "SPAN":                                             # 問1から問4、問1〜問4、問1と問2と問3
             names = list(self.columns)
             if (m := re.fullmatch(r"(.+?)(?:から|~|〜|～|-)(.+?)(?:まで)?", t)) and m[1] in names and m[2] in names and names.index(m[1]) < names.index(m[2]):
@@ -334,6 +344,11 @@ class Reader:
 
 
 # ---- 言い返す ----
+def sides(a):
+    """比べる2つの組。"""
+    return "と".join(said(v.args[1]) for v in a[2].args) + f"（{said(a[1])}）" if len(a) > 2 else f"{said(a[1])}の組"
+
+
 def said(x):
     op, a = x.op, x.args
     if op in ("col", "text"):
@@ -369,7 +384,9 @@ def said(x):
     if op == "list":
         return "、".join(said(y) for y in a)
     if op == "groups":
-        return f"{said(a[0])}を、{said(a[1])}の2つの組で比べる検定"
+        return f"{said(a[0])}を、{sides(a)}で比べる検定"
+    if op == "rates":
+        return f"{said(a[0])} の行の割合を、{sides(a)}で比べる検定"
     if op == "paired":
         return f"同じ行の{said(a[0])}から{said(a[1])}への変化の検定"
     if op == "each":
@@ -533,7 +550,11 @@ mutosa tuso_nu({head}) leta (nue: semuna<wusaka>)
 
 def ask(table, question, library, show, say=print, answer=Answer, tests=None):
     """問いに答えて、行の一覧を返す。終了コード 0 は、答えたとき。"""
-    readings = Reader(table).read(question)
+    order = re.match(r"\s*順位(で|にして|に直して)(比べて|比べると|は)?[、,]?", question)          # 検定を、順位でするか
+    readings = Reader(table).read(question[order.end():] if order else question)
+    if order:
+        readings = [r for r in readings if r[2].op in ("groups", "paired")]
+    order = "順位" if order else ""
     if not readings:
         say("読めない問い。列の名前と、「平均」「人数」「割合」「相関」などを使って、短く書いてください。")
         say(f"  列: {'、'.join(table.names)}")
@@ -546,15 +567,28 @@ def ask(table, question, library, show, say=print, answer=Answer, tests=None):
     code = 1
     for n, x in enumerate(near, 1):
         mark = f"{n}. " if len(near) > 1 else ""
-        say(f"{mark}読み方: {said(x)}")
+        say(f"{mark}読み方: {said(x)}{'（順位にして）' if order else ''}")
         maker = answer(table, library)
         rows, dropped = maker.rows(x)
-        if x.op in ("groups", "paired"):
+        if len(x.args) > 2 and x.op in ("groups", "rates"):                 # 名前を挙げた2つの組だけにする
+            column, chosen = x.args[1].args[0], [v.args[1] for v in x.args[2].args]
+            rows = [r for r in rows if any(Fraction(r[column].strip()) == v.args[0] if v.op == "num" else r[column].strip() == v.args[1] for v in chosen)]
+        if x.op in ("groups", "paired", "rates"):
             try:
                 if x.op == "paired":
-                    tests["前後"](library, [said(y) for y in x.args], *(maker.picked(y, None, rows) for y in x.args))
+                    tests[order + "前後"](library, [said(y) for y in x.args], *(maker.picked(y, None, rows) for y in x.args))
+                elif x.op == "rates":                                 # 組ごとに、当てはまる行を選んで数える
+                    column = x.args[1].args[0]
+                    labels = [r[column].strip() for r in rows]
+                    met = {k: len(maker.picked(e("num", Fraction(1)), x.args[0], [r for r, own in zip(rows, labels) if own == k])) for k in sorted(set(labels))}
+                    seen = dict.fromkeys(met, 0)
+                    hits = []
+                    for k in labels:
+                        seen[k] += 1
+                        hits.append(Fraction(seen[k] <= met[k]))        # 並びは答えに関係しない。数だけを合わせる
+                    tests["割合群"](library, [said(x.args[0]) + " の行", column], hits, labels)
                 else:
-                    tests["群"](library, [said(x.args[0]), x.args[1].args[0]], maker.picked(x.args[0], None, rows), [r[x.args[1].args[0]].strip() for r in rows])
+                    tests[order + "群"](library, [said(x.args[0]), x.args[1].args[0]], maker.picked(x.args[0], None, rows), [r[x.args[1].args[0]].strip() for r in rows])
                 code = 0
             except NotAllowed as why:
                 say(f"  計算できない（{why}）")

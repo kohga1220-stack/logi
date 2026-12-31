@@ -5,7 +5,10 @@
   python -m logilang.stats 相関 データ.csv 列 列         共分散・相関係数
   python -m logilang.stats 回帰 データ.csv x y           y = 切片 + 傾き * x
   python -m logilang.stats 前後 データ.csv 前 後         同じ人の前と後を比べる（符号検定。p値は両側）
-  python -m logilang.stats 群   データ.csv 値 組         2つの組の平均の差・効果量（並べかえ検定。p値は両側）
+  python -m logilang.stats 群   データ.csv 値 組         組の平均の差・効果量（並べかえ検定。p値は両側。組が3つ以上なら、2つずつ全部）
+  python -m logilang.stats 順位前後 データ.csv 前 後     前後と同じ。ただし、変化の大きさを順番に直して比べる（はずれ値に強い）
+  python -m logilang.stats 順位群 データ.csv 値 組       群と同じ。ただし、値を順番に直して比べる
+  python -m logilang.stats 割合群 データ.csv 列=値 組    その値になった人の割合を、組で比べる
   python -m logilang.stats 信頼性 データ.csv 列 列…      クロンバックのアルファ
   python -m logilang.stats 聞く データ.csv 問い          日本語で尋ねる（「後が前より高い人の割合は？」など）
 """
@@ -20,7 +23,7 @@ from ..errors import ToolMissing
 from . import kiku
 from .call import Library, NotAllowed
 
-LIMIT = 120_000_000_000         # 並べかえ検定の手間（人数 × 整数にそろえた値の合計の2乗、など）の上限。1分ほどで終わるくらい
+LIMIT = 90                      # 並べかえ検定にかかる時間の見込み（秒）の上限。見込みは、作り手の Linux で計った時間に合わせた、おおよその値
 
 
 def number(text):
@@ -111,7 +114,7 @@ def paired(lib, names, xs, ys):
     chance("p値（符号検定・両側）", p, "（増えたか減ったかだけを見る）")
     whole, step, _ = aligned([Fraction(0), *map(abs, change)])
     try:
-        heavy(len(xs) * sum(whole) ** 2)
+        heavy(len(xs), sum(whole))
         p, extreme, every = lib.call("wewuma_lasi_ekuka", change, whole[1:], step)
         chance("p値（並べかえ検定・両側）", p, f"（変化の大きさも見る。{many(every)}の符号の付け方のうち {many(extreme)}）")
     except NotAllowed as why:                                         # 符号検定の答えは、もう出ている
@@ -131,24 +134,76 @@ def many(n):
     return f"{n:,} 通り" if n < 10 ** 15 else f"約 {n:.2e} 通り" if n < 10 ** 300 else f"{len(str(n))}けたの数の通り"
 
 
-def heavy(work):
-    if work > LIMIT:
-        raise NotAllowed("人数が多いか、値が細かすぎて、並べかえ検定の数え上げに時間がかかりすぎる。値を丸める（たとえば整数にする）と、数えられることがある")
+def heavy(people, total, few=0):
+    """時間の見込みが長すぎれば、断る。total は整数にそろえた値の合計、few は少ないほうの組の人数。"""
+    seconds = 0.6 * (people * total / 2.5e6) ** 1.5 + people ** 2 * few * total / 7e9
+    if seconds > LIMIT:
+        raise NotAllowed(f"人数が多いか、値が細かすぎて、並べかえ検定の数え上げに時間がかかりすぎる（およそ{show(max(2, round(seconds / 60)))}分の見込み）。値を丸める（たとえば整数にする）と、数えられることがある")
+
+
+def small(p):
+    """p値。とても小さいときは、0 と見せない。"""
+    return show(p) if p >= Fraction(1, 10 ** 6) else f"0.000001 より小さい（約 {p.numerator / p.denominator:.2g}）"
 
 
 def chance(label, p, note=""):
-    """p値。とても小さいときは、0 と見せない。"""
-    line(label, show(p) if p >= Fraction(1, 10 ** 6) else f"0.000001 より小さい（約 {p.numerator / p.denominator:.2g}）", note)
+    line(label, small(p), note)
+
+
+def split(xs, labels):
+    kinds = sorted(set(labels))
+    if len(kinds) != 2:
+        raise NotAllowed(f"組が、2つ以上要る（{len(kinds)}つしかない: {'、'.join(kinds)}）")
+    return kinds, *([x for x, k in zip(xs, labels) if k == kind] for kind in kinds)
+
+
+def shuffle(lib, one, two):
+    """2つの組の並べかえ検定。(p値, 実際以上に開く分け方の数, 全部の数, 平均の差)"""
+    if len(one) > len(two):                                           # 少ないほうを1つ目にすると、速い
+        p, extreme, every, gap = shuffle(lib, two, one)
+        return p, extreme, every, -gap
+    one, two = sorted(one), sorted(two)                               # 組の中の並びは、答えに関係しない。小さい順だと、少し速い
+    whole, step, low = aligned(one + two)
+    heavy(len(whole), sum(whole), len(one))
+    return lib.call("wewuma_konimo", one, two, whole, step, low)
+
+
+def every_pair(lib, names, xs, labels, how):
+    """組が3つ以上のとき。どの2つの組も比べ、比べる回数が増えたぶん p値を直す（ホルムの方法）。how は「平均」「順位」「割合」。"""
+    kinds = sorted(set(labels))
+    pairs = [(a, b) for i, a in enumerate(kinds) for b in kinds[i + 1:]]
+    if len(pairs) > 45:
+        raise NotAllowed(f"組が多すぎる（{len(kinds)}つ。10までにする）")
+    values = {k: [x for x, own in zip(xs, labels) if own == k] for k in kinds}
+    print(f"{names[0]}{'の割合' if how == '割合' else ''}を {names[1]} で{'、順位にして' if how == '順位' else ''}比べる（どの2つの組も。{len(pairs)}回）")
+    for k in kinds:
+        middle = lib.call("newia", values[k])[0] if how == "順位" else lib.call("amosa", values[k])[0]
+        line(k, f"{show(100 * middle)}%（{len(values[k])}個のうち {sum(values[k])}個）" if how == "割合" else f"{'中央値' if how == '順位' else '平均'} {show(middle)}（{len(values[k])}個）")
+    found = []
+    for a, b in pairs:
+        one, two = values[a], values[b]
+        if how == "順位":
+            ranks, = lib.call("jewuna_semuna", one + two)
+            one, two = list(ranks[:len(one)]), list(ranks[len(one):])
+        p, _, _, gap = shuffle(lib, one, two)
+        if how == "順位":
+            said = f"{a}のほうが大きい確率 {show(lib.call('wino_natopa', values[a], values[b])[0])}"
+        else:
+            said = f"差 {show(100 * gap)} ポイント" if how == "割合" else f"平均の差 {show(gap)}"
+        found.append((p, f"{a} と {b}", said))
+    found.sort(key=lambda f: f[0])
+    better, = lib.call("lepelo_semuna", [f[0] for f in found])
+    for (p, pair, said), q in zip(found, better):
+        line(pair, f"{said}、直した p値 {small(q)}", f"（直す前 {small(p)}）")
+    print("  p値は、2つずつの並べかえ検定（両側）。「直した」は、ホルムの方法。直した p値が 0.05 以下のものだけを選べば、本当は差のない組を1つでも選んでしまう確率は、全体で 0.05 以下（この性質は、知られた結果で、ここでは証明していない）")
+    print("  この p値は、「どちらの組に入ったかは、値と関係がない」と仮定したときの確率。仮定が合うかは、証明していない")
 
 
 def groups(lib, names, xs, labels):
-    kinds = sorted(set(labels))
-    if len(kinds) != 2:
-        raise NotAllowed(f"組は、ちょうど2つ要る（{len(kinds)}つある: {'、'.join(kinds[:5])}）")
-    one, two = ([x for x, k in zip(xs, labels) if k == kind] for kind in kinds)
-    whole, step, low = aligned(one + two)
-    heavy(len(xs) * sum(whole) ** 2 + len(xs) ** 2 * len(one) * sum(whole))
-    p, extreme, every, gap = lib.call("wewuma_konimo", one, two, whole, step, low)
+    if len(set(labels)) > 2:
+        return every_pair(lib, names, xs, labels, "平均")
+    kinds, one, two = split(xs, labels)
+    p, extreme, every, gap = shuffle(lib, one, two)
     print(f"{names[0]} を {names[1]} で比べる（{kinds[0]} {len(one)}個、{kinds[1]} {len(two)}個）")
     line(f"平均の差（{kinds[0]} - {kinds[1]}）", gap)
     if len(set(one)) > 1 or len(set(two)) > 1:
@@ -156,6 +211,55 @@ def groups(lib, names, xs, labels):
         line("効果量 d（差 ÷ 2組を合わせた標準偏差）", show(d, d ** 2 == square))
     chance("p値（並べかえ検定・両側）", p, f"（{many(every)}の分け方のうち {many(extreme)}）")
     print("  この p値は、「どちらの組に入ったかは、値と関係がない」と仮定したときの確率。仮定が合うかは、証明していない")
+
+
+def ranked_groups(lib, names, xs, labels):
+    """ウィルコクソンの順位和検定（マン・ホイットニーの U 検定）の、正確な p値。同じ値があってもよい。"""
+    if len(set(labels)) > 2:
+        return every_pair(lib, names, xs, labels, "順位")
+    kinds, one, two = split(xs, labels)
+    ranks, = lib.call("jewuna_semuna", one + two)
+    first, second = list(ranks[:len(one)]), list(ranks[len(one):])
+    p, extreme, every, _ = shuffle(lib, first, second)
+    print(f"{names[0]} を {names[1]} で、順位にして比べる（{kinds[0]} {len(one)}個、{kinds[1]} {len(two)}個）")
+    for kind, values, order in zip(kinds, (one, two), (first, second)):
+        line(f"{kind}の中央値", lib.call("newia", values)[0])
+        line(f"{kind}の順位の平均", lib.call("amosa", order)[0], "（小さいほうから1番、2番…）")
+    line(f"{kinds[0]}と{kinds[1]}から1つずつ選んだとき、{kinds[0]}のほうが大きい確率", lib.call("wino_natopa", one, two)[0], "（同じ値は半分と数える。0.5 なら差がない）")
+    chance("p値（順位の並べかえ検定・両側）", p, f"（{many(every)}の分け方のうち {many(extreme)}）")
+    print("  この p値は、「どちらの組に入ったかは、値と関係がない」と仮定したときの確率。仮定が合うかは、証明していない")
+
+
+def ranked_paired(lib, names, xs, ys):
+    """ウィルコクソンの符号つき順位検定の、正確な p値。変わらなかった組は除く。同じ大きさの変化があってもよい。"""
+    change = [y - x for x, y in zip(xs, ys) if x != y]
+    print(f"{names[0]} から {names[1]} への変化を、大きさの順位にして比べる（{len(xs)}組）")
+    line("同じ（使わない）", f"{len(xs) - len(change)}組")
+    if not change:
+        raise NotAllowed("値が変わった組が1つもない")
+    ranks, = lib.call("jewuna_semuna", [abs(d) for d in change])
+    signed = [r if d > 0 else -r for r, d in zip(ranks, change)]
+    line("増えた組の順位の合計", sum(r for r in signed if r > 0), f"（{sum(d > 0 for d in change)}組）")
+    line("減った組の順位の合計", -sum(r for r in signed if r < 0), f"（{sum(d < 0 for d in change)}組）")
+    whole, step, _ = aligned([Fraction(0), *ranks])
+    heavy(len(whole), sum(whole))
+    p, extreme, every = lib.call("wewuma_lasi_ekuka", signed, whole[1:], step)
+    chance("p値（符号つき順位の並べかえ検定・両側）", p, f"（{many(every)}の符号の付け方のうち {many(extreme)}）")
+    print("  この p値は、「変化の大きさごとに、増えるのと減るのは半々で、組どうしは関係がない」と仮定したときの確率。仮定が合うかは、証明していない")
+
+
+def rates(lib, names, xs, labels):
+    """2つの組の割合を比べる。値は 1（なった）と 0（ならなかった）。"""
+    if len(set(labels)) > 2:
+        return every_pair(lib, names, xs, labels, "割合")
+    kinds, one, two = split(xs, labels)
+    p, extreme, every, gap = shuffle(lib, one, two)
+    print(f"{names[0]} の割合を、{names[1]} で比べる")
+    for kind, values in zip(kinds, (one, two)):
+        line(kind, f"{show(100 * lib.call('amosa', values)[0])}%（{len(values)}個のうち {sum(values)}個）")
+    line(f"割合の差（{kinds[0]} - {kinds[1]}）", f"{show(100 * gap)} ポイント")
+    chance("p値（並べかえ検定・両側）", p, f"（{many(every)}の分け方のうち {many(extreme)}）")
+    print("  この p値は、「どちらの組に入ったかは、結果と関係がない」と仮定したときの確率。仮定が合うかは、証明していない")
 
 
 def reliability(lib, names, items):
@@ -166,12 +270,12 @@ def reliability(lib, names, items):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m logilang.stats", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["記述", "度数", "相関", "回帰", "前後", "群", "信頼性", "聞く"])
+    ap.add_argument("what", choices=["記述", "度数", "相関", "回帰", "前後", "群", "順位前後", "順位群", "割合群", "信頼性", "聞く"])
     ap.add_argument("file")
     ap.add_argument("columns", nargs="+")
     args = ap.parse_args(argv)
     names = args.columns
-    if args.what in ("相関", "回帰", "前後", "群") and len(names) != 2 or args.what == "信頼性" and len(names) < 2:
+    if args.what not in ("記述", "度数", "信頼性", "聞く") and len(names) != 2 or args.what == "信頼性" and len(names) < 2:
         print(f"「{args.what}」に渡す列は、{'2つ以上' if args.what == '信頼性' else 'ちょうど2つ'}", file=sys.stderr)
         return 2
     try:
@@ -179,11 +283,19 @@ def main(argv=None):
             with open(args.file, newline="", encoding="utf-8-sig") as f:
                 reader = csv.DictReader(f)
                 table = kiku.Table(reader.fieldnames or [], list(reader))
-            return kiku.ask(table, "".join(names), Library(say=lambda text: print(text, file=sys.stderr)), show, tests={"前後": paired, "群": groups})
+            return kiku.ask(table, "".join(names), Library(say=lambda text: print(text, file=sys.stderr)), show, tests={"前後": paired, "群": groups, "順位前後": ranked_paired, "順位群": ranked_groups, "割合群": rates})
         if args.what in ("記述", "度数"):                       # 1列ずつ、空の所だけを除く
             data = [columns(args.file, [n]) for n in names]
+        elif args.what == "割合群":
+            column, sign, wanted = names[0].partition("=")
+            if not sign:
+                raise NotAllowed("1つ目は「列=値」の形で書く（たとえば 合否=合格）")
+            (values, labels), dropped = columns(args.file, [column, names[1]], text=[column, names[1]])
+            if wanted not in values:
+                raise NotAllowed(f"列「{column}」に「{wanted}」という値がない。ある値: {'、'.join(sorted(set(values))[:10])}")
+            data = [([[Fraction(v == wanted) for v in values], labels], dropped)]
         else:
-            data = [columns(args.file, names, text=names[1:] if args.what == "群" else ())]
+            data = [columns(args.file, names, text=names[1:] if args.what.endswith("群") else ())]
         lib = Library(say=lambda text: print(text, file=sys.stderr))
         for k, (values, dropped) in enumerate(data):
             if args.what == "記述":
@@ -193,7 +305,7 @@ def main(argv=None):
             elif args.what == "信頼性":
                 reliability(lib, names, values)
             else:
-                {"相関": correlation, "回帰": regression, "前後": paired, "群": groups}[args.what](lib, names, *values)
+                {"相関": correlation, "回帰": regression, "前後": paired, "群": groups, "順位前後": ranked_paired, "順位群": ranked_groups, "割合群": rates}[args.what](lib, names, *values)
             if dropped:
                 print(f"  （空の値がある {dropped}行は除いた）")
         return 0
