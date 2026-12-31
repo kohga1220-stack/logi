@@ -10220,9 +10220,11 @@
       [/\b(steak|beef|pork|lamb|meat|chicken|fish|salmon|duck|turkey|burger|sausages?|ribs?|brisket|loin|chops?)( (?:is|are|was|were))? well[- ]done\b/gi, '$1$2 cooked well'],
       // 〔zcode 段階4 第1周〕
       // bring/get some（代名詞）= it（some は辞書にある形容詞「いくつかの」なので、名詞の前の some はそのまま）
-      [/\b(bring|brings|get|gets|take|takes|have|has|put|buy|buys|got|brought|need|needs|want|wants) some(?=[.!?]| right| now| back| for| to| later| more| else)/gi, '$1 it'],
+      [/\b(bring|brings|get|gets|take|takes|have|has|put|buy|buys|got|brought|need|needs|want|wants) some(?=[.!?]| right| now| back| for| to| later| else)/gi, '$1 it'],
       [/^No worries[.!]?$/i, 'It is all right.'], [/\bthe ([a-z]+) special\b/gi, 'the special $1'], [/\bexcellent\b/gi, 'very good'], [/\bmains\b/gi, 'main dishes'], [/\bourselves\b/gi, 'by ourselves'],
       [/^((?:By|Near|In|On|At|Outside|Inside) [a-z ]{2,24}), if possible[.]?$/i, 'If possible, $1.'], [/\bfor (?:orders|order|purchases|bills?) over\b/gi, 'if you order over'], [/^Yes, there(?:'s| is) one in\b/i, 'Yes, we have one in'],
+      // order（料理を注文する・目的語なし）= place an order（命じる olo になっていた）。The books are ordered. や order someone to do には当てない
+      [/(?<!\b(?:is|are|was|were|be|been|being|in|on|put|get|got|of|by|your|our|my|his|her|their|its|the|this|that|these|those|a|an|one|two|three|first|second|third|last|next|same|another|each|every|new|big|large|small|main|special|court|mail|money|law|running|standing|short|tall)\s)\b(order|orders|ordered|ordering)\b(?=[.!?]| yet| now| today| first| again| later| please| right| soon| immediately| more| (?:ten|twenty|thirty|fifteen|five|a few|several|\d+) )/gi, function (m, v) { return ({ order: 'place an order', orders: 'places an order', ordered: 'placed an order', ordering: 'placing an order' })[v.toLowerCase()]; }],
       // 〔070A〕逆の意味になる形、節のつなぎ（docs/review/translation_check_round8.md・probe_negation_and_clauses_v074.md、docs/proposals/070）
       // everyone's …（持ち主か is か）・the only … here・年代（docs/proposals/070）
       [/\b((?:every|some|any|no)(?:one|body)|no one)( else)?'s (?=(\w+)(?: (\w+))?)/gi, function (m, p, e, a, b) {
@@ -11780,8 +11782,8 @@
       [/^(大変|本当に|どうも|とても|誠に)(申し訳ありません|申し訳ございません|申し訳ございます|すみません|すいません)(が|けど)?(?=[、。！!？?]|$)/, function (m, a, b, c) { return a + '謝ります' + (c ? 'が、' : '。'); }],
       [/^((?:[一-鿿ァ-ヶー]{1,8}さん|[一-鿿]{1,6}様|皆さん|皆様)、)(?=すみません|すいません|恐れ入ります|あの|お願いします|申し訳ありません|ちょっと)/, '$1。'],
       // 〔zcode 段階4 第1周〕赤ちゃん用の椅子・すぐ出てきますか・いただきます・別途150円・どちらにありますか
-      [/([一-鿿ぁ-んァ-ヶー]{2,6})用の(?=[一-鿿ァ-ヶー])/g, '$1のための'], [/(^|[。！？?]\s*)(すぐに?|どれくらいで|いつ|何分で)出てき(ます|る)(?=か[。？?]?|\s|$)/g, '$1$2用意でき$3'], [/^いただきます(?=[。！!])/g, '食べます'],
-      [/別途([0-9０-９,，]+)円(です|だ)(?=[。！!？?]|$)/g, '$1円がかかります'], [/どちらに(あり|い)ますか/g, 'どこに$1ますか'], [/([一-鿿ァ-ヶー]{1,8})と([一-鿿ァ-ヶー]{1,8})(?:の)?どちらも(?=[^、。]*(?:使え|食べ|飲め|好き|おいし|ある|いる|できる|できます|いい|よい|大丈夫|できます|売って|売れ|もらえ|見せ|聞こえ|分か))/, '$1も$2も'], [/営業時間は(何時から|何時まで)ですか/g, '店は$1開いていますか'], [/営業時間は(何時から)(何時まで)ですか/g, '店は$1$2開いていますか'],
+      [/([一-鿿ぁ-んァ-ヶー]{2,6})(?<![作費専汎流応])用の(?=[一-鿿ァ-ヶー])/g, '$1のための'],   // 副作用・費用・専用 は当てない [/(^|[。！？?]\s*)(すぐに?|どれくらいで|いつ|何分で)出てき(ます|る)(?=か[。？?]?|\s|$)/g, '$1$2用意でき$3'], [/^いただきます(?=[。！!])/g, '食べます'],
+      [/別途([0-9０-９,，]+)円(です|だ)(?=[。！!？?]|$)/g, '$1円がかかります'], [/アイス(?=コーヒー)/g, '氷の'], [/チップは?(いりません|いらない|要りません|要らない)(?=[。！!？?]|[のんよねか、])/g, '余分なお金は必要ない'], [/チップ/g, '余分なお金'], [/((?:お金|金|傘|薬|予約|切符|説明|時間|水|パスポート|ビザ|名前|住所|乗り物|車)(?:が|は))(?:いりません|いらない|要りません|要らない)(?=[。！!？?]|[のんよねか、])/g, '$1必要ない'], [/どちらに(あり|い)ますか/g, 'どこに$1ますか'], [/([一-鿿ァ-ヶー]{1,8})と([一-鿿ァ-ヶー]{1,8})(?:の)?どちらも(?=[^、。]*(?:使え|食べ|飲め|好き|おいし|ある|いる|できる|できます|いい|よい|大丈夫|できます|売って|売れ|もらえ|見せ|聞こえ|分か))/, '$1も$2も'], [/営業時間は(何時から|何時まで)ですか/g, '店は$1開いていますか'], [/営業時間は(何時から)(何時まで)ですか/g, '店は$1$2開いていますか'],
       // 〔zcode 段階3〕translation_check_final_1231 §3・probe_v078 §2・提案073 §5・提案074 §5 に残っていた形
       // それはXが原因でしょうか → Xが原因でしょうか（それ が主語になって X が落ちていた）
       [/^(?:それ|これ|あれ)(?:は|が)((?:[一-鿿ぁ-んァ-ヶー]{1,10})が原因)(?=(?:でしょうか|ですか|だ|です|だった|でした|のだ|ので|から|と思います|$))/, '$1'],
@@ -12460,7 +12462,7 @@
       // 〔zcode 段階2〕会話4場面の未登録語の言いかえ（docs/review/rewordings_from_talk.md §2）。訳せない文だけで使う
       [/マイバッグ/g, '自分の袋'], [/エコバッグ/g, '買い物の袋'], [/レジ袋/g, '店の袋'], [/ランチタイム/g, '昼食の時間'], [/アイスティー/g, '冷たい紅茶'], [/弱火/g, '弱い火'], [/セール品/g, '安い商品'], [/紙皿/g, '紙の皿'],
       [/夜食/g, '夜の食事'], [/新作スイーツ/g, '新しい甘い菓子'], [/電子マネー/g, '電気のお金'], [/ポイントカード/g, '点数のカード'], [/冬本番/g, '本当の冬'], [/留守電/g, '電話の録音'], [/着信/g, '電話の知らせ'], [/件名/g, '題名'], [/ショートメッセージ/g, '短いメッセージ'], [/誤植/g, '文字の間違い'],
-      [/定食屋/g, '食事の店'], [/危険物/g, '危ない物'], [/定期券/g, '毎日乗れる切符'], [/すいてい(ます|る)/g, '空いてい$1'], [/チップ/g, '余分なお金'], [/売り切れ(でしたら|だったら)/g, '全部売れたら'], [/売り切れでした/g, '全部売れました'], [/売り切れです/g, '全部売れました'], [/売り切れ/g, '全部売れた'], [/甘口/g, '辛くないもの'], [/ドリンク/g, '飲み物'], [/キャッシュカード/g, '銀行のカード'], [/定休日/g, '休みの日'], [/停ま/g, '止ま'], [/空欄/g, '空の場所'], [/豆屋/g, '豆の店'], [/大通り/g, '大きい通り'], [/グループチャット/g, 'みんなの会話'], [/窓口横/g, '窓口の横'],
+      [/定食屋/g, '食事の店'], [/危険物/g, '危ない物'], [/定期券/g, '毎日乗れる切符'], [/すいてい(ます|る)/g, '空いてい$1'], [/売り切れ(でしたら|だったら)/g, '全部売れたら'], [/売り切れでした/g, '全部売れました'], [/売り切れです/g, '全部売れました'], [/売り切れ/g, '全部売れた'], [/甘口/g, '辛くないもの'], [/ドリンク/g, '飲み物'], [/キャッシュカード/g, '銀行のカード'], [/定休日/g, '休みの日'], [/停ま/g, '止ま'], [/空欄/g, '空の場所'], [/豆屋/g, '豆の店'], [/大通り/g, '大きい通り'], [/グループチャット/g, 'みんなの会話'], [/窓口横/g, '窓口の横'],
     ];
     // 元の文がそのまま訳せるなら、元の文を使う。訳せないときだけ、PRE73 で読みかえた文と比べて、よく訳せるほうを使う
     var NO_JA73 = false;
