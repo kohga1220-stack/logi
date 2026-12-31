@@ -25,3 +25,73 @@
 - B の標本300文で、A の割合と95%信頼区間（Wilson）。
 - 注意なしの訳の、重い誤り（C・D）の割合。
 - 迷ったら低いほうに付ける。
+
+## 2. 結果
+
+新しい版は ae0297a（v0.77、#247 の先頭）。20:05 の時点でいちばん新しかった。外したあとの文は、T 日1,198・T 英1,199・B 日1,194・B 英1,198。
+
+### 2.1 まとめ
+
+- **8時間で、会話の訳ははっきりよくなった**。会話2,392文のうち訳が変わったのは281文。意味が保たれるようになったのが **85文**、保たれなくなったのが **4文**（符号検定、両側 p < 0.00001）。差し引き81文で、会話の文の **3.4%**。
+- **それでも、会話で意味が保たれる訳は4割**。標本300文で、v0.74 113文（38%）→ v0.77 121文（**40%、35〜46%**）。日本語から32%、英語から49%。日常文（Tatoeba）は100文中54文。
+- 訳せない（D）だった文から D でなくなったのが132文、逆が5文。
+- **注意の出ない訳のうち、意味が違うもの（C）は15%（10〜22%）で、変わっていない**。注意が出なくなった訳は増えたが、当てになる度合いは同じ。
+
+### 2.2 訳が変わった文
+
+| | 組 | 変わった文 | A が増えた・減った | p | D から出た・D になった |
+|---|---|---|---|---|---|
+| B 日本語 | 1,194 | 132 | 34 対 1 | < 0.00001 | 61 対 3 |
+| B 英語 | 1,198 | 149 | 51 対 3 | < 0.00001 | 71 対 2 |
+| **B 計** | 2,392 | **281** | **85 対 4** | < 0.00001 | 132 対 5 |
+
+T は、変わった102文のうち、決まりのとおり先頭からの19文だけを読んだ。A が増えたのが7、減ったのが0。
+
+### 2.3 標本
+
+| | 文 | v0.74 の A | v0.77 の A | v0.77 の B・C・D |
+|---|---|---|---|---|
+| B 日本語 | 150 | 44 = 29% | 48 = 32%（25〜40%）| 26・28・48 |
+| B 英語 | 150 | 69 = 46% | 73 = 49%（41〜57%）| 16・16・45 |
+| **B 計** | 300 | 113 = 38% | **121 = 40%（35〜46%）** | 42・44・93 |
+| T 計 | 100 | 53 | 54（44〜63%）| 6・13・27 |
+
+### 2.4 新しく注意が出なくなった会話の訳
+
+106文。正しい71（67%）、一部が欠ける17、意味が違う18（17%）。言いかえで残る語を消すと、6つに1つは、注意なしで違う意味になる。
+
+## 3. v0.77 で新しく悪くなった形・注意なしで違う形
+
+例文は、別に作ったもの。言いかえの表の語（新米・バック・ライン・捏造など）は [rewordings_v077_to_fix.md](rewordings_v077_to_fix.md) にある。
+
+| 形 | 例 | v0.74 | v0.77 | 何が起きたか |
+|---|---|---|---|---|
+| （税金）が原因でしょうか | それは税金が原因でしょうか？ | `li taka koja ka?` | `li pio koja ka?` | 「税金」が消え、「それは原因か」になる。この測定で、正しい訳がいちばんはっきり壊れた形 |
+| 見させていただく | 部屋を見させていただきました。 | `somena pasu koso mi tote siona luma.` | `pasu topo luma [見?].` | 前は「だれかが見させた」、今は 見 が残る。見た `pasu sio luma` |
+| 定期券 | 定期券を見せてください。 | `pilisu, mowo [定期券?]!` | `pilisu, wenute somena pasu poso, mowo tikata!` | 定期 が「決まった時」に言いかわり、「だれかが決めた時」の節になる。切符の1つとして読む |
+| リンク | そこにリンクがある。 | `[リンク?] alo atute teli.` | `somi konimo tote teli.` | 「そこへ時々つなぐ」という動詞の文になる。前の `[リンク?]` のほうがよい |
+| 副業 | どんな副業をしていますか。 | `konu topo wata [副業?] ka?` | `konu woko wata semuna to ka?` | 「二番目の仕事」が「仕事、番号2」になる |
+| requirements | What are the requirements for the job? | `[requirements?] alo wata pote soja ka?` | `mene nonuta alo wata pote soja ka?` | 「状態は何か」になる。必要なもの |
+| update + 人 | I will update my sister. | `mi putu [update?] mi sula.` | `mi putu meko nue mi sula.` | 「姉を新しくする」になる。知らせる `iniko` |
+| sacred | Cows are sacred in India. | `mene kola pio [sacred?] atute Inutia.` | `mene kola alo nilute tote keta atute Inutia.` | 「神の近くにいる」と、場所の文になる |
+| classic（よくある） | That is a classic mistake. | `teliu pio [classic?] [mistake?].` | `teliu pio ole misupa.` | 「古いまちがい」になる |
+| manual（手で動かす） | The machine is manual. | `masina pio [manual?].` | `masina pio kuiwa pupa.` | 「機械は案内の本だ」になる。`manual` が形容詞のときは外す |
+| Okay, then let's … | Okay, then let's go. | `misu iko!` | `pio oke. misu iko aputi teliu!` | 「そのあとで」`aputi teliu` が付く。文頭の then は落としてよい |
+
+内部の記号も1つ残っている。「納得されないようでしたら」と「お客様が」が一緒になる文で、訳に `[しundefined?]` が出た。
+
+## 4. 残った会話の訳せない文
+
+標本300文のうち、v0.77 で D が93文（日本語48、英語45）。残る語の多くは、1文に1回しか出ない。カタカナ語（イベント・フルタイム・キャンペーン・管理職のような仕事の語も）、`housekeeping`・`redundant`・`hiring` など。語のほかでは、「ありがとうございました」の前後が `[あり?] … [うござ?]` に割れる文と、「〜しますね」「〜のですが」のような文末が残る文がまだある。1つの規則で大きく減る形は、この標本では見つからなかった。
+
+## 5. 気をつけること
+
+- 判定は Duet 1人。人が確かめた正しさではない。同じ文を判定し直すと、A かどうかは93%で同じになる（[第8回](translation_check_round8.md) §6）。標本の8文の伸びは、これだけでは確かといえない。確かなのは、変わった文の85対4のほう。
+- 版の名前は伏せたが、`[語?]` の残り方で、新しい版だと見当のつく文はある。
+- 読みは、元の文を見る前に保存した（SHA-256 の先頭 d1deb0f119298da3）。判定は、版との対応を開く前に保存した（先頭 de98a4cae6b4f02c）。
+- 判定の全部は [translation_check_final_1231.csv](translation_check_final_1231.csv)（対訳の番号と判定だけ）。
+
+## 出典
+
+- Rikters, M., Ri, R., Li, T., & Nakazawa, T. (2019). Designing the Business Conversation Corpus. *Proceedings of the 6th Workshop on Asian Translation*. https://www.aclweb.org/anthology/D19-5204.pdf （再配布: https://huggingface.co/datasets/ryo0634/bsd_ja_en 、CC BY-NC-SA 4.0）
+- Tatoeba. https://tatoeba.org （CC BY 2.0 FR）
