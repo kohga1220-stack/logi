@@ -448,7 +448,9 @@ class Translator:
                 self.expr(r.high)
             self.put(") ==> " if e.kind == "forall" else ") && ", e.pos)
             self.nested += 1
+            outer, self.vars = self.vars, {**self.vars, **{r.name: ("int", False) for r in e.ranges}}      # 中の「型を変える」が、範囲の変数の型を見る
             self.expr(e.body)
+            self.vars = outer
             self.nested -= 1
             self.put(")", e.pos)
         else:

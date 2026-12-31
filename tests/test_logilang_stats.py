@@ -7,6 +7,7 @@ import shutil
 import statistics
 from fractions import Fraction
 from itertools import combinations
+from math import comb
 from pathlib import Path
 
 import pytest
@@ -82,6 +83,60 @@ def test_probabilities_agree_with_counting_every_case(lib, seed):
     ways = list(combinations(range(len(everyone)), len(one)))
     extreme = sum(gap(c) >= gap(ways[0]) for c in ways)
     assert lib.call("wewuma_ekuka", one, two) == [Fraction(extreme, len(ways)), extreme, len(ways), statistics.mean(one) - statistics.mean(two)]
+
+
+def subsets(values):
+    """{(選んだ数, 合計): 選び方の数}。表を1つずつ育てる、別のやり方。"""
+    ways = {(0, 0): 1}
+    for v in values:
+        fresh = dict(ways)
+        for (k, s), n in ways.items():
+            fresh[k + 1, s + v] = fresh.get((k + 1, s + v), 0) + n
+        ways = fresh
+    return ways
+
+
+@pytest.mark.parametrize("seed", range(6))
+def test_counting_all_at_once_agrees_with_one_by_one(lib, seed):
+    """大きな数に詰めて数える検定が、分け方を1つずつ見る検定と、同じ答えになる。小数・同じ値・負の値も。"""
+    r = random.Random(seed)
+    draw = [lambda: Fraction(r.randint(-5, 9)), lambda: Fraction(r.randint(-300, 300), 100), lambda: Fraction(r.randint(0, 2)), lambda: Fraction(r.randint(1, 9), 3), lambda: Fraction(4), lambda: Fraction(r.randint(0, 40), 4)][seed]
+    one, two = [draw() for _ in range(r.randint(2, 6))], [draw() for _ in range(r.randint(2, 6))]
+    whole, step, low = cli.aligned(one + two)
+    assert lib.call("wewuma_konimo", one, two, whole, step, low) == lib.call("wewuma_ekuka", one, two)
+    change = one + two
+    whole, step, _ = cli.aligned([Fraction(0), *map(abs, change)])
+    every = [abs(sum(x if bits >> i & 1 else -x for i, x in enumerate(change))) for bits in range(2 ** len(change))]
+    extreme = sum(x >= abs(sum(change)) for x in every)
+    assert lib.call("wewuma_lasi_ekuka", change, whole[1:], step) == [Fraction(extreme, len(every)), extreme, len(every)]
+
+
+def test_a_hundred_people(lib):
+    """1つずつは見られない人数。別のやり方（表）で数えたものと比べる。"""
+    r = random.Random(3)
+    one, two = [r.randint(1, 5) for _ in range(50)], [min(5, r.randint(1, 6)) for _ in range(50)]
+    whole, step, low = cli.aligned([Fraction(x) for x in one + two])
+    p, extreme, every, _ = lib.call("wewuma_konimo", [Fraction(x) for x in one], [Fraction(x) for x in two], whole, step, low)
+    ways, total = subsets(one + two), sum(one + two)
+    far = abs(2 * sum(one) - total)
+    assert extreme == sum(n for (k, s), n in ways.items() if k == 50 and abs(2 * s - total) >= far) and every == comb(100, 50) and p == Fraction(extreme, every)
+    change = [y - x for x, y in zip(one, two)] * 3                     # 150組
+    whole, step, _ = cli.aligned([Fraction(0), *(Fraction(abs(x)) for x in change)])
+    p, extreme, every = lib.call("wewuma_lasi_ekuka", [Fraction(x) for x in change], whole[1:], step)
+    size, far = sum(map(abs, change)), abs(sum(change))
+    assert extreme == sum(n for (k, s), n in subsets(map(abs, change)).items() if abs(2 * s - size) >= far) and every == 2 ** 150 and p == Fraction(extreme, every)
+
+
+def test_a_wrong_alignment_is_refused(lib):
+    """整数へのそろえ方が、もとの値と合わなければ、動かさない。"""
+    one, two = [Fraction(1), Fraction(2)], [Fraction(3)]
+    with pytest.raises(call.NotAllowed, match="前提条件"):
+        lib.call("wewuma_konimo", one, two, [0, 1, 3], Fraction(1), Fraction(1))
+
+
+def test_a_tiny_p_value_is_not_shown_as_zero(capsys):
+    cli.chance("p値", Fraction(1, 10 ** 9))
+    assert "0.000001 より小さい（約 1e-09）" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("seed", range(4))
