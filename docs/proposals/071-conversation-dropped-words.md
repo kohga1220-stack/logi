@@ -1,0 +1,1217 @@
+# 提案 071: 会話の続き、つなぎの語で始まる疑問文、言いかえの比べ直し
+
+状態: **決定済み**。M1ko の「2026-12-31 21:35 JST まで続けてほしい」（2026-12-31、Claude Duet の連絡に M1ko が Allow を付けたもの）と「全て一任する」（2026-12-26 までの発言）により、Claude（Log1）がおすすめを選んだ。変えたいものがあれば、番号で言ってもらえれば直す。
+版: v0.76。見出し語も文法の語も増やしていない。
+
+## 1. もとになったもの
+
+- 提案070 の「残っているもの」。会話の文を新しく作り、訳せない形・語が落ちる形を集めた（Claude が作った文。§5）。
+
+## 2. 決めた言い方
+
+| 番号 | 内容 | 選択肢 | 選んだもの | 理由 |
+|---|---|---|---|---|
+| 1 | 〜てくれる？・〜てくれない？ | A 頼み（`tu kani … ka?`）/ B 否定の疑問 | **A**: `tu kani puo miluka ka?` | 頼みの文。「どうして信じてくれないの」のような責める文には使わない（否定が消えるため） |
+| 2 | Or / But / So で始まる疑問文 | A つなぎの語を前に置き、疑問文はそのまま訳す / B つなぎの語を落とす | **A**: `patu tu kani suwimo ka?` | 語を落とさない |
+| 3 | A, or will you B? | A `…, o …ka?` / B 2つの疑問文に分ける | **A**: `tu naui putu ito, o tu putu mato ka?` | どちらかを選ぶ1つの問い |
+| 4 | Whether A depends on B | A 「A かどうかわからない。B による。」/ B 新しい文型 | **A**: `mi no mo li putu komo ka. li tepepo onute weta.` | いまの文法で言える。B は文法を増やす |
+| 5 | must be + 形容詞（〜に違いない） | A `suli pio` / B `masi pio`（〜でなければならない） | **A**: `teliu suli pio aluke.` | B は義務の意味になる。You must be careful は義務なので `masi` のまま |
+| 6 | 〜たまま（電気がついたまま） | A `jeti konu …`（まだ〜している）/ B 新しい語 | **A**: `laita jeti konu sipo.` | いまある語で言える |
+| 7 | 〜はありませんか・〜を知りませんか | A 肯定の疑問 / B 否定の疑問 | **A**: `moli site luma alo ka?` | あるかどうかを聞く文。「必要はありませんか」は否定のまま |
+| 8 | 二割・三割 | パーセントに直す | `to pulu pepuka` | 「割」を表す語はない |
+| 9 | at the moment（いま） | A `naui` / B `atute momana` | **A** | ふつうの言い方 |
+
+## 3. 仕組みの直し
+
+- **言いかえの比べ直し**: 言いかえた候補がどれも訳しきれないとき、節ごとに分けて訳した結果（提案070）でもう一度比べ、残りがいちばん少ないものを選ぶ。
+- `Please answer.` のように、名詞にもなる動詞ひとつの頼みが空になっていたのを直した。
+- 動名詞から元の動詞を求める処理が、v0.73 からいつも失敗していたのを直した（`spend my days off reading` など）。
+- 言いかえの規則: 日本語は 折り返し・担当・売り切れ・乗り継ぎ・割り勘・おごる・時給・三日坊主・お先にどうぞ・手が離せない など、英語は make the deadline・get along・feel down・book a hotel・check out this book・push the meeting back to four・run late など。
+- 「He took great care, yet he made a mistake.」のような文の途中の yet（逆接）を、but と同じに読む（前は「まだ」と読んでいた）。
+- 翻訳機の内部の記号が訳に出る文が2つ残っていたのを直した。Tatoeba の約1万7千組（日英）で、0 を確かめた。
+- 検査の表（`tools/grid_check.js`、74型）で語が落ちる文の数は、v0.75 と同じ。
+
+## 4. 測った結果
+
+「訳せた」は、未登録の語も注意もないこと。**正しさの割合ではない**。
+
+| 文 | v0.75 | v0.76 |
+|---|---|---|
+| Tatoeba 2,000文（調整に使っていない）日 / 英 | 62.3% / 74.3% | 62.3% / 74.5% |
+| Tatoeba 3,000文 日 / 英 | 62.2% / 77.6% | 62.2% / 77.8% |
+| Tatoeba 11,919組 日 / 英 | 64.5% / 77.3% | 64.5% / 77.4% |
+| 新しい会話120文（規則を固めたあとに Claude が書いた。直しには使っていない）日 / 英 | 46/60 ・ 46/60 | 46/60 ・ 47/60 |
+| 直すのに使った会話の文（§5）日 / 英 | 378/464 ・ 480/565 | 450/464 ・ 565/565 |
+
+- **初めて見る文では、ほとんど伸びていない**。直した文では伸びたが、同じ形が別の文に出ることは少なかった。言い方を1つずつ直すやり方は、効き目が小さくなっている。
+- 注意が出なくても、訳が違うことはある。新しい120文で見つけたもの: 「先輩に勧められて」は `somena pasu lekopo atute sepeka` で、勧めた人が「場所」になっている（正しくは `sepeka pasu lekopo`）。**注意の出ない訳の正しさは、数えていない**。
+
+## 5. 点検に使えない文
+
+この提案のテストの文と、下の会話の文。Claude が作り、直すのに使った。
+
+<details><summary>会話の文（日本語464・英語565）</summary>
+
+- 申し訳ございませんが、その日は都合が悪いです。
+- 会議の資料は、昨日のうちにメールで送っておきました。
+- それなら、来週の水曜日はいかがですか。
+- では、三時に駅の前で会いましょう。
+- 部長は今、席を外しております。
+- 折り返しお電話いただけますか。
+- 新しいプリンターの調子はどうですか。
+- 正直に言うと、あの案はあまり好きじゃない。
+- もう少し安くしてもらえませんか。
+- 予算を超えてしまうので、今回は見送ります。
+- この件については、上司と相談してからお返事します。
+- お昼はもう食べましたか。
+- いや、まだだけど、何か食べたいものある？
+- 駅の近くに新しいラーメン屋ができたらしいよ。
+- へえ、行ってみたいな。
+- でも、混んでるんじゃない？
+- 早めに行けば大丈夫だと思う。
+- すみません、道に迷ってしまったんですが。
+- この道をまっすぐ行って、二つ目の角を左に曲がってください。
+- 歩いて十分くらいです。
+- 昨日の会議で決まったことを教えてください。
+- 締め切りを一日延ばすことになりました。
+- 誰がその仕事を担当しますか。
+- 私がやりますので、任せてください。
+- 何か手伝えることがあれば言ってください。
+- 助かります、ありがとうございます。
+- お子さんはおいくつですか。
+- 上の子は十歳で、下の子は七歳です。
+- うちの息子も来年小学校に入ります。
+- 時間が経つのは早いですね。
+- 体調が悪いので、今日は早退してもいいですか。
+- もちろん、ゆっくり休んでください。
+- 病院には行きましたか。
+- 熱はないんですが、喉が痛いんです。
+- 薬を飲んで寝たら、だいぶ良くなりました。
+- この書類にサインをお願いします。
+- ここに名前と住所を書けばいいですか。
+- はい、それから日付もお願いします。
+- 支払いは現金ですか、カードですか。
+- 領収書をもらえますか。
+- この服、もっと大きいサイズはありますか。
+- 申し訳ありません、その色は売り切れです。
+- それじゃあ、別の色を見せてください。
+- 似合っていますよ。
+- ちょっと高すぎるかな。
+- 来月から大阪で働くことになったんだ。
+- え、本当？急だね。
+- 引っ越しの準備で忙しくて、全然寝てないよ。
+- 寂しくなるね。
+- またいつでも遊びに来てよ。
+- 週末は何をしていましたか。
+- 家でゆっくり映画を見ていました。
+- 最近、運動不足で太ってきた気がする。
+- 一緒にジムに通わない？
+- 続けられるか自信がないな。
+- 一人だとさぼってしまうから、誘ってくれて嬉しいよ。
+- 彼女とけんかして、まだ仲直りしていない。
+- 謝った方がいいんじゃない？
+- 分かってるけど、なかなか言い出せなくて。
+- 素直になるのが一番だよ。
+- 新入社員の研修は、いつから始まりますか。
+- 四月の第一週からの予定です。
+- 講師は誰に頼みましょうか。
+- 去年と同じ人でいいと思います。
+- お客様からの苦情が増えています。
+- 原因を調べて、来週までに報告してください。
+- 売上が去年より二割も伸びました。
+- みんなが頑張ってくれたおかげです。
+- そのお金を何に使うつもりですか。
+- 新しい機械を買おうと思っています。
+- 飛行機が遅れて、乗り継ぎに間に合わなかった。
+- それは大変でしたね。
+- ホテルの部屋から海が見えました。
+- 食事も美味しかったし、また行きたいです。
+- お土産を買ってきたので、どうぞ。
+- わざわざすみません、いただきます。
+- この単語の発音がよく分からないんです。
+- もう一度ゆっくり言ってもらえますか。
+- 宿題を忘れた人は手を挙げなさい。
+- 先生、質問してもいいですか。
+- 試験の結果はいつ分かりますか。
+- 合格したと聞いて、泣いてしまいました。
+- おめでとう、頑張ったかいがあったね。
+- 卒業したら、何をするつもりなの？
+- 海外で働いてみたいと思っています。
+- 英語は話せるの？
+- 少しなら話せるけど、まだ自信がない。
+- パソコンが急に動かなくなりました。
+- 一度電源を切って、入れ直してみてください。
+- それでも直らない場合は、連絡してください。
+- データが消えていないといいのですが。
+- パスワードを忘れてしまいました。
+- 雨が降りそうだから、傘を持って行った方がいいよ。
+- 天気予報では晴れるって言ってたけどね。
+- 洗濯物を中に入れておいて。
+- 冷蔵庫に何も入っていないから、買い物に行ってくる。
+- ついでに牛乳を買ってきてくれる？
+- 分かった、他に必要なものは？
+- 今日の晩ご飯は何にする？
+- 昨日の残りがあるから、それを食べよう。
+- お風呂に入ってから寝なさい。
+- あと五分だけ待って。
+- 遅刻するから、早く起きて。
+- 目覚まし時計が鳴らなかったんだ。
+- 忘れ物はない？
+- 行ってきます。
+- 気をつけてね。
+- 犬の散歩は誰が行くの？
+- 順番だから、今日は僕の番だ。
+- 電気がついたままだよ。
+- 消すのを忘れてた、ごめん。
+- 隣の家の人がうるさくて眠れない。
+- 管理人さんに相談してみたら？
+- 契約書をよく読んでからサインしてください。
+- 保証は一年間です。
+- 故障した場合は、無料で修理いたします。
+- 会議室を予約しておいてくれる？
+- 何人くらい入る部屋がいい？
+- 十人入れば十分だと思う。
+- 参加者のリストを作っておきます。
+- 社長も出席されるそうです。
+- 緊張するなあ。
+- 練習したんだから、きっとうまくいくよ。
+- 発表の時間は一人十五分です。
+- 質問の時間も含まれていますか。
+- いいえ、質問は最後にまとめて受けます。
+- 他に意見のある人はいますか。
+- 私は反対です。
+- 理由を説明してください。
+- 費用がかかりすぎると思います。
+- 確かに、それは問題ですね。
+- もっといい方法がないか考えてみましょう。
+- 次の会議までに各自で考えてきてください。
+- 今日はここまでにしましょう。
+- お疲れ様でした、また明日。
+- もしもし、山田と申しますが、佐藤さんはいらっしゃいますか。
+- 申し訳ございません、佐藤はただいま外出しております。
+- 何時ごろお戻りになりますか。
+- 五時には戻る予定です。
+- では、また後でかけ直します。
+- 伝言をお願いしてもよろしいですか。
+- 電話があったことを伝えておきます。
+- 電波が悪くて、よく聞こえません。
+- もう少し大きい声で話してもらえますか。
+- 間違い電話でした、失礼しました。
+- この商品を返品したいんですが。
+- レシートはお持ちですか。
+- 買ってから一週間しか経っていません。
+- 箱を開けたら、壊れていました。
+- 新しいものと交換いたします。
+- お金を返していただくことはできますか。
+- 少々お待ちください、確認してまいります。
+- お待たせして申し訳ありません。
+- 在庫がないので、取り寄せになります。
+- 届くまでにどのくらいかかりますか。
+- 三日から五日ほどかかると思います。
+- 送料は無料です。
+- おすすめの料理は何ですか。
+- 辛いものは苦手なんです。
+- この料理には卵が入っていますか。
+- 飲み物は食事と一緒に持ってきてください。
+- 会計は別々でお願いします。
+- 席は禁煙ですか、喫煙ですか。
+- 窓側の席が空いていればお願いします。
+- 予約はしていないんですが、二人入れますか。
+- 今満席なので、三十分ほどお待ちいただきます。
+- 名前を書いて待っていてください。
+- このバスは空港に行きますか。
+- 次の駅で乗り換えてください。
+- 終電は何時ですか。
+- 切符をなくしてしまったようです。
+- 荷物が重くて一人では持てません。
+- タクシーを呼んでもらえますか。
+- ここから空港まで、いくらくらいかかりますか。
+- 渋滞していて、時間がかかりそうです。
+- 電車の方が早いと思いますよ。
+- 部屋にタオルがないんですが。
+- エアコンの使い方を教えてください。
+- チェックアウトは何時までですか。
+- 荷物を五時まで預かってもらえますか。
+- 近くに薬局はありますか。
+- 頭が痛くて、何も食べたくない。
+- 昨日からずっと咳が止まらない。
+- この薬は一日三回、食後に飲んでください。
+- アレルギーはありますか。
+- 血圧が少し高いですね。
+- しばらくお酒は控えてください。
+- 運動はした方がいいですか。
+- 毎日三十分歩くだけでも違いますよ。
+- 子どもの熱が下がらなくて心配です。
+- 息子が学校に行きたがらないんです。
+- 友達とうまくいっていないみたいなの。
+- 先生には相談した？
+- 無理に行かせない方がいいと思う。
+- 話を聞いてあげるだけで十分だよ。
+- 昨日、財布を落としちゃって。
+- 警察には届けたの？
+- 届けたけど、まだ見つかってないんだ。
+- カードは止めておいた方がいいよ。
+- 早く見つかるといいね。
+- 新しい仕事には慣れましたか。
+- はい、だいぶ慣れてきました。
+- でも、覚えることが多くて大変です。
+- 同僚はみんな親切なので助かっています。
+- 残業は多いんですか。
+- 月末は忙しいけど、普段はそうでもないです。
+- 給料が上がるかどうかは、成績次第です。
+- 転職しようか迷っているんだ。
+- 今の会社に不満があるの？
+- 給料は悪くないけど、やりがいを感じない。
+- 焦って決めない方がいいよ。
+- とりあえず情報を集めてみるよ。
+- 彼、最近元気がないけど、何かあったのかな。
+- 仕事で失敗したらしいよ。
+- そっとしておいてあげよう。
+- 飲みに誘ってみようか。
+- 今夜は予定があるから、また今度にしよう。
+- 結婚式の招待状が届いたよ。
+- 何を着ていけばいいかな。
+- お祝いはいくらくらい包めばいいの？
+- 彼女は花が好きだから、花束にしよう。
+- 写真を撮ってもいいですか。
+- もう少し右に寄ってください。
+- 目をつぶってしまったので、もう一枚お願いします。
+- この写真、誰が撮ったの？
+- すごく上手に撮れてるね。
+- 趣味は何ですか。
+- 休みの日は、たいてい本を読んで過ごします。
+- 最近は料理にはまっています。
+- 昔はよく釣りに行ったものです。
+- 子どもの頃、よくこの公園で遊びました。
+- あの頃は何もなかったけど、楽しかったなあ。
+- ここも随分変わったね。
+- 昔の友達に偶然会ったんだ。
+- 全然変わってなくて、すぐに分かったよ。
+- 今度みんなで集まろうって話になった。
+- 日にちはまだ決まっていない。
+- 決まったら連絡するね。
+- 楽しみにしてるよ。
+- この問題は難しすぎて、誰も解けなかった。
+- 答えを見ないで、自分で考えなさい。
+- 分からないところがあったら、いつでも聞いてください。
+- 明日のテストのために、今夜は遅くまで勉強するつもりだ。
+- 漢字を覚えるのが苦手です。
+- 毎日少しずつ練習すれば、覚えられますよ。
+- レポートは何ページ書けばいいですか。
+- 締め切りに間に合わないかもしれない。
+- 先生に頼んで、締め切りを延ばしてもらった。
+- 次回からは気をつけます。
+- こんなに遅くなるとは思わなかった。
+- どうして連絡してくれなかったの？
+- 携帯の電池が切れてたんだ。
+- 心配したんだから。
+- 今度から遅くなる時は電話するよ。
+- 約束だよ。
+- 昨日の夜、よく眠れなかった。
+- 朝ご飯を食べる時間がなかった。
+- 今日は一日中家にいた。
+- 雨がやんだら出かけよう。
+- 傘を持ってくればよかった。
+- 洗濯物がまだ乾いていない。
+- ゴミは朝八時までに出してください。
+- 冷蔵庫に何か残ってる？
+- 卵がもうすぐなくなるから、買っておいて。
+- 賞味期限が切れているよ。
+- 皿を洗うのは誰の番？
+- 部屋が散らかっているから、片付けないと。
+- 鍵をどこに置いたか覚えていない。
+- 玄関に誰か来たみたい。
+- 荷物が届いたよ。
+- 宅配便を受け取ってもらえる？
+- 電気代が高くなって困っている。
+- エアコンをつけっぱなしで寝てしまった。
+- お風呂が沸いたよ。
+- お先にお風呂どうぞ。
+- 今日は早く寝た方がいいよ。
+- 明日の朝、六時に起こしてくれる？
+- 目覚ましをかけ忘れた。
+- 寝坊して、電車に乗り遅れた。
+- 上司に怒られるかもしれない。
+- 謝れば許してくれるよ。
+- 会議が長引いて、昼ご飯を食べ損ねた。
+- この書類に目を通しておいてください。
+- コピーを十部取ってもらえますか。
+- 間違いがないか、もう一度確認してください。
+- 明日までに終わらせなければならない。
+- 手が空いたら手伝ってくれる？
+- 今ちょっと手が離せないんだ。
+- 後で行くから、先に行ってて。
+- 予定が変わったので、会議は来週になりました。
+- お客様をお待たせしないようにしてください。
+- 新しい社員を紹介します。
+- こちらこそ、よろしくお願いします。
+- 名刺をいただけますか。
+- お世話になっております。
+- ご都合はいかがですか。
+- 午後なら空いています。
+- では、三時に伺います。
+- 道に迷って、遅れてしまいました。
+- この道をまっすぐ行くと、右に銀行があります。
+- 二つ目の信号を左に曲がってください。
+- 歩いて十分くらいです。
+- ここからだと、バスの方が便利ですよ。
+- すみません、写真を撮っていただけませんか。
+- この近くにおいしい店を知りませんか。
+- 初めて日本に来ました。
+- 日本に来てどのくらいになりますか。
+- もう三年になります。
+- 日本語がお上手ですね。
+- いいえ、まだまだです。
+- どうやって日本語を勉強したんですか。
+- ドラマを見て覚えました。
+- 発音が難しいです。
+- もう少しゆっくり話してください。
+- 今の言葉はどういう意味ですか。
+- それは英語で何と言いますか。
+- すみません、もう一度言ってください。
+- なるほど、よく分かりました。
+- この服、試着してもいいですか。
+- もう少し大きいサイズはありますか。
+- 似合うと思うよ。
+- ちょっと派手すぎるかな。
+- 色違いはありますか。
+- 全部でいくらですか。
+- カードで払えますか。
+- 袋はいりません。
+- プレゼント用に包んでください。
+- 誕生日おめでとう。
+- わあ、ありがとう、開けてもいい？
+- ずっと欲しかったんだ。
+- 気に入ってもらえて良かった。
+- 今度、うちに遊びに来てよ。
+- 何か持っていくものはある？
+- 手ぶらで来てね。
+- ごちそうさま、とてもおいしかった。
+- もう一杯いかがですか。
+- お腹がいっぱいで、もう食べられない。
+- ダイエット中だから、甘いものは我慢している。
+- 最近太ってきた気がする。
+- ジムに通い始めたんだ。
+- 三日坊主にならないようにね。
+- 風邪を引いたみたいで、喉が痛い。
+- 熱はあるの？
+- 病院に行った方がいいんじゃない？
+- 大したことないから大丈夫。
+- 無理しないでね。
+- お大事に。
+- おかげさまで、すっかり良くなりました。
+- 祖母が入院しているので、お見舞いに行きます。
+- 手術は無事に終わりました。
+- 早く元気になってほしい。
+- 父は酒もたばこもやめた。
+- 母に電話するのを忘れてた。
+- 弟とけんかして、口をきいていない。
+- 姉は来月子どもが生まれます。
+- いとこが結婚することになった。
+- 両親は田舎で暮らしています。
+- 犬の散歩に行ってくるね。
+- 猫がどこにもいないんだ。
+- 週末は家族でキャンプに行くつもりです。
+- 天気が悪かったら、中止にします。
+- テントは誰が持っていくの？
+- 星がとてもきれいだった。
+- また来年も来たいね。
+- この席、空いていますか。
+- ここに座ってもいいですか。
+- 窓を閉めてもらえると助かります。
+- 音を少し小さくしてくれる？
+- テレビを消し忘れているよ。
+- リモコンはどこに置いた？
+- 充電器を貸してくれない？
+- スマホの画面が割れてしまった。
+- パスワードを忘れてしまいました。
+- ネットがつながらないんだけど。
+- 写真を送ってくれてありがとう。
+- 返事が遅くなってごめんなさい。
+- メールを読んだら返信してください。
+- 添付ファイルが開けません。
+- 資料はもう見ましたか。
+- 分からない点があれば、遠慮なく聞いてください。
+- この件については、後ほどご連絡します。
+- 担当者に代わりますので、少々お待ちください。
+- 会議室は何階ですか。
+- エレベーターは突き当たりにあります。
+- トイレをお借りしてもいいですか。
+- あと五分で着きます。
+- 今どこにいるの？
+- 駅の改札で待ってるね。
+- 待ち合わせは何時だっけ？
+- 思ったより人が多いね。
+- どれくらい並んだ？
+- 一時間も待たされたよ。
+- それは大変だったね。
+- もう帰ろうか。
+- まだ帰りたくないな。
+- 夕飯は外で食べる？それとも家で作る？
+- 何か食べたいものある？
+- 特にないけど、軽いものがいいな。
+- この店、前にも来たことがある。
+- 相変わらずおいしいね。
+- 値段の割においしい。
+- 今日は私がおごるよ。
+- 割り勘にしよう。
+- お言葉に甘えます。
+- 子供のころは野菜が嫌いだった。
+- 今では何でも食べられる。
+- 娘は来年小学校に入ります。
+- 息子は背が高くなった。
+- 赤ちゃんがやっと寝た。
+- 夫は料理が得意です。
+- 妻は今出かけています。
+- 家事は二人で分担しています。
+- 引っ越したばかりで、まだ片付いていない。
+- 近所の人はみんな親切です。
+- 家賃はいくらですか。
+- 駅から近い部屋を探しています。
+- もっと安い部屋はありませんか。
+- この部屋は日当たりがいい。
+- ペットを飼ってもいいですか。
+- 契約はいつまでですか。
+- 大学では心理学を勉強しています。
+- 卒業したら何をするつもりですか。
+- まだ決めていません。
+- データを扱う仕事に就きたい。
+- 面接はどうだった？
+- 緊張してうまく話せなかった。
+- 結果は来週分かる。
+- 受かるといいね。
+- アルバイトは週に三回しています。
+- 時給は千円です。
+- 店長は厳しいけど、いい人だ。
+- 試験が近いので、バイトを減らした。
+- 単位を落としそうだ。
+- 先生の話は面白かった。
+- 授業中に寝てしまった。
+- ノートを写させてくれる？
+- 図書館は何時まで開いていますか。
+- この本は借りられますか。
+- 返すのは二週間後です。
+- 新しい趣味を始めたいと思っている。
+- ギターを習おうかな。
+- 楽器は何か弾けますか。
+- ピアノを少し弾けます。
+- 歌うのは好きだけど、上手じゃない。
+- カラオケに行こうよ。
+- 最近、いい映画を見た？
+- 見たい映画があるんだけど、一緒にどう？
+- チケットはもう買った？
+- まだ買ってないから、今から予約するね。
+- 席は後ろの方がいいな。
+- 映画の最後で泣いてしまった。
+- 原作の方が好きだった。
+- 旅行の計画を立てよう。
+- どこか行きたいところはある？
+- 海か山に行きたい。
+- 飛行機より新幹線の方が楽だよ。
+- ホテルはもう予約してある。
+- パスポートを忘れないようにね。
+- 出発は朝早いから、早く寝よう。
+- 空港まで車で送ってあげるよ。
+- お土産は何がいい？
+- 無事に着いたら連絡してね。
+- 楽しい旅行だったけど、疲れた。
+- 家が一番落ち着くね。
+- I'm sorry, but that day doesn't work for me.
+- I sent you the documents by email yesterday.
+- How about next Wednesday, then?
+- Let's meet in front of the station at three.
+- He's away from his desk at the moment.
+- Could you ask him to call me back?
+- How's the new printer working?
+- To be honest, I don't really like that idea.
+- Could you make it a little cheaper?
+- It's over our budget, so we'll pass this time.
+- I'll get back to you after I talk to my boss.
+- Have you had lunch yet?
+- Not yet, but is there anything you want to eat?
+- I heard a new noodle shop opened near the station.
+- Oh, I'd love to try it.
+- Won't it be crowded?
+- We should be fine if we go early.
+- Excuse me, I think I'm lost.
+- Go straight down this road and turn left at the second corner.
+- It takes about ten minutes on foot.
+- Can you tell me what was decided at the meeting yesterday?
+- We've decided to push the deadline back by a day.
+- Who's going to be in charge of that?
+- I'll take care of it, so leave it to me.
+- Let me know if there's anything I can do.
+- That would be a big help, thank you.
+- How old are your kids?
+- My older one is ten and the younger one is seven.
+- My son is starting elementary school next year, too.
+- Time flies, doesn't it?
+- I'm not feeling well, so can I leave early today?
+- Of course, take it easy.
+- Did you go to the hospital?
+- I don't have a fever, but my throat hurts.
+- I took some medicine and slept, so I feel much better.
+- Could you sign this document, please?
+- Should I write my name and address here?
+- Yes, and the date as well, please.
+- Will you be paying by cash or card?
+- Can I get a receipt?
+- Do you have this in a larger size?
+- I'm sorry, that color is sold out.
+- Then could you show me a different color?
+- It looks good on you.
+- It's a little too expensive.
+- I'm going to be working in Osaka starting next month.
+- Really? That's sudden.
+- I've been so busy getting ready to move that I haven't slept at all.
+- I'm going to miss you.
+- Come visit us anytime.
+- What did you do over the weekend?
+- I just stayed home and watched movies.
+- I think I've gained weight because I don't get enough exercise.
+- Why don't you join a gym with me?
+- I'm not sure I can keep it up.
+- I'd skip it if I were alone, so I'm glad you asked me.
+- I had a fight with my girlfriend and we haven't made up yet.
+- Don't you think you should apologize?
+- I know, but it's hard to bring it up.
+- Being honest is the best thing to do.
+- When does the training for new employees start?
+- It's scheduled to start in the first week of April.
+- Who should we ask to be the teacher?
+- I think the same person as last year would be fine.
+- We've been getting more complaints from customers.
+- Find out the cause and report to me by next week.
+- Our sales went up twenty percent from last year.
+- It's all thanks to everyone's hard work.
+- What are you going to spend the money on?
+- I'm thinking of buying a new machine.
+- My flight was delayed and I missed my connection.
+- That must have been tough.
+- We could see the ocean from our hotel room.
+- The food was great too, so I'd like to go again.
+- I brought you a souvenir, so here you go.
+- Oh, you didn't have to do that.
+- I'm not sure how to pronounce this word.
+- Could you say that one more time, slowly?
+- If you forgot your homework, raise your hand.
+- Can I ask you a question?
+- When will we get the test results?
+- I cried when I heard that I had passed.
+- Congratulations, all your hard work paid off.
+- What are you going to do after you graduate?
+- I'd like to try working abroad.
+- Do you speak English?
+- I can speak a little, but I'm not confident yet.
+- My computer suddenly stopped working.
+- Try turning it off and on again.
+- If that doesn't fix it, please contact me.
+- I hope I didn't lose any data.
+- I forgot my password.
+- It looks like it's going to rain, so you should take an umbrella.
+- The weather forecast said it would be sunny, though.
+- Can you bring the laundry in?
+- There's nothing in the fridge, so I'm going shopping.
+- Can you get some milk while you're at it?
+- Sure, do we need anything else?
+- What do you want for dinner tonight?
+- We have leftovers from yesterday, so let's eat those.
+- Take a bath before you go to bed.
+- Just give me five more minutes.
+- Hurry up, or you'll be late.
+- My alarm didn't go off.
+- Do you have everything?
+- Whose turn is it to walk the dog?
+- We take turns, and today is my turn.
+- You left the light on.
+- Sorry, I forgot to turn it off.
+- I can't sleep because my neighbors are so noisy.
+- Why don't you talk to the building manager?
+- Please read the contract carefully before you sign it.
+- It comes with a one-year guarantee.
+- If it breaks, we'll fix it for free.
+- Could you book the meeting room for me?
+- How many people does it need to fit?
+- A room for ten people should be enough.
+- I'll make a list of the people who are coming.
+- I heard the president is coming, too.
+- I'm so nervous.
+- You've practiced a lot, so I'm sure you'll do fine.
+- Each person has fifteen minutes to present.
+- Does that include time for questions?
+- No, we'll take questions at the end.
+- Does anyone else have an opinion?
+- I'm against it.
+- Could you explain why?
+- I think it costs too much.
+- You're right, that is a problem.
+- Let's think about whether there's a better way.
+- Please come up with some ideas before the next meeting.
+- Let's call it a day.
+- Good work today, see you tomorrow.
+- Hello, this is Yamada. Is Mr. Sato there?
+- I'm afraid he's out of the office right now.
+- What time will he be back?
+- He should be back by five.
+- I'll call back later, then.
+- Can I leave a message?
+- I'll let him know you called.
+- We have a bad connection, and I can't hear you very well.
+- Could you speak up a little?
+- Sorry, I have the wrong number.
+- I'd like to return this item.
+- Do you have the receipt with you?
+- It's only been a week since I bought it.
+- When I opened the box, it was broken.
+- We'll exchange it for a new one.
+- Can I get my money back?
+- Please wait a moment while I check.
+- Sorry to keep you waiting.
+- It's out of stock, so we'll have to order it.
+- How long will it take to arrive?
+- I think it'll take three to five days.
+- Shipping is free.
+- What do you recommend?
+- I can't eat spicy food.
+- Does this dish have eggs in it?
+- Please bring the drinks with the meal.
+- We'd like to pay separately.
+- Is this seat taken?
+- I'd like a window seat if there's one available.
+- We don't have a reservation. Do you have a table for two?
+- We're full right now, so it'll be about a thirty-minute wait.
+- Please write your name down and wait here.
+- Does this bus go to the airport?
+- You need to change trains at the next station.
+- What time is the last train?
+- I think I lost my ticket.
+- My bags are too heavy to carry by myself.
+- Could you call a taxi for me?
+- How much does it cost to get to the airport from here?
+- There's a lot of traffic, so it might take a while.
+- I think the train would be faster.
+- There are no towels in my room.
+- Can you show me how to use the air conditioner?
+- What time do I have to check out?
+- Can you keep my luggage until five?
+- Is there a drugstore near here?
+- I have a headache and don't feel like eating anything.
+- I haven't been able to stop coughing since yesterday.
+- Take this medicine three times a day after meals.
+- Are you allergic to anything?
+- Your blood pressure is a little high.
+- You should stay away from alcohol for a while.
+- Should I get some exercise?
+- Even walking for thirty minutes a day makes a difference.
+- My child's fever won't go down, and I'm worried.
+- My son doesn't want to go to school.
+- It seems he isn't getting along with his friends.
+- Have you talked to his teacher?
+- I don't think you should force him to go.
+- Just listening to him is enough.
+- I dropped my wallet yesterday.
+- Did you report it to the police?
+- I did, but they haven't found it yet.
+- You should cancel your credit cards.
+- I hope you find it soon.
+- Have you gotten used to your new job?
+- Yes, I'm getting used to it.
+- But there's so much to learn that it's tough.
+- My coworkers are all nice, so that helps.
+- Do you have to work overtime a lot?
+- It gets busy at the end of the month, but usually it's not that bad.
+- Whether I get a raise depends on my performance.
+- I can't decide whether to change jobs.
+- Are you unhappy with your current company?
+- The pay isn't bad, but the work isn't rewarding.
+- Don't rush into a decision.
+- I'll start by gathering some information.
+- He's been feeling down lately. I wonder if something happened.
+- I heard he made a mistake at work.
+- Let's leave him alone.
+- Why don't we invite him out for drinks?
+- I have plans tonight, so let's do it another time.
+- We got an invitation to their wedding.
+- I don't know what to wear.
+- How much money should we give them?
+- She likes flowers, so let's get her a bouquet.
+- Do you mind if I take a picture?
+- Could you move a little to the right?
+- My eyes were closed, so could you take another one?
+- Who took this picture?
+- It came out really well.
+- What are your hobbies?
+- I usually spend my days off reading.
+- I'm really into cooking these days.
+- I used to go fishing a lot.
+- We used to play in this park when we were kids.
+- We didn't have anything back then, but it was fun.
+- This place has changed a lot.
+- I ran into an old friend by chance.
+- He hadn't changed at all, so I recognized him right away.
+- We talked about getting everyone together.
+- We haven't set a date yet.
+- I'll let you know when it's decided.
+- I'm looking forward to it.
+- This problem is so hard that nobody could solve it.
+- Think for yourself without looking at the answer.
+- If there's anything you don't understand, feel free to ask.
+- I'm going to stay up late studying for tomorrow's test.
+- I'm not good at memorizing words.
+- You can learn them if you practice a little every day.
+- How many pages should the report be?
+- I might not make the deadline.
+- I asked my teacher to give me more time.
+- I'll be more careful next time.
+- I didn't think it would get this late.
+- Why didn't you call me?
+- My phone was dead.
+- I was worried about you.
+- I'll call you if I'm going to be late from now on.
+- It's a promise.
+- I couldn't sleep well last night.
+- I didn't have time to eat breakfast.
+- I stayed home all day today.
+- Let's go out when the rain stops.
+- I should have brought an umbrella.
+- The laundry isn't dry yet.
+- Please take out the garbage by eight in the morning.
+- Is there anything left in the fridge?
+- We're almost out of eggs, so can you pick some up?
+- This milk has gone bad.
+- Whose turn is it to wash the dishes?
+- The room is a mess, so I have to clean it up.
+- I can't remember where I put my keys.
+- I think someone's at the door.
+- A package came for you.
+- The electricity bill has gone up, and it's a problem.
+- I fell asleep with the air conditioner on.
+- The bath is ready.
+- You can go first.
+- You should go to bed early tonight.
+- Can you wake me up at six tomorrow morning?
+- I forgot to set my alarm.
+- I overslept and missed my train.
+- My boss might get mad at me.
+- If you apologize, he'll forgive you.
+- The meeting ran long, and I missed lunch.
+- Please look over these documents.
+- Could you make ten copies of this?
+- Please double-check that there are no mistakes.
+- I have to finish this by tomorrow.
+- Can you help me when you're free?
+- I'm in the middle of something right now.
+- Go ahead, I'll catch up with you.
+- Our plans changed, so the meeting was moved to next week.
+- Don't keep the customers waiting.
+- Let me introduce our new employee.
+- Nice to meet you, too.
+- May I have your business card?
+- When would be convenient for you?
+- I'm free in the afternoon.
+- I'll be there at three.
+- I got lost and ended up being late.
+- Go straight down this road, and you'll see a bank on your right.
+- Turn left at the second light.
+- It's about a ten-minute walk.
+- The bus is more convenient from here.
+- Excuse me, could you take a picture of us?
+- Do you know any good restaurants around here?
+- This is my first time in Japan.
+- How long have you been in Japan?
+- It's been three years already.
+- Your Japanese is very good.
+- No, I still have a lot to learn.
+- How did you learn Japanese?
+- I learned it by watching TV dramas.
+- The pronunciation is difficult.
+- Could you speak a little more slowly?
+- What does that word mean?
+- How do you say that in English?
+- Sorry, could you say that again?
+- I see, that makes sense.
+- Can I try this on?
+- Do you have this in a larger size?
+- I think it looks good on you.
+- Isn't it a little too flashy?
+- Does it come in other colors?
+- How much is it altogether?
+- Do you take credit cards?
+- I don't need a bag.
+- Could you gift-wrap it?
+- Happy birthday!
+- Wow, thank you! Can I open it?
+- I've always wanted one.
+- I'm glad you like it.
+- Come over to my place sometime.
+- Should I bring anything?
+- Just bring yourself.
+- Thank you for the meal. It was delicious.
+- Would you like another cup?
+- I'm full. I can't eat any more.
+- I'm on a diet, so I'm staying away from sweets.
+- I feel like I've gained weight lately.
+- I started going to the gym.
+- Don't give up after three days.
+- I think I caught a cold, and my throat hurts.
+- Do you have a fever?
+- Shouldn't you see a doctor?
+- It's nothing serious, so don't worry.
+- Don't push yourself too hard.
+- Take care of yourself.
+- I'm completely better now, thanks.
+- My grandmother is in the hospital, so I'm going to visit her.
+- The surgery went well.
+- I hope she gets better soon.
+- My father quit drinking and smoking.
+- I forgot to call my mother.
+- I had a fight with my brother, and we aren't speaking.
+- My sister is having a baby next month.
+- My cousin is getting married.
+- My parents live in the countryside.
+- I'm going to take the dog for a walk.
+- I can't find the cat anywhere.
+- We're going camping as a family this weekend.
+- If the weather is bad, we'll cancel it.
+- Who's bringing the tent?
+- The stars were beautiful.
+- I want to come back next year.
+- Is this seat free?
+- Do you mind if I sit here?
+- Would you mind closing the window?
+- Can you turn the volume down a little?
+- You forgot to turn off the TV.
+- Where did you put the remote?
+- Can I borrow your charger?
+- My phone screen is cracked.
+- I forgot my password.
+- I can't connect to the Internet.
+- Thanks for sending me the pictures.
+- Sorry for the late reply.
+- Please reply when you've read this email.
+- I can't open the attached file.
+- Have you looked at the documents yet?
+- If you have any questions, don't hesitate to ask.
+- I'll contact you later about this.
+- I'll put you through to the person in charge.
+- What floor is the meeting room on?
+- The elevator is at the end of the hall.
+- May I use the restroom?
+- I'll be there in five minutes.
+- Where are you right now?
+- I'll be waiting by the ticket gate.
+- What time are we meeting again?
+- There are more people than I expected.
+- How long did you wait in line?
+- They kept me waiting for an hour.
+- That sounds awful.
+- Shall we head home?
+- I don't want to go home yet.
+- Do you want to eat out, or should we cook at home?
+- Is there anything you want to eat?
+- Not really, but something light would be good.
+- I've been to this restaurant before.
+- It's as good as ever.
+- It's good for the price.
+- It's my treat today.
+- Let's split the bill.
+- Thank you, that's very kind of you.
+- I hated vegetables when I was a kid.
+- Now I can eat anything.
+- My daughter starts elementary school next year.
+- My son has gotten taller.
+- The baby finally fell asleep.
+- My husband is good at cooking.
+- My wife is out at the moment.
+- We share the housework.
+- We just moved in, so we're still unpacking.
+- All of our neighbors are friendly.
+- How much is the rent?
+- I'm looking for an apartment near the station.
+- Do you have anything cheaper?
+- This room gets a lot of sunlight.
+- Are pets allowed?
+- When does the contract end?
+- I'm studying psychology in college.
+- What are you going to do after you graduate?
+- I haven't decided yet.
+- I want to work with data.
+- How did your interview go?
+- I was so nervous that I couldn't speak well.
+- I'll find out the result next week.
+- I hope you pass.
+- I work part-time three days a week.
+- I get paid a thousand yen an hour.
+- The manager is strict, but he's a good person.
+- I have exams coming up, so I cut back on my shifts.
+- I might fail the class.
+- The professor's lecture was interesting.
+- I fell asleep during class.
+- Can I copy your notes?
+- How late is the library open?
+- Can I check out this book?
+- It's due in two weeks.
+- I'm thinking of starting a new hobby.
+- Maybe I'll learn to play the guitar.
+- Can you play any instruments?
+- I can play the piano a little.
+- I like singing, but I'm not very good at it.
+- Let's go to karaoke.
+- Have you seen any good movies lately?
+- There's a movie I want to see. Do you want to come with me?
+- Did you already buy the tickets?
+- Not yet, so I'll book them now.
+- I'd rather sit in the back.
+- I cried at the end of the movie.
+- I liked the book better.
+- Let's plan our trip.
+- Is there anywhere you'd like to go?
+- I'd like to go to the beach or the mountains.
+- The train is more comfortable than the plane.
+- I've already booked the hotel.
+- Don't forget your passport.
+- We leave early in the morning, so let's go to bed.
+- I'll drive you to the airport.
+- What would you like me to bring back?
+- Text me when you get there safely.
+- It was a fun trip, but I'm tired.
+- There's no place like home.
+- Good morning, did you sleep well?
+- Not really, the neighbors were loud last night.
+- What's for breakfast?
+- There's some bread and cheese on the table.
+- Do we have any milk left?
+- I'll go to the store after work.
+- Don't forget to lock the door.
+- What's the weather going to be like today?
+- They say it's going to rain in the afternoon.
+- Take an umbrella just in case.
+- I'm running late.
+- The bus was packed this morning.
+- Someone gave me their seat.
+- Excuse me, is this the right train for the airport?
+- You're on the wrong platform.
+- You have to go up the stairs.
+- How often do the trains run?
+- Every ten minutes or so.
+- I missed my stop.
+- Could you let me off here?
+- Keep the change.
+- Do you have a minute?
+- Sure, what is it?
+- I need your advice on something.
+- I have an important meeting tomorrow, and I'm nervous.
+- You'll be fine if you prepare well.
+- Did you finish the report?
+- Almost. I just need to check the numbers.
+- Send it to me when it's done.
+- The printer is out of paper.
+- Who used it last?
+- Can we push the meeting back to four?
+- That works for me.
+- Let's take a break.
+- Do you want some coffee?
+- I've already had two cups today.
+- How was your weekend?
+- It was great. We went hiking.
+- The view from the top was amazing.
+- My legs still hurt.
+- Have you ever been to Kyoto?
+- Yes, I went there two years ago.
+- What did you like best?
+- The temples were beautiful, but it was too crowded.
+- Are you free on Saturday night?
+- A friend of mine is having a party.
+- Who else is coming?
+- Mostly people from work.
+- What should I bring?
+- Something to drink would be nice.
+- I'm afraid I can't make it.
+- Maybe next time.
+- I haven't heard from him in a long time.
+- Did something happen between you two?
+- We had an argument about money.
+- You should talk to him.
+- It's easier said than done.
+- I guess you're right.
+- I'll give him a call tonight.
+- How's your mother doing?
+- She's getting better, thank you.
+- She came home from the hospital last week.
+- Please say hello to her for me.
+- My brother just had a baby.
+- Congratulations! Is it a boy or a girl?
+- What did they name her?
+- She looks just like her father.
+- My computer keeps crashing.
+- Have you tried restarting it?
+- I did, but it didn't help.
+- You may need to buy a new one.
+- They're having a sale this week.
+- How much are you willing to spend?
+- No more than eight hundred dollars.
+- Can I pay in installments?
+- I'm just looking, thanks.
+- Where are the fitting rooms?
+- This shirt is too tight.
+- I'll take this one.
+- Could I have a receipt?
+- I'd like to cancel my order.
+- When will it be delivered?
+- It should arrive by Friday.
+- Nobody was home when they came.
+- Can you sign here, please?
+- What time do you usually get up?
+- I get up at six and go jogging.
+- I can't live without coffee.
+- I'm trying to cut down on sugar.
+- You look tired. Are you okay?
+- I didn't get much sleep.
+- You should take a day off.
+- I have too much work to do.
+- Is there anything I can do to help?
+- Thanks, but I can manage.
+- What are you reading?
+- It's a novel about a man who lives alone on an island.
+- Is it any good?
+- I couldn't put it down.
+- Can I borrow it when you're done?
+- Of course. I'll be finished by tomorrow.
+- What do you do for a living?
+- I teach math at a high school.
+- That must be hard.
+- It is, but I enjoy it.
+
+</details>
+
+新しい会話120文（測るのに使った。今後は直すのにも使う）は、`docs/review/` に入れず、ここに置く。
+
+<details><summary>120文</summary>
+
+- 新幹線の予約、もう済ませた？
+- 窓口で手続きをしてください。
+- 書類に印鑑を押す必要がありますか。
+- 身分証明書をお持ちですか。
+- 口座を開きたいのですが。
+- 手数料はいくらかかりますか。
+- 両替はどこでできますか。
+- お釣りが足りないようです。
+- この傘、誰のか知ってる？
+- 忘れ物を取りに戻ってもいい？
+- 髪を切ったら、みんなに褒められた。
+- 美容院は予約が必要ですか。
+- 今日は風が強いから、帽子が飛びそう。
+- 電気を消して寝てね。
+- 隣の部屋がうるさくて眠れない。
+- 管理人さんに言ってみたらどう？
+- 水道の水が出なくなった。
+- 修理の人はいつ来るの？
+- 午前中には来るって言ってたよ。
+- それまで我慢するしかないね。
+- 子供に泳ぎ方を教えている。
+- 彼女は約束を守らないことが多い。
+- 彼とは高校からの付き合いです。
+- 妹に服を貸したら、汚されてしまった。
+- 謝ってくれたから、もう怒ってない。
+- この漢字の読み方を教えて。
+- 宿題を忘れたのは誰ですか。
+- 来週までに感想文を書かないと。
+- 授業についていけるか心配だ。
+- 先輩に勧められて、この授業を取った。
+- 部活が忙しくて、勉強する時間がない。
+- 試合に負けて、悔しかった。
+- 次は絶対に勝ちたい。
+- 応援に来てくれてありがとう。
+- 監督は選手たちに休むように言った。
+- けがをしないように気をつけて。
+- この仕事は思ったほど難しくなかった。
+- 会議で自分の意見を言うのが怖い。
+- 部長はもう帰られましたか。
+- 明日の午前中に伺ってもよろしいでしょうか。
+- 新商品の売れ行きはどうですか。
+- 予想以上に売れています。
+- 在庫が足りなくなるかもしれません。
+- 早めに追加で注文しておきましょう。
+- 請求書は月末にお送りします。
+- 支払いは来月の十日までにお願いします。
+- お忙しいところ、すみません。
+- 今、少しお時間よろしいですか。
+- ご意見があればお聞かせください。
+- 検討してから、お返事します。
+- 庭に花を植えた。
+- 毎朝、水をやるのが日課です。
+- 犬が靴をどこかに隠した。
+- 猫に餌をあげるのを忘れないで。
+- 祖父は九十歳だけど、とても元気だ。
+- 昔の写真を見て、懐かしくなった。
+- あの映画を見るたびに泣いてしまう。
+- この歌を聞くと、夏を思い出す。
+- 雪が積もって、電車が止まっている。
+- 歩いて帰るしかなさそうだ。
+- Have you made the train reservation yet?
+- Please fill out this form at the counter.
+- Do I need to sign the documents?
+- May I see your ID?
+- I'd like to open a bank account.
+- Is there a fee?
+- Where can I exchange money?
+- I think you gave me the wrong change.
+- Do you know whose umbrella this is?
+- I have to go back and get something I left.
+- Everyone liked my new haircut.
+- Do I need an appointment?
+- It's so windy that my hat might blow away.
+- Turn off the lights before you go to bed.
+- The people next door are so noisy that I can't sleep.
+- Why don't you talk to the landlord?
+- The water stopped running.
+- When is the repairman coming?
+- He said he'd be here before noon.
+- We'll just have to wait until then.
+- I'm teaching my son how to swim.
+- She often breaks her promises.
+- We've been friends since high school.
+- I lent my sister a dress, and she got it dirty.
+- She apologized, so I'm not angry anymore.
+- How do you read this word?
+- Who forgot to do the homework?
+- I have to write an essay by next week.
+- I'm worried about keeping up with the class.
+- A friend recommended this course to me.
+- I'm so busy with practice that I have no time to study.
+- We lost the game, and I was really disappointed.
+- I definitely want to win next time.
+- Thanks for coming to cheer for us.
+- The coach told the players to rest.
+- Be careful not to get hurt.
+- This job wasn't as hard as I thought.
+- I'm scared of speaking up in meetings.
+- Has the manager gone home already?
+- Would it be all right if I came by tomorrow morning?
+- How is the new product selling?
+- It's selling better than we expected.
+- We might run out of stock.
+- Let's order more ahead of time.
+- I'll send you the invoice at the end of the month.
+- Please pay by the tenth of next month.
+- I'm sorry to bother you when you're busy.
+- Do you have time to talk now?
+- Please let us know what you think.
+- I'll think it over and get back to you.
+- I planted some flowers in the garden.
+- I water them every morning.
+- The dog hid my shoe somewhere.
+- Don't forget to feed the cat.
+- My grandfather is ninety, but he's still healthy.
+- Looking at old pictures made me feel nostalgic.
+- I cry every time I watch that movie.
+- This song reminds me of summer.
+- The trains have stopped because of the snow.
+- It looks like we'll have to walk home.
+
+</details>
+
+## 6. 残っているもの
+
+- 英語のよく使う語のうち、どの文型に入れても訳せないものがある（national・political・technology・billion など）。次の版（v0.77）で、頻度の高い順に、辞書にある近い語で読む。
+- 「母が行くと言った」のように2通りに読める文（提案070 と同じ）。
