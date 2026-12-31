@@ -752,6 +752,18 @@ SVO + 前置詞句で代替。
 - **〜と比べて + 形容詞・compared to** = 比べる形: `li moli pio kole tanute sese ila.`（Compared to last year, it is cold）。
 - **We are all set** = `misu pio lipe`。
 
+### 節のつなぎと、逆の意味になりやすい形（v0.75 確定、提案070）
+- **〜とは限らない** = `no suli`: `no suli iko.`（行くとは限らない）。**〜ないとも限らない** = `mei`: `mei iko.`
+- **〜しなくてもいい・don't (really) have to** = `no nijo` + 動名詞: `mi no nijo ikona.`。`masi no`（〜してはいけない）にしない。
+- **どちらも〜ない** = `iliu mene sina no …`。**Nobody doesn't …** = `ewa …`。二重の否定は使わない。
+- **would rather not** = `no wonuto` + 動名詞。**〜ないでほしい** = `no wonuto` + 人 + `tote` + 動名詞: `no wonuto tu tote ikona.`
+- **人が〜てと言った・人に〜てと言われた** = 人 + `pasu juo sati` + 動詞: `mama pasu juo sati apelo winuta.`（母が窓を開けてと言った）。言った人を必ず主語にする。
+- **名詞 + でしょう・だろう** = `putu pio` + 名詞: `sula putu pio sutua.`（妹は学生でしょう）。
+- **〜そうなので・〜らしいけど** = 理由・逆接のつなぎのあとに `lisu juo`・`simo`: `pikosu lisu juo tulena pio jame, pasu letulo tote usa.`（電車が遅れたそうなので、家に帰った）。
+- **〜たままにする・〜っぱなしにする** = `…, e pasu no taso`（…て、変えなかった）。
+- **四十代・in one's forties** = `oto luwi ku pulu ila`（四十歳くらい）。
+- **everyone's・nobody's + 名詞** = 代名詞 + 名詞: `ewa pulena`（みんなの友達）。It's nobody's fault は動詞を否定する: `li no pio awa polosa.`
+
 ### 短い返事（v0.48 確定、提案043）
 - **名詞・時の語**だけの返事は、その語だけを置く: `mi pulata.`（兄です）、`moloa.`（明日）。
 - **場所・相手・手段**は前置詞から始める: `atute kisena.`（台所で）、`witute pulena.`（友達と）。
@@ -1080,6 +1092,7 @@ v0.5 で po を **tulimo**（英 dream の音訳: d→t, r→l, 子音連続を 
 | v0.68 | 辞書にない言い方を、辞書にある言い方に読みかえる表を入れた。強調の文、〜する時間だ、N歳で、順番に、〜に逆らって、時制を合わせた would を決めた（提案063、§7）。内容語を50語追加（第40弾）。文法の語は増やしていない |
 | v0.73 | 動詞の「同じくらい」= `seme` + 副詞 + `tote`、X と同じ + 名詞、〜たら…のに = `wutu`、〜さ = `piona` + 形容詞 を決め、点検 第7回の形と、英語に残っていた語の形を直し、5テーマの文から集めた言いかえ45件を入れた。言いかえて訳した文は、どう言いかえたかを画面に出す（提案068、§7）。見出し語も文法の語も増やしていない |
 | v0.74 | A社・Company B のような記号つきの名前 = 種類の名詞 + 文字（`komapa A`）、年末・月末 = `ila enapa`・`monata enapa`、そう + 動詞 = `li`、〜ように要求する・指示する = `sati` の節 を決め、会話に残っていた25の形と、よく残る言い方を直した（提案069、§7）。見出し語も文法の語も増やしていない |
+| v0.75 | 節がつながった文を、訳せないときだけ節ごとに訳してつなぐようにし、逆の意味になる形（〜とは限らない = `no suli`、don't have to = `no nijo`、人に〜てと言われた = 人 + `pasu juo sati`、名詞 + でしょう = `putu pio`）を直した。会話に多い108語の言いかえ、everyone's など（提案070、§7）。見出し語も文法の語も増やしていない |
 | v0.72 | 訳せない文だけ、近い言い方に直してもう一度訳す仕組みを入れた。〜してはいけない（be not allowed to）= `masi no`、自分で = `aloni`、大声で = `witute`、役所 = `sima opisa` を決め、会話の短い文と点検 第6回の形を直した。名前を109件足した（提案067、§7）。見出し語も文法の語も増やしていない |
 | v0.71 | 訳に残る漢字の語296語とカタカナ27語を、辞書にある近い意味の語で読むようにした。名前を21件足した。全 + 名詞 = `epule`（提案066、§7）。内容語を50語追加（第42弾）。文法の語は増やしていない |
 | v0.70 | 辞書にない日本語の複合動詞337語を、近い意味の動詞で読む表を入れた。出身・独身・〜し忘れる・〜まい・ようこそ、英語の despite・be aware of などの言い方を決めた（提案065、§7）。見出し語も文法の語も増やしていない |
