@@ -628,6 +628,20 @@ def test_regression_by_steps(lib, tmp_path, capsys):
         assert cli.main(["階層的重回帰", str(path), "y", *bad]) == 1
 
 
+def test_groups_split_by_a_condition(lib, tmp_path, capsys):
+    path = tmp_path / "a.csv"
+    r = random.Random(4)
+    rows = [(r.randint(1, 30), r.randint(20, 60)) for _ in range(30)]
+    path.write_text("年数,点,組\n" + "".join(f"{a},{b},{'長' if a >= 10 else '短'}\n" for a, b in rows), encoding="utf-8")
+    assert cli.main(["聞く", str(path), "t検定で、年数が10年以上の人は、10年未満の人より点が高い？"]) == 0
+    asked = capsys.readouterr().out
+    assert cli.main(["t検定", str(path), "点", "組"]) == 0
+    given = capsys.readouterr().out
+    pick = lambda text: [re.search(rf"  {k}[^:]*: (.*)", text)[1].replace("-", "") for k in ("t の値", "p値", "効果量 d")]      # noqa: E731
+    assert pick(asked) == pick(given)
+    assert cli.main(["聞く", str(path), "年数が10年以上の人は、20年未満の人より点が高い？"]) == 1 and "両方の条件" in capsys.readouterr().out
+
+
 def test_a_wrong_answer_does_not_pass_the_check(lib):
     rows, ys = [[Fraction(1), Fraction(x)] for x in range(5)], [Fraction(y) for y in (1, 3, 2, 5, 4)]
     fine, *_ = lib.call("sulola_epule", rows, ys, [Fraction(7, 5), Fraction(4, 5)])
