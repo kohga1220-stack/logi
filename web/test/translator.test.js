@@ -6138,3 +6138,52 @@ test('提案074: 関係節の頻度の副詞、動名詞の主語、〜ていな
     assert.deepEqual(r.unknown, [], text);
   }
 });
+
+// zcode 段階1
+test('zcode 段階1: 会話の注意なしの意味変化（rewordings_from_talk §4・probe_v078 §4）。記録は docs/review/zcode_log.md', () => {
+  const rows = [
+    ['久しぶり！最近どうしてる？', 'misu pinu no mito lote taima. leseni aua ka?', 'ja'],
+    ['わかったわかった、口を閉じておくよ。', 'pasu weko. kuloso mauta.', 'ja'],
+    ['ねえ、明日の天気予報見た？傘いるかな？', 'pasu sio moloa weta wopeka ka? umuta pio nese ka?', 'ja'],
+    ['そうだね、無理のないペースでまたやってみるよ。', 'jesu, aki tolo atute lupiwa ta li no pio unele.', 'ja'],
+    ['同窓会でも開いたら、みんな集まるんじゃない？', 'ipu apelo ole pulena mitina, omo ewa katelo ka?', 'ja'],
+    ['今週末にでも会おうよ。', 'misu mito inute iliu wikepa!', 'ja'],
+    ['すみません、よく聞き取れなかったので、もう一度お願いします。', 'mi pio moke. pilisu, pikosu kani poni pasu no oo, aki juo!', 'ja'],
+    ['お米がもうすぐなくなるから、週末に五キロ買わないと。', 'pikosu laisa suni panaso, masi puo pe kikoka inute wikepa.', 'ja'],
+    ['連絡先がわからない人も多いから、探すのが大変そう。', 'pikosu mana ta li no weko tela numa olusi pio mene, satusona simo awope.', 'ja'],
+    ['いいえ、これは通過するので、次の普通電車をお待ちください。', 'no, pikosu iliu paso, mato nete nome tulena!', 'ja'],
+    ['朝七時から九時半まで、一階の食堂でご用意しております。', 'konu topo pupepa pulomute mola ula se utilu ula ja alema atute puse pupula kapepa.', 'ja'],
+    ['お部屋の机の上にある案内の紙に記載がございます。', 'somena pinu kako kueja ta li alo onute luma tesuka atute pipa.', 'ja'],
+    ['車内に傘を忘れてしまったのですが、どうすればいいですか？', 'pinu poko umuta inute keika, patu sati topo wata ka?', 'ja'],
+    ['落とし物を届けるのは、ここでも大丈夫ですか？', 'oluto telipo sina ta pasu tulopo ta, ili ili pio oke ka?', 'ja'],
+    ['車が大きい通りを走っている。', 'kala konu lano lase sutala.', 'ja'],
+    ['紙の皿と紙コップを買った。', 'pasu puo pipa pula e pipa kapa.', 'ja'],
+    ['Should we leave a tip on the table or pay at the counter?', 'misu sati lepo ekate mopa onute tepa, o misu sati pako atute leseka ka?', 'en'],
+    ['My brother just started a new job in Osaka last month.', 'mi pulata naui pasu sutato nue soja atute Osaka sese monata.', 'en'],
+    ['What time is the last train back to the city center?', 'sese tulena ta li letulo tote sima nenita alo wata ula ka?', 'en'],
+    ['My transit card does not have enough balance to pass the gate.', 'mi tuwaja jiluwa no oto nipe mopa pote emijona kana.', 'en'],
+    ['Could you repeat that? I missed the last part.', 'tu kani lepito teliu ka? mi pasu no oo sese patala.', 'en'],
+    ['We should organize a small reunion sometime this summer.', 'misu sati pulao sumole weuwa some teia iliu sumela.', 'en'],
+    ['I ordered a sandwich to go because I am in a hurry.', 'mi pasu meko oleja pote sanupa pote tekona tote usa, pikosu mi konu ulo.', 'en'],
+    ['I\'m sorry I\'m late.', 'mi pio moke, pikosu mi pio jame.', 'en'],
+    ['I remember the day when she got the letter.', 'mi upo teia ta li pasu leso sita atute ta.', 'en'],
+    ['Monday is the day when I clean my room.', 'moputa pio teia ta mi kuleno mi luma atute ta.', 'en'],
+    ['雨でも出かける。', 'oluto lena pao, tepato.', 'ja'],
+    ['私はその方法でも試してみた。', 'mi olusi pasu tolo teliu meta.', 'ja'],
+    ['お茶でもどう？', 'tu wonuto tia ka?', 'ja'],
+    ['彼はよく来ない。', 'li meni no komo.', 'ja'],
+    ['お金がすぐになくなる。', 'mopa suni panaso.', 'ja'],
+    ['一階で食べる。', 'ito atute puse pupula.', 'ja'],
+    ['二階で食べる。', 'ito atute pupula semuna to.', 'ja'],
+    ['予約を取るのは大丈夫ですか？', 'mi kani teko losela ka?', 'ja'],
+    ['ここでタバコを吸うのはだめですか？', 'tu masi ili no sumoko ka?', 'ja'],
+    ['英語を話すのは難しい。', 'tokona emula pio tipike.', 'ja'],
+    ['She passed the entrance examination.', 'li pasu paso enuwa ekuka.', 'en'],
+    ['I have just read a book.', 'mi onuli pasu loto pupa.', 'en'],
+  ];
+  for (const [text, want, lang] of rows) {
+    const r = translator.translate(text, lang);
+    assert.equal(r.logi, want, text);
+    assert.deepEqual(r.unknown, [], text);
+  }
+});
