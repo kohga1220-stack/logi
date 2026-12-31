@@ -311,6 +311,9 @@ def test_t_test_and_analysis_of_variance(lib, tmp_path, capsys):
     assert cli.main(["t検定", str(EXAMPLE), "前", "組"]) == 0 and "95%信頼区間" in capsys.readouterr().out
 
 
+PLANTS = {"ctrl": "4.17 5.58 5.18 6.11 4.50 4.61 5.17 4.53 5.33 5.14", "trt1": "4.81 4.17 4.41 3.59 5.87 3.83 6.03 4.89 4.32 4.69", "trt2": "6.31 5.12 5.54 5.50 5.37 5.29 4.92 6.15 5.80 5.26"}
+
+
 def test_published_t_test_and_analysis_of_variance(lib):
     """R に付いているデータ（sleep と PlantGrowth）と、公表されている結果（出典は stats/README.md）。"""
     numbers = lambda text: [Fraction(x) for x in text.split()]      # noqa: E731
@@ -318,7 +321,7 @@ def test_published_t_test_and_analysis_of_variance(lib):
     gap, square, down, _ = normal.groups(lib, one, two)
     low, high = normal.tail(lib, 1, down, square)
     assert gap < 0 and abs(float(square) - 1.8608 ** 2) < 1e-3 and abs(float(down) - 17.776) < 1e-3 and low < Fraction("0.07939") < high
-    sets = [numbers("4.17 5.58 5.18 6.11 4.50 4.61 5.17 4.53 5.33 5.14"), numbers("4.81 4.17 4.41 3.59 5.87 3.83 6.03 4.89 4.32 4.69"), numbers("6.31 5.12 5.54 5.50 5.37 5.29 4.92 6.15 5.80 5.26")]
+    sets = [numbers(xs) for xs in PLANTS.values()]
     *_, up, down, f = normal.variance(lib, sets)
     low, high = normal.tail(lib, up, down, f)
     assert (up, down, f"{float(f):.3f}", f"{float(low):.4f}", f"{float(high):.4f}") == (2, 27, "4.846", "0.0159", "0.0159")
@@ -435,6 +438,174 @@ def test_regression_command(lib, tmp_path, capsys):
     # 重なった列は断る
     path.write_text("y,a,b\n1,2,4\n3,3,6\n2,5,10\n9,1,2\n", encoding="utf-8")
     assert cli.main(["重回帰", str(path), "y", "a", "b"]) == 1 and "重なっていて" in capsys.readouterr().err
+
+
+def test_products_and_standard_coefficients(lib, tmp_path, capsys):
+    path = tmp_path / "a.csv"
+    r = random.Random(6)
+    rows = [(r.randint(0, 20), r.randint(0, 9), r.choice("男女")) for _ in range(60)]
+    data = [(3 + 2 * x - z + Fraction(x * z, 2) + 4 * (s == "男"), x, z, s) for x, z, s in rows]                 # ぴったり合う式
+    path.write_text("y,x,z,性別\n" + "".join(f"{float(y)},{x},{z},{s}\n" for y, x, z, s in data), encoding="utf-8")
+    assert cli.main(["重回帰", str(path), "y", "x*z", "性別"]) == 0
+    out = capsys.readouterr().out
+    mean = [Fraction(sum(c), 60) for c in ([x for x, _, _ in rows], [z for _, z, _ in rows])]
+    base = min(s for _, _, s in rows)
+    other = "男" if base == "女" else "女"
+    assert f"  x: {cli.show(2 + mean[1] / 2)}\n" in out and f"  z: {cli.show(-1 + mean[0] / 2)}\n" in out and "  x×z: 0.5\n" in out and f"  性別={other}: {4 if other == '男' else -4}\n" in out
+    assert cli.main(["重回帰", str(path), "y", "x*z*性別"]) == 1
+    assert cli.main(["重回帰", str(path), "y", "x*y"]) == 1 and cli.main(["重回帰", str(path), "y", "x", "x*x"]) == 0
+    assert "  x×x: " in capsys.readouterr().out
+    capsys.readouterr()
+    # 列が1つなら、標準化した係数は相関係数と同じ
+    xs, ys = [Fraction(x) for x, _, _ in rows], [y for y, *_ in data]
+    found = multi.fit(lib, ["x"], [xs], ys)
+    assert found.standard("x")[0] == lib.call("jonela", xs, ys)[1] and found.inflation("x") == 1
+    # NIST のデータの VIF を、定義（ほかの列で予測したときの 1 ÷ (1 - R²)）と比べる
+    _, *columns = zip(*[[Fraction(x) for x in row.split()] for row in LONGLEY.splitlines()])
+    whole = multi.fit(lib, list("abcdef"), [list(c) for c in columns], [Fraction(row.split()[0]) for row in LONGLEY.splitlines()])
+    rest = multi.fit(lib, list("bcdef"), [list(c) for c in columns[1:]], list(columns[0]))
+    assert whole.inflation("a") == rest.whole / rest.inside
+
+
+def test_a_scale_is_scored_and_written(lib, tmp_path, capsys):
+    path, new = tmp_path / "a.csv", tmp_path / "b.csv"
+    r = random.Random(3)
+    rows = []
+    for _ in range(40):
+        mood = r.gauss(3, 1)
+        rows.append([min(5, max(1, round(way * (mood - 3) + 3 + r.gauss(0, 0.8)))) for way in (1, 1, -1, 1)])
+    path.write_text("番号,Q1,Q2,Q3,Q4\n" + "".join(f"{k},{','.join(map(str, row))}\n" for k, row in enumerate(rows)) + "40,3,,2,4\n", encoding="utf-8")
+    assert cli.main(["尺度", str(path), "得点", "Q1〜Q4", "--逆転", "Q3", "--段階", "1", "5", "--出力", str(new)]) == 0
+    out = capsys.readouterr().out
+    turned = [[a, b, 6 - c, d] for a, b, c, d in rows]
+    columns = list(zip(*turned))
+
+    def alpha(items):
+        n = len(items)
+        return n / (n - 1) * (1 - sum(map(statistics.variance, items)) / statistics.variance(list(map(sum, zip(*items)))))
+    assert abs(float(re.search(r"アルファ: 約 (\S+)", out)[1]) - alpha(columns)) < 1e-6
+    for k, name in enumerate(["Q1", "Q2", "Q3（逆転）", "Q4"]):
+        one, two = re.search(rf"    {re.escape(name)}: 相関 約 (\S+)、除くと 約 (\S+)", out).groups()
+        others = [c for j, c in enumerate(columns) if j != k]
+        assert abs(float(one) - statistics.correlation(columns[k], list(map(sum, zip(*others))))) < 1e-6 and abs(float(two) - alpha(others)) < 1e-6
+    assert "マイナス" not in out and "1行は、得点を空にした" in out
+    lines = new.read_text(encoding="utf-8-sig").splitlines()
+    assert lines[0] == "番号,Q1,Q2,Q3,Q4,得点" and lines[-1] == "40,3,,2,4," and len(lines) == 42
+    assert [float(x.split(",")[-1]) for x in lines[1:-1]] == [sum(x) / 4 for x in turned]
+    before = new.read_bytes()
+    assert cli.main(["尺度", str(path), "得点", "Q1〜Q4", "--出力", str(new)]) == 1                                         # 上書きしない
+    captured = capsys.readouterr()
+    assert new.read_bytes() == before and "もうある" in captured.err and "Q3 は、ほかの問いとの相関がマイナス" in captured.out
+    for bad in (["Q1〜Q4"], ["得点", "Q4〜Q1"], ["得点", "Q1", "Q9"], ["Q1", "Q2", "Q3"], ["得点", "Q1", "Q2", "--逆転", "Q3"], ["得点", "Q1", "Q2", "--段階", "2", "4"]):
+        assert cli.main(["尺度", str(path), *bad]) in (1, 2)
+    assert cli.main(["信頼性", str(path), "Q1", "Q2", "--段階", "1", "5"]) == 2
+    assert cli.main(["信頼性", str(path), "Q1〜Q4"]) == 0 and "Q1、Q2、Q3、Q4（4問、40人）" in capsys.readouterr().out
+
+
+def test_results_in_the_form_for_papers(lib, tmp_path, capsys):
+    assert [cli.digits(Fraction(x), *how) for x, how in (("-1.8608", ()), ("0.005", ()), ("-0.004", ()), ("0.9996", (3, True)), ("0.0159", (3, True)), ("12.345", (1,)))] == ["−1.86", "0.01", "0.00", "1.000", ".016", "12.3"]
+    for low, high, text in (("0.0004", "0.0005", "p < .001"), ("0.0791", "0.0801", "p = .079–.080"), ("0.0159", "0.0159", "p = .016"), ("1", "1", "p > .999")):
+        cli.paper(["t(9) = 2.10"], Fraction(low), Fraction(high))
+        assert f"論文に書く形: t(9) = 2.10, {text}（" in capsys.readouterr().out
+    path = tmp_path / "plant.csv"
+    path.write_text("weight,group\n" + "".join(f"{x},{g}\n" for g, xs in PLANTS.items() for x in xs.split()), encoding="utf-8")
+    assert cli.main(["分散分析", str(path), "weight", "group"]) == 0
+    out = capsys.readouterr().out
+    assert "F(2, 27) = 4.85, η² = .26, p = .016（" in out
+    # あとの比較: 1組ずつの t 検定の p値（上と下）を、別に書いたホルムの方法で直したものと比べる
+    sets = {g: [Fraction(x) for x in xs.split()] for g, xs in PLANTS.items()}
+    chances = {}
+    for a, b in combinations(sets, 2):
+        _, square, down, _ = normal.groups(lib, sets[a], sets[b])
+        chances[a, b] = normal.tail(lib, 1, down, square)
+    for side in (0, 1):
+        most = Fraction(0)
+        for k, pair in enumerate(sorted(chances, key=lambda c: chances[c][side])):
+            most = max(most, min(Fraction(1), (3 - k) * chances[pair][side]))
+            shown = re.search(rf"{pair[0]} と {pair[1]}: .*直した p値 約 ([0-9.]+) から 約 ([0-9.]+) の間（", out)[side + 1]
+            assert abs(float(shown) - float(most)) < 2e-6
+    path.write_text("y,g\n1,a\n2,a\n4,b\n5,b\n3,c\n", encoding="utf-8")
+    assert cli.main(["分散分析", str(path), "y", "g"]) == 0 and "足りないので、出さない" in capsys.readouterr().out
+
+
+TEETH = {("VC", "a"): "4.2 11.5 7.3 5.8 6.4 10 11.2 11.2 5.2 7", ("VC", "b"): "16.5 16.5 15.2 17.3 22.5 17.3 13.6 14.5 18.8 15.5", ("VC", "c"): "23.6 18.5 33.9 25.5 26.4 32.5 26.7 21.5 23.3 29.5",
+         ("OJ", "a"): "15.2 21.5 17.6 9.7 14.5 10 8.2 9.4 16.5 9.7", ("OJ", "b"): "19.7 23.3 23.6 26.4 20 25.2 25.8 21.2 14.5 27.3", ("OJ", "c"): "25.5 26.4 22.4 24.5 24.8 30.9 26.4 27.3 29.4 23"}
+
+
+def test_two_factors(lib, tmp_path, capsys):
+    """R に付いているデータ（ToothGrowth）と、公表されている結果（出典は stats/README.md）。"""
+    path = tmp_path / "teeth.csv"
+    rows = [(x, a, b) for (a, b), xs in TEETH.items() for x in xs.split()]
+
+    def run(rows):
+        path.write_text("len,supp,dose\n" + "".join(f"{x},{a},{b}\n" for x, a, b in rows), encoding="utf-8")
+        code = cli.main(["分散分析", str(path), "len", "supp", "dose"])
+        out = capsys.readouterr()
+        return code, out.out + out.err
+    code, out = run(rows)
+    assert code == 0 and "F(1, 54) = 15.57, ηp² = .22, p < .001" in out and "F(2, 54) = 92.00" in out and "F(2, 54) = 4.11, ηp² = .13, p = .022" in out and "タイプ II" not in out
+    # 数がそろっていないとき: ずれの2乗の合計を、列ごとの効果を交互に直していく方法（べつの計算）で出して比べる
+    rows = [r for k, r in enumerate(rows) if k % 7 and k > 3]
+    ys, cells = [float(x) for x, _, _ in rows], [(a, b) for _, a, b in rows]
+
+    def left(parts):
+        rest = list(ys)
+        for _ in range(200):
+            for part in parts:
+                for kind in set(map(part, cells)):
+                    here = [k for k, c in enumerate(cells) if part(c) == kind]
+                    middle = statistics.fmean(rest[k] for k in here)
+                    for k in here:
+                        rest[k] -= middle
+        return sum(x * x for x in rest)
+    one, two = (lambda c: c[0]), (lambda c: c[1])
+    whole, added = left([lambda c: c]), left([one, two])
+    free = len(ys) - 6
+    code, out = run(rows)
+    found = [float(x) for x in re.findall(r"F = 約 ([0-9.]+)（", out)]
+    want = [(left([two]) - added) / (whole / free), (left([one]) - added) / 2 / (whole / free), (added - whole) / 2 / (whole / free)]
+    assert code == 0 and "タイプ II" in out and all(abs(x - y) < 1e-5 for x, y in zip(found, want, strict=True))
+    code, out = run([r for r in rows if r[1:] != ("OJ", "c")])
+    assert code == 1 and "OJ・c" in out
+
+
+def test_repeated_conditions(lib, tmp_path, capsys):
+    """Stat Trek の例題と、公表されている結果（出典は stats/README.md）。"""
+    path = tmp_path / "a.csv"
+    path.write_text("S,T1,T2,T3\n1,87,85,87\n2,84,84,85\n3,83,84,84\n4,82,82,83\n5,81,82,83\n6,80,80,82\n", encoding="utf-8")
+    assert cli.main(["対応分散分析", str(path), "T1", "T2", "T3"]) == 0
+    out = capsys.readouterr().out
+    assert "F(2, 10) = 7.00, ηp² = .58, p = .013" in out and "自由度 1、5" in out
+    # 条件が2つなら、F は、対応のある t の2乗で、p値も同じ
+    assert cli.main(["対応分散分析", str(path), "T1", "T3"]) == 0 and cli.main(["対応t検定", str(path), "T1", "T3"]) == 0
+    out = capsys.readouterr().out
+    f, t = float(re.search(r"F の値: 約 ([0-9.]+)", out)[1]), float(re.search(r"t の値: 約 ([0-9.]+)", out)[1])
+    assert abs(f - t * t) < 1e-4 and len(set(re.findall(r"p値(?:（両側）)?: (.*)", out))) == 1
+    assert cli.main(["聞く", str(path), "T1とT2とT3に差がある？"]) == 0 and "F(2, 10) = 7.00" in capsys.readouterr().out
+    path.write_text("a,b,c\n1,2,3\n2,3,4\n", encoding="utf-8")
+    assert cli.main(["対応分散分析", str(path), "a", "b", "c"]) == 1
+
+
+def test_table_of_correlations(lib, tmp_path, capsys):
+    path, new = tmp_path / "a.csv", tmp_path / "b.csv"
+    r = random.Random(8)
+    rows = [(x := r.gauss(0, 1), x + r.gauss(0, 1), -x + r.gauss(0, 3)) for _ in range(50)]
+    path.write_text("ア,イ,ウ\n" + "".join(f"{x:.3f},{y:.3f},{z:.3f}\n" for x, y, z in rows), encoding="utf-8")
+    assert cli.main(["相関表", str(path), "ア〜ウ", "--出力", str(new)]) == 0
+    out = capsys.readouterr().out
+    table = list(csv.reader(new.open(encoding="utf-8-sig")))
+    columns = [[float(f"{v:.3f}") for v in c] for c in zip(*rows)]
+    assert [row[0] for row in table] == ["", "1. ア", "2. イ", "3. ウ"] and "50行" in out and "3組" in out
+    for i, row in enumerate(table[1:]):
+        assert [row[1], row[2]] == [f"{f(columns[i]):.2f}".replace("-", "−") if round(f(columns[i]), 2) else "0.00" for f in (statistics.fmean, statistics.stdev)]
+        for j in range(i):
+            c = statistics.correlation(columns[i], columns[j])
+            t2 = c * c * 48 / (1 - c * c)
+            stars = "**" if t2 > 2.6822 ** 2 else "*" if t2 > 2.0106 ** 2 else ""                                    # 自由度 48 の t の表の値
+            assert row[3 + j] == f"{c:.2f}".replace("0.", ".").replace("-", "−") + stars
+    assert cli.main(["相関表", str(path), "ア〜ウ", "--出力", str(new)]) == 1
+    capsys.readouterr()
+    assert cli.main(["聞く", str(path), "アとイとウの相関は？"]) == 0 and "相関表（50行）" in capsys.readouterr().out
 
 
 def test_a_wrong_answer_does_not_pass_the_check(lib):

@@ -217,6 +217,15 @@ def test_ways_to_ask_for_a_test(question, reading):
 
 @pytest.mark.parametrize("question, reading, order", [(*line.split(" → "), "") if line.count(" → ") == 1 else tuple(line.split(" → ")) for line in """点数を、経験年数と研修で予測すると？ → 点数を、経験年数・研修で予測する重回帰
 点数に影響しているのは、経験年数と介入前のどちら？ → 点数を、経験年数・介入前で予測する重回帰
+点数に対する経験年数と介入前の交互作用はある？ → 点数を、経験年数・介入前・経験年数×介入前で予測する重回帰
+経験年数と性別の交互作用は点数に影響する？ → 点数を、経験年数・性別・経験年数×性別で予測する重回帰
+校種と性別で点数は違う？ → 点数を、校種と性別で同時に比べる検定（2要因の分散分析）
+点数は、性別と校種で差がある？ → 点数を、性別と校種で同時に比べる検定（2要因の分散分析）
+校種と研修の交互作用は点数に影響する？ → 点数を、校種と研修で同時に比べる検定（2要因の分散分析）
+二元配置分散分析で、校種と性別によって点数に差がある？ → 点数を、校種と性別で同時に比べる検定（2要因の分散分析） → 分散
+経験年数が点数に与える影響は、研修によって違う？ → 点数を、経験年数・研修・経験年数×研修で予測する重回帰
+研修を受けた人のほうが点数は高い？ → 点数を、研修の組で比べる検定
+校種によって研修の有無は違う？ → 研修が「受けた」 の行の割合を、校種の組で比べる検定
 重回帰分析をして。目的変数は点数、説明変数は経験年数と校種 → 点数を、経験年数・校種で予測する重回帰
 女性だけで、点数を経験年数と介入前で説明できる？ → 性別が「女」 の行だけで、点数を、経験年数・介入前で予測する重回帰
 点数は、経験年数、研修、性別の影響を受ける？ → 点数を、経験年数・研修・性別で予測する重回帰
@@ -243,7 +252,7 @@ def test_two_columns_named_alike():
         assert kiku.said(readings[0][2]) == f"同じ行の{one}から{two}への変化の検定"
 
 
-@pytest.mark.parametrize("question", ["研修の効果はある？", "校種と性別で点数は違う？", "40代と20代で点数に差がある？", "塾の有無で点数に差がある？", "校種と性別と合否に関係はある？"])
+@pytest.mark.parametrize("question", ["研修の効果はある？", "40代と20代で点数に差がある？", "塾の有無で点数に差がある？", "校種と性別と合否に関係はある？"])
 def test_a_test_that_is_not_clear_is_refused(question):
     assert kiku.Reader(table_of(PEOPLE)).read(question) == []
 
@@ -303,3 +312,21 @@ def test_with_the_proof(capsys):
     assert main(["聞く", str(HERE / "example2.csv"), "Aクラスでは、男と女で数学に差がある？"]) == 0
     out = capsys.readouterr().out
     assert all(f"{k} {sum(r['性別'] == k and r['クラス'] == 'A' and bool(r['数学'].strip()) for r in data)}個" in out for k in ("男", "女"))
+
+
+@pytest.mark.parametrize("question, reading", [line.split(" → ") for line in """Q1からQ3の信頼性は？ → Q1・Q2・Q3の信頼性（クロンバックのアルファ）
+Q1、Q3のα係数 → Q1・Q3の信頼性（クロンバックのアルファ）
+Q1〜Q3の相関 → Q1・Q2・Q3の相関表
+Q1からQ3に差がある？ → 同じ行のQ1・Q2・Q3の差の検定（対応のある分散分析）
+Q1とQ3の相関 → Q1とQ3の相関係数
+Q1、Q2、Q3の平均に差はある？ → 同じ行のQ1・Q2・Q3の差の検定（対応のある分散分析）
+どの校種の困難感が一番高い？ → 校種ごとに、困難感の平均
+年数が上がるほど困難感は低くなる？ → 年数と困難感の相関係数
+Q1からQ3の平均は？ → Q1の平均、Q2の平均、Q3の平均
+年数と困難感の関係は校種で違う？ → 困難感を、年数・校種・年数×校種で予測する重回帰
+年数が長い教師は困難感が低い？ → 年数と困難感の相関係数""".splitlines()])
+def test_ways_to_ask_about_a_questionnaire(question, reading):
+    names = ["校種", "年数", "Q1", "Q2", "Q3", "困難感"]
+    rows = [dict(zip(names, (k, *map(str, v)))) for k, *v in (("小", 3, 1, 2, 5, 2.5), ("中", 12, 4, 4, 1, 3), ("高", 7, 5, 3, 2, 3.5), ("小", 30, 2, 2, 4, 1), ("中", 8, 3, 5, 2, 4), ("高", 21, 4, 1, 1, 2), ("小", 15, 2, 3, 3, 1.5), ("中", 2, 5, 5, 1, 4.5))]
+    readings, order = kiku.read(kiku.Table(names, rows), question)
+    assert [kiku.said(x) for _, _, x in readings if x == readings[0][2]] == [reading] and order == ""

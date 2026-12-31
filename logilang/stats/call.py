@@ -51,6 +51,10 @@ t.join()
 '''
 
 
+WHY = {"jonela": "どちらかの列の値が全部同じ（または、行が足りない）ので、相関を出せない", "sulola": "1つ目の列の値が全部同じなので、直線を引けない",
+       "lejoa": "列が2つ以上、人が2人以上いて、合計点に違いがないと、アルファを出せない", "nejea": "値が2つ以上ないと、ばらつきを出せない", "jatoa": "値が2つ以上ないと、ばらつきを出せない"}
+
+
 class NotAllowed(Exception):
     """前提条件に合わないデータ。"""
 
@@ -105,7 +109,8 @@ class Library:
             except (Undefined, Budget):
                 fine = False
             if fine is not True:
-                raise NotAllowed(f"「{m.name}」の前提条件 {unparse(c.expr, self.table)} が成り立たない")
+                broken = f"「{m.name}」の前提条件 {unparse(c.expr, self.table)} が成り立たない"
+                raise NotAllowed(f"{WHY[m.name]}（{broken}）" if m.name in WHY else broken)
 
     def call(self, name, *args):
         """結果の一覧。分数は Fraction で返す。"""
