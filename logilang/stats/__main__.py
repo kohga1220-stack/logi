@@ -744,7 +744,7 @@ def scale(lib, path, title, names, turned, ends, out):
 
 
 def plain(x):
-    return str(x.numerator) if x.denominator == 1 else f"{round(x, 10):.10f}".rstrip("0")
+    return str(x.numerator) if x.denominator == 1 else digits(x, 10).replace("−", "-").rstrip("0")
 
 
 def prompt():
