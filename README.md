@@ -128,6 +128,7 @@ logi/
     ├── make_review.py      Review tables for synonyms, the corpus and the added words / 確認表の生成
     ├── synonyms.py         Canonical-word chooser for synonym groups / 同義語の正本選定
     ├── gloss.py            Dictionary-based word gloss for Logi sentences / 辞書ベースの語注生成
+    ├── senses/             Builds the word-sense table in web/translator.js from sentence pairs / 語の選び分けの表を対訳から作る
     ├── legacy/             Old regenerate/resolve pipeline (needs raw.csv; see legacy/README.md) / 旧パイプライン
     └── validate.py         Phonology rule checker (default: dictionary/final.csv) / 音韻ルール検証
 ```
@@ -225,6 +226,7 @@ logi/
 | v0.81 | More talk, found by ZCode and checked by Duet — no new words and no grammar change (`docs/review/zcode_log.md`): お茶でも… is no longer "but", 見させていただきました is "I saw", 30度 about weather is degrees, 〜用の, チップ; *the classic mistake*, *The machine is manual*, *Are we ready to order* / *we haven't ordered yet*, *tip the waiter*, *People who often travel know …* |
 | v0.82 | Six more rounds of 200 new talk sentences each — clinic, work, home, travel, school, shopping — no new words and no grammar change (`docs/review/zcode_log.md`): りんごをください works, あとでやる is no longer "make it slower", 右側に見えます is not "resembles the right side", 一時間目 is not an eye, 二十分遅れています keeps the minutes; *Is there Wi-Fi?*, *How much is it to the airport?*, *When is the paper due?*, *Here's your change* |
 | v0.83 | Three more rounds of 200 new talk sentences each — phone and invitations, weather and city hall, mixed scenes — no new words and no grammar change (`docs/review/zcode_log.md`): 理由は聞かないで is *ask*, not *hear*, 泣き虫 is not an insect, 花嫁がきれい is beautiful rather than clean, 鍵をかけ忘れた works; *When did you last use it?*, *Nobody was hurt*, *There's nowhere to park*. The log also records how little phrase rules carry over to unseen sentences (12 of 1,200) |
+| v0.84 | Word senses are now chosen from the surrounding words, no new words and no grammar change (`docs/proposals/076-choosing-senses.md`): a table built from Tatoeba sentence pairs (CC BY 2.0 FR) covers 20 Japanese and 32 English words — 金 money/gold, 窓を割る break, 熱 fever/heat, 教えて tell/teach; *take a bus*, *poor eyesight*, *heavy rain*, *was raised by*. On 20,001 pairs not used to build it, wrong words without a warning went from 554 to 467 and right words from 67.7% to 69.5% |
 
 ---
 

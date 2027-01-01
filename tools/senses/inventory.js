@@ -125,6 +125,7 @@ exports.first = {
   'en class': N('r:teacher', 'l:homeroom', 'r:reunion'),
   'en raise': N('o:hand', 'o:funds', 'O:nunula', 'o:suspicion', 'o:doubt', 'o:concern', 'o:standard', 'o:salary', 'o:voice', 'o:price', 'o:money', 'o:arm', 'o:question', 'o:flag', 'o:fund', 'o:tax', 'o:rent', 'o:eyebrow', 'o:glass', 'o:issue', 'o:rate', 'o:cost', 'o:objection', 'o:wage', 'o:head', 'O:ena', 'r:up')
     .concat(N('b:price', 'b:salary', 'b:wage', 'b:tax', 'b:rent', 'b:fee', 'b:voice', 'b:question'), To('nuluko', 'O~an', 'r:me', 'r:him', 'r:them', 'r:us', 'r:you', 'r:by', 'r:in', 'r:at', 'l2:born and')),
+  'en left': N('l:is', 'l:are'),
   'en lie': N('l:those', 'l:these', 'l:of', 'l:his', 'l:her', 'l:your', 'l:no', 'l:any', 'l:more', 'l:my', 'b:truth', 'r:down', 'r:to', 'r:about', 'l:a', 'l:tell', 'l:tells', 'l:told', 'l:telling', 'l:of', 'l:such', 'l:his', 'l:her', 'l:my', 'l:your', 'l:their', 'l:the')
     .concat(To('lalo', 'r2:in bed', 'r2:in the', 'r:on', 'r:still', 'r:awake', 'r:asleep', 'r:sick', 'r:ill', 'r:dead', 'r:dying', 'r:under', 'r:between', 'r:before', 'r:beyond', 'r:at', 'r:flat', 'r:there', 'f:lay', 'f:lain')),
   'en paper': N('b:together', 'b:attach').concat(To('newspaper', 'l2:read the', 'l2:reading the', 'l:morning', 'l:evening')),
