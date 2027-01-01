@@ -127,7 +127,7 @@ exports.first = {
     .concat(N('b:price', 'b:salary', 'b:wage', 'b:tax', 'b:rent', 'b:fee', 'b:voice', 'b:question'), To('nuluko', 'O~an', 'r:me', 'r:him', 'r:them', 'r:us', 'r:you', 'r:by', 'r:in', 'r:at', 'l2:born and')),
   'en lie': N('l:those', 'l:these', 'l:of', 'l:his', 'l:her', 'l:your', 'l:no', 'l:any', 'l:more', 'l:my', 'b:truth', 'r:down', 'r:to', 'r:about', 'l:a', 'l:tell', 'l:tells', 'l:told', 'l:telling', 'l:of', 'l:such', 'l:his', 'l:her', 'l:my', 'l:your', 'l:their', 'l:the')
     .concat(To('lalo', 'r2:in bed', 'r2:in the', 'r:on', 'r:still', 'r:awake', 'r:asleep', 'r:sick', 'r:ill', 'r:dead', 'r:dying', 'r:under', 'r:between', 'r:before', 'r:beyond', 'r:at', 'r:flat', 'r:there', 'f:lay', 'f:lain')),
-  'en paper': To('newspaper', 'l2:read the', 'l2:reading the', 'l:morning', 'l:evening'),
+  'en paper': N('b:together', 'b:attach').concat(To('newspaper', 'l2:read the', 'l2:reading the', 'l:morning', 'l:evening')),
   'en take': N('l:it', 'r:longer', 'r:more', 'r:less', 'l2:it will', 'l2:does it', 'l2:did it', 'O:ula', 'O:minuta', 'O:teia', 'o:hour', 'o:minute', 'o:day', 'o:time', 'o:long', 'r:long', 'r:you', 'r:me', 'r:him', 'r:her', 'r:them', 'r:us', 'o:pleasure', 'o:place', 'o:care', 'o:part'),
   'en turn': N('r:off', 'r:on', 'r:out', 'r:up', 'r:down', 'r:left', 'r:right', 'r:around', 'r:and', 'r:to', 'r:toward', 'r:$', 'r:his', 'r:her', 'r:my', 'r:your', 'r:over', 'r:back', 'r:away', 'r:in', 'o:page', 'o:corner', 'o:key')
     .concat(To('become', 'R:num', 'r:green', 'r:yellow', 'r:white', 'r:blue', 'r:black', 'r:brown', 'r:cold', 'r:old', 'r:sour')),
@@ -143,7 +143,7 @@ exports.first = {
   'ja ile': N('b:pelika'),
   'ja ike': N('b:putika', 'b:oko', 'b:komo', 'b:alimo', 'b:letulo', 'b:neo'),
   'ja ika': N('の=paila', 'b:jeta', 'b:sana'),
-  'ja kulene': N('は=luma', 'が=luma', 'を=luma', 'は=usa', 'が=usa', 'は=jeta', 'が=jeta', 'r1:jeta', 'r1:luma', 'r1:ea', 'は=ena', 'が=ena'),
+  'ja kulene': N('b:soka', 'b:topa', 'b:ena', 'は=luma', 'が=luma', 'を=luma', 'は=usa', 'が=usa', 'は=jeta', 'が=jeta', 'r1:jeta', 'r1:luma', 'r1:ea', 'は=ena', 'が=ena'),
   'ja kaie': To('kaie', 'は~an', 'が~an', 'も~an', 'r1~an', 'に~an', 'は:根', 'は:心', 'r1:pisa'),
   'ja atoso': To('ikajo', 'を:明かり', 'を:電気', 'を:テレビ', 'を:ラジオ', 'を:エアコン', 'を:火', 'を:ライト'),
 };
