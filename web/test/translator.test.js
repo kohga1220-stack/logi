@@ -6722,3 +6722,61 @@ test('zcode の引き継ぎ点検: 広く当たりすぎた規則を狭めた形
     assert.deepEqual(r.unknown, [], text);
   }
 });
+
+test("第2周（病院・薬局）: どうされましたか・〜ておきましょう・できている・体温・Is this safe for …（docs/review/zcode_log.md）", () => {
+  const rows = [
+    ["今日はどうされましたか。", "pasu topo wata tuteia ka?", 'ja'],
+    ["検査をしておきましょう。", "misu topo iwosa!", 'ja'],
+    ["荷物を部屋に運んでおきましょう。", "misu kalo lukapa tote luma!", 'ja'],
+    ["よく眠れていますか。", "kani poni neo ka?", 'ja'],
+    ["もう歩けています。", "kani oleti wako.", 'ja'],
+    ["花が咲いています。", "pulaua konu putumo.", 'ja'],
+    ["仕事が忙しすぎるのではありませんか。", "soja tui pio wuje ka?", 'ja'],
+    ["彼はもう帰ったのではありませんか。", "li oleti pasu letulo ka?", 'ja'],
+    ["熱は何度ありましたか。", "pota temupa pasu pio aua mene ka?", 'ja'],
+    ["今朝測ったら三十八度二分でした。", "wenute misulo iliu mola, pota temupa pasu pio te pulu wa pina to tekila.", 'ja'],
+    ["三十九度でした。", "pota temupa pasu pio te pulu ja tekila.", 'ja'],
+    ["祖父は去年から耳が遠くなった。", "kupana poni naui no souno souna pulomute sese ila.", 'ja'],
+    ["重いものが持てない。", "kani no oto ipe sina.", 'ja'],
+    ["重い荷物が持てますか。", "kani oto ipe lukapa ka?", 'ja'],
+    ["小さい子供が泳げない。", "sumole silupa kani no suwimo.", 'ja'],
+    ["薬を五日分出しておきますね。", "kipo metisa pote pe teia.", 'ja'],
+    ["飲んだあとは車を運転しないでください。", "pilisu, aputi pasu liko, no tulao kala!", 'ja'],
+    ["十五歳未満の方は飲めません。", "kani no liko mana ta li pio moli jowe tanute pa pulu pe ila.", 'ja'],
+    ["車で来る方は、駐車場を使ってください。", "pilisu, mana ta li komo atute kala juso lalusa!", 'ja'],
+    ["食べる方が好きだ。", "itona pio moli suke.", 'ja'],
+    ["花は持ってこないでください。", "tu masi no pulino pulaua.", 'ja'],
+    ["飲み物が出てこない。", "talina no emepo.", 'ja'],
+    ["廊下の突き当たりを左です。", "pilisu, tuluno atute kolisa enapa tote lope sesa!", 'ja'],
+    ["目薬を朝と夜に差してください。", "pilisu, juso aia metisa epule mola epule naita!", 'ja'],
+    ["傘を差して歩く。", "olako umuta, e wako.", 'ja'],
+    ["この紙は破れやすい。", "iliu pipa suni pekomo tolune.", 'ja'],
+    ["眠くならない薬を飲む。", "liko metisa ta li no pio sulite.", 'ja'],
+    ["カバンの奥に入っていた。", "pasu konu enato teka.", 'ja'],
+    ["後ろの部屋と奥の部屋", "lila luma e lila luma.", 'ja'],
+    ["Is this safe for children?", "iliu sina pio sape pote mene silupa ka?", 'en'],
+    ["Was that difficult for him?", "teliu sina pasu pio tipike pote li ka?", 'en'],
+    ["This works better for adults.", "iliu sina moli poni woko pote mene atupa.", 'en'],
+    ["Sit down and drink some water.", "sito! liko some jeta!", 'en'],
+    ["Drink plenty of water and stay in bed.", "liko mene jeta! suteo inute pita!", 'en'],
+    ["Stand up and help me.", "tato, e elupo mi!", 'en'],
+    ["How many times a day should I take it?", "mi sati teko li inute pa teia aua mene taima ka?", 'en'],
+    ["Twice a day, in the morning and at night.", "to taima epule teia. epule mola e epule naita.", 'en'],
+    ["Children under six should not take this.", "mene silupa ta li pio moli jowe tanute so ila sati no teko iliu.", 'en'],
+    ["Anyone under eighteen cannot buy this.", "awa ta li pio moli jowe tanute pa pulu wa ila kani no puo iliu.", 'en'],
+    ["It might make you a little sleepy.", "li mei suleki koso tu sulite.", 'en'],
+    ["She made me a little cake.", "li pasu meko sumole keka pote mi.", 'en'],
+    ["I cut my finger while I was cooking.", "mi pasu kato mi pineta, wailu mi pasu konu kuko.", 'en'],
+    ["My son fell off his bike and hurt his arm.", "mi sona pasu pao pulomute li pisika, e mi sona pasu ato li alawa.", 'en'],
+    ["Are you all right?", "tu pio oke ka?", 'en'],
+    ["カバンの奥に入っていた、よかった。", "pasu konu enato teka. pasu pio kute.", 'ja'],
+    ["間に合った、助かった。", "pasu alimo wipate telona. somena pasu elupo.", 'ja'],
+    ["雨が降らなかった、よかったね。", "lena pasu no pao. pasu pio kute.", 'ja'],
+    ["昨日は楽しかった、よかった。", "pasu pio enuke jesutea. pasu pio kute.", 'ja'],
+  ];
+  for (const [text, want, lang] of rows) {
+    const r = translator.translate(text, lang);
+    assert.equal(r.logi, want, text);
+    assert.deepEqual(r.unknown, [], text);
+  }
+});
