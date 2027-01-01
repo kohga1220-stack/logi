@@ -2263,8 +2263,6 @@ sacred,adj,神聖な/聖なる,holy,国語研教育基本語彙: 神聖
 manual,adj,手動の,,docs/review/zcode_requests.md: 手動の
 drinking straw,noun,ストロー,,国語研教育基本語彙: ストロー
 allergen,noun,アレルゲン,,docs/review/zcode_sentences_01.txt: アレルゲン
-round trip,noun,往復,,国語研教育基本語彙: 往復
-consecutive holidays,noun,連休,long weekend,dictionary/sources/sentences_talk_friends.txt: 連休
 jet lag,noun,時差ぼけ,,dictionary/sources/sentences_travel_and_errands.txt: 時差ぼけ
 cram school,noun,塾,,国語研教育基本語彙: 塾
 transfer student,noun,転校生,,dictionary/sources/sentences_school_and_study.txt: 転校生
@@ -2272,5 +2270,5 @@ mechanical pencil,noun,シャープペンシル,,国語研教育基本語彙: �
 protagonist,noun,主役,lead role,国語研教育基本語彙: 主役
 circular notice,noun,回覧板,,docs/review/zcode_sentences_09.txt: 回覧板
 cash register,noun,レジ,,dictionary/sources/sentences_daily_life.txt: レジ
-train pass,noun,定期券,commuter pass,国語研教育基本語彙: 定期券
-best-before date,noun,賞味期限,best before date,dictionary/sources/sentences_health_and_troubles.txt: 賞味期限
+monthly pass,noun,定期券,commuter pass,国語研教育基本語彙: 定期券
+freshness date,noun,賞味期限,best-before date,dictionary/sources/sentences_health_and_troubles.txt: 賞味期限

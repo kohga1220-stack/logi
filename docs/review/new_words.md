@@ -7,7 +7,7 @@
 - 語幹が同じ: 語尾の1文字だけが違う、別の品詞の語（例: `kuka` 名詞と `kuko` 動詞）。同じ英語の別品詞なら意図した組です。そうでなければ偶然の一致なので、見分けにくくないか見てください
 - 同じ英語の語: 同じ英語の訳を持つ、別の語（同義語の候補）
 
-確認済み(ok): 3303 / 要修正(fix): 0 / 未確認(draft): 28
+確認済み(ok): 3328 / 要修正(fix): 0 / 未確認(draft): 1
 
 ## v0.7 英検3級レベルの語（487語）
 
@@ -1134,9 +1134,9 @@
 |---|---|---|---|---|
 | onapi | オンラインで | online |  | ok |
 
-## Antigravity の追加語（dictionary/anti_additions.csv）（2275語）
+## Antigravity の追加語（dictionary/anti_additions.csv）（2273語）
 
-### noun（1445語）
+### noun（1443語）
 
 | Logi | 日本語 | 英語 | 手がかり | 状況 |
 |---|---|---|---|---|
@@ -2561,30 +2561,28 @@
 | nosala | 郷愁 | nostalgia |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
 | wipena | 出荷 | shipment |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
 | jopona | 割引券 | coupon |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
-| nitewa | 副業 | side job |  |  |
-| anila | 角度 | angle | 同じ英語の語: anepo |  |
-| kikama | チップ | gratuity |  |  |
-| natasa | 懐中電灯 | flashlight |  |  |
-| anaka | はんこ/印鑑 | hanko / personal seal | 語幹が同じ: anake |  |
-| leja | 再発行 | reissue |  |  |
-| wipija | 送料 | shipping fee / postage |  |  |
-| nasela | 暗証番号 | passcode / PIN code |  |  |
-| jemota | リモコン | remote control |  |  |
-| jepita | 欠航 | flight cancellation |  |  |
-| jinija | 外食 | dining out / eating out |  |  |
-| jikina | ストロー | drinking straw |  |  |
-| alepa | アレルゲン | allergen |  |  |
-| lonija | 往復 | round trip |  |  |
-| jonoja | 連休 | consecutive holidays / long weekend |  |  |
-| jetiwa | 時差ぼけ | jet lag |  |  |
-| kejama | 塾 | cram school |  |  |
-| jitana | 転校生 | transfer student |  |  |
-| mesima | シャープペンシル | mechanical pencil |  |  |
-| napota | 主役 | protagonist / lead role |  |  |
-| nijeka | 回覧板 | circular notice |  |  |
-| wasewa | レジ | cash register |  |  |
-| tomeja | 定期券 | train pass / commuter pass |  |  |
-| wesoma | 賞味期限 | best-before date / best before date |  |  |
+| nitewa | 副業 | side job |  | ok 第45弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| anila | 角度 | angle | 同じ英語の語: anepo | ok 第45弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| kikama | チップ | gratuity |  | ok 第45弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| natasa | 懐中電灯 | flashlight |  | ok 第45弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| anaka | はんこ/印鑑 | hanko / personal seal | 語幹が同じ: anake | ok 第45弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| leja | 再発行 | reissue |  | ok 第45弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| wipija | 送料 | shipping fee / postage |  | ok 第45弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| nasela | 暗証番号 | passcode / PIN code |  | ok 第45弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| jemota | リモコン | remote control |  | ok 第45弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| jepita | 欠航 | flight cancellation |  | ok 第45弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| jinija | 外食 | dining out / eating out |  | ok 第45弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| jikina | ストロー | drinking straw |  | ok 第45弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| alepa | アレルゲン | allergen |  | ok 第45弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| jetiwa | 時差ぼけ | jet lag |  | ok 第45弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| kejama | 塾 | cram school |  | ok 第45弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| jitana | 転校生 | transfer student |  | ok 第45弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| mesima | シャープペンシル | mechanical pencil |  | ok 第45弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| napota | 主役 | protagonist / lead role |  | ok 第45弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| nijeka | 回覧板 | circular notice |  | ok 第45弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| wasewa | レジ | cash register |  | ok 第45弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| mowita | 定期券 | monthly pass / commuter pass |  | ok 第45弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| jesesa | 賞味期限 | freshness date / best-before date |  | ok 第45弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
 
 ### verb（489語）
 
@@ -3372,9 +3370,9 @@
 | asoke | 匿名の | anonymous |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
 | ajike | 急性の | acute |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
 | otuwe | 高度な | advanced |  | ok 第44弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
-| pakate | 空いている | vacant / unoccupied |  |  |
-| sakule | 神聖な/聖なる | sacred / holy |  |  |
-| manie | 手動の | manual |  |  |
+| pakate | 空いている | vacant / unoccupied |  | ok 第45弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| sakule | 神聖な/聖なる | sacred / holy |  | ok 第45弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
+| manie | 手動の | manual |  | ok 第45弾（Antigravity）。M1ko の一任（2026-12-26）により Claude（Duet）が確認 |
 
 ### adv（50語）
 

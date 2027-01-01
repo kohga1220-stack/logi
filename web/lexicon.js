@@ -3912,8 +3912,6 @@ var LOGI_LEXICON = [
 {"w":"manie","pos":"adj","ja":["手動の"],"jaNote":"手動の","en":["manual"]},
 {"w":"jikina","pos":"noun","ja":["ストロー"],"jaNote":"ストロー","en":["drinking straw"]},
 {"w":"alepa","pos":"noun","ja":["アレルゲン"],"jaNote":"アレルゲン","en":["allergen"]},
-{"w":"lonija","pos":"noun","ja":["往復"],"jaNote":"往復","en":["round trip"]},
-{"w":"jonoja","pos":"noun","ja":["連休"],"jaNote":"連休","en":["consecutive holidays","long weekend"]},
 {"w":"jetiwa","pos":"noun","ja":["時差ぼけ"],"jaNote":"時差ぼけ","en":["jet lag"]},
 {"w":"kejama","pos":"noun","ja":["塾"],"jaNote":"塾","en":["cram school"]},
 {"w":"jitana","pos":"noun","ja":["転校生"],"jaNote":"転校生","en":["transfer student"]},
@@ -3921,8 +3919,8 @@ var LOGI_LEXICON = [
 {"w":"napota","pos":"noun","ja":["主役"],"jaNote":"主役","en":["protagonist","lead role"]},
 {"w":"nijeka","pos":"noun","ja":["回覧板"],"jaNote":"回覧板","en":["circular notice"]},
 {"w":"wasewa","pos":"noun","ja":["レジ"],"jaNote":"レジ","en":["cash register"]},
-{"w":"tomeja","pos":"noun","ja":["定期券"],"jaNote":"定期券","en":["train pass","commuter pass"]},
-{"w":"wesoma","pos":"noun","ja":["賞味期限"],"jaNote":"賞味期限","en":["best-before date","best before date"]}
+{"w":"mowita","pos":"noun","ja":["定期券"],"jaNote":"定期券","en":["monthly pass","commuter pass"]},
+{"w":"jesesa","pos":"noun","ja":["賞味期限"],"jaNote":"賞味期限","en":["freshness date","best-before date"]}
 ];
 // 廃止した語の形（翻訳には使わない。web/pending.js が仮の語で同じ形を作らないため）
 LOGI_LEXICON.retired = [
