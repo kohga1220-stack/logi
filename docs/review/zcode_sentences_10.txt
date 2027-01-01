@@ -1,0 +1,201 @@
+# 段階4 第10周（2027-01-01、Duet）: 場面は決めず、いろいろな会話を混ぜた。訳を見る前に書いた。あとから差し替えない。
+今何時かわかる？
+もうこんなに暗くなったんだ。
+どうやって帰るつもり？
+歩いて帰れない距離じゃないよ。
+ちょっとトイレに行ってくる。
+ここ、空いてますか。
+鍵をかけ忘れたかもしれない。
+戻って確かめたほうがいいね。
+財布がない、どこかで落としたみたい。
+最後に使ったのはいつ？
+たしかコンビニだったと思う。
+電話して聞いてみたら？
+あった！ポケットの中だった。
+人騒がせだなあ。
+スマホの充電が切れそうだ。
+充電器を貸してくれる？
+写真の撮り方がわからない。
+画面が割れちゃった。
+パソコンが遅くて仕事にならない。
+再起動してみた？
+それでも直らないんだ。
+詳しい人に見てもらおう。
+アプリを入れ直したら動いた。
+メールを間違った人に送ってしまった。
+すぐ謝れば大丈夫だよ。
+この動画、もう見た？
+面白すぎて三回も見たよ。
+途中で電話がかかってきて、最後まで見られなかった。
+髪型変えた？
+うん、昨日切ったんだ。
+すごく似合ってる。
+その服どこで買ったの？
+姉にもらったんだ。
+誰に似てるって言われる？
+背が高いほうが弟です。
+子供のころは泣き虫だった。
+昔の写真を見ると恥ずかしい。
+血液型は何型ですか。
+誕生日はいつ？
+来月で二十歳になる。
+時間がたつのは早いね。
+最近どう？
+まあまあかな。
+忙しくて寝る暇もない。
+ちゃんと食べてる？
+朝はいつもパンとコーヒーだけ。
+野菜が足りないんじゃない？
+健康のために歩くようにしてるんだ。
+たばこをやめて一年になる。
+えらいね。
+お酒は週に一度しか飲まない。
+甘い物がないと生きていけない。
+ダイエットは明日から始める。
+それ、昨日も聞いたよ。
+運転免許を取りたい。
+車の運転は怖い。
+赤信号で止まらなかった車がいた。
+危うくぶつかるところだった。
+助手席に座ってもいい？
+シートベルトを締めてね。
+次の角を右に曲がって。
+ガソリンがもうすぐなくなる。
+どこかで休憩しよう。
+眠くなったら運転を代わるよ。
+渋滞で全然進まない。
+別の道を行けばよかった。
+もうすぐ着くから待ってて。
+駐車場がいっぱいだ。
+近くに止められる所はないかな。
+結婚式に招待された。
+何を着て行けばいいんだろう。
+花嫁がとてもきれいだった。
+二人はどうやって知り合ったの？
+友達の紹介で会ったそうだ。
+いつまでも幸せでいてほしい。
+彼とは別れた。
+理由は聞かないで。
+時間が解決してくれるよ。
+好きな人ができた。
+どんな人？
+優しくて面白い人。
+告白したら？
+断られるのが怖い。
+やってみないとわからないよ。
+やっぱりやめておく。
+あきらめるのはまだ早い。
+夢をあきらめたくない。
+失敗しても、また挑戦すればいい。
+間違いから学ぶことは多い。
+約束は守るべきだ。
+正しいと思うことをしなさい。
+お金より時間のほうが大切だ。
+人によって考え方が違う。
+その話は聞き飽きた。
+何度言ったらわかるの？
+言いたいことはそれだけ？
+うるさい、静かにして。
+邪魔しないで。
+ほうっておいて。
+それは余計なお世話だよ。
+私のことは心配いらない。
+あなたの言う通りだった。
+聞かなきゃよかった。
+知らないほうがいいこともある。
+それは初めて聞いた。
+うそみたいな本当の話だ。
+ここだけの話だけど。
+絶対に言わないって約束して。
+どうして教えてくれなかったの？
+聞かれなかったから。
+そういえば、あの件はどうなった？
+まだ返事を待っているところ。
+なるようになるさ。
+とにかくやってみよう。
+準備はできた？
+あとは運に任せるだけだ。
+思っていたのと違った。
+想像以上に大変だった。
+でも、やってよかったと思う。
+みんなのおかげだよ。
+Do you know what time it is?
+It's already dark outside.
+How are you getting home?
+It's close enough to walk.
+Is anyone sitting here?
+I think I forgot to lock the door.
+I can't find my wallet.
+When did you last use it?
+Check your pockets.
+Found it!
+My phone is almost dead.
+Can I use your charger?
+My computer is so slow.
+Have you tried turning it off and on again?
+That didn't help.
+I sent the email to the wrong person.
+Did you get a haircut?
+Yes, yesterday. Do you like it?
+It looks great on you.
+Where did you get that jacket?
+People say I look like my father.
+How old are you going to be?
+I'll be twenty next month.
+Time flies.
+How have you been?
+Not bad. How about you?
+I've been really busy lately.
+You should get some rest.
+I usually skip breakfast.
+I quit smoking a year ago.
+I only drink on weekends.
+I'm learning how to drive.
+Turn left at the next corner.
+We're almost out of gas.
+Let's take a break.
+I can drive if you're tired.
+We're stuck in traffic.
+There's nowhere to park.
+I've been invited to a wedding.
+How did you two meet?
+We met through a friend.
+They've been married for ten years.
+We broke up last week.
+I don't want to talk about it.
+What's he like?
+He's funny and easy to talk to.
+You should tell her how you feel.
+What if she says no?
+You'll never know unless you try.
+Don't give up so easily.
+Everyone makes mistakes sometimes.
+Keep your promises.
+Health is more important than money.
+I've heard that story a hundred times.
+How many times do I have to tell you?
+Leave me alone.
+That's none of your business.
+You were right.
+I should have listened to you.
+I didn't know that.
+Can you keep a secret?
+Why didn't you tell me?
+Because you didn't ask.
+I'm still waiting for an answer.
+Let's just try it.
+Are you ready?
+Give me a minute.
+It wasn't what I expected.
+It was harder than it looked.
+I'm glad I did it.
+I couldn't have done it without you.
+What are you thinking about?
+Nothing important.
+It doesn't matter.
+I changed my mind.
+It's up to you.
+That makes sense.
+Let me think about it.
+I have no idea.
+Who told you that?
