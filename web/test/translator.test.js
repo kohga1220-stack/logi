@@ -6994,7 +6994,6 @@ test("段階4 第7周（買い物・修理・お金）で直した形", () => {
     assert.deepEqual(r.unknown, [], text);
   }
 });
-<<<<<<< HEAD
 
 test("段階4 第8周（電話・誘い・気持ち）で直した形", () => {
   const rows = [
@@ -7149,5 +7148,3 @@ test("段階4 第10周（場面を混ぜた会話）で直した形", () => {
     assert.deepEqual(r.unknown, [], text);
   }
 });
-=======
->>>>>>> origin/main
