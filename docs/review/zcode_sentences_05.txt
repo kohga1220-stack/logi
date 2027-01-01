@@ -1,0 +1,201 @@
+# 段階4 第5周（2027-01-01、Duet）: 場面は旅行・駅・空港・ホテル・観光。訳を見る前に書いた。あとから差し替えない。
+来月、沖縄へ旅行に行く予定です。
+飛行機で行くの？それとも船？
+飛行機のほうが早いからね。
+チケットはもう取った？
+早めに予約したほうが安いよ。
+三連休だから、混むと思う。
+往復でいくらでしたか。
+窓側の席をお願いします。
+通路側しか空いていません。
+荷物は二十キロまで無料です。
+この鞄は機内に持ち込めますか。
+パスポートを見せてください。
+搭乗口は何番ですか。
+出発は三十分遅れています。
+飛行機が欠航になりました。
+振り替えの便はありますか。
+空港まで電車で一時間くらいです。
+始発の電車に乗らないと間に合わない。
+目覚ましを四時にかけておこう。
+忘れ物はない？
+充電器を入れたか確かめて。
+切符はどこで買えますか。
+京都までの切符を二枚ください。
+この電車は大阪に止まりますか。
+いいえ、次の急行に乗ってください。
+どこで乗り換えればいいですか。
+名古屋で乗り換えてください。
+何番線から出ますか。
+三番線です。
+電車が来るまであと五分です。
+終電は何時ですか。
+終電に乗り遅れてしまいました。
+タクシーで帰るしかない。
+駅前にタクシー乗り場があります。
+このバスは空港に行きますか。
+バスはどのくらいの間隔で来ますか。
+二十分おきに来ます。
+次の停留所で降ります。
+ここから歩いて行けますか。
+歩くと三十分かかります。
+地図を見ても、よくわからない。
+道に迷ってしまったみたいです。
+すみません、この近くに銀行はありますか。
+まっすぐ行って、二つ目の信号を左に曲がってください。
+橋を渡ると、右側に見えます。
+ご親切にありがとうございます。
+チェックインをお願いします。
+予約した田中です。
+お名前をもう一度お願いします。
+二泊でご予約の田中様ですね。
+部屋は五階の五〇二号室です。
+朝食は何時からですか。
+朝食は一階の食堂で七時から九時までです。
+荷物を預かってもらえますか。
+チェックアウトは十時です。
+部屋の鍵をなくしてしまいました。
+お湯が出ないのですが。
+隣の部屋がうるさくて眠れません。
+別の部屋に替えてもらえませんか。
+タオルをもう一枚ください。
+無線LANのパスワードを教えてください。
+近くにおいしいお店はありますか。
+海が見える部屋がいいです。
+窓からの景色がすばらしい。
+思ったより部屋が狭いね。
+温泉に入ってゆっくりしたい。
+この辺で有名な食べ物は何ですか。
+せっかく来たんだから、全部見て回ろう。
+美術館は月曜日が休みだそうです。
+入場料は大人千円、子供五百円です。
+学生割引はありますか。
+写真を撮ってもいいですか。
+ここでは写真を撮らないでください。
+すみません、写真を撮ってもらえますか。
+このボタンを押すだけです。
+もう一枚お願いします。
+このお寺は何年前に建てられましたか。
+千年以上前に建てられたそうです。
+階段が多くて疲れた。
+少し休もうか。
+足が痛くてもう歩けない。
+お土産は何を買えばいいかな。
+家族にお菓子を買って帰ろう。
+これは日持ちしますか。
+友達に絵はがきを送った。
+天気がよくてよかったね。
+明日は雨らしいから、今日のうちに山に行こう。
+山の上はとても寒かった。
+上着を持ってくればよかった。
+海で泳ぐにはまだ寒すぎる。
+財布を盗まれました。
+警察に届けたほうがいいですよ。
+カードを止めなければならない。
+電車の中に傘を忘れました。
+どんな傘ですか。
+黒くて長い傘です。
+見つかったら連絡します。
+日本は初めてですか。
+二回目です。
+どこから来ましたか。
+ドイツから来ました。
+どのくらい日本にいますか。
+あと一週間います。
+日本語がお上手ですね。
+いいえ、まだまだです。
+一番楽しかったのはどこ？
+やっぱり海がきれいだったこと。
+外国では水道の水を飲まないほうがいい。
+時差ぼけで頭がぼんやりする。
+飛行機の中で一睡もできなかった。
+旅行中、ずっと雨だった。
+また来たいと思います。
+今度は家族を連れて来たい。
+楽しい時間はすぐに過ぎる。
+帰りの飛行機は満席だ。
+荷物が重くて持てないよ。
+半分持ってあげる。
+写真ができたら送るね。
+お金を使いすぎてしまった。
+やっぱり家が一番だ。
+I'm planning a trip to Canada this summer.
+How long will you be gone?
+About ten days.
+Have you booked your flight yet?
+The tickets were cheaper than I expected.
+I'd like a window seat, please.
+How many bags are you checking?
+Just this one.
+Can I take this on the plane?
+Your bag is too heavy.
+Which gate does it leave from?
+Gate twelve. It's at the end of the hall.
+The flight has been delayed by two hours.
+Our flight was canceled because of the snow.
+When is the next flight?
+I missed my flight.
+Where can I get a taxi?
+Could you take me to this address?
+How much is it to the airport?
+Keep the change.
+Does this train go to the city center?
+You have to change trains at the next station.
+What time does the last train leave?
+It leaves at eleven thirty.
+One ticket to Boston, please.
+One way or round trip?
+Which platform is it?
+Is this seat taken?
+No, go ahead.
+Excuse me, I think I'm lost.
+Is there a post office near here?
+Go straight and turn right at the bank.
+It's about a ten minute walk.
+You can't miss it.
+I have a reservation under the name Brown.
+We have a room for two nights.
+Do you have a room with a view of the sea?
+What time is breakfast?
+Breakfast is included.
+My room key doesn't work.
+There's no hot water in my room.
+The air conditioner is too loud.
+Could I have an extra towel?
+Is there Wi-Fi in the room?
+What time do I have to check out?
+Can I leave my bags here until three?
+What should we see first?
+I want to visit the old castle.
+Is the museum open on Mondays?
+It's closed today.
+How much does it cost to get in?
+Children under six are free.
+Could you take a picture of us?
+Say cheese!
+Don't take pictures in here.
+The view from the top is amazing.
+My feet hurt.
+Let's sit down for a while.
+I'm looking for a gift for my mother.
+Do you have this in a smaller size?
+Someone stole my bag.
+I left my umbrella on the train.
+What does it look like?
+It's small and blue.
+We'll call you if we find it.
+Is this your first time in Japan?
+No, I've been here twice before.
+Where are you from?
+I'm from Germany.
+How long are you staying?
+I'm here on business.
+I don't speak much Japanese.
+Could you speak more slowly?
+It rained the whole time.
+The food was great, but the hotel was dirty.
+We had a wonderful time.
+I'd love to go back someday.
+Did you bring back any souvenirs?
+I spent too much money.
+It's good to be home.

@@ -1,0 +1,201 @@
+# 段階4 第7周（2027-01-01、Duet）: 場面は買い物・服・修理・配達・お金。訳を見る前に書いた。あとから差し替えない。
+いらっしゃいませ。何かお探しですか。
+見ているだけです、ありがとう。
+父へのプレゼントを探しています。
+ご予算はいくらくらいですか。
+五千円以内でお願いします。
+これの色違いはありますか。
+黒と白と青があります。
+もっと大きいサイズはありますか。
+Mサイズは売り切れです。
+試着してもいいですか。
+試着室はあちらです。
+ちょっときついです。
+袖が長すぎる。
+こっちのほうが似合うよ。
+どっちがいいと思う？
+両方買っちゃおうかな。
+値段が高すぎて買えない。
+もう少し安くなりませんか。
+これは半額ですか。
+今日までセール中です。
+これ、いくらですか。
+税込みで三千三百円です。
+カードは使えますか。
+現金しか使えません。
+細かいお金がありません。
+一万円札でもいいですか。
+お釣りが足りないと思うのですが。
+申し訳ありません、数え間違えました。
+レシートをもらえますか。
+袋はいりません。
+プレゼント用に包んでください。
+ポイントカードはお持ちですか。
+いいえ、持っていません。
+作ると次から五パーセント安くなります。
+返品したいのですが。
+レシートがないと返品できません。
+昨日買ったばかりなのに、もう壊れた。
+新しいのと交換してもらえますか。
+修理にはどのくらいかかりますか。
+部品を取り寄せるので二週間ほどかかります。
+保証書はありますか。
+この時計を直してほしいんです。
+電池を替えれば動きますよ。
+靴のかかとを直してもらった。
+ズボンの丈を短くしてください。
+来週の水曜日には仕上がります。
+牛乳売り場はどこですか。
+奥の右側にあります。
+卵は一人一パックまでです。
+このリンゴは甘いですか。
+三つで四百円です。
+じゃあ、六つください。
+野菜が高くなったね。
+雨が少なかったからだそうだ。
+賞味期限が切れている。
+こっちのほうが新しいよ。
+レジが混んでいる。
+順番にお並びください。
+すみません、並んでいるんですけど。
+気がつきませんでした、どうぞ。
+ネットで買ったほうが安い。
+でも実物を見ないと不安だ。
+送料は無料です。
+三日以内に届きます。
+荷物がまだ届かないんですが。
+注文した物と違う物が届いた。
+箱がつぶれていた。
+中身は無事でした。
+ここにサインをお願いします。
+荷物は玄関に置いておいてください。
+留守の間に配達が来たみたい。
+もう一度配達してもらおう。
+コンビニで受け取ることもできる。
+今月はお金を使いすぎた。
+少しずつ貯金している。
+車を買うために貯めています。
+財布の中に百円しかない。
+お金を貸してくれない？
+来週返すから。
+先週貸したお金、まだ返してもらってないよ。
+銀行でお金を下ろしてくる。
+口座を開きたいのですが。
+暗証番号を忘れてしまった。
+家賃は毎月いくら払っているの？
+電気代が先月の二倍になった。
+無駄遣いしないようにしよう。
+安物買いの銭失いだ。
+この店は品物が多くて安い。
+あの店員は親切だ。
+店は何時まで開いていますか。
+本日は閉店しました。
+あと十分で閉まります。
+ペンを一本買いたい。
+この本は人気があってどこにも売っていない。
+予約すれば取り寄せられますよ。
+電話番号を教えていただけますか。
+届いたらお電話します。
+髪を切りたいんですが。
+どのくらい切りますか。
+三センチくらい短くしてください。
+前髪はそのままで。
+思ったより短くなっちゃった。
+似合ってるよ、若く見える。
+このシャツ、しみが取れますか。
+クリーニングに出した服を取りに行く。
+明日の夕方にはできています。
+眼鏡が合わなくなってきた。
+このメーカーの靴は丈夫だ。
+長く使える物を買いたい。
+使い方を教えてください。
+説明書を読んでもわからない。
+このボタンを長く押してください。
+音が出ないんですが、故障ですか。
+コンセントが抜けていますよ。
+中古でも状態がいい。
+いらない服を友達にあげた。
+冷蔵庫が古いので買い替えたい。
+どの店が一番安いか調べよう。
+買うかどうか、もう少し考えます。
+また今度にします。
+May I help you?
+I'm just looking, thanks.
+I'm looking for a present for my father.
+Do you have this in blue?
+What size do you wear?
+Can I try this on?
+The fitting room is over there.
+It's a little too tight.
+Do you have a bigger one?
+How does it look?
+It looks good on you.
+How much is this?
+That's more than I want to spend.
+Is it on sale?
+It's half price today.
+I'll take it.
+Can I pay by credit card?
+Cash only, please.
+Here's your change.
+Could I have a receipt, please?
+Do you need a bag?
+No thanks, I have my own.
+I'd like to return this.
+Is there something wrong with it?
+It stopped working after two days.
+Do you have the receipt?
+I'm afraid I lost it.
+Can I get my money back?
+We can exchange it for a new one.
+How long will the repair take?
+It'll be ready by Thursday.
+Where can I find the milk?
+It's next to the cheese.
+These apples are three for two dollars.
+The store closes in ten minutes.
+Please wait in line.
+Excuse me, I was here first.
+Vegetables have become expensive.
+I bought this online.
+Shipping is free.
+It should arrive within three days.
+My package hasn't arrived yet.
+They sent me the wrong color.
+The box was damaged, but everything inside was fine.
+Please sign here.
+Just leave it at the door.
+I spent too much money this month.
+I'm saving up for a new bike.
+Can you lend me ten dollars?
+I'll pay you back next week.
+You still owe me twenty dollars.
+I need to go to the bank.
+I forgot my PIN number.
+How much is your rent?
+The electric bill is twice as high as last month.
+I can't afford a new car.
+This one is cheaper, but that one is better.
+Which one do you like better?
+I'll think about it.
+These shoes are worn out.
+My watch has stopped.
+It just needs a new battery.
+I'd like a haircut, please.
+Just a little shorter, please.
+You look younger with short hair.
+Can you get this stain out?
+I have to pick up my shirts from the cleaner's.
+How do I turn this on?
+Press this button and wait.
+There's no sound.
+Is it plugged in?
+I read the instructions, but I still don't understand.
+This shop has everything.
+What time do you open tomorrow?
+We're closed on Sundays.
+It was cheaper than I thought.
+Don't waste your money on that.
+I gave my old clothes to my cousin.
+I want something that will last a long time.
+Maybe next time.

@@ -1,0 +1,201 @@
+# 段階4 第8周（2027-01-01、Duet）: 場面は誘う・断る・謝る・電話・予約・気持ち。訳を見る前に書いた。あとから差し替えない。
+もしもし、田中ですが。
+今、話しても大丈夫？
+ごめん、今電車の中なんだ。
+あとでかけ直すね。
+何時ごろなら電話できる？
+八時を過ぎたら家にいるよ。
+さっき電話くれた？
+気づかなくてごめん。
+声が小さくてよく聞こえないんだけど。
+もう少し大きい声で話してください。
+電波が悪いみたい。
+番号を間違えていませんか。
+失礼しました、間違えました。
+鈴木さんはいらっしゃいますか。
+ただいま席を外しております。
+戻りましたら、お電話させます。
+伝言をお願いできますか。
+はい、どうぞ。
+明日の約束を変更したいんです。
+都合のいい日を教えてください。
+水曜日以外なら空いています。
+じゃあ、木曜日の午後はどうですか。
+午後三時でお願いします。
+予約を取り消したいのですが。
+キャンセル料はかかりますか。
+前日までなら無料です。
+予約の確認をお願いします。
+お電話ありがとうございました。
+週末、暇？
+特に予定はないけど、どうして？
+海に行こうと思ってるんだけど、一緒に来ない？
+いいね、行きたい。
+何を持って行けばいい？
+水着とタオルだけで十分だよ。
+車で迎えに行くよ。
+朝六時は早すぎるよ。
+せめて七時にしようよ。
+ごめん、その日は用事がある。
+また別の日に誘って。
+残念だけど、しょうがないね。
+行きたいのはやまやまだけど、忙しいんだ。
+今日はちょっと都合が悪くて。
+お気持ちだけいただきます。
+考えさせてください。
+返事は来週でもいい？
+うちでパーティーをするから、ぜひ来て。
+何人くらい来るの？
+友達を連れて行ってもいい？
+もちろん、大歓迎だよ。
+手ぶらで来てね。
+約束の時間に遅れそうだ。
+道が混んでいて、あと二十分かかる。
+先に始めていてください。
+待たせてごめんなさい。
+気にしないで、私も今着いたところ。
+昨日は来られなくてごめんね。
+急に熱が出てしまって。
+もう大丈夫なの？
+おかげさまで、よくなりました。
+心配してくれてありがとう。
+さっきは言いすぎた、ごめん。
+私のほうこそ悪かった。
+怒ってる？
+怒ってないよ、ただ疲れてるだけ。
+どうして黙ってるの？
+何か言いたいことがあるなら言って。
+そんなつもりじゃなかったんだ。
+誤解だよ。
+許してくれる？
+もう二度としないから。
+今回だけは許してあげる。
+本当に反省しています。
+迷惑をかけてすみませんでした。
+どうやってお詫びをすればいいですか。
+大切なカップを割ってしまい、申し訳ありません。
+弁償させてください。
+うれしくて涙が出そう。
+緊張してきた。
+落ち着いて、深呼吸して。
+きっとうまくいくよ。
+応援してるね。
+不安で眠れなかった。
+悩みがあるなら聞くよ。
+誰にも相談できなかった。
+話したら気持ちが楽になった。
+一人で抱え込まないで。
+がっかりした。
+信じられない、本当なの？
+びっくりして声も出なかった。
+恥ずかしくて顔が赤くなった。
+うらやましいなあ。
+寂しくなったら連絡してね。
+あなたと話していると楽しい。
+そう言ってもらえるとうれしい。
+手伝ってほしいことがあるんだけど。
+いいよ、何をすればいい？
+この荷物を運ぶのを手伝ってくれない？
+お願いがあるんだけど、聞いてくれる？
+内容によるね。
+ちょっと手が離せないんだ。
+五分待ってくれたら手伝えるよ。
+無理しなくていいよ。
+助けが必要なら、いつでも言って。
+お礼に晩ご飯をごちそうするよ。
+そんなに気を使わないで。
+お言葉に甘えて、いただきます。
+どこで会うのが便利？
+駅の北口で会おう。
+着いたらメッセージを送って。
+今どこにいるの？
+もう駅に着いてるよ。
+改札の前にいるけど、見える？
+赤い帽子をかぶっているのが私です。
+場所がわかりにくかったらごめんね。
+今日は楽しかった、また遊ぼう。
+こちらこそ、ありがとう。
+家に着いたら教えてね。
+よいお年を。
+あけましておめでとうございます。
+今年もよろしくお願いします。
+Hello, this is Ken speaking.
+Can I speak to Mary, please?
+She's not here right now.
+Can I take a message?
+Please tell her I called.
+I'll call you back later.
+Sorry, I can't hear you well.
+You have the wrong number.
+Is this a good time to talk?
+I'm on the train. Can I call you back?
+Did you get my message?
+I'd like to make a reservation for tomorrow night.
+For how many people?
+A table for four at seven, please.
+I need to change my appointment.
+Is Thursday afternoon okay?
+I'm free any day except Wednesday.
+I'd like to cancel my reservation.
+Is there a cancellation fee?
+Are you free this weekend?
+I don't have any plans. Why?
+We're having a party on Saturday. Would you like to come?
+I'd love to, but I can't.
+I already have plans that day.
+Maybe some other time.
+Can I bring a friend?
+Of course. The more, the merrier.
+What should I bring?
+Just bring yourself.
+I'll pick you up at six.
+I'm running late.
+I'll be there in twenty minutes.
+Go ahead and start without me.
+Sorry to keep you waiting.
+Don't worry about it.
+I'm sorry I couldn't come yesterday.
+I suddenly got sick.
+Are you feeling better now?
+Much better, thanks.
+I'm sorry for what I said.
+I didn't mean to hurt you.
+It's okay. I understand.
+Are you angry with me?
+I'm not angry. I'm just tired.
+Why are you so quiet?
+Please forgive me.
+It won't happen again.
+It's not your fault.
+I broke your cup. I'm really sorry.
+Let me pay for it.
+I'm so nervous.
+Calm down and take a deep breath.
+Everything will be all right.
+I was so happy that I cried.
+I couldn't sleep because I was worried.
+You can talk to me anytime.
+I feel better after talking to you.
+I'm disappointed in you.
+That's unbelievable.
+I'm proud of you.
+Could you give me a hand?
+Sure, what do you need?
+Can you help me carry this box?
+I'm a little busy at the moment.
+I can help you after lunch.
+Let me know if you need anything.
+Dinner is on me.
+That's very kind of you.
+I really appreciate your help.
+Where are you now?
+I'm already at the station.
+I'm standing in front of the ticket gate.
+I'm the one in the red hat.
+I can see you.
+I had a great time today.
+Let's do this again soon.
+Say hello to your parents for me.
+Take care of yourself.
+Keep in touch.
+Happy New Year!
