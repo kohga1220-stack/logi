@@ -236,5 +236,5 @@ def test_suggestion_prefers_an_existing_word():
     state, meanings = pending_words.load_state(), pending_words.load_meanings()
     out = pending_words.suggest_from_ja("わんこ", "The dog.", state, meanings)
     assert "既存の語 `tuka`" in out and "確かめる" in out
-    assert "造語しない" in pending_words.suggest_from_ja("定期券", "commuter pass", state, meanings)
+    assert "造語しない" in pending_words.suggest_from_ja("大盛り", "large portion", state, meanings)
     assert "仮の形" in pending_words.suggest_from_ja("セイウチ", "Walrus", state, meanings)

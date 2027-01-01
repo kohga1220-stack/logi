@@ -3895,7 +3895,32 @@ var LOGI_LEXICON = [
 {"w":"asoke","pos":"adj","ja":["匿名の"],"jaNote":"匿名の","en":["anonymous"]},
 {"w":"ajike","pos":"adj","ja":["急性の"],"jaNote":"急性の","en":["acute"]},
 {"w":"otuwe","pos":"adj","ja":["高度な"],"jaNote":"高度な","en":["advanced"]},
-{"w":"unini","pos":"adv","ja":["思わず"],"jaNote":"思わず","en":["unintentionally"]}
+{"w":"unini","pos":"adv","ja":["思わず"],"jaNote":"思わず","en":["unintentionally"]},
+{"w":"nitewa","pos":"noun","ja":["副業"],"jaNote":"副業","en":["side job"]},
+{"w":"anila","pos":"noun","ja":["角度"],"jaNote":"角度","en":["angle"]},
+{"w":"kikama","pos":"noun","ja":["チップ"],"jaNote":"チップ","en":["gratuity"]},
+{"w":"natasa","pos":"noun","ja":["懐中電灯"],"jaNote":"懐中電灯","en":["flashlight"]},
+{"w":"anaka","pos":"noun","ja":["はんこ","印鑑"],"jaNote":"はんこ/印鑑","en":["hanko","personal seal"]},
+{"w":"leja","pos":"noun","ja":["再発行"],"jaNote":"再発行","en":["reissue"]},
+{"w":"wipija","pos":"noun","ja":["送料"],"jaNote":"送料","en":["shipping fee","postage"]},
+{"w":"nasela","pos":"noun","ja":["暗証番号"],"jaNote":"暗証番号","en":["passcode","PIN code"]},
+{"w":"jemota","pos":"noun","ja":["リモコン"],"jaNote":"リモコン","en":["remote control"]},
+{"w":"jepita","pos":"noun","ja":["欠航"],"jaNote":"欠航","en":["flight cancellation"]},
+{"w":"jinija","pos":"noun","ja":["外食"],"jaNote":"外食","en":["dining out","eating out"]},
+{"w":"pakate","pos":"adj","ja":["空いている"],"jaNote":"空いている","en":["vacant","unoccupied"]},
+{"w":"sakule","pos":"adj","ja":["神聖な","聖なる"],"jaNote":"神聖な/聖なる","en":["sacred","holy"]},
+{"w":"manie","pos":"adj","ja":["手動の"],"jaNote":"手動の","en":["manual"]},
+{"w":"jikina","pos":"noun","ja":["ストロー"],"jaNote":"ストロー","en":["drinking straw"]},
+{"w":"alepa","pos":"noun","ja":["アレルゲン"],"jaNote":"アレルゲン","en":["allergen"]},
+{"w":"jetiwa","pos":"noun","ja":["時差ぼけ"],"jaNote":"時差ぼけ","en":["jet lag"]},
+{"w":"kejama","pos":"noun","ja":["塾"],"jaNote":"塾","en":["cram school"]},
+{"w":"jitana","pos":"noun","ja":["転校生"],"jaNote":"転校生","en":["transfer student"]},
+{"w":"mesima","pos":"noun","ja":["シャープペンシル"],"jaNote":"シャープペンシル","en":["mechanical pencil"]},
+{"w":"napota","pos":"noun","ja":["主役"],"jaNote":"主役","en":["protagonist","lead role"]},
+{"w":"nijeka","pos":"noun","ja":["回覧板"],"jaNote":"回覧板","en":["circular notice"]},
+{"w":"wasewa","pos":"noun","ja":["レジ"],"jaNote":"レジ","en":["cash register"]},
+{"w":"mowita","pos":"noun","ja":["定期券"],"jaNote":"定期券","en":["monthly pass","commuter pass"]},
+{"w":"jesesa","pos":"noun","ja":["賞味期限"],"jaNote":"賞味期限","en":["freshness date","best-before date"]}
 ];
 // 廃止した語の形（翻訳には使わない。web/pending.js が仮の語で同じ形を作らないため）
 LOGI_LEXICON.retired = [
