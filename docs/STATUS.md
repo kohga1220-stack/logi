@@ -2,9 +2,9 @@
 
 作業を始めるときに読み、終えるときに更新します。ルールは [docs/WORKFLOW.md](WORKFLOW.md)。
 
-現在のバージョン: v0.82
+現在のバージョン: v0.83
 
-**翻訳機は、いま Duet が直している**（ZCode の会話の訳の直し #257 の引き継ぎ、M1ko の依頼、2027-01-01。区切りは 2027-01-04 20時 JST）。同じ直しが重ならないように、その間に `web/translator.js` を変えるときは、先に `docs/review/zcode_log.md` の最後を見る。
+**ZCode の会話の訳の直し（#257 の引き継ぎ）は、区切りの第10周まで終わった**（Duet、2027-01-01）。翻訳機の担当は Claude Code に戻る。`docs/review/zcode_log.md` の「直した規則は、初めて見る文にどれだけ効いたか」を先に読む: 言い回しの規則を足しても、次の周の新しい文1,200のうち12文しか変わらなかった。
 
 ## 決定してほしいこと（M1ko）
 
@@ -70,7 +70,7 @@
 | 提案073（`claude/v078-conversation-meaning`）| Claude（Log1）| 仕事・旅行・病院・学校の会話、that 節の動詞、would の時制の一致（v0.78）| マージ済み（2026-12-31、#249） |
 | 提案074（`claude/v079-more-talk`）| Claude（Log1）| 関係節の中の副詞、動名詞の主語、最近〜ていない（v0.79）| マージ済み（2026-12-31、#253） |
 | 提案075（`claude/v080-talk`）| Claude（Log1）| 注意なしで意味が変わる会話の22文、「二階の店で」、「〜できそうだ」、会話の言いかえ35件（v0.80）| マージ済み（2027-01-01、#256） |
-| ZCode の引き継ぎ（`claude/takeover-zcode-talk-f36ilj`）| Claude（Duet）| 会話の訳の直し。v0.81（#258）はマージ済み。第2〜7周を v0.82 に入れ、第8周から続けている（記録は `docs/review/zcode_log.md`）| 第10周か 2027-01-04 20時 JST まで |
+| ZCode の引き継ぎ（`claude/takeover-zcode-talk-f36ilj`）| Claude（Duet）| 会話の訳の直し。v0.81（#258）・第2〜7周は v0.82（#259）・第8〜10周は v0.83（記録は `docs/review/zcode_log.md`）| 第10周まで終わった |
 
 ## 引き継ぎ（Duet → Claude Code の Log1、2026-12-27）
 
