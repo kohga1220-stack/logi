@@ -2,7 +2,7 @@
 
 作業を始めるときに読み、終えるときに更新します。ルールは [docs/WORKFLOW.md](WORKFLOW.md)。
 
-現在のバージョン: v0.81
+現在のバージョン: v0.82
 
 **翻訳機は、いま Duet が直している**（ZCode の会話の訳の直し #257 の引き継ぎ、M1ko の依頼、2027-01-01。区切りは 2027-01-04 20時 JST）。同じ直しが重ならないように、その間に `web/translator.js` を変えるときは、先に `docs/review/zcode_log.md` の最後を見る。
 
@@ -70,7 +70,7 @@
 | 提案073（`claude/v078-conversation-meaning`）| Claude（Log1）| 仕事・旅行・病院・学校の会話、that 節の動詞、would の時制の一致（v0.78）| マージ済み（2026-12-31、#249） |
 | 提案074（`claude/v079-more-talk`）| Claude（Log1）| 関係節の中の副詞、動名詞の主語、最近〜ていない（v0.79）| マージ済み（2026-12-31、#253） |
 | 提案075（`claude/v080-talk`）| Claude（Log1）| 注意なしで意味が変わる会話の22文、「二階の店で」、「〜できそうだ」、会話の言いかえ35件（v0.80）| マージ済み（2027-01-01、#256） |
-| ZCode の引き継ぎ（`claude/takeover-zcode-talk-f36ilj`）| Claude（Duet）| ZCode の会話の訳の直し（段階1〜3と第1周、#257）を v0.80 に合わせ、点検して直した（v0.81）| CI の成功を確かめてからマージ |
+| ZCode の引き継ぎ（`claude/takeover-zcode-talk-f36ilj`）| Claude（Duet）| 会話の訳の直し。v0.81（#258）はマージ済み。第2〜7周を v0.82 に入れ、第8周から続けている（記録は `docs/review/zcode_log.md`）| 第10周か 2027-01-04 20時 JST まで |
 
 ## 引き継ぎ（Duet → Claude Code の Log1、2026-12-27）
 

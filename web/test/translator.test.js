@@ -6780,3 +6780,217 @@ test("第2周（病院・薬局）: どうされましたか・〜ておきま�
     assert.deepEqual(r.unknown, [], text);
   }
 });
+
+test("段階4 第3周（職場）で直した形", () => {
+  const rows = [
+    ["りんごをください。", "pilisu, eno apa tote mi!", 'ja'],
+    ["二十枚ください。", "pilisu, eno to pulu tote mi!", 'ja'],
+    ["営業を担当しています。", "oto tunana lemuka.", 'ja'],
+    ["会議は火曜日の十時です。", "kopuka alo tusuma atute ula pa pulu.", 'ja'],
+    ["資料は何部必要ですか。", "aua mene tokema pio nese ka?", 'ja'],
+    ["コーヒーを一杯どうですか。", "misu liko pa kapa kupa!", 'ja'],
+    ["三泊四日の旅行です。", "pio ku teia tupipa.", 'ja'],
+    ["隣の建物の三階です。", "pio nepa nuila pupula semuna te.", 'ja'],
+    ["一泊二日です。", "oto to teia.", 'ja'],
+    ["郵便局はこの建物の二階です。", "posa pio iliu nuila pupula semuna to.", 'ja'],
+    ["I've been there for almost six years.", "mi alo atute teliu pupaka elumi so ila.", 'en'],
+    ["It was here an hour ago.", "li ili pasu alo pa ula pipolu.", 'en'],
+    ["The red one in the box.", "li pio lete sina inute peka.", 'en'],
+    ["何でも聞いてください。", "pilisu, asuko aja!", 'ja'],
+    ["誰かに聞かれたらどうするの。", "ipu somena asuko, topo wata ka?", 'ja'],
+    ["先生に理由を聞かれた。", "titusa pasu asuko lisa.", 'ja'],
+    ["道を聞かれました。", "somena pasu asuko loka.", 'ja'],
+    ["困ったときはお互いさまだよ。", "wenute pasu tisepo, misu mutui elupo.", 'ja'],
+    ["なるほど、それは気がつかなかった。", "ituti pasu no noto li.", 'ja'],
+    ["次の打ち合わせは金曜日の午後三時半ですか。", "nete kopuka alo atute pukipa apuja ula te alema ka?", 'ja'],
+    ["これでいいですか。", "iliu pio oke ka?", 'ja'],
+  ];
+  for (const [text, want, lang] of rows) {
+    const r = translator.translate(text, lang);
+    assert.equal(r.logi, want, text);
+    assert.deepEqual(r.unknown, [], text);
+  }
+});
+
+test("段階4 第4周（家族・家事）で直した形", () => {
+  const rows = [
+    ["あと十分だけ寝かせて。", "moli wonuto neona pa pulu minuta.", 'ja'],
+    ["ご飯を食べてから着替えなさい。", "aputi ito laisa, taso kulosa!", 'ja'],
+    ["かばんの中じゃない？", "no alo inute teka ka?", 'ja'],
+    ["明日は燃えるごみの日だよ。", "moloa pio teia ta tisako tutasa ta li pupuno atute ta.", 'ja'],
+    ["ごみ出しといてくれる？", "tu kani tisako tutasa ka?", 'ja'],
+    ["昨日も私が出したんだけど。", "mi olusi pasu teko li jesutea.", 'ja'],
+    ["いってらっしゃい、気をつけてね。", "kute teia! puajo!", 'ja'],
+    ["ガスを消したか心配になってきた。", "pikosu mi no weko pasu alujo kaja ka, mi pio anowe.", 'ja'],
+    ["鍵は引き出しの二段目に入ってるよ。", "kia alo inute tumoa semuna to.", 'ja'],
+    ["何でもいいが一番困る。", "wenute tu juo aja pio kute, mi peli tisepo.", 'ja'],
+    ["さっき食べたばかりでしょう。", "onuli pasu ito pe minuta pipolu.", 'ja'],
+    ["卵が二個と牛乳しかない。", "onuli alo to eka e miluka.", 'ja'],
+    ["お米もそろそろなくなりそう。", "laisa suni olusi panaso.", 'ja'],
+    ["洗剤は安いのでいいよ。", "site tetola pio oke.", 'ja'],
+    ["もう少し塩を足そうか。", "mi sati moli ano luta ka?", 'ja'],
+    ["おいしい！おかわり。", "pio telise. moli wonuto itona.", 'ja'],
+    ["野菜も残さず食べなさい。", "epuli olusi ito weja!", 'ja'],
+    ["好き嫌いしないの。", "ito aja!", 'ja'],
+    ["掃除機をかけるから、ちょっとどいて。", "pikosu kuleno, sumoli mujo!", 'ja'],
+    ["部屋に掃除機をかけた。", "pasu kuleno luma.", 'ja'],
+    ["あとでやるよ。", "moli leti topo.", 'ja'],
+    ["いつもそう言ってやらないじゃない。", "aloi juo li, e no topo.", 'ja'],
+    ["触らないで、危ないから。", "pikosu pio tene, no sao!", 'ja'],
+    ["傘を持って行って、雨が降るから。", "pikosu lena pao, kalo umuta!", 'ja'],
+    ["二人とも、けんかはやめなさい。", "alujo juala!", 'ja'],
+    ["祖母の耳が遠くなってきた。", "kilana poni naui no souno.", 'ja'],
+    ["去年はマフラーをあげたね。", "pasu kipo mupala sese ila.", 'ja'],
+    ["父に似ているとよく言われます。", "ewa juo mi pio sime tote pama.", 'ja'],
+    ["食べていいよ。", "tu kani ito.", 'ja'],
+    ["写真を撮っていい？", "mi kani teko popa ka?", 'ja'],
+    ["明日は早いから、もう寝なさい。", "pikosu ewi oko moloa, oleti neo!", 'ja'],
+    ["子供が小さいうちは旅行も大変だ。", "wailu silupa pio sumole, tupipa olusi pio awope.", 'ja'],
+    ["テストで九十点取ったら考えてあげる。", "ipu teko ja pulu pina atute tesa, kanao.", 'ja'],
+    ["電球が切れたから替えてくれる？", "pikosu puluka pasu ejumo, tu kani ekuto ka?", 'ja'],
+    ["パンがなくなりそうだ。", "pana simo panasona.", 'ja'],
+    ["Say sorry to your brother.", "apomo tote tu pulata!", 'en'],
+    ["You should say sorry to him.", "tu sati apomo tote li.", 'en'],
+    ["Only if you come back by six.", "onuli ipu tu letulo pipolu ula so.", 'en'],
+    ["Put the towels in the dryer.", "puto mene topa inute tulaiona masina!", 'en'],
+    ["It's past your bedtime.", "li alo aputi tu neona taima.", 'en'],
+    ["Who does the cooking in your house?", "kua kuko inute tu usa ka?", 'en'],
+    ["My mother does all the shopping.", "mi mama aloi iko pote sopina.", 'en'],
+    ["Just one more, please.", "pilisu, moli kipo sina tote mi!", 'en'],
+    ["Can I have some more rice?", "mi kani oto some moli laisa ka?", 'en'],
+    ["Did you take the trash out?", "tu pasu ekino tutasa ka?", 'en'],
+  ];
+  for (const [text, want, lang] of rows) {
+    const r = translator.translate(text, lang);
+    assert.equal(r.logi, want, text);
+    assert.deepEqual(r.unknown, [], text);
+  }
+});
+
+test("段階4 第5周（旅行）で直した形", () => {
+  const rows = [
+    ["四連休だから、道が混むだろう。", "pikosu pio ku teia olima, loka putu pekomo kuloke.", 'ja'],
+    ["往復でいくらですか。", "tikata epuli pio aua mene ka?", 'ja'],
+    ["通路側の席をお願いします。", "pilisu, eno esula seta tote mi!", 'ja'],
+    ["窓側しか空いていません。", "onuli konu pakako winuta seta.", 'ja'],
+    ["この箱は機内に持ち込めますか。", "mi kani kalo iliu peka inute palana ka?", 'ja'],
+    ["電車は二十分遅れています。", "tulena telo to pulu minuta.", 'ja'],
+    ["私たちの飛行機が欠航になった。", "somena pasu kanuko misu palana.", 'ja'],
+    ["代わりの便はありますか。", "otese palana alo ka?", 'ja'],
+    ["駅までバスで二十分くらいです。", "teko tote sutea atute puwa to pulu minuta.", 'ja'],
+    ["始発のバスは何時ですか。", "puse puwa pio wata ula ka?", 'ja'],
+    ["目覚ましを六時にかけておこう。", "misu poso oajona wuta atute ula so!", 'ja'],
+    ["何番線に来ますか。", "komo tote wata pukama ka?", 'ja'],
+    ["バスが来るまであと十分です。", "puwa komo pa pulu minuta aputi.", 'ja'],
+    ["あと三日います。", "motei alo te teia.", 'ja'],
+    ["タクシー乗り場はどこですか。", "takuta pupaka pio wela ka?", 'ja'],
+    ["左側に見えます。", "alo atute lope sesa.", 'ja'],
+    ["ご親切にありがとうございました。", "mi tanako tu pote piona kaie.", 'ja'],
+    ["部屋は三階の三〇五号室です。", "luma alo atute pupula semuna te. numa pio te kupulu ni pulu pe.", 'ja'],
+    ["Wi-Fiのパスワードを教えてください。", "pilisu, tituso netuwa pasiwa!", 'ja'],
+    ["図書館は月曜日が休みです。", "kipa konu kuloso onute moputa.", 'ja'],
+    ["入場料は大人二千円、学生千円です。", "atupa tikata pelika pio to mipulu jena. sutua tikata pelika pio pa mipulu jena.", 'ja'],
+    ["宿題が多くて疲れた。", "pikosu omua pio mene, pio tilete.", 'ja'],
+    ["雨が止んでよかったね。", "lena pasu sutopo. pio kulate.", 'ja'],
+    ["料理がおいしくてよかった。", "pikosu puta pasu pio telise, pio kulate.", 'ja'],
+    ["警察に届けました。", "pasu juo tote kopa.", 'ja'],
+    ["どのくらい京都にいますか。", "alo atute Kioto aua mene teia ka?", 'ja'],
+    ["時差ぼけで眠い。", "pio sulite atute taima tipeka.", 'ja'],
+    ["昨日は一睡もできなかった。", "kani komuti pasu no neo jesutea.", 'ja'],
+    ["せっかく来たんだから、ゆっくりしていってね。", "pikosu pasu komo tote ili, lesuno!", 'ja'],
+    ["どうして山の上は寒いの？", "samika waia pio kole ka?", 'ja'],
+    ["How much is it to the station?", "aua mene mopa pio nese pote ikona tote sutea ka?", 'en'],
+    ["How long will he be away?", "li teli putu suteo aua lote taima ka?", 'en'],
+    ["He left his phone in the taxi.", "li pasu puto li tela inute takuta.", 'en'],
+    ["I left my keys at the office.", "mi pasu puto mene mi kia atute opisa.", 'en'],
+    ["How much does it cost to rent a car?", "li aua meni kosuto kala tote lenala ka?", 'en'],
+    ["It's nice to be home again.", "mi pio ape, pikosu mi alo atute usa.", 'en'],
+    ["Does the hotel have Wi-Fi?", "ota oto netuwa ka?", 'en'],
+  ];
+  for (const [text, want, lang] of rows) {
+    const r = translator.translate(text, lang);
+    assert.equal(r.logi, want, text);
+    assert.deepEqual(r.unknown, [], text);
+  }
+});
+
+test("段階4 第6周（学校・友達）で直した形", () => {
+  const rows = [
+    ["二時間目は何の授業？", "lekika semuna to pio wata ka?", 'ja'],
+    ["明日、小テストがある。", "solume tesa alo moloa.", 'ja'],
+    ["出席を取った。", "pasu jejo atemona.", 'ja'],
+    ["宿題をするのが間に合わない。", "taima no alo pote topona omua.", 'ja'],
+    ["明日の天気は何かな。", "moloa weta pio wata ka?", 'ja'],
+    ["部活はどこに入ってる？", "tu alo inute wata wuwepa ka?", 'ja'],
+    ["テニス部に入りたい。", "wonuto enatona tenisa wuwepa.", 'ja'],
+    ["くじ引きで順番を決めた。", "pasu poso jewuna atute lotema.", 'ja'],
+    ["修学旅行で京都に行った。", "pasu iko atute sukula tupipa tote Kioto.", 'ja'],
+    ["クラスは誰と一緒？", "pio seme kulasa tote kua ka?", 'ja'],
+    ["大会で一位になった。", "pasu wino atute lase maka.", 'ja'],
+    ["前より成績が下がった。", "sujoja pasu pekomo moli loke tanute pasa.", 'ja'],
+    ["先生に質問しに行った。", "pasu iko pote asukona tote titusa.", 'ja'],
+    ["単語を一日に二十個覚える。", "upo to pulu wota atute pa teia.", 'ja'],
+    ["風邪で一週間休んだ。", "pasu lesuno pikosu kolata pa wika.", 'ja'],
+    ["ノートを写させてくれない？", "mi kani kopo notepa ka?", 'ja'],
+    ["部屋が汚くてごめんね。", "luma pio tute, e mi pio moke.", 'ja'],
+    ["どの高校を受けますか。", "teko wata ile sukula ekuka ka?", 'ja'],
+    ["父は先生になれと言うけど、私は歌手になりたい。", "pama opo mi pekomo titusa, patu mi wonuto pekomona sinela.", 'ja'],
+    ["転校生が来た。", "nue punila pasu komo.", 'ja'],
+    ["どこで待ち合わせる？", "mito atute wela ka?", 'ja'],
+    ["駅まで送ろうか？", "mi sati tuki iko tote sutea ka?", 'ja'],
+    ["また明日、駅で。", "misu aki mito atute sutea moloa!", 'ja'],
+    ["シャーペンを貸して。", "lenuto penusa!", 'ja'],
+    ["英語は何度やってもわからない。", "pasu tolo emula mene taima, patu no weko.", 'ja'],
+    ["I have piano practice on Mondays.", "mi oto niana tuseka onute mene moputa.", 'en'],
+    ["When is the homework due?", "omua titija alo atute wena ka?", 'en'],
+    ["He hasn't even called me.", "li pinu no pono mi.", 'en'],
+    ["I promise I won't.", "mi pulomiso mi putu no topo li.", 'en'],
+    ["What club is she in?", "li pelono tote wata wuwepa ka?", 'en'],
+    ["Which team are you in?", "tu pelono tote wata tiwa ka?", 'en'],
+  ];
+  for (const [text, want, lang] of rows) {
+    const r = translator.translate(text, lang);
+    assert.equal(r.logi, want, text);
+    assert.deepEqual(r.unknown, [], text);
+  }
+});
+
+test("段階4 第7周（買い物・修理・お金）で直した形", () => {
+  const rows = [
+    ["見ているだけです。", "konu sio.", 'ja'],
+    ["三千円以内でお願いします。", "pilisu, eno te mipulu o lese jena sina tote mi!", 'ja'],
+    ["この靴の色違いはありますか。", "iliu sua otese kolola alo ka?", 'ja'],
+    ["赤と青と白があります。", "lete sina e pulue sina e waite sina alo.", 'ja'],
+    ["試着室はどこですか。", "luma ta kio kulosa atute ta pio wela ka?", 'ja'],
+    ["こっちのほうが安いよ。", "iliu pio moli site.", 'ja'],
+    ["これも買っちゃおうかな。", "misu sati olusi puo iliu ka?", 'ja'],
+    ["千円札でもいいですか。", "mi kani pako atute pa mipulu jena ka?", 'ja'],
+    ["先週買ったばかりなのに、もう動かない。", "pasu puo sese wika, patu naui no mujo.", 'ja'],
+    ["新しいのと交換してください。", "pilisu, ekuto witute nue sina!", 'ja'],
+    ["レジが混んでいた。", "pila pupaka pasu pio kuloke.", 'ja'],
+    ["銀行でお金を下ろした。", "pasu teko mopa pulomute puka.", 'ja'],
+    ["無駄遣いをしないでください。", "pilisu, no wasupo mopa!", 'ja'],
+    ["店はあと五分で閉まります。", "sopa kuloso pe minuta aputi.", 'ja'],
+    ["この店は人気があって席がない。", "iliu sopa oto popala. sonu seta no alo.", 'ja'],
+    ["二センチくらい短くしてください。", "pilisu, kato luwi to senipa!", 'ja'],
+    ["長さはそのままで。", "pilisu, no taso lenuma!", 'ja'],
+    ["このズボン、汚れが落ちますか。", "kani teko iliu pasuna wujena ka?", 'ja'],
+    ["明日の朝にはできています。", "konu pino inute moloa mola.", 'ja'],
+    ["画面が映らないんですが、故障ですか。", "lukila no lapulo. pio pujiwa ka?", 'ja'],
+    ["中古でも十分だ。", "sina ta pasu juso ta, patu pio nipe.", 'ja'],
+    ["いらない本を図書館にあげた。", "pasu kipo pupa ta no juso ta tote kipa.", 'ja'],
+    ["Do you have this in black?", "tu oto pulake sina ka?", 'en'],
+    ["How do I look?", "mi simo kute ka?", 'en'],
+    ["I'm saving up for a trip.", "mi konu akamo mopa pote tupipa.", 'en'],
+    ["Can you get that stain out of the carpet?", "tu kani lemoto kakopa teliu wujena ka?", 'en'],
+    ["She picked up her clothes from the cleaner's.", "li pasu piko li kulosa pulomute lonuna sopa.", 'en'],
+    ["How long will the repairs take?", "li putu teko pote lepelona li aua lote taima ka?", 'en'],
+    ["Is the computer plugged in?", "somena konimo koma tote elepa ka?", 'en'],
+    ["Just a little longer, please.", "pilisu, koso li moli lote!", 'en'],
+  ];
+  for (const [text, want, lang] of rows) {
+    const r = translator.translate(text, lang);
+    assert.equal(r.logi, want, text);
+    assert.deepEqual(r.unknown, [], text);
+  }
+});
