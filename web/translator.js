@@ -1524,8 +1524,45 @@
       ts[wa] = Object.assign({}, ts[wa], { p: 'を' });
       if (ts[ga].p === 'も') ts.splice(vb, 0, { k: 'ADV', e: byW.olusi });
     }
+    // SENSE-TABLE-BEGIN（tools/senses/learn.js が書く。手で直さない）
+    var SENSE_JA = {"atoso":{"s":"付|つ","r":[["を:明かり","ikajo"],["を:電気","ikajo"],["を:テレビ","ikajo"],["を:ラジオ","ikajo"],["を:エアコン","ikajo"],["を:火","ikajo"],["を:ライト","ikajo"],["g:prog","kio"],["l:elepa","ikajo"]]},"ika":{"s":"^熱$","r":[["の=paila",""],["b:jeta",""],["b:sana",""],["*","pepela"]]},"ike":{"s":"早|はや","r":[["b:putika",""],["b:oko",""],["b:komo",""],["b:alimo",""],["b:letulo",""],["b:neo",""],["b:mola","ike"],["は~an","pasute"]]},"ile":{"s":"高|たか","r":[["b:pelika",""],["b:mota","ile"],["b:nuila","ile"],["b:tulia","ile"],["b:puo","ekepe"],["は:彼","ile"],["p:が","ile"],["g:too","ekepe"]]},"jena":{"s":"^円$","r":[["r2:tiwo","jipuka"]]},"kaie":{"s":"やさし","r":[["は~an","kaie"],["が~an","kaie"],["も~an","kaie"],["r1~an","kaie"],["に~an","kaie"],["は:根","kaie"],["は:心","kaie"],["r1:pisa","kaie"],["*","ise"]]},"kato":{"s":"切|き","r":[["b:elepa","elalo"],["b:lapia","elalo"]]},"kotuta":{"s":"^金$","r":[["r2:wuta",""],["b:ilowa",""],["b:silata",""],["r2:mopa",""],["r2:mata",""],["r2:lina",""],["r2:apa",""],["r2:musa",""],["l:leae",""],["b:mewala","kotuta"],["b:sipo","kotuta"],["b:tepato","kotuta"],["*","mopa"]]},"kulene":{"s":"きれい|綺麗","r":[["b:soka",""],["b:topa",""],["b:ena",""],["は=luma",""],["が=luma",""],["を=luma",""],["は=usa",""],["が=usa",""],["は=jeta",""],["が=jeta",""],["r1:jeta",""],["r1:luma",""],["r1:ea",""],["は=ena",""],["が=ena",""],["b:ela","kulene"],["*","piete"]]},"mujo":{"s":"動|移","r":[["は~an","mujo"],["b:masina","woko"]]},"oko":{"s":"起|お","r":[["l:ewi","oko"],["は~an","oko"],["b:akika","apo"],["l:sema","apo"]]},"oo":{"s":"聞|聴|訊|^き","r":[["を=nota","oo"],["b:taluka","oo"],["b:musa","oo"],["は=mi","oo"],["r1:SUBC","oo"],["b:soma","oo"],["b:juo","oo"],["b:lapia","oo"],["p:は","oo"],["r2:kute","asuko"],["に=Tomu","asuko"],["を~an","oo"],["g:prog","oo"],["の~an","oo"],["に~an","asuko"]]},"pimo":{"s":"合","r":[["g:prog","pimo"],["が:意見","akulo"],["に:性質","akulo"]]},"polato":{"s":"折","r":[["を:紙",""],["で:折り紙",""],["b:olika",""],["b:pipa",""],["を:鶴",""],["s:折り合",""],["*","puleko"]]},"pulopa":{"s":"問題","r":[["b:anuso","kuwea"]]},"sepalo":{"s":"離|放","r":[["を:目",""],["を:視線",""],["は:目",""],["*","leliso"]]},"suposo":{"s":"割|わ","r":[["l:で",""],["*","puleko"]]},"taluka":{"s":"^話$","r":[["b:keto",""],["r1:UNK","taluka"],["p:と","taluka"],["b:tulue","juwola"],["l:で","taluka"],["r2:alujo","taluka"],["p:が","taluka"],["の:仕事","taluka"],["の:何","taluka"],["r1:COP","juwola"],["は=lisu","taluka"],["b:inime","juwola"],["b:pipo","juwola"],["l:は","taluka"],["に=mi","juwola"]]},"tituso":{"s":"教","r":[["l:^",""],["b:emula","tituso"],["を:語","tituso"],["g:te","juo"],["b:titusa","tituso"],["b:tulaona","tituso"],["r1:の","tituso"],["g:imp","juo"]]},"tunana":{"s":"商売","r":[["は=lisu","tunana"],["*","nusija"]]}};
+    var SENSE_EN = {"attend":[["b:nurse","care"]],"bill":[["b:pay",""],["b:break","money"],["b:pass",""],["b:change","money"]],"call":[["r2:at time","phone"],["r2:at noon","phone"],["r2:at night","phone"],["r2:at home","phone"],["R:2name",""],["r2:me fat",""],["r:this",""],["r:these",""],["r:those",""],["r:out",""],["r:at",""],["b:telephone",""],["r2:me that",""],["l:phone",""],["l:telephone",""],["r:on",""],["r:someone",""],["o:ambulance",""],["o:doctor",""],["o:police",""],["o:taxi",""],["o:name",""],["o:color",""],["o:dog",""],["o:roll",""],["o:cab",""],["r:it",""],["r:that",""],["r:for",""],["o:meeting",""],["r2:at his",""],["r2:at the",""],["r2:at my",""],["r2:at our",""],["r2:at her",""],["r2:me a",""],["r2:him a",""],["r2:her a",""],["r2:you a",""],["r2:them a",""],["r2:you here",""],["r2:him away",""],["r2:him over",""],["b:name",""],["b:thing",""],["b:liar",""],["l:are",""],["l:were",""],["l:been",""],["l:being",""],["b:xas",""],["l:is",""],["l:was",""],["l:be",""],["b:doctor",""],["r:a",""],["r:the",""],["*","phone"]],"case":[["l:the","incident"],["b:rule",""],["l:murder","incident"]],"character":[["b:chinese",""],["b:write",""],["b:between",""],["b:type",""],["b:kanji",""],["b:read",""],["b:book","person"],["b:novel","person"],["b:story","person"],["b:name","person"],["b:movie","person"],["l:the","person"],["*","personality"]],"class":[["r:teacher",""],["l:homeroom",""],["r:reunion",""],["l2:in the",""],["l:my",""],["l:her",""],["b:start","lecture"],["l2:in our",""],["r:today","lecture"],["l:your",""],["l:for","lecture"],["l:same",""],["R:pp",""],["l2:in his",""],["f:classes","lecture"],["l:our",""],["l:in","lecture"],["l:to","lecture"]],"cold":[["l:very",""],["l:is",""],["b:bad","xskolata"],["l:was",""],["b:drink",""],["b:water",""],["f:colds","xskolata"],["b:weather",""],["l2:with a","xskolata"],["l:your","xskolata"],["l:my","xskolata"],["l2:have a","xskolata"],["b:endure","xsnojula"],["b:touch","xskolata"],["l2:for a","xskolata"],["l:slight","xskolata"],["l2:from the","xsnojula"],["l:his","xskolata"]],"company":[["l:the",""],["b:feel","companion"],["l:bad","companion"]],"free":[["l:you",""],["l:am",""],["r:time",""],["l:be",""],["r:to",""],["b:admission","gratis"]],"grow":[["b:older","become"],["l2:^ they","xskuwuto"],["r:tomatoes","xskuwuto"],["r:rice","xskuwuto"],["r:roses","xskuwuto"],["r:potatoes","xskuwuto"]],"hard":[["b:study",""],["l:worked",""],["b:try",""],["b:work",""],["r:to","difficult"],["a:to","difficult"]],"heavy":[["b:rain","strong"],["r:$",""],["l:too",""],["b:traffic","strong"],["r:snow","strong"]],"left":[["l:is",""],["l:are",""],["b:nothing","-"],["l:time","-"]],"letter":[["l:a",""],["f:letter",""],["b:alphabet","character"],["l2:of these","character"]],"lie":[["l:those",""],["l:these",""],["l:of",""],["l:his",""],["l:her",""],["l:your",""],["l:no",""],["l:any",""],["l:more",""],["l:my",""],["b:truth",""],["r:down",""],["r:to",""],["r:about",""],["l:a",""],["l:tell",""],["l:tells",""],["l:told",""],["l:telling",""],["l:such",""],["l:their",""],["l:the",""],["r2:in bed","xslalo"],["r2:in the","xslalo"],["r:on","xslalo"],["r:still","xslalo"],["r:awake","xslalo"],["r:asleep","xslalo"],["r:sick","xslalo"],["r:ill","xslalo"],["r:dead","xslalo"],["r:dying","xslalo"],["r:under","xslalo"],["r:between","xslalo"],["r:before","xslalo"],["r:beyond","xslalo"],["r:at","xslalo"],["r:flat","xslalo"],["r:there","xslalo"],["f:lay","xslalo"],["f:lain","xslalo"]],"look":[["r:like",""],["r:for",""],["r:after",""],["r:forward",""],["r:up",""],["r:at",""],["r:out",""],["r:outside",""],["r:around",""],["r:back",""],["r:into",""],["r:in",""],["r:over",""],["r:through",""],["r:away",""],["r:down",""],["r:to",""],["r:on",""],["r:me",""],["r:him",""],["r:her",""],["r:them",""],["r:a",""],["r:it",""],["l:good",""],["l:a",""],["l:sees",""],["f:looking",""],["f:looks","seem"]],"match":[["l:the",""],["l:not","fit"]],"order":[["r:to",""],["l:in","sequence"],["b:alphabetical","sequence"]],"paper":[["b:together",""],["b:attach",""],["l2:read the","newspaper"],["l2:reading the","newspaper"],["l:morning","newspaper"],["l:evening","newspaper"],["f:papers","report"],["b:xposs","newspaper"],["l:some",""],["l:of",""],["l:his","report"],["l2:in the","newspaper"],["l:your","report"],["R:pp","newspaper"]],"pass":[["O:ekuka",""],["l:please","hand"]],"poor":[["b:people",""],["r:$",""],["r:,",""],["r:at","unskilled"],["l2:^ the","pitiful"],["r:in","bad"],["r:eyesight","bad"],["r:english","unskilled"]],"property":[["*","wealth"]],"raise":[["o:hand",""],["o:funds",""],["O:nunula",""],["o:suspicion",""],["o:doubt",""],["o:concern",""],["o:standard",""],["o:salary",""],["o:voice",""],["o:price",""],["o:money",""],["o:arm",""],["o:question",""],["o:flag",""],["o:fund",""],["o:tax",""],["o:rent",""],["o:eyebrow",""],["o:glass",""],["o:issue",""],["o:rate",""],["o:cost",""],["o:objection",""],["o:wage",""],["o:head",""],["O:ena",""],["r:up",""],["b:price",""],["b:salary",""],["b:wage",""],["b:tax",""],["b:rent",""],["b:fee",""],["b:voice",""],["b:question",""],["O~an","xsnuluko"],["r:me","xsnuluko"],["r:him","xsnuluko"],["r:them","xsnuluko"],["r:us","xsnuluko"],["r:you","xsnuluko"],["r:by","xsnuluko"],["r:in","xsnuluko"],["r:at","xsnuluko"],["l2:born and","xsnuluko"]],"right":[["l2:on the",""],["l2:to the",""],["b:turn",""],["b:left",""],["r:side",""],["l:,",""],["l:all",""],["r:now",""],["r:away",""],["r:here",""],["r:there",""],["r:after",""],["r:before",""],["r:behind",""],["r:in",""],["r:on",""],["r:under",""],["r:next",""],["o:arm",""],["o:eye",""],["o:leg",""],["o:foot",""],["o:hand",""],["o:ear",""],["o:shoulder",""],["o:side",""],["o:angle",""],["o:knee",""],["r:handed",""],["r:to","entitlement"],["l:is","correct"],["l:are","correct"],["l:was","correct"],["l:were","correct"],["l:be","correct"],["l:usually","correct"],["l:always","correct"],["l:absolutely","correct"],["l:quite","correct"],["l:probably","correct"],["l:not","correct"],["l:information","correct"]],"run":[["f:ran",""],["b:fast",""],["b:machine","work"]],"save":[["b:time","economize"],["b:dollar","xsakamo"]],"sense":[["l2:in a","meaning"]],"serious":[["o:problem","heavy"]],"short":[["l:a",""],["r:of",""],["l2:he is","low"]],"subject":[["l:favorite",""],["l:what",""],["l:the","topic"]],"take":[["l:it",""],["r:longer",""],["r:more",""],["r:less",""],["l2:it will",""],["l2:does it",""],["l2:did it",""],["O:ula",""],["O:minuta",""],["O:teia",""],["o:hour",""],["o:minute",""],["o:day",""],["o:time",""],["o:long",""],["r:long",""],["r:you",""],["r:me",""],["r:him",""],["r:her",""],["r:them",""],["r:us",""],["o:pleasure",""],["o:place",""],["o:care",""],["o:part",""],["O:popa",""],["r:an",""],["b:picture",""],["l:not",""],["b:train","ride"],["O:takuta","ride"],["b:bus","ride"],["b:medicine","drink"],["o:plane","ride"],["r2:to drinking","drink"],["o:elevator","ride"],["b:aspirin","drink"],["b:car","ride"]],"turn":[["r:off",""],["r:on",""],["r:out",""],["r:up",""],["r:down",""],["r:left",""],["r:right",""],["r:around",""],["r:and",""],["r:to",""],["r:toward",""],["r:$",""],["r:his",""],["r:her",""],["r:my",""],["r:your",""],["r:over",""],["r:back",""],["r:away",""],["r:in",""],["o:page",""],["o:corner",""],["o:key",""],["R:num","become"],["r:green","become"],["r:yellow","become"],["r:white","become"],["r:blue","become"],["r:black","become"],["r:brown","become"],["r:cold","become"],["r:old","become"],["r:sour","become"],["r:red","become"],["r:pale","become"]]};
+    // SENSE-TABLE-END
+    // 語の選び分け（docs/proposals/076）: 同じ語の意味を、前後の語の手がかりで選ぶ。手がかりの表 SENSE_JA・SENSE_EN は、
+    // 対訳の文から tools/senses/learn.js で数えて作る。表の形: 語 → [[手がかり, 訳す語], …]。上から見て、最初に合ったものを使う。合わなければ、もとの訳のまま
+    var SENSE_PROBE = null;
+    function senseJaFeats(ts, i) {
+      var f = {}, j, t = ts[i], nm = function (x) { return x.k === 'UNK' ? x.text : x.s || ''; };
+      var add = function (k) { f[k] = 1; }, an = function (x) { return x.k === 'PRON' || x.e && x.k === 'N' && isAnimate([item(x.e.w)]); };
+      add('s:' + nm(t).slice(0, 1));
+      for (j = i - 1; j >= 0 && ts[j].k !== 'PUNCT'; j--) {
+        if (ts[j].k === 'P' && ts[j - 1] && /^(N|UNK|PRON|WH)$/.test(ts[j - 1].k)) {
+          add(ts[j].p + ':' + nm(ts[j - 1])); add(ts[j].p + '=' + ((ts[j - 1].e || {}).w || '?')); if (an(ts[j - 1])) add(ts[j].p + '~an');
+          if (j === i - 1) add('p:' + ts[j].p);
+        }
+        if (/^(V|SUBC)$/.test(ts[j].k)) break;
+      }
+      if (ts[i - 1]) add('l:' + (ts[i - 1].k === 'P' ? ts[i - 1].p : ts[i - 1].e ? ts[i - 1].e.w : ts[i - 1].k)); else add('l:^');
+      for (j = i + 1; j < Math.min(ts.length, i + 3); j++) add('r' + (j - i) + ':' + (ts[j].k === 'P' ? ts[j].p : ts[j].e ? ts[j].e.w : ts[j].k));
+      if (ts[i + 1] && an(ts[i + 1])) add('r1~an');
+      for (j = 0; j < ts.length; j++) if (j !== i && ts[j].e && /^(N|V|ADJ|ANA|ADV)$/.test(ts[j].k)) add('b:' + ts[j].e.w);
+      if (t.tags) Object.keys(t.tags).forEach(function (g) { add('g:' + g); });
+      return f;
+    }
+    function sensePick(rules, f) { for (var i = 0; i < rules.length; i++) if (rules[i][0] === '*' || own(f, rules[i][0])) return rules[i][1]; return null; }
+    function senseJa(ts) {
+      for (var i = 0; i < ts.length; i++) {
+        var t = ts[i], w = t.e && t.e.w, hit;
+        if (!w || !/^(N|V|ADJ|ANA)$/.test(t.k)) continue;
+        if (SENSE_PROBE) SENSE_PROBE('ja', w, t.s || '', senseJaFeats(ts, i));
+        if (!own(SENSE_JA, w) || !new RegExp(SENSE_JA[w].s).test(t.s || '')) continue;
+        hit = sensePick(SENSE_JA[w].r, senseJaFeats(ts, i));
+        if (hit && byW[hit]) ts[i] = Object.assign({}, t, { e: byW[hit] });
+      }
+      return ts;
+    }
     function resolveAmb(ts) {
-      ts = ts.slice();
+      ts = senseJa(ts.slice());
       topicObject(ts);
       var nounText = function (t) { return t && (t.k === 'N' || t.k === 'UNK' || t.k === 'PRON' || t.k === 'WH') ? (t.k === 'UNK' ? t.text : t.s || '') : null; };
       for (var i = 0; i < ts.length; i++) {
@@ -2233,7 +2270,7 @@
     // 間接疑問と間接命令（docs/proposals/009）
     //   何を食べたか聞いた → li pasu asuko mi pasu ito wata ka.（節 + ka。? は付けない）
     //   食べるように言った → li pasu juo mi sati ito apa.（言い換え: 私が食べるべきだと言った）
-    var QUESTION_VERBS = { esiso: 1, teto: 1, asuko: 1, mo: 1, upo: 1, oo: 1, weko: 1, tituso: 1, esupo: 1, liluno: 1, poso: 1, poko: 1, lekalo: 1, kanao: 1, konato: 1, jejo: 1, okuso: 1 };
+    var QUESTION_VERBS = { juo: 1, esiso: 1, teto: 1, asuko: 1, mo: 1, upo: 1, oo: 1, weko: 1, tituso: 1, esupo: 1, liluno: 1, poso: 1, poko: 1, lekalo: 1, kanao: 1, konato: 1, jejo: 1, okuso: 1 };
     // か のあとが「まだ分からない」「彼に聞く」「誰も知らない」だけか（docs/proposals/040）
     function indirectTail(toks, j) {
       var lv = toks[toks.length - 1], rest = toks.slice(j + 1, -1), pv = toks[j - 1];
@@ -4207,7 +4244,7 @@
       [/とお知り合いです/g, 'を知っています'], [/と知り合いです/g, 'を知っています'], [/と知り合いだ/g, 'を知っている'],
       [/を?支給(?=し|す)/g, 'を与え〔給〕'], [/与え〔給〕(?:する)/g, '与える'], [/与え〔給〕し/g, '与え'],
       [/時間どおり(?:に)?/g, '時間通りに'], [/かどうか(?:は|が)?疑わしい(?:と思う|と思います|です)?/g, 'かどうか疑う'], [/必要以上の/g, '多すぎる'], [/必要以上に/g, 'とても'],
-      [/(この|その|あの)?暑さ(?=[はがをにで])/g, '$1熱'],
+      
       [/([しきた]|[白高安暑寒強弱重軽良])そう(?:ね|だね)?(?=[。！!]?$)/g, function (m, a, at, all) { return /(?:て|と|が|は|を|に)$/.test(all.slice(0, at)) && a !== 'し' || /^(?:話そ|そうそう)/.test(m) || /[でてに]し$/.test(all.slice(0, at + 1)) || /を[^、。]*[出探話貸返直押消渡壊隠回試外]$/.test(all.slice(0, at + 1)) ? m : a + 'そうだ'; }],
       [/([りみきぎいちべれけせえ])そう(?=[。！!]?$)/g, function (m, a, at, all) { return /が[^、。はを]*$/.test(all.slice(0, at)) ? a + 'そうだ' : m; }],
       [/^(?:困ったこと|困った事|問題)は、?(.+?)(?:という)?(?:こと|事)(?:だ|です)$/, function (m, a) { return '問題がある。' + (/[いるただ]$/.test(a) ? a : a.replace(/な$/, 'だ')); }],
@@ -10671,6 +10708,51 @@
       drops.forEach(function (d) { r.notes.push('「' + d + HEAD_NOTE); });
       return r;
     }
+    // 英語の語の選び分け（docs/proposals/076）。合った語だけ、辞書で意味が1つに決まる語（または Logi の語）に置きかえる
+    function senseLemma(t) { var v = findVerb(t), n = v ? null : findNoun(t); return v ? v.lemma : n && n.plural ? t.replace(/ies$/, 'y').replace(/s$/, '') : t; }
+    var SENSE_STOP = /^(?:a|an|the|this|that|these|those|my|your|his|her|its|our|their|some|any|no|very|so|too|more|most|much|many|all|another|other|every|each|really|quite|[0-9]+)$/;
+    function senseEnFeats(w, i) {
+      var f = {}, j, add = function (k) { f[k] = 1; }, np = [];
+      add('l:' + (w[i - 1] || '^')); add('l2:' + (w[i - 2] || '^') + ' ' + (w[i - 1] || '^')); add('r:' + (w[i + 1] || '$')); add('r2:' + (w[i + 1] || '$') + ' ' + (w[i + 2] || '$'));
+      for (j = i + 1; j < w.length && j < i + 8; j++) {
+        if (SENSE_STOP.test(w[j])) { if (np.length) break; continue; }
+        if (!/^[a-z]+$/.test(w[j]) || /^(?:to|in|on|at|for|from|of|with|by|and|or|but|than|when|if|because|is|are|was|were|be|as|into|about|that|it|him|them|me|us|you|he|she|we|they|i)$/.test(w[j])) { if (!np.length) add('q:' + w[j]); else add('a:' + w[j]); break; }
+        np.push(w[j]);
+      }
+      if (np.length) { add('o:' + senseLemma(np[np.length - 1])); var on = findNoun(np[np.length - 1]); if (on) { add('O:' + on.e.w); if (isAnimate([item(on.e.w)])) add('O~an'); } }
+      if (/^[0-9]+$/.test(w[i + 1] || '') || NUMWORDS[w[i + 1]] !== undefined) add('R:num');
+      if (/^xnm/.test(w[i + 1] || '') && /^xnm/.test(w[i + 2] || '')) add('R:2name');
+      if (w[i + 1] === 'at' && /^cal__ula/.test(w[i + 2] || '')) add('r2:at time');
+      for (j = 0; j < w.length; j++) if (j !== i && w[j].length > 2 && !SENSE_STOP.test(w[j])) add('b:' + senseLemma(w[j]));
+      add('f:' + w[i]);
+      var nx = /^(?:just|already|never|not|ever|always|also|only|finally|recently)$/.test(w[i + 1] || '') ? w[i + 2] : w[i + 1], nv = nx && findVerb(nx);
+      if (nv && !SENSE_STOP.test(nx) && (/ed$/.test(nx) || own(IRREGULAR_VERBS, nx))) add('R:pp');
+      return f;
+    }
+    // 辞書に英語の見出しの無い語は、xs + Logi の語で指す
+    Object.keys(SENSE_EN).forEach(function (k) { SENSE_EN[k].forEach(function (r) { var w = String(r[1]).slice(2); if (/^xs/.test(r[1]) && byW[w]) enIndex[r[1]] = [byW[w]]; }); });
+    var SENSE_BACK = {};   // 置きかえた語 → もとの語（訳せなかったとき、もとの語で見せる）
+    function senseBack(r) {
+      if (!r || !r.logi) return r;
+      var f = function (x) { return String(x).replace(/\[([a-z]+)\?\]/g, function (m, a) { return own(SENSE_BACK, a) ? '[' + SENSE_BACK[a] + '?]' : m; }); };
+      r.logi = f(r.logi);
+      r.unknown = (r.unknown || []).map(function (u) { return own(SENSE_BACK, u) ? SENSE_BACK[u] : u; });
+      return r;
+    }
+    function senseEn(w, absorbed) {
+      return w.map(function (t, i) {
+        var lem = own(SENSE_EN, t) ? t : null, form = 'base', v = null, hit;
+        if (!lem && (v = findVerb(t)) && own(SENSE_EN, v.lemma)) { lem = v.lemma; form = v.form; }
+        if (!lem && /s$/.test(t) && own(SENSE_EN, t.slice(0, -1))) { lem = t.slice(0, -1); form = 's'; }
+        if (SENSE_PROBE) { SENSE_PROBE('en', t, '', senseEnFeats(w, i)); return t; }
+        if (!lem || !(hit = sensePick(SENSE_EN[lem], senseEnFeats(w, i)))) return t;
+        var out = hit === '-' || form === 'base' ? hit : conjEn(hit, form);
+        if (form !== 'base' && hit !== '-' && !findVerb(out) && !findNoun(out)) return t;   // rights → correct のように、形が合わないときは替えない
+        absorbed.push(t, lem); (absorbed.sense = absorbed.sense || {})[lem] = 1;
+        if (out !== '-') SENSE_BACK[out] = t;
+        return out === '-' ? '' : out;
+      }).filter(Boolean);
+    }
     function translateEn1(text) {
       text = enText47(text);
       text = text.replace(/, so shall we ([^?]*)\?/i, ", so let's $1.");
@@ -10694,6 +10776,7 @@
         var absorbed = [];
         var tokens = rewriteEnChange(rewriteEnFraction(rewriteEnComparison(rewriteEnCalendar(rewriteEnBounds(expandContractions(body).replace(/%/g, ' percent').toLowerCase().match(/[a-z]+|[0-9]+|,/g) || [], absorbed)))));
         tokens = rewriteEnPhrases(rewriteEnIdiom(addThat(tokens, absorbed), absorbed), question, absorbed);
+        tokens = senseEn(tokens, absorbed);
         if (tokens.length === 1 && tokens[0] === 'of course' && findAdv('of course')) { parts.push([{ fragment: [item(findAdv('of course').w)], notes: notes }]); return; }
         var calleeEn = function (w) { if (/^(sir|madam|guys|kids|everyone|everybody)$/.test(w)) return /^every/.test(w) ? 'ewa' : null; var cn = findNoun(w); return cn && !cn.plural && (/^(person|family|sound)$/.test(cn.e.name) || /^(mom|mother|dad|father|doctor|son|darling|honey|boy|officer|professor|mama|papa|daddy|mommy)$/.test(w) && isAnimate([item(cn.e.w)])) ? cn.e.w : null; };
         // 日常のあいさつ（docs/proposals/005）: Good morning / Good night / Sorry / Excuse me / Thanks
@@ -10801,7 +10884,7 @@
           if (itR && itR.verb && itR.subject) {
             itL.complement = itL.complement.concat([item('ta')], generate(itR), [item('ta')]);
             if (answer) itL.answer = answer;
-            var itLost = missingEn(expandContractions(body).toLowerCase().match(/[a-z]+/g) || [], [itL]).filter(function (t) { return absorbed.indexOf(t) < 0 && t !== 'that'; });
+            var itLost = missingEn(expandContractions(body).toLowerCase().match(/[a-z]+/g) || [], [itL]).filter(function (t) { return absorbed.indexOf(t) < 0 && !(absorbed.sense && absorbed.sense[senseLemma(t)]) && t !== 'that'; });
             if (itLost.length) notes.push(dropNote(dedupe(itLost)));
             parts.push([itL]);
             return;
@@ -10873,7 +10956,7 @@
         if (answer || sorryW) irs[0].answer = answer || sorryW;
         if (exclaim) irs[irs.length - 1].imperative = true;
         if (callEn) irs[0].call = [item(callEn)];
-        var lost = missingEn(expandContractions(body).toLowerCase().match(/[a-z]+/g) || [], irs).filter(function (t) { return absorbed.indexOf(t) < 0; });
+        var lost = missingEn(expandContractions(body).toLowerCase().match(/[a-z]+/g) || [], irs).filter(function (t) { return absorbed.indexOf(t) < 0 && !(absorbed.sense && absorbed.sense[senseLemma(t)]); });
         if (lost.length) notes.push(dropNote(dedupe(lost)));
         parts.push(irs);
       });
@@ -13211,13 +13294,16 @@
     // そのままでは訳せず、言いかえて訳した文は、reworded に「元の文・言いかえた文」を入れて返す（docs/proposals/068）
     function translateTop(text, lang) {
       var log = REWORD68 = [], r;
-      try { r = translate(text, lang); } finally { REWORD68 = null; }
+      SENSE_BACK = {};
+      try { r = senseBack(translate(text, lang)); } finally { REWORD68 = null; }
       if (r && log.done && log.done.length) r.reworded = log.done;
       // 終わりに近づく = tote、3月の初めに会う = atute（docs/proposals/069）
       if (r && r.logi && lang !== 'en') r.logi = r.logi.replace(/\b(apuwo) atute (?=(?:\w+ )?(?:enapa|pekina)\b)/g, '$1 tote ').replace(/\b(mito) (?=(?:enapa|pekina) (?:inute|nete|sese|iliu)\b)/g, '$1 atute ');
       return r;
     }
-    return { translate: translateTop, detectLanguage: detectLanguage, numberToLogi: numberToLogi, kanaToLogi: kanaToLogi };
+    // 表を作る道具（tools/senses/learn.js）が、手がかりを受け取る口
+    function senseProbe(fn) { SENSE_PROBE = fn; }
+    return { translate: translateTop, senseProbe: senseProbe, detectLanguage: detectLanguage, numberToLogi: numberToLogi, kanaToLogi: kanaToLogi };
   }
 
   return { createTranslator: createTranslator, numberToLogi: numberToLogi, PENDING_MARK: PENDING_MARK };
