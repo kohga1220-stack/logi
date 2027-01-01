@@ -1,0 +1,201 @@
+# 段階4 第2周: 病院・薬局・体の具合（日本語120・英語80）。Duet が書いた。訳を見る前に保存する。あとから差し替えない
+今日はどうされましたか。
+昨日の夜から熱があって、のどが痛いんです。
+熱は何度ありましたか。
+今朝測ったら三十八度二分でした。
+咳は出ますか。
+少し出ますが、ひどくはありません。
+食欲はありますか。
+あまりありません。朝から水しか飲んでいません。
+口を大きく開けてください。
+息を吸って、ゆっくり吐いてください。
+シャツを少し上げてもらえますか。
+ここを押すと痛いですか。
+そこは痛くないですが、右側が痛みます。
+いつごろから痛み始めましたか。
+三日前の夕方からです。
+何か変わったものを食べましたか。
+たぶん風邪でしょう。
+念のため、血液検査をしておきましょう。
+検査の結果はいつ分かりますか。
+来週の火曜日にもう一度来てください。
+薬を五日分出しておきますね。
+この薬は一日三回、食後に飲んでください。
+この薬を飲むと眠くなることがあります。
+飲んだあとは車を運転しないでください。
+お酒は飲んでも大丈夫ですか。
+治るまでお酒は控えてください。
+薬のアレルギーはありますか。
+前に一度、注射で気分が悪くなったことがあります。
+今、飲んでいる薬はありますか。
+血圧の薬を毎日飲んでいます。
+保険証はお持ちですか。
+すみません、家に忘れてきました。
+初めての方は、この紙に名前と住所を書いてください。
+こちらの病院は初めてですか。
+二年前に一度来たことがあります。
+順番が来たら、名前をお呼びします。
+あとどのくらい待ちますか。
+三十分ほどお待ちいただくと思います。
+気分が悪いので、横になってもいいですか。
+奥の部屋にベッドがありますから、使ってください。
+トイレはどこですか。
+廊下の突き当たりを左です。
+子どもが熱を出したので、学校を休ませました。
+息子が階段から落ちて、足をけがしました。
+骨は折れていないようです。
+しばらくは走らないほうがいいですよ。
+包帯は毎日取り替えてください。
+傷口は水で洗ってもかまいません。
+お風呂に入ってもいいですか。
+今日はシャワーだけにしてください。
+痛みがひどくなったら、すぐに電話してください。
+夜でも診てもらえますか。
+夜は近くの大きい病院に行ってください。
+母が入院することになりました。
+手術は明日の朝九時からです。
+手術は無事に終わりました。
+お見舞いに行ってもいいですか。
+面会は午後三時から七時までです。
+花は持ってこないでください。
+退院はいつごろになりそうですか。
+早ければ今週の金曜日に家に帰れます。
+歯が痛くて、昨日はほとんど眠れませんでした。
+虫歯が一本ありますね。
+抜かなくても大丈夫ですか。
+今日は削って、薬を入れておきます。
+次の予約はいつにしますか。
+来週の水曜日の午後は空いていますか。
+四時なら空いています。
+では、四時にお願いします。
+予約を変更したいんですが。
+都合が悪くなって、明日行けなくなりました。
+目がかゆくて、涙が止まりません。
+花粉症かもしれませんね。
+目薬を出しますので、朝と夜に差してください。
+こすらないようにしてください。
+最近、疲れやすくて困っています。
+よく眠れていますか。
+夜中に何度も目が覚めます。
+仕事が忙しすぎるのではありませんか。
+たまにはゆっくり休んでくださいね。
+頭痛の薬はどこにありますか。
+入り口の近くの棚にあります。
+こちらの薬のほうがよく効きます。
+これは子どもが飲んでも大丈夫ですか。
+十五歳未満の方は飲めません。
+水なしで飲める薬はありますか。
+この二つは何が違うんですか。
+こちらは眠くならないタイプです。
+マスクはまだ残っていますか。
+一人二箱までです。
+顔色が悪いけど、大丈夫？
+ちょっとめまいがするだけ。
+無理しないで、早く帰ったほうがいいよ。
+薬はもう飲んだの？
+まだ飲んでない。ご飯を食べてから飲む。
+病院に一緒に行こうか。
+ありがとう、でも一人で行けるよ。
+熱が下がったら、明日は会社に行くつもりだ。
+うつるといけないから、近くに来ないで。
+早くよくなるといいね。
+おかげさまで、もうすっかり元気になりました。
+祖父は去年から耳が遠くなった。
+もう少し大きい声で話していただけますか。
+足が痛くて、歩くのがつらいです。
+車いすを借りられますか。
+受付で言えば貸してくれます。
+腰を痛めて、重いものが持てない。
+毎朝、軽い運動をするようにしています。
+医者にたばこをやめるように言われた。
+体重が五キロも増えてしまった。
+甘いものを減らしたほうがいいですね。
+健康診断の結果が届いた。
+特に悪いところはなかった。
+血圧が少し高いと言われました。
+塩を取りすぎないように気をつけています。
+指を切ってしまったので、絆創膏をください。
+血がなかなか止まらない。
+救急車を呼んでください。
+人が倒れています。
+落ち着いて、場所を教えてください。
+What seems to be the problem?
+I've had a headache since this morning.
+Does it hurt when I press here?
+Yes, it hurts a little.
+How long have you been feeling sick?
+I started feeling sick two days ago.
+Do you have a fever?
+I had a high fever last night, but it's gone now.
+Are you taking any medicine?
+I'm allergic to eggs.
+Please take a deep breath.
+Lie down on the bed, please.
+Let me check your blood pressure.
+Your blood pressure is a little high.
+You should get some rest.
+Drink plenty of water and stay in bed.
+Take one pill after every meal.
+Don't take this medicine on an empty stomach.
+Will it make me sleepy?
+It might make you a little sleepy.
+How many times a day should I take it?
+Twice a day, in the morning and at night.
+Can I go back to work tomorrow?
+I think you should stay home for a few days.
+When can I take a bath?
+You can take a shower tonight.
+I cut my finger while I was cooking.
+It's not deep, so you don't need stitches.
+My son fell off his bike and hurt his arm.
+I don't think it's broken.
+We'll take an X-ray to be sure.
+The doctor will see you soon.
+Please have a seat in the waiting room.
+Do you have an appointment?
+I have an appointment at ten thirty.
+I'd like to change my appointment.
+Is Friday afternoon okay for you?
+I can't make it on Friday.
+Do you have your insurance card with you?
+I left it at home.
+How much will it cost without insurance?
+Where can I get this medicine?
+There's a pharmacy across the street.
+It will be ready in fifteen minutes.
+Do you have anything for a sore throat?
+This one works better for adults.
+Is this safe for children?
+Children under six should not take this.
+You look pale. Are you all right?
+I feel dizzy.
+Sit down and drink some water.
+Do you want me to call a doctor?
+No, I'll be fine in a minute.
+My tooth has been hurting all week.
+You have to take better care of your teeth.
+I'm afraid of needles.
+It won't hurt much.
+It's already over.
+My grandmother is in the hospital.
+I'm sorry to hear that. How is she doing?
+She is getting better every day.
+She can go home next week.
+Can we visit her this afternoon?
+Visiting hours are from two to eight.
+Please don't use your phone in this room.
+I couldn't sleep at all last night.
+Maybe you drink too much coffee.
+I've been under a lot of stress lately.
+You need to exercise more.
+I walk for thirty minutes every day.
+My back hurts when I sit for a long time.
+Try sleeping on your side.
+The test results were normal.
+That's a relief.
+Call an ambulance!
+Someone collapsed in front of the station.
+Is he breathing?
+Stay calm and tell me where you are.
+Get well soon!
+Thank you for taking care of me.
