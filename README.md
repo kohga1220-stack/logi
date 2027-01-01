@@ -224,7 +224,10 @@ logi/
 | v0.80 | Talk that was wrong without a warning — decided in `docs/proposals/075` (M1ko delegated the choice), no new words: 二階の店 is `sopa onute pupula semuna to` (it used to read as "eat the second floor"), 一階 is `pupula semuna pa`, 行けそうだ is `omo kani iko`; *a sandwich to go*, *I missed the last part*, *organize a party*, *My brother just started …* and 22 such sentences now keep their meaning; 35 rephrasings from four talk scenes |
 | v0.81 | More talk, found by ZCode and checked by Duet — no new words and no grammar change (`docs/review/zcode_log.md`): お茶でも… is no longer "but", 見させていただきました is "I saw", 30度 about weather is degrees, 〜用の, チップ; *the classic mistake*, *The machine is manual*, *Are we ready to order* / *we haven't ordered yet*, *tip the waiter*, *People who often travel know …* |
 | v0.82 | Six more rounds of 200 new talk sentences each — clinic, work, home, travel, school, shopping — no new words and no grammar change (`docs/review/zcode_log.md`): りんごをください works, あとでやる is no longer "make it slower", 右側に見えます is not "resembles the right side", 一時間目 is not an eye, 二十分遅れています keeps the minutes; *Is there Wi-Fi?*, *How much is it to the airport?*, *When is the paper due?*, *Here's your change* |
+<<<<<<< HEAD
 | v0.83 | Three more rounds of 200 new talk sentences each — phone and invitations, weather and city hall, mixed scenes — no new words and no grammar change (`docs/review/zcode_log.md`): 理由は聞かないで is *ask*, not *hear*, 泣き虫 is not an insect, 花嫁がきれい is beautiful rather than clean, 鍵をかけ忘れた works; *When did you last use it?*, *Nobody was hurt*, *There's nowhere to park*. The log also records how little phrase rules carry over to unseen sentences (12 of 1,200) |
+=======
+>>>>>>> origin/main
 
 ---
 
