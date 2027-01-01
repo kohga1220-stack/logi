@@ -125,11 +125,13 @@ exports.first = {
   'en class': N('r:teacher', 'l:homeroom', 'r:reunion'),
   'en raise': N('o:hand', 'o:funds', 'O:nunula', 'o:suspicion', 'o:doubt', 'o:concern', 'o:standard', 'o:salary', 'o:voice', 'o:price', 'o:money', 'o:arm', 'o:question', 'o:flag', 'o:fund', 'o:tax', 'o:rent', 'o:eyebrow', 'o:glass', 'o:issue', 'o:rate', 'o:cost', 'o:objection', 'o:wage', 'o:head', 'O:ena', 'r:up')
     .concat(N('b:price', 'b:salary', 'b:wage', 'b:tax', 'b:rent', 'b:fee', 'b:voice', 'b:question'), To('nuluko', 'O~an', 'r:me', 'r:him', 'r:them', 'r:us', 'r:you', 'r:by', 'r:in', 'r:at', 'l2:born and')),
-  'en lie': N('l:those', 'l:these', 'l:of', 'l:his', 'l:her', 'l:your', 'l:no', 'l:any', 'l:more', 'l:my', 'b:truth', 'r:down', 'r:to', 'r:about', 'l:a', 'l:tell', 'l:tells', 'l:told', 'l:telling', 'l:of', 'l:such', 'l:his', 'l:her', 'l:my', 'l:your', 'l:their', 'l:the'),
-  'en take': N('l:it', 'l2:it will', 'l2:does it', 'l2:did it', 'O:ula', 'O:minuta', 'O:teia', 'o:hour', 'o:minute', 'o:day', 'o:time', 'o:long', 'r:long', 'r:you', 'r:me', 'r:him', 'r:her', 'r:them', 'r:us', 'o:pleasure', 'o:place', 'o:care', 'o:part'),
+  'en lie': N('l:those', 'l:these', 'l:of', 'l:his', 'l:her', 'l:your', 'l:no', 'l:any', 'l:more', 'l:my', 'b:truth', 'r:down', 'r:to', 'r:about', 'l:a', 'l:tell', 'l:tells', 'l:told', 'l:telling', 'l:of', 'l:such', 'l:his', 'l:her', 'l:my', 'l:your', 'l:their', 'l:the')
+    .concat(To('lalo', 'r2:in bed', 'r2:in the', 'r:on', 'r:still', 'r:awake', 'r:asleep', 'r:sick', 'r:ill', 'r:dead', 'r:dying', 'r:under', 'r:between', 'r:before', 'r:beyond', 'r:at', 'r:flat', 'r:there', 'f:lay', 'f:lain')),
+  'en paper': To('newspaper', 'l2:read the', 'l2:reading the', 'l:morning', 'l:evening'),
+  'en take': N('l:it', 'r:longer', 'r:more', 'r:less', 'l2:it will', 'l2:does it', 'l2:did it', 'O:ula', 'O:minuta', 'O:teia', 'o:hour', 'o:minute', 'o:day', 'o:time', 'o:long', 'r:long', 'r:you', 'r:me', 'r:him', 'r:her', 'r:them', 'r:us', 'o:pleasure', 'o:place', 'o:care', 'o:part'),
   'en turn': N('r:off', 'r:on', 'r:out', 'r:up', 'r:down', 'r:left', 'r:right', 'r:around', 'r:and', 'r:to', 'r:toward', 'r:$', 'r:his', 'r:her', 'r:my', 'r:your', 'r:over', 'r:back', 'r:away', 'r:in', 'o:page', 'o:corner', 'o:key')
     .concat(To('become', 'R:num', 'r:green', 'r:yellow', 'r:white', 'r:blue', 'r:black', 'r:brown', 'r:cold', 'r:old', 'r:sour')),
-  'en call': To('phone', 'r2:at one', 'r2:at two', 'r2:at three', 'r2:at four', 'r2:at five', 'r2:at six', 'r2:at seven', 'r2:at eight', 'r2:at nine', 'r2:at ten', 'r2:at eleven', 'r2:at twelve', 'r2:at noon', 'r2:at midnight', 'r2:at night', 'r2:at home').concat(N('r:at', 'b:telephone', 'r2:me that', 'l:phone', 'l:telephone', 'r:on', 'r:someone', 'o:ambulance', 'o:doctor', 'o:police', 'o:taxi', 'o:name', 'o:color', 'o:dog', 'o:roll', 'o:cab', 'r:it', 'r:this', 'r:that', 'r:for', 'o:meeting', 'r2:at his', 'r2:at the', 'r2:at my', 'r2:at our', 'r2:at her', 'r2:me a', 'r2:him a', 'r2:her a', 'r2:you a', 'r2:them a', 'r2:you here', 'r2:him away', 'r2:him over', 'b:name', 'b:thing', 'b:liar',
+  'en call': To('phone', 'r2:at time', 'r2:at noon', 'r2:at night', 'r2:at home').concat(N('R:2name', 'r2:me fat', 'r:this', 'r:these', 'r:those', 'r:out', 'r:at', 'b:telephone', 'r2:me that', 'l:phone', 'l:telephone', 'r:on', 'r:someone', 'o:ambulance', 'o:doctor', 'o:police', 'o:taxi', 'o:name', 'o:color', 'o:dog', 'o:roll', 'o:cab', 'r:it', 'r:this', 'r:that', 'r:for', 'o:meeting', 'r2:at his', 'r2:at the', 'r2:at my', 'r2:at our', 'r2:at her', 'r2:me a', 'r2:him a', 'r2:her a', 'r2:you a', 'r2:them a', 'r2:you here', 'r2:him away', 'r2:him over', 'b:name', 'b:thing', 'b:liar',
     'l:are', 'l:were', 'l:been', 'l:being')),
   'en character': N('b:chinese', 'b:write', 'b:between', 'b:type', 'b:kanji', 'b:read').concat(To('person', 'b:book', 'b:novel', 'b:story', 'b:name', 'b:movie')),
   'ja suposo': N('l:で'),
@@ -137,9 +139,9 @@ exports.first = {
   'ja polato': N('を:紙', 'で:折り紙', 'b:olika', 'b:pipa', 'を:鶴', 's:折り合'),
   'ja tituso': N('l:^'),
   'ja taluka': N('b:keto'),
-  'ja kotuta': N('r2:mopa', 'r2:mata', 'r2:lina', 'r2:apa', 'r2:musa', 'l:leae'),
+  'ja kotuta': N('r2:wuta', 'b:ilowa', 'b:silata', 'r2:mopa', 'r2:mata', 'r2:lina', 'r2:apa', 'r2:musa', 'l:leae'),
   'ja ile': N('b:pelika'),
-  'ja ike': N('b:oko', 'b:komo', 'b:alimo', 'b:letulo', 'b:neo'),
+  'ja ike': N('b:putika', 'b:oko', 'b:komo', 'b:alimo', 'b:letulo', 'b:neo'),
   'ja ika': N('の=paila', 'b:jeta', 'b:sana'),
   'ja kulene': N('は=luma', 'が=luma', 'を=luma', 'は=usa', 'が=usa', 'は=jeta', 'が=jeta', 'r1:jeta', 'r1:luma', 'r1:ea', 'は=ena', 'が=ena'),
   'ja kaie': To('kaie', 'は~an', 'が~an', 'も~an', 'r1~an', 'に~an', 'は:根', 'は:心', 'r1:pisa'),
@@ -151,4 +153,4 @@ exports.drop = {
   'en have': ['b:eat', 'r:for', 'b:breakfast', 'b:lunch', 'b:dinner', 'b:meal', 'o:together'], 'en grow': ['l:they', 'l:we', 'b:garden'], 'en leave': ['r:some'], 'en poor': ['l:is', 'a:was'],
 };
 // どの手がかりにも当たらないとき、もとの意味のままにする語
-exports.keep = ['ja taluka', 'en right', 'en turn', 'en raise'];
+exports.keep = ['ja taluka', 'en lie', 'en right', 'en turn', 'en raise'];

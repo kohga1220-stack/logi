@@ -118,7 +118,7 @@ if (require.main === module) {
     if (!rules.length && !hand) return;
     const [l, w] = k.split(' ');
     const out = rules.map((r) => [r[0], l === 'ja' ? r[1] : (INV.en[w].senses[r[1]][1] || '').replace('*', 'xs')]);
-    ((INV.first || {})[k] || []).slice().reverse().forEach((r) => out.unshift([r[0], !r[1] ? '' : l === 'ja' ? r[1] : (INV.en[w].senses[r[1]][1] || '').replace('*', 'xs')]));
+    ((INV.first || {})[k] || []).filter((r, i, a) => a.findIndex((x) => x[0] === r[0]) === i).reverse().forEach((r) => out.unshift([r[0], !r[1] ? '' : l === 'ja' ? r[1] : (INV.en[w].senses[r[1]][1] || '').replace('*', 'xs')]));
     if (l === 'ja') ja[w] = { s: INV.ja[w].s.source, r: out }; else en[w] = out;
     if (process.argv.includes('--show')) console.log('   ' + rules.map((r) => r[0] + '→' + r[1] + ' ' + r[2] + '/' + r[3]).join('  '));
   });
