@@ -7251,3 +7251,51 @@ test('提案077: 第45弾の9語が日本語の訳に出る。「空いている
     assert.deepEqual(r.unknown, [], text);
   }
 });
+
+test('提案078: 予定・時間の「空いている」は「時間がある」。席・部屋・電車・店の訳は保つ', () => {
+  const rows = [
+    ["今週と来週空いてるよ。", "taima alo iliu wika e nete wika.", 'ja'],
+    ["来週は空いていません。", "taima no alo nete wika.", 'ja'],
+    ["来週は空いていますか。", "taima alo nete wika ka?", 'ja'],
+    ["来月は空いています。", "taima alo nete monata.", 'ja'],
+    ["来月は空いていません。", "taima no alo nete monata.", 'ja'],
+    ["来月は空いていますか。", "taima alo nete monata ka?", 'ja'],
+    ["3時は空いています。", "taima alo atute ula te.", 'ja'],
+    ["3時は空いていますか。", "taima alo atute ula te ka?", 'ja'],
+    ["3時以降は空いています。", "pio lasula aputi ula te.", 'ja'],
+    ["3時30分に空いていますか。", "taima alo atute ula te minuta te pulu ka?", 'ja'],
+    ["彼は今日空いている。", "li oto taima tuteia.", 'ja'],
+    ["彼は今日空いていますか。", "li oto taima tuteia ka?", 'ja'],
+    ["私は来週空いていません。", "mi no oto taima nete wika.", 'ja'],
+    ["田中さんは明日空いていますか。", "Tanaka oto taima moloa ka?", 'ja'],
+    ["トムは空いている。", "Tomu oto taima.", 'ja'],
+    ["今日空いてるよ。", "taima alo tuteia.", 'ja'],
+    ["明日は空いていますか。", "taima alo moloa ka?", 'ja'],
+    ["明日は空いていなかった。", "taima pasu no alo moloa.", 'ja'],
+    ["昨日は空いていました。", "taima pasu alo jesutea.", 'ja'],
+    ["土曜日は空いていません。", "taima no alo atute satuka.", 'ja'],
+    ["今日も明日も空いていません。", "pope tuteia e moloa no alo taima.", 'ja'],
+    ["いつ空いていますか。", "taima alo atute wena ka?", 'ja'],
+    ["来週はいつが空いていますか。", "taima alo nete wika atute wena ka?", 'ja'],
+    ["あなたはいつ空いていますか。", "tu oto taima atute wena ka?", 'ja'],
+    ["明日空いていたら会いましょう。", "ipu taima alo moloa, misu mito!", 'ja'],
+    ["来週は忙しくて空いていない。", "pio wuje nete wika, e taima no alo.", 'ja'],
+    ["平日は空いています。", "taima alo atute wikoma.", 'ja'],
+    ["今週か来週、空いていますか。", "taima alo iliu wika o nete wika ka?", 'ja'],
+    ["今週も来週も忙しい。", "pio wuje pope iliu wika e nete wika.", 'ja'],
+    ["今週と来週の天気はどうですか。", "weta aua pio iliu wika e nete wika ka?", 'ja'],
+    ["来週、この部屋は空いていますか。", "iliu luma pio pakate nete wika ka?", 'ja'],
+    ["この席は明日空いていますか。", "iliu seta pio pakate moloa ka?", 'ja'],
+    ["駐車場は土曜日空いていますか。", "lalusa pio pakate onute satuka ka?", 'ja'],
+    ["明日は席が空いています。", "seta pio pakate moloa.", 'ja'],
+    ["来週、電車は空いていますか。", "tulena no pio kuloke nete wika ka?", 'ja'],
+    ["店は午後空いている。", "sopa no pio kuloke inute apuja.", 'ja'],
+    ["10分空いている。", "konu pakako pa pulu minuta.", 'ja'],
+    ["ロンドンは空いている。", "Lonutonu pio pakate.", 'ja'],
+  ];
+  for (const [text, want, lang] of rows) {
+    const r = translator.translate(text, lang);
+    assert.equal(r.logi, want, text);
+    assert.deepEqual(r.unknown, [], text);
+  }
+});
